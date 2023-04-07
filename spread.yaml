@@ -1,0 +1,112 @@
+project: sosscraft
+
+path: /sosscraft
+environment:
+  PROJECT_PATH: /sosscraft
+  PATH: /tmp/spread-venv/bin:/snap/bin:$PATH
+
+backends:
+  google:
+    key: '$(HOST: echo "$SPREAD_GOOGLE_KEY")'
+    location: snapd-spread/us-east1-b
+    halt-timeout: 2h
+    systems:
+      - ubuntu-22.04-64:
+          workers: 4
+          storage: 40G
+      - fedora-38-64:
+          workers: 2
+          storage: 40G
+
+  lxd:
+    systems:
+      - ubuntu-22.04:
+          workers: 4
+
+  lxd-cloud:
+    type: adhoc
+    systems:
+      - debian-11:
+          workers: 4
+      - fedora-37:
+          workers: 4
+    allocate: |
+      if [[ ! -f $HOME/.spread/lxd-count ]]; then
+        mkdir $HOME/.spread
+        echo 0 > $HOME/.spread/lxd-count
+      fi
+      lxd_num=$(< $HOME/.spread/lxd-count)
+      echo $(( $lxd_num + 1 )) > $HOME/.spread/lxd-count
+
+      container_system=$(echo "${SPREAD_SYSTEM}" | tr . -)
+
+      container_name="spread-${SPREAD_BACKEND}-${lxd_num}-${container_system}"
+      container_image="$(echo "${SPREAD_SYSTEM}" | tr - /)/cloud"
+
+      lxc launch "images:${container_image}" "${container_name}" --config=user.user-data="$(cat tests/spread/cloud-init-${SPREAD_SYSTEM}.yaml)"
+      lxc exec ${container_name} -- bash -c "echo root:${SPREAD_PASSWORD} | chpasswd"
+      lxc exec ${container_name} -- cloud-init status --wait
+      lxc exec ${container_name} -- sed -i 's/^\s*#\?\s*\(PermitRootLogin\|PasswordAuthentication\)\>.*/\1 yes/' /etc/ssh/sshd_config
+      lxc exec ${container_name} -- systemctl reload sshd.service
+
+      ADDRESS "$(lxc list ${container_name} -f csv -c 4 | cut -f1 -d' ')"
+    discard: |
+      container_name=$(lxc list -f csv -c n4 | grep $SPREAD_SYSTEM_ADDRESS | cut -f1 -d,)
+      lxc delete --force ${container_name}
+
+  lxd-cloud-vm:
+    type: adhoc
+    systems:
+      - centos-7:
+          workers: 1
+    allocate: |
+      if [[ ! -f $HOME/.spread/lxd-count ]]; then
+        mkdir $HOME/.spread
+        echo 0 > $HOME/.spread/lxd-count
+      fi
+      lxd_num=$(< $HOME/.spread/lxd-count)
+      echo $(( $lxd_num + 1 )) > $HOME/.spread/lxd-count
+
+      container_system=$(echo "${SPREAD_SYSTEM}" | tr . -)
+
+      container_name="spread-${SPREAD_BACKEND}-${lxd_num}-${container_system}"
+      container_image="$(echo "${SPREAD_SYSTEM}" | tr - /)/cloud"
+
+      lxc launch --vm "images:${container_image}" "${container_name}" --config=user.user-data="$(cat tests/spread/cloud-init-${SPREAD_SYSTEM}.yaml)"
+
+      while [[ $(lxc info ${container_name}| grep Processes | cut -f4 -d' ') < 2 ]]; do
+        sleep 0.1
+
+      done
+      lxc exec ${container_name} -- bash -c "echo root:${SPREAD_PASSWORD} | chpasswd"
+      lxc exec ${container_name} -- cloud-init status --wait
+      lxc exec ${container_name} -- sed -i 's/^\s*#\?\s*\(PermitRootLogin\|PasswordAuthentication\)\>.*/\1 yes/' /etc/ssh/sshd_config
+      lxc exec ${container_name} -- systemctl reload sshd.service
+
+      ADDRESS "$(lxc list ${container_name} -f csv -c 4 | cut -f1 -d' ')"
+    discard: |
+      container_name=$(lxc list -f csv -c n4 | grep $SPREAD_SYSTEM_ADDRESS | cut -f1 -d,)
+      lxc delete --force ${container_name}
+
+prepare: |
+  set -e
+  if grep -q debian /etc/os-release; then
+    apt-get install --yes python3-apt
+  elif [ -d /opt/rh ]; then
+    export PATH=/opt/rh/rh-python38/root/bin:$PATH
+    pip install virtualenv
+  fi
+
+  # snap wait system seed.loaded
+
+  # The /snap directory does not exist in some environments
+  # [ ! -d /snap ] && ln -s /var/lib/snapd/snap /snap
+
+  python3 -m virtualenv /tmp/spread-venv --system-site-packages
+  source /tmp/spread-venv/bin/activate
+  pip install 'pip>=23.0.1'
+  pip install ${PROJECT_PATH}
+
+suites:
+  tests/spread/simple/:
+    summary: "Basic tests to ensure that the application even runs."

@@ -1,0 +1,27 @@
+summary: Build an empty source to ensure the program runs
+kill-timeout: 2m
+
+prepare: |
+  rm -f *.boss
+  [ ! -f "test-empty_0.0.boss" ] || echo "Binary file still exists. Panic"
+  pip install ${PROJECT_PATH}
+
+execute: |
+  . /tmp/spread-venv/bin/activate
+  sosscraft pack
+
+  if [ ! -f "test-empty_0.0.boss" ]; then
+    echo "Output file not created."
+    ls -l *.boss
+    exit 1
+  fi
+
+  expected="name: test-empty\nversion: '0.0'\nbase: bare"
+
+  test "$(tar -xOf test-empty_0.0.boss)" -eq "$expected"
+
+
+restore: |
+  . /tmp/spread-venv/bin/activate
+  rm -f test-empty.boss
+  sosscraft clean
