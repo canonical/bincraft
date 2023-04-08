@@ -1,0 +1,66 @@
+#  This file is part of sosscraft.
+#
+#  Copyright 2023 Canonical Ltd.
+#
+#  This program is free software: you can redistribute it and/or modify it
+#  under the terms of the GNU Lesser General Public License version 3, as
+#  published by the Free Software Foundation.
+#
+#  This program is distributed in the hope that it will be useful, but WITHOUT
+#  ANY WARRANTY; without even the implied warranties of MERCHANTABILITY,
+#  SATISFACTORY QUALITY, or FITNESS FOR A PARTICULAR PURPOSE.
+#  See the GNU General Public License for more details.
+#
+#  You should have received a copy of the GNU General Public License along
+#  with this program.  If not, see <http://www.gnu.org/licenses/>.
+"""Main application class for sosscraft."""
+import functools
+import tarfile
+from pathlib import Path
+
+from overrides import overrides
+
+from craft_application import Application
+from .parts import SOSSPartsLifecycle
+from .models import SOSSMeta, SOSSProject
+
+
+class SOSSCraft(Application):
+    """SOSSCraft application definition."""
+
+    project: SOSSProject
+
+    @overrides
+    def generate_metadata(self) -> None:
+        """Generate the metadata in the prime directory for the Application."""
+        metadata = SOSSMeta(
+            name=self.project.name, version=self.project.version, base=self.project.base
+        )
+
+        metadata_file = self.parts_lifecycle.prime_dir / "soss.yaml"
+        metadata_file.write_text(metadata.yaml())
+
+    @overrides
+    def create_package(self) -> Path:
+        """Create the final package from the prime directory.
+
+        :returns: Path to created package.
+        """
+        # TODO: add support for platform
+        platform = "__TODO__PLATFORM__"
+        packaged_name = Path(
+            f"{self.project.name}_{self.project.version}-{platform}.boss"
+        )
+        with tarfile.open(packaged_name, "w:xz") as tar:
+            tar.add(self.parts_lifecycle.prime_dir, arcname=".")
+
+        return packaged_name
+
+    @functools.cached_property
+    def parts_lifecycle(self) -> SOSSPartsLifecycle:
+        return SOSSPartsLifecycle(
+            self.project.parts,
+            cache_dir=self.cache_dir,
+            work_dir=Path.cwd(),
+            base=self.project.get_effective_base(),
+        )
