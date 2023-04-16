@@ -20,11 +20,11 @@ This module defines a sosscraft.yaml file, exportable to a JSON schema.
 from typing import Dict, Optional
 
 from craft_application import Project
-from sosscraft.types import Platform
+from craft_application.types import PlatformDict
 
 
 class SOSSProject(Project):
     """SOSSCraft project definition."""
 
     base: str  # Overrides base project to make base mandatory.
-    platforms: Dict[str, Optional[Platform]]
+    platforms: Dict[str, Optional[PlatformDict]]

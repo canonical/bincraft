@@ -1,0 +1,14 @@
+name: test-hello
+description: |
+  Build a hello-world C application
+base: bare
+build-base: core22
+version: "0.0"
+
+platforms:
+  any:
+
+parts:
+  hello:
+    plugin: autotools
+    source: https://ftp.gnu.org/gnu/hello/hello-2.12.1.tar.gz

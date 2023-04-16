@@ -5,6 +5,7 @@ description: |
   gets built on any platform for any platform. The output file contains
   nothing of value.
 base: bare
+build-base: core22
 version: "0.0"
 
 platforms:

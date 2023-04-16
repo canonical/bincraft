@@ -1,7 +1,0 @@
-summary: "Run the basic commands (like help) that don't need any further info"
-kill-timeout: 1m
-
-execute: |
-  . /tmp/spread-venv/bin/activate
-  sosscraft help
-  sosscraft --version

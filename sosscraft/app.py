@@ -18,11 +18,11 @@ import functools
 import tarfile
 from pathlib import Path
 
+from craft_application import Application
 from overrides import overrides
 
-from craft_application import Application
-from .parts import SOSSPartsLifecycle
 from .models import SOSSMeta, SOSSProject
+from .parts import SOSSPartsLifecycle
 
 
 class SOSSCraft(Application):
@@ -62,5 +62,5 @@ class SOSSCraft(Application):
             self.project.parts,
             cache_dir=self.cache_dir,
             work_dir=Path.cwd(),
-            base=self.project.get_effective_base(),
+            base=self.project.effective_base,
         )

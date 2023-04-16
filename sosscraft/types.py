@@ -14,6 +14,3 @@
 #  You should have received a copy of the GNU General Public License along
 #  with this program.  If not, see <http://www.gnu.org/licenses/>.
 """Types for general use in SOSSCraft."""
-from typing import Dict, Literal, Union, List
-
-Platform = Dict[Literal["build-on", "build-for"], Union[str, List[str]]]

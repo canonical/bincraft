@@ -4,7 +4,8 @@ version = "0.0.0"
 readme = "README.rst"
 dependencies = [
     # Use prototype branch for craft-application until we have a release.
-    "craft-application@git+https://github.com/canonical/craft-application@prototype",
+    "craft-application@git+https://github.com/lengau/craft-application@prototype-aml",
+    "craft-parts>=1.19",
     "craft-providers",
     "overrides>=7.3.1",
 ]

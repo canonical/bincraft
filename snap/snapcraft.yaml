@@ -1,0 +1,44 @@
+name: sosscraft
+version: git
+base: core22
+summary: Verify your sources
+description: TODO
+confinement: classic
+grade: devel
+license: GPL-3.0
+compression: lzo
+
+apps:
+  sosscraft:
+    command: bin/python $SNAP/bin/sosscraft
+
+parts:
+  sosscraft:
+    source: .
+    plugin: python
+    build-attributes:
+      - enable-patchelf
+    stage-packages:
+      - python3-apt
+      - libpython3.10-stdlib
+      - libpython3.10-minimal
+      - python3.10-minimal
+      - python3.10-venv
+      - python3-pip-whl
+      - python3-setuptools-whl
+      - python3.10-distutils
+    build-packages:
+      - python3-apt
+      - python3.10-venv
+    python-packages:
+      - pip
+      - setuptools
+      - wheel
+      - setuptools-scm
+    build-environment:
+      - PARTS_PYTHON_VENV_ARGS: --system-site-packages
+    override-build: |
+      craftctl default
+      # Work around incorrect location of Python executable
+      ln -sf ../usr/bin/python3.10 $SNAPCRAFT_PART_INSTALL/bin/python3
+

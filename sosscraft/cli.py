@@ -14,31 +14,35 @@
 #  You should have received a copy of the GNU General Public License along
 #  with this program.  If not, see <http://www.gnu.org/licenses/>.
 """Command-line interface entrypoint."""
-import os
+from craft_providers.lxd import configure_buildd_image_remote, LXDProvider
+from craft_providers.multipass import MultipassProvider
 
-from sosscraft import SOSSCraft
+from . import SOSSCraft
 from .models import SOSSProject
-
-TRUTHY_STRINGS = ('y', 'yes', 'true', 'on', '1')
-FALSEY_STRINGS = ('', 'n', 'no', 'false', 'off', '0')
+from .provider import SOSSProviderManager
 
 
-def _get_environ_bool(var: str) -> bool:
-    """Get a boolean value for an environment variable."""
-    value = os.getenv(var, '').lower()
-    if value not in TRUTHY_STRINGS + FALSEY_STRINGS:
-        raise ValueError(f"Unknown value for environment variable {var}: {value}")
-    return value in TRUTHY_STRINGS
+def get_lxd():
+    configure_buildd_image_remote()
+    return LXDProvider(lxd_project="sosscraft")
 
 
 def main() -> int:
     """Start up and run SOSSCraft."""
 
+    provider_manager = SOSSProviderManager(
+        "sosscraft",
+        provider_map={
+            "lxd": get_lxd,
+            "multipass": MultipassProvider,
+        },
+    )
+
     app = SOSSCraft(
         name="sosscraft",
         version="0.0",
         summary="Verify your sources",
-        is_managed=_get_environ_bool("SOSSCRAFT_MANAGED_MODE"),
+        manager=provider_manager,
         project_class=SOSSProject,
     )
 
