@@ -17,3 +17,5 @@
 
 from .metadata import SOSSMeta
 from .project import SOSSProject
+
+__all__ = ["SOSSMeta", "SOSSProject"]

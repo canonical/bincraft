@@ -17,9 +17,10 @@
 import functools
 import tarfile
 from pathlib import Path
+from typing import cast
 
 from craft_application import Application
-from overrides import overrides
+from overrides import override  # pyright: ignore[reportUnknownVariableType]
 
 from .models import SOSSMeta, SOSSProject
 from .parts import SOSSPartsLifecycle
@@ -28,19 +29,7 @@ from .parts import SOSSPartsLifecycle
 class SOSSCraft(Application):
     """SOSSCraft application definition."""
 
-    project: SOSSProject
-
-    @overrides
-    def generate_metadata(self) -> None:
-        """Generate the metadata in the prime directory for the Application."""
-        metadata = SOSSMeta(
-            name=self.project.name, version=self.project.version, base=self.project.base
-        )
-
-        metadata_file = self.parts_lifecycle.prime_dir / "soss.yaml"
-        metadata_file.write_text(metadata.yaml())
-
-    @overrides
+    @override
     def create_package(self) -> Path:
         """Create the final package from the prime directory.
 
@@ -56,8 +45,23 @@ class SOSSCraft(Application):
 
         return packaged_name
 
+    @override
+    def generate_metadata(self) -> None:
+        """Generate the metadata in the prime directory for the Application."""
+        metadata = SOSSMeta(
+            name=self.project.name, version=self.project.version, base=self.project.base
+        )
+
+        metadata_file = self.parts_lifecycle.prime_dir / "soss.yaml"
+        metadata_file.write_text(
+            metadata.yaml()  # pyright: ignore[reportUnknownMemberType]
+        )
+
     @functools.cached_property
-    def parts_lifecycle(self) -> SOSSPartsLifecycle:
+    @override
+    def parts_lifecycle(
+        self,
+    ) -> SOSSPartsLifecycle:  # pyright: ignore[reportIncompatibleVariableOverride]
         """Get a parts lifecycle specifically for SOSSCraft."""
         return SOSSPartsLifecycle(
             self.project.parts,
@@ -65,3 +69,12 @@ class SOSSCraft(Application):
             work_dir=Path.cwd(),
             base=self.project.effective_base,
         )
+
+    @functools.cached_property  # pyright: ignore[reportIncompatibleVariableOverride]
+    @override
+    def project(self) -> SOSSProject:
+        """Get the SOSSCraft project metadata.
+
+        This method exists primarily for type checking reasons.
+        """
+        return cast(SOSSProject, super().project)
