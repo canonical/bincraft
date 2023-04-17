@@ -41,4 +41,3 @@ parts:
       craftctl default
       # Work around incorrect location of Python executable
       ln -sf ../usr/bin/python3.10 $SNAPCRAFT_PART_INSTALL/bin/python3
-

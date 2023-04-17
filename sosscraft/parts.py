@@ -13,17 +13,13 @@
 #
 #  You should have received a copy of the GNU General Public License along
 #  with this program.  If not, see <http://www.gnu.org/licenses/>.
-"""PartsLifecycle for SOSScraft"""
-from typing import Optional, List
-
-from overrides import overrides
+"""PartsLifecycle for SOSScraft."""
 
 from craft_application import PartsLifecycle
 
 
 class SOSSPartsLifecycle(PartsLifecycle):
-    """Parts lifecycle for SOSSCraft. Contains specific """
+    """Parts lifecycle for SOSSCraft.
 
-    @overrides
-    def run(self, step_name: str, part_names: Optional[List[str]]) -> None:
-        super().run(step_name, part_names)
+    Contains any SOSSCraft specific parts lifecycle handling..
+    """

@@ -19,7 +19,7 @@ from typing import Dict, Tuple, Type, cast
 
 import craft_providers
 from craft_application import ProviderManager
-from craft_providers.bases import BuilddBaseAlias, BuilddBase
+from craft_providers.bases import BuilddBase, BuilddBaseAlias
 from craft_providers.bases.buildd import Snap
 
 SOSS_BASES: Dict[str, Tuple[enum.Enum, Type[craft_providers.Base]]] = {
@@ -30,9 +30,13 @@ SOSS_BASES: Dict[str, Tuple[enum.Enum, Type[craft_providers.Base]]] = {
 
 
 class SOSSProviderManager(ProviderManager):
+    """craft-providers ProviderManager for SOSSCraft."""
 
     def get_configuration(
-        self, *, base: str, instance_name: str,
+        self,
+        *,
+        base: str,
+        instance_name: str,
     ) -> craft_providers.Base:
         """Get the base configuration from a base name.
 
@@ -45,5 +49,5 @@ class SOSSProviderManager(ProviderManager):
             alias=alias,
             hostname=instance_name,
             snaps=[Snap(name="sosscraft", channel=None, classic=True)],
-            environment={self.managed_mode_env: "1"}
+            environment={self.managed_mode_env: "1"},
         )

@@ -58,6 +58,7 @@ class SOSSCraft(Application):
 
     @functools.cached_property
     def parts_lifecycle(self) -> SOSSPartsLifecycle:
+        """Get a parts lifecycle specifically for SOSSCraft."""
         return SOSSPartsLifecycle(
             self.project.parts,
             cache_dir=self.cache_dir,

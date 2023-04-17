@@ -30,9 +30,4 @@ except DistributionNotFound:
 
 Features(enable_overlay=False)
 
-__all__ = [
-    "__version__",
-    "models",
-    "SOSSCraft",
-    "SOSSPartsLifecycle"
-]
+__all__ = ["__version__", "models", "SOSSCraft", "SOSSPartsLifecycle"]

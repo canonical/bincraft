@@ -14,7 +14,7 @@
 #  You should have received a copy of the GNU General Public License along
 #  with this program.  If not, see <http://www.gnu.org/licenses/>.
 """Command-line interface entrypoint."""
-from craft_providers.lxd import configure_buildd_image_remote, LXDProvider
+from craft_providers.lxd import LXDProvider, configure_buildd_image_remote
 from craft_providers.multipass import MultipassProvider
 
 from . import SOSSCraft
@@ -22,18 +22,17 @@ from .models import SOSSProject
 from .provider import SOSSProviderManager
 
 
-def get_lxd():
+def _get_lxd() -> LXDProvider:
     configure_buildd_image_remote()
     return LXDProvider(lxd_project="sosscraft")
 
 
 def main() -> int:
     """Start up and run SOSSCraft."""
-
     provider_manager = SOSSProviderManager(
         "sosscraft",
         provider_map={
-            "lxd": get_lxd,
+            "lxd": _get_lxd,
             "multipass": MultipassProvider,
         },
     )
