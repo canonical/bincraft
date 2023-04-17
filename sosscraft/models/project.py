@@ -26,5 +26,6 @@ from craft_application.types import PlatformDict
 class SOSSProject(Project):
     """SOSSCraft project definition."""
 
-    base: str  # Overrides base project to make base mandatory.
+    # Base is mandatory for SOSS projects.
+    base: str  # type: ignore[assignment]
     platforms: Dict[str, Optional[PlatformDict]]

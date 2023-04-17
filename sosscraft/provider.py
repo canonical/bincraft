@@ -14,7 +14,6 @@
 #  You should have received a copy of the GNU General Public License along
 #  with this program.  If not, see <http://www.gnu.org/licenses/>.
 """craft_providers manager."""
-import enum
 from typing import Dict, Tuple, Type, cast
 
 import craft_providers
@@ -22,7 +21,7 @@ from craft_application import ProviderManager
 from craft_providers.bases import BuilddBase, BuilddBaseAlias
 from craft_providers.bases.buildd import Snap
 
-SOSS_BASES: Dict[str, Tuple[enum.Enum, Type[craft_providers.Base]]] = {
+SOSS_BASES: Dict[str, Tuple[BuilddBaseAlias, Type[craft_providers.Base]]] = {
     "core22": (BuilddBaseAlias.JAMMY, BuilddBase),
     "22.04": (BuilddBaseAlias.JAMMY, BuilddBase),
     "ubuntu_devel": (BuilddBaseAlias.DEVEL, BuilddBase),
