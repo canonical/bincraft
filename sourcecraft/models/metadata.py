@@ -17,7 +17,7 @@
 from craft_application import MetadataModel
 
 
-class SOSSMeta(MetadataModel):
+class SourceMetadata(MetadataModel):
     """Structure to hold soss.yaml."""
 
     name: str

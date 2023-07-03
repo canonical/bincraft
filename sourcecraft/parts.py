@@ -13,13 +13,13 @@
 #
 #  You should have received a copy of the GNU General Public License along
 #  with this program.  If not, see <http://www.gnu.org/licenses/>.
-"""PartsLifecycle for SOSScraft."""
+"""PartsLifecycle for Sourcecraft."""
 
 from craft_application import PartsLifecycle
 
 
-class SOSSPartsLifecycle(PartsLifecycle):
-    """Parts lifecycle for SOSSCraft.
+class SourcePartsLifecycle(PartsLifecycle):
+    """Parts lifecycle for Sourcecraft.
 
-    Contains any SOSSCraft specific parts lifecycle handling..
+    Contains any Sourcecraft specific parts lifecycle handling..
     """

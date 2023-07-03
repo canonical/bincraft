@@ -1,6 +1,7 @@
 [project]
 name = "sourcecraft"
-dynamic = ["version", "readme"]
+version = "0.0.0"
+readme = "README.rst"
 dependencies = [
     # Use prototype branch for craft-application until we have a release.
     "craft-application@git+https://github.com/lengau/craft-application@prototype-aml",

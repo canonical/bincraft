@@ -13,14 +13,13 @@
 #
 #  You should have received a copy of the GNU General Public License along
 #  with this program.  If not, see <http://www.gnu.org/licenses/>.
-"""SOSSCraft: Verify your sources."""
+"""Sourcecraft: Verify your sources."""
 
 from craft_parts.features import Features
 from pkg_resources import get_distribution, DistributionNotFound
 
 from . import models
-from .app import SOSSCraft
-from .parts import SOSSPartsLifecycle
+from .parts import SourcePartsLifecycle
 
 try:
     __version__ = get_distribution(__name__).version
@@ -29,4 +28,4 @@ except DistributionNotFound:
 
 Features(enable_overlay=False)
 
-__all__ = ["__version__", "models", "SOSSCraft", "SOSSPartsLifecycle"]
+__all__ = ["__version__", "models", "SourceCraft", "SourcePartsLifecycle"]

@@ -16,6 +16,6 @@
 """Entrypoint to use if running with python -m sourcecraft."""
 import sys
 
-from sosscraft.cli import main
+from sourcecraft.cli import main
 
 sys.exit(main())

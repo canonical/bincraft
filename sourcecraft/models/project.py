@@ -13,7 +13,7 @@
 #
 #  You should have received a copy of the GNU General Public License along
 #  with this program.  If not, see <http://www.gnu.org/licenses/>.
-"""SOSSCraft project definition.
+"""Sourcecraft project definition.
 
 This module defines a sourcecraft.yaml file, exportable to a JSON schema.
 """
@@ -23,8 +23,8 @@ from craft_application import Project
 from craft_application.types import PlatformDict
 
 
-class SOSSProject(Project):
-    """SOSSCraft project definition."""
+class SourceProject(Project):
+    """Sourcecraft project definition."""
 
     # Base is mandatory for SOSS projects.
     base: str  # type: ignore[assignment]

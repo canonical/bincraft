@@ -28,8 +28,8 @@ SOSS_BASES: Dict[str, Tuple[BuilddBaseAlias, Type[craft_providers.Base]]] = {
 }
 
 
-class SOSSProviderManager(ProviderManager):
-    """craft-providers ProviderManager for SOSSCraft."""
+class SourceProviderManager(ProviderManager):
+    """craft-providers ProviderManager for Sourcecraft."""
 
     def get_configuration(
         self,

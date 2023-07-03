@@ -17,9 +17,10 @@
 from craft_providers.lxd import LXDProvider, configure_buildd_image_remote
 from craft_providers.multipass import MultipassProvider
 
-from . import SOSSCraft
-from .models import SOSSProject
-from .provider import SOSSProviderManager
+from sourcecraft.app import SourceCraft
+
+from .models import SourceProject
+from .provider import SourceProviderManager
 
 
 def _get_lxd() -> LXDProvider:
@@ -28,8 +29,8 @@ def _get_lxd() -> LXDProvider:
 
 
 def main() -> int:
-    """Start up and run SOSSCraft."""
-    provider_manager = SOSSProviderManager(
+    """Start up and run Sourcecraft."""
+    provider_manager = SourceProviderManager(
         "sourcecraft",
         provider_map={
             "lxd": _get_lxd,
@@ -37,12 +38,12 @@ def main() -> int:
         },
     )
 
-    app = SOSSCraft(
+    app = SourceCraft(
         name="sourcecraft",
         version="0.0",
         summary="Verify your sources",
         manager=provider_manager,
-        project_class=SOSSProject,
+        project_class=SourceProject,
     )
 
     return app.run()

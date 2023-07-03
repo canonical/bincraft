@@ -13,9 +13,9 @@
 #
 #  You should have received a copy of the GNU General Public License along
 #  with this program.  If not, see <http://www.gnu.org/licenses/>.
-"""Data models for SOSSCraft."""
+"""Data models for Sourcecraft."""
 
-from .metadata import SOSSMeta
-from .project import SOSSProject
+from .metadata import SourceMetadata
+from .project import SourceProject
 
-__all__ = ["SOSSMeta", "SOSSProject"]
+__all__ = ["SourceMetadata", "SourceProject"]
