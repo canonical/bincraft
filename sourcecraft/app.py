@@ -1,4 +1,4 @@
-#  This file is part of sosscraft.
+#  This file is part of sourcecraft.
 #
 #  Copyright 2023 Canonical Ltd.
 #
@@ -13,7 +13,7 @@
 #
 #  You should have received a copy of the GNU General Public License along
 #  with this program.  If not, see <http://www.gnu.org/licenses/>.
-"""Main application class for sosscraft."""
+"""Main application class for sourcecraft."""
 import functools
 import tarfile
 from pathlib import Path

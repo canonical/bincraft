@@ -1,4 +1,4 @@
-#  This file is part of sosscraft.
+#  This file is part of sourcecraft.
 #
 #  Copyright 2023 Canonical Ltd.
 #

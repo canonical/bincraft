@@ -1,4 +1,4 @@
-#  This file is part of sosscraft.
+#  This file is part of sourcecraft.
 #
 #  Copyright 2023 Canonical Ltd.
 #
@@ -13,19 +13,9 @@
 #
 #  You should have received a copy of the GNU General Public License along
 #  with this program.  If not, see <http://www.gnu.org/licenses/>.
-"""SOSSCraft project definition.
+"""Data models for SOSSCraft."""
 
-This module defines a sosscraft.yaml file, exportable to a JSON schema.
-"""
-from typing import Dict, Optional
+from .metadata import SOSSMeta
+from .project import SOSSProject
 
-from craft_application import Project
-from craft_application.types import PlatformDict
-
-
-class SOSSProject(Project):
-    """SOSSCraft project definition."""
-
-    # Base is mandatory for SOSS projects.
-    base: str  # type: ignore[assignment]
-    platforms: Dict[str, Optional[PlatformDict]]
+__all__ = ["SOSSMeta", "SOSSProject"]

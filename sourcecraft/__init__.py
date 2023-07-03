@@ -1,4 +1,4 @@
-#  This file is part of sosscraft.
+#  This file is part of sourcecraft.
 #
 #  Copyright 2023 Canonical Ltd.
 #
@@ -15,13 +15,12 @@
 #  with this program.  If not, see <http://www.gnu.org/licenses/>.
 """SOSSCraft: Verify your sources."""
 
+from craft_parts.features import Features
 from pkg_resources import get_distribution, DistributionNotFound
 
-from craft_parts.features import Features
-
+from . import models
 from .app import SOSSCraft
 from .parts import SOSSPartsLifecycle
-from . import models
 
 try:
     __version__ = get_distribution(__name__).version

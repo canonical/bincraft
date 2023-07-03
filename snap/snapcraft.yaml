@@ -1,4 +1,4 @@
-name: sosscraft
+name: sourcecraft
 version: git
 base: core22
 summary: Verify your sources
@@ -10,7 +10,7 @@ compression: lzo
 
 apps:
   sosscraft:
-    command: bin/python $SNAP/bin/sosscraft
+    command: bin/python $SNAP/bin/sourcecraft
 
 parts:
   sosscraft:

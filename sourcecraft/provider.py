@@ -1,4 +1,4 @@
-#  This file is part of sosscraft.
+#  This file is part of sourcecraft.
 #
 #  Copyright 2023 Canonical Ltd.
 #
@@ -47,6 +47,6 @@ class SOSSProviderManager(ProviderManager):
         return base_class(
             alias=alias,
             hostname=instance_name,
-            snaps=[Snap(name="sosscraft", channel=None, classic=True)],
+            snaps=[Snap(name="sourcecraft", channel=None, classic=True)],
             environment={self.managed_mode_env: "1"},
         )

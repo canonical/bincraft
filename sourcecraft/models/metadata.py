@@ -1,4 +1,4 @@
-#  This file is part of sosscraft.
+#  This file is part of sourcecraft.
 #
 #  Copyright 2023 Canonical Ltd.
 #
@@ -13,9 +13,13 @@
 #
 #  You should have received a copy of the GNU General Public License along
 #  with this program.  If not, see <http://www.gnu.org/licenses/>.
-"""Data models for SOSSCraft."""
+"""soss.yaml description for sourcecraft output."""
+from craft_application import MetadataModel
 
-from .metadata import SOSSMeta
-from .project import SOSSProject
 
-__all__ = ["SOSSMeta", "SOSSProject"]
+class SOSSMeta(MetadataModel):
+    """Structure to hold soss.yaml."""
+
+    name: str
+    version: str
+    base: str

@@ -1,4 +1,4 @@
-#  This file is part of sosscraft.
+#  This file is part of sourcecraft.
 #
 #  Copyright 2023 Canonical Ltd.
 #
@@ -24,13 +24,13 @@ from .provider import SOSSProviderManager
 
 def _get_lxd() -> LXDProvider:
     configure_buildd_image_remote()
-    return LXDProvider(lxd_project="sosscraft")
+    return LXDProvider(lxd_project="sourcecraft")
 
 
 def main() -> int:
     """Start up and run SOSSCraft."""
     provider_manager = SOSSProviderManager(
-        "sosscraft",
+        "sourcecraft",
         provider_map={
             "lxd": _get_lxd,
             "multipass": MultipassProvider,
@@ -38,7 +38,7 @@ def main() -> int:
     )
 
     app = SOSSCraft(
-        name="sosscraft",
+        name="sourcecraft",
         version="0.0",
         summary="Verify your sources",
         manager=provider_manager,
