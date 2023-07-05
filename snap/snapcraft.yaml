@@ -9,11 +9,11 @@ license: GPL-3.0
 compression: lzo
 
 apps:
-  sosscraft:
+  sourcecraft:
     command: bin/python $SNAP/bin/sourcecraft
 
 parts:
-  sosscraft:
+  sourcecraft:
     source: .
     plugin: python
     build-attributes:

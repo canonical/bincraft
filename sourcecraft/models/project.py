@@ -26,6 +26,6 @@ from craft_application.types import PlatformDict
 class SourceProject(Project):
     """Sourcecraft project definition."""
 
-    # Base is mandatory for SOSS projects.
+    # Base is mandatory for Source projects.
     base: str  # type: ignore[assignment]
     platforms: Dict[str, Optional[PlatformDict]]

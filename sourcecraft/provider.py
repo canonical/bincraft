@@ -21,7 +21,7 @@ from craft_application import ProviderManager
 from craft_providers.bases import BuilddBase, BuilddBaseAlias
 from craft_providers.bases.buildd import Snap
 
-SOSS_BASES: Dict[str, Tuple[BuilddBaseAlias, Type[craft_providers.Base]]] = {
+source_bases: Dict[str, Tuple[BuilddBaseAlias, Type[craft_providers.Base]]] = {
     "core22": (BuilddBaseAlias.JAMMY, BuilddBase),
     "22.04": (BuilddBaseAlias.JAMMY, BuilddBase),
     "ubuntu_devel": (BuilddBaseAlias.DEVEL, BuilddBase),
@@ -42,7 +42,7 @@ class SourceProviderManager(ProviderManager):
         :param base: The base to lookup.
         :param instance_name: A name to assign to the instance.
         """
-        alias, base_class = SOSS_BASES[base]
+        alias, base_class = source_bases[base]
         base_class = cast(Type[BuilddBase], base_class)
         return base_class(
             alias=alias,
