@@ -1,8 +1,8 @@
-*********
-SOSSCraft — Name WIP
-*********
+***********
+Sourcecraft
+***********
 
-Welcome to SOSSCraft! We hope this document helps you get started. Before contributing any code, please sign the `Canonical contributor licence agreement`_.
+Welcome to Sourcecraft! We hope this document helps you get started. Before contributing any code, please sign the `Canonical contributor licence agreement`_.
 
 Setting up a development environment
 ------------------------------------
