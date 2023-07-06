@@ -1,7 +1,7 @@
-.. sosscraft documentation root file
+.. sourcecraft documentation root file
 
-SOSSCraft — name TBA
-=========
+Sourcecraft
+===========
 
 .. toctree::
    :maxdepth: 1
@@ -16,7 +16,7 @@ SOSSCraft — name TBA
 
    .. grid-item-card:: :ref:`Tutorial <tutorial>`
 
-      **Get started** with a hands-on introduction to SOSSCraft
+      **Get started** with a hands-on introduction to Sourcecraft
 
    .. grid-item-card:: :ref:`How-to guides <howto>`
 
@@ -27,7 +27,7 @@ SOSSCraft — name TBA
 
    .. grid-item-card:: :ref:`Reference <reference>`
 
-      **Technical information** about SOSSCraft
+      **Technical information** about Sourcecraft
 
    .. grid-item-card:: :ref:`Explanation <explanation>`
 
@@ -36,7 +36,7 @@ SOSSCraft — name TBA
 Project and community
 =====================
 
-SOSSCraft is a member of the Canonical family. It's an open source project
+Sourcecraft is a member of the Canonical family. It's an open source project
 that warmly welcomes community projects, contributions, suggestions, fixes
 and constructive feedback.
 

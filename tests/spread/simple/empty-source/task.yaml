@@ -5,7 +5,7 @@ prepare: |
   rm -f *.boss
 
 execute: |
-  sosscraft pack
+  sourcecraft pack
 
   ls -l test-empty_0.0*.boss
 
@@ -15,4 +15,4 @@ execute: |
 
 restore: |
   rm -f test-empty*.boss
-  sosscraft clean
+  sourcecraft clean

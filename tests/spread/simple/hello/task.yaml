@@ -5,10 +5,10 @@ prepare: |
   rm -f *.boss
 
 execute: |
-  sosscraft pack --verbosity=debug
+  sourcecraft pack --verbosity=debug
 
   ls -l *.boss
 
 restore: |
   rm -f test-empty.boss
-  sosscraft clean
+  sourcecraft clean

@@ -108,4 +108,4 @@ dmypy.json
 /.spread-*.yaml
 
 # Local snaps
-/sosscraft_*.snap
+/sourcecraft_*.snap

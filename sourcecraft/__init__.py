@@ -1,4 +1,4 @@
-#  This file is part of sosscraft.
+#  This file is part of sourcecraft.
 #
 #  Copyright 2023 Canonical Ltd.
 #
@@ -13,9 +13,19 @@
 #
 #  You should have received a copy of the GNU General Public License along
 #  with this program.  If not, see <http://www.gnu.org/licenses/>.
-"""Data models for SOSSCraft."""
+"""Sourcecraft: Verify your sources."""
 
-from .metadata import SOSSMeta
-from .project import SOSSProject
+from craft_parts.features import Features
+from pkg_resources import get_distribution, DistributionNotFound
 
-__all__ = ["SOSSMeta", "SOSSProject"]
+from . import models
+from .parts import SourcePartsLifecycle
+
+try:
+    __version__ = get_distribution(__name__).version
+except DistributionNotFound:
+    __version__ = "dev"
+
+Features(enable_overlay=False)
+
+__all__ = ["__version__", "models", "SourceCraft", "SourcePartsLifecycle"]
