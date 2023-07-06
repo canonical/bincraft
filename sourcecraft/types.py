@@ -1,4 +1,4 @@
-#  This file is part of sosscraft
+#  This file is part of sourcecraft.
 #
 #  Copyright 2023 Canonical Ltd.
 #
@@ -13,9 +13,4 @@
 #
 #  You should have received a copy of the GNU General Public License along
 #  with this program.  If not, see <http://www.gnu.org/licenses/>.
-"""Entrypoint to use if running with python -m sosscraft."""
-import sys
-
-from sosscraft.cli import main
-
-sys.exit(main())
+"""Types for general use in Sourcecraft."""

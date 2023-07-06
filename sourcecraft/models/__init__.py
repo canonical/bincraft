@@ -1,4 +1,4 @@
-#  This file is part of sosscraft.
+#  This file is part of sourcecraft.
 #
 #  Copyright 2023 Canonical Ltd.
 #
@@ -13,4 +13,9 @@
 #
 #  You should have received a copy of the GNU General Public License along
 #  with this program.  If not, see <http://www.gnu.org/licenses/>.
-"""Types for general use in SOSSCraft."""
+"""Data models for Sourcecraft."""
+
+from .metadata import SourceMetadata
+from .project import SourceProject
+
+__all__ = ["SourceMetadata", "SourceProject"]

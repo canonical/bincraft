@@ -1,5 +1,5 @@
 [project]
-name = "sosscraft"
+name = "sourcecraft"
 version = "0.0.0"
 readme = "README.rst"
 dependencies = [
@@ -24,7 +24,7 @@ classifiers = [
 requires-python = ">=3.8"
 
 [project.scripts]
-sosscraft = "sosscraft.cli:main"
+sourcecraft = "sourcecraft.cli:main"
 
 [project.optional-dependencies]
 dev = [
@@ -57,16 +57,8 @@ requires = [
 build-backend = "setuptools.build_meta"
 
 [tool.setuptools.packages.find]
-include = ["craft_*", "*craft"]
-exclude = [
-    "dist",
-    "docs",
-    "results",
-    "tests",
-]
-
-[tool.setuptools.package-data]
-"*" = ["py.typed"]
+include = ["sourcecraft"]
+namespaces = false
 
 [tool.black]
 target-version = ["py38"]
@@ -100,11 +92,9 @@ skip_empty = true
 fail_under = 80
 
 [tool.pyright]
-strict = ["sosscraft"]
+strict = ["sourcecraft"]
 pythonVersion = "3.8"
 pythonPlatform = "Linux"
-venvPath = ".tox"
-venv = "py38"
 
 [tool.mypy]
 python_version = "3.8"
@@ -123,7 +113,7 @@ disallow_untyped_decorators = true
 disallow_any_generics = true
 
 [[tool.mypy.overrides]]
-module = ["sosscraft"]
+module = ["sourcecraft.*"]
 disallow_untyped_defs = true
 no_implicit_optional = true
 
@@ -134,7 +124,7 @@ strict = false
 [tool.ruff]
 line-length = 88
 target-version = "py38"
-src = ["sosscraft", "tests"]
+src = ["sourcecraft", "tests"]
 extend-exclude = [
     "docs",
     "__pycache__",
