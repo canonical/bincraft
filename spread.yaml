@@ -1,8 +1,8 @@
-project: sosscraft
+project: sourcecraft
 
-path: /sosscraft
+path: /sourcecraft
 environment:
-  PROJECT_PATH: /sosscraft
+  PROJECT_PATH: /sourcecraft
   PATH: /tmp/spread-venv/bin:/snap/bin:$PATH
 
 backends:
@@ -70,7 +70,7 @@ prepare: |
    # The /snap directory does not exist in some environments
    [ ! -d /snap ] && ln -s /var/lib/snapd/snap /snap
 
-  snap install --dangerous --classic ./sosscraft*.snap
+  snap install --dangerous --classic ./sourcecraft*.snap
 
 suites:
   tests/spread/simple/:

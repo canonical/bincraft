@@ -1,4 +1,4 @@
-#  This file is part of sosscraft.
+#  This file is part of sourcecraft.
 #
 #  Copyright 2023 Canonical Ltd.
 #
@@ -21,15 +21,15 @@ from craft_application import ProviderManager
 from craft_providers.bases import BuilddBase, BuilddBaseAlias
 from craft_providers.bases.buildd import Snap
 
-SOSS_BASES: Dict[str, Tuple[BuilddBaseAlias, Type[craft_providers.Base]]] = {
+source_bases: Dict[str, Tuple[BuilddBaseAlias, Type[craft_providers.Base]]] = {
     "core22": (BuilddBaseAlias.JAMMY, BuilddBase),
     "22.04": (BuilddBaseAlias.JAMMY, BuilddBase),
     "ubuntu_devel": (BuilddBaseAlias.DEVEL, BuilddBase),
 }
 
 
-class SOSSProviderManager(ProviderManager):
-    """craft-providers ProviderManager for SOSSCraft."""
+class SourceProviderManager(ProviderManager):
+    """craft-providers ProviderManager for Sourcecraft."""
 
     def get_configuration(
         self,
@@ -42,11 +42,11 @@ class SOSSProviderManager(ProviderManager):
         :param base: The base to lookup.
         :param instance_name: A name to assign to the instance.
         """
-        alias, base_class = SOSS_BASES[base]
+        alias, base_class = source_bases[base]
         base_class = cast(Type[BuilddBase], base_class)
         return base_class(
             alias=alias,
             hostname=instance_name,
-            snaps=[Snap(name="sosscraft", channel=None, classic=True)],
+            snaps=[Snap(name="sourcecraft", channel=None, classic=True)],
             environment={self.managed_mode_env: "1"},
         )
