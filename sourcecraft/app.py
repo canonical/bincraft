@@ -1,4 +1,4 @@
-#  This file is part of sosscraft.
+#  This file is part of sourcecraft.
 #
 #  Copyright 2023 Canonical Ltd.
 #
@@ -13,7 +13,7 @@
 #
 #  You should have received a copy of the GNU General Public License along
 #  with this program.  If not, see <http://www.gnu.org/licenses/>.
-"""Main application class for sosscraft."""
+"""Main application class for sourcecraft."""
 import functools
 import tarfile
 from pathlib import Path
@@ -22,12 +22,12 @@ from typing import cast
 from craft_application import Application
 from overrides import override  # pyright: ignore[reportUnknownVariableType]
 
-from .models import SOSSMeta, SOSSProject
-from .parts import SOSSPartsLifecycle
+from .models import SourceMetadata, SourceProject
+from .parts import SourcePartsLifecycle
 
 
-class SOSSCraft(Application):
-    """SOSSCraft application definition."""
+class SourceCraft(Application):
+    """Sourcecraft application definition."""
 
     @override
     def create_package(self) -> Path:
@@ -48,7 +48,7 @@ class SOSSCraft(Application):
     @override
     def generate_metadata(self) -> None:
         """Generate the metadata in the prime directory for the Application."""
-        metadata = SOSSMeta(
+        metadata = SourceMetadata(
             name=self.project.name, version=self.project.version, base=self.project.base
         )
 
@@ -61,9 +61,9 @@ class SOSSCraft(Application):
     @override
     def parts_lifecycle(
         self,
-    ) -> SOSSPartsLifecycle:  # pyright: ignore[reportIncompatibleVariableOverride]
-        """Get a parts lifecycle specifically for SOSSCraft."""
-        return SOSSPartsLifecycle(
+    ) -> SourcePartsLifecycle:  # pyright: ignore[reportIncompatibleVariableOverride]
+        """Get a parts lifecycle specifically for Sourcecraft."""
+        return SourcePartsLifecycle(
             self.project.parts,
             cache_dir=self.cache_dir,
             work_dir=Path.cwd(),
@@ -72,9 +72,9 @@ class SOSSCraft(Application):
 
     @functools.cached_property  # pyright: ignore[reportIncompatibleVariableOverride]
     @override
-    def project(self) -> SOSSProject:
-        """Get the SOSSCraft project metadata.
+    def project(self) -> SourceProject:
+        """Get the Sourcecraft project metadata.
 
         This method exists primarily for type checking reasons.
         """
-        return cast(SOSSProject, super().project)
+        return cast(SourceProject, super().project)

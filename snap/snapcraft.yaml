@@ -1,4 +1,4 @@
-name: sosscraft
+name: sourcecraft
 version: git
 base: core22
 summary: Verify your sources
@@ -9,11 +9,11 @@ license: GPL-3.0
 compression: lzo
 
 apps:
-  sosscraft:
-    command: bin/python $SNAP/bin/sosscraft
+  sourcecraft:
+    command: bin/python $SNAP/bin/sourcecraft
 
 parts:
-  sosscraft:
+  sourcecraft:
     source: .
     plugin: python
     build-attributes:
