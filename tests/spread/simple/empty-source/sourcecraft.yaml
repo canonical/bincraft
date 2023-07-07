@@ -1,16 +1,15 @@
 name: test-empty
 description: |
   This is about the simplest source app you can have.
-  The only part ("nothing") contains no source and has no output, and it
+  The only part ("test-empty") contains no source and has no output, and it
   gets built on any platform for any platform. The output file contains
   nothing of value.
-base: bare
-build-base: core22
+base:
+  name: ubuntu
+  channel: "22.04"
 version: "0.0"
-
-platforms:
-  any:
+license: GPL-V3-Only
 
 parts:
-  nothing:
+  test-empty:
     plugin: nil

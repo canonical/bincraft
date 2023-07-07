@@ -1,12 +1,11 @@
-name: test-hello
+name: hello
 description: |
   Build a hello-world C application
-base: bare
-build-base: core22
+base:
+  name: ubuntu
+  channel: "22.04"
 version: "0.0"
-
-platforms:
-  any:
+license: GPL-V3-Only
 
 parts:
   hello:

@@ -1,8 +1,8 @@
-summary: Build an empty source to ensure the program runs
+summary: Build an empty source in managed mode to ensure the program runs
 kill-timeout: 5m
 
-prepare: |
-  rm -f *.boss
+environment:
+  CRAFT_MANAGED_MODE=1
 
 execute: |
   sourcecraft pack
