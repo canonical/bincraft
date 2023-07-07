@@ -3,7 +3,7 @@
 #  Copyright 2023 Canonical Ltd.
 #
 #  This program is free software: you can redistribute it and/or modify it
-#  under the terms of the GNU Lesser General Public License version 3, as
+#  under the terms of the GNU General Public License version 3, as
 #  published by the Free Software Foundation.
 #
 #  This program is distributed in the hope that it will be useful, but WITHOUT
@@ -14,36 +14,19 @@
 #  You should have received a copy of the GNU General Public License along
 #  with this program.  If not, see <http://www.gnu.org/licenses/>.
 """Command-line interface entrypoint."""
-from craft_providers.lxd import LXDProvider, configure_buildd_image_remote
-from craft_providers.multipass import MultipassProvider
+import craft_application
 
-from sourcecraft.app import SourceCraft
-
-from .models import SourceProject
-from .provider import SourceProviderManager
-
-
-def _get_lxd() -> LXDProvider:
-    configure_buildd_image_remote()
-    return LXDProvider(lxd_project="sourcecraft")
+from sourcecraft import Sourcecraft, SourcePackageService
+from sourcecraft.application import APP_METADATA
 
 
 def main() -> int:
     """Start up and run Sourcecraft."""
-    provider_manager = SourceProviderManager(
-        "sourcecraft",
-        provider_map={
-            "lxd": _get_lxd,
-            "multipass": MultipassProvider,
-        },
+    services = craft_application.ServiceFactory(  # type: ignore[call-arg]
+        app=APP_METADATA,
+        PackageClass=SourcePackageService,
     )
 
-    app = SourceCraft(
-        name="sourcecraft",
-        version="0.0",
-        summary="Verify your sources",
-        manager=provider_manager,
-        project_class=SourceProject,
-    )
+    app = Sourcecraft(app=APP_METADATA, services=services)
 
     return app.run()

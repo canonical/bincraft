@@ -3,10 +3,11 @@ name = "sourcecraft"
 version = "0.0.0"
 readme = "README.rst"
 dependencies = [
-    # Use prototype branch for craft-application until we have a release.
-    "craft-application@git+https://github.com/lengau/craft-application@prototype-aml",
+    # craft-application needs a release.
+    "craft-application@git+https://github.com/canonical/craft-application",
     "craft-parts>=1.19",
     "craft-providers",
+    "license-expression>=30.0.0",
     "overrides>=7.3.1",
 ]
 classifiers = [
@@ -27,7 +28,9 @@ sourcecraft = "sourcecraft.cli:main"
 [project.optional-dependencies]
 dev = [
     "coverage[toml]==7.2.2",
+    "pyfakefs>=5.2.2",
     "pytest==7.2.2",
+    "pytest-check>=2.1.0",
     "pytest-cov==4.0.0",
     "pytest-mock==3.10.0",
 ]
@@ -35,6 +38,8 @@ types = [
     "mypy[reports]==1.1.1",
     "pyright==1.1.302",
     "types-setuptools",
+    "types-requests",
+    "types-urllib3"
 ]
 docs = [
     "furo==2022.12.07",
@@ -45,6 +50,16 @@ docs = [
     "sphinx-pydantic==0.1.1",
     "sphinx-toolbox==3.4.0",
     "sphinx-lint==0.6.7",
+]
+# Python-apt bindings for specific Ubuntu versions.
+# Up to date package links can be found at https://launchpad.net/ubuntu/+source/python-apt
+# Note: These extras can break requirements from other packages, so
+# do not use them in dependencies unless you know what you're doing.
+jammy-dev = [
+    "python-apt@https://launchpad.net/ubuntu/+archive/primary/+sourcefiles/python-apt/2.4.0ubuntu1/python-apt_2.4.0ubuntu1.tar.xz;sys_platform=='linux'"
+]
+lunar-dev = [
+    "python-apt@https://launchpad.net/ubuntu/+archive/primary/+sourcefiles/python-apt/2.5.3ubuntu1/python-apt_2.5.3ubuntu1.tar.xz;sys_platform=='linux'"
 ]
 
 [build-system]
@@ -179,24 +194,29 @@ extend-select = [
 ]
 ignore = [
     #"E203",  # Whitespace before ":"  -- Commented because ruff doesn't currently check E203
-    "E501",  # Line too long (reason: black will automatically fix this for us)
-    "D105",  # Missing docstring in magic method (reason: magic methods already have definitions)
-    "D107",  # Missing docstring in __init__ (reason: documented in class docstring)
-    "D203",  # 1 blank line required before class docstring (reason: pep257 default)
-    "D213",  # Multi-line docstring summary should start at the second line (reason: pep257 default)
-    "D215",  # Section underline is over-indented (reason: pep257 default)
-    "A003",  # Class attribute shadowing built-in (reason: Class attributes don't often get bare references)
+    "E501", # Line too long (reason: black will automatically fix this for us)
+    "D105", # Missing docstring in magic method (reason: magic methods already have definitions)
+    "D107", # Missing docstring in __init__ (reason: documented in class docstring)
+    "D203", # 1 blank line required before class docstring (reason: pep257 default)
+    "D213", # Multi-line docstring summary should start at the second line (reason: pep257 default)
+    "D215", # Section underline is over-indented (reason: pep257 default)
+    "A003", # Class attribute shadowing built-in (reason: Class attributes don't often get bare references)
+    "UP007", # Allow Union[] and Optional[] (reason: Optional is needed for Pydantic)
 
 ]
 
 [tool.ruff.per-file-ignores]
-"tests/**.py" = [  # Some things we want for the moin project are unnecessary in tests.
-    "D",  # Ignore docstring rules in tests
+"tests/**.py" = [# Some things we want for the moin project are unnecessary in tests.
+    "D", # Ignore docstring rules in tests
     "ANN", # Ignore type annotations in tests
-    "S101",  # Allow assertions in tests
+    "S101", # Allow assertions in tests
     "S103", # Allow `os.chmod` setting a permissive mask `0o555` on file or directory
     "S108", # Allow Probable insecure usage of temporary file or directory
-    "PLR0913",  # Allow many arguments for test functions
+    "PLR0913", # Allow many arguments for test functions
 ]
 # isort leaves init files alone by default, this makes ruff ignore them too.
 "__init__.py" = ["I001"]
+
+[tool.ruff.pep8-naming]
+# Allow Pydantic's `@validator` decorator to trigger class method treatment.
+classmethod-decorators = ["pydantic.validator"]

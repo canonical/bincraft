@@ -1,0 +1,11 @@
+name: empty
+description: An empty source project
+base:
+  name: ubuntu
+  channel: "22.04"
+version: "0.0"
+license: GPL-3.0-Only
+
+parts:
+  empty:
+    plugin: nil

@@ -3,7 +3,7 @@
 #  Copyright 2023 Canonical Ltd.
 #
 #  This program is free software: you can redistribute it and/or modify it
-#  under the terms of the GNU Lesser General Public License version 3, as
+#  under the terms of the GNU General Public License version 3, as
 #  published by the Free Software Foundation.
 #
 #  This program is distributed in the hope that it will be useful, but WITHOUT
@@ -17,15 +17,37 @@
 
 This module defines a sourcecraft.yaml file, exportable to a JSON schema.
 """
-from typing import Dict, Optional
+from __future__ import annotations
 
-from craft_application import Project
-from craft_application.types import PlatformDict
+from typing import Any, Optional
+
+import pydantic
+from craft_application.errors import CraftValidationError
+from craft_application.models import Project, ProjectName
+from craft_providers import bases
+
+from sourcecraft.models.util import LicenseStr, SourceBase
 
 
 class SourceProject(Project):
     """Sourcecraft project definition."""
 
-    # Base is mandatory for Source projects.
-    base: str  # type: ignore[assignment]
-    platforms: Dict[str, Optional[PlatformDict]]
+    base: SourceBase
+    license: LicenseStr
+    source_part: Optional[ProjectName]
+
+    @pydantic.validator("source_part")
+    def validate_source_part(
+        cls, value: Optional[str], values: dict[str, Any]
+    ) -> Optional[str]:
+        """Validate the source part."""
+        if value is None and values["name"] not in values["parts"]:
+            raise CraftValidationError(f"Source part not found: {values['name']!r}")
+        if isinstance(value, str) and value not in values["parts"]:
+            raise CraftValidationError(f"Source part not found: {value!r}")
+        return value
+
+    @property
+    def effective_base(self) -> bases.BaseName:
+        """Base name for craft-providers."""
+        return bases.BaseName(self.base.name, self.base.channel)

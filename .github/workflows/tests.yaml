@@ -58,6 +58,10 @@ jobs:
           cache: "pip"
       - name: Configure environment
         run: |
+          echo "::group::Install python-apt build deps"
+          sudo apt-get update
+          sudo apt-get install -y libapt-pkg-dev
+          echo "::endgroup::"
           echo "::group::pip install"
           python -m pip install 'tox>=4' tox-gh
           echo "::endgroup::"

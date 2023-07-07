@@ -32,7 +32,13 @@ A complete list is kept in our pyproject.toml_ file in dev dependencies.
 Initial Setup
 #############
 
-After cloning the repository but before making any changes, it's worth ensuring that the tests, linting and tools all run on your machine. Running ``tox`` with no parameters will create the necessary virtual environments for linting and testing and run those::
+After cloning the repository but before making any changes, it's worth ensuring that the tests, linting and tools all run on your machine.
+
+On Linux, you will need to be able to build ``python-apt``, which requires the
+``libapt-pkg-dev`` package to be installed. (Non-Debian-like distros may work but
+are untested. You can use lxd_ or multipass_ to build a container or VM.)
+
+Running ``tox`` with no parameters will create the necessary virtual environments for linting and testing and run those::
 
     tox
 
@@ -68,6 +74,8 @@ Running ``tox run -m format`` and ``tox run -m lint`` before committing code is 
 .. _`Canonical contributor licence agreement`: http://www.ubuntu.com/legal/contributors/
 .. _deadsnakes: https://launchpad.net/~deadsnakes/+archive/ubuntu/ppa
 .. _`git submodules`: https://git-scm.com/book/en/v2/Git-Tools-Submodules#_cloning_submodules
+.. _lxd: https://ubuntu.com/lxd
+.. _multipass: https://multipass.run
 .. _pyproject.toml: ./pyproject.toml
 .. _Pyright: https://github.com/microsoft/pyright
 .. _pytest: https://pytest.org
