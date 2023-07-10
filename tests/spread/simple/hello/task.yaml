@@ -1,14 +1,13 @@
 summary: Build a simple hello-world C program
 kill-timeout: 5m
 
-prepare: |
-  rm -f *.boss
-
 execute: |
-  sourcecraft pack --verbosity=debug
+  sourcecraft --verbosity=trace pack
 
-  ls -l *.boss
+  tar -f hello_2.12.1.tar.xz -x metadata.yaml
+  MATCH 'name: hello' metadata.yaml
+  MATCH 'version: 2.12.1' metadata.yaml
 
 restore: |
-  rm -f test-empty.boss
+  rm hello*.tar.xz
   sourcecraft clean

@@ -1,18 +1,13 @@
 summary: Build an empty source in managed mode to ensure the program runs
 kill-timeout: 5m
 
-environment:
-  CRAFT_MANAGED_MODE=1
-
 execute: |
-  sourcecraft pack
+  sourcecraft --verbosity=trace pack
 
-  ls -l test-empty_0.0*.boss
-
-  expected=$(echo -e "name: test-empty\nversion: '0.0'\nbase: bare")
-
-  test "$(tar -xOf test-empty_0.0*.boss)" = "$expected"
+  tar -f test-empty*.tar.xz -x metadata.yaml
+  MATCH 'name: test-empty' metadata.yaml
+  MATCH "version: '0.0'" metadata.yaml
 
 restore: |
-  rm -f test-empty*.boss
+  rm test-empty*
   sourcecraft clean
