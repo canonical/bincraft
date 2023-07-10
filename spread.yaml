@@ -2,8 +2,11 @@ project: sourcecraft
 
 path: /sourcecraft
 environment:
-  PROJECT_PATH: /sourcecraft
   PATH: /tmp/spread-venv/bin:/snap/bin:$PATH
+  CRAFT_DEBUG: 1
+
+include:
+  - tests/spread/
 
 backends:
   google:
@@ -11,12 +14,14 @@ backends:
     location: snapd-spread/us-east1-b
     halt-timeout: 2h
     systems:
+      - ubuntu-20.04-64:
+          workers: 4
       - ubuntu-22.04-64:
           workers: 4
-          storage: 40G
+      - ubuntu-24.04-64:
+          image: ubuntu-23.04-64
       - fedora-38-64:
-          workers: 2
-          storage: 40G
+          workers: 4
 
   multipass:
     type: adhoc
@@ -38,7 +43,7 @@ backends:
 
       multipass launch --disk 20G --memory 2G --name "${instance_name}" "${multipass_image}"
 
-      # Enable PasswordAuthertication for root over SSH.
+      # Enable PasswordAuthentication for root over SSH.
       multipass exec "$instance_name" -- \
         sudo sh -c "echo root:${SPREAD_PASSWORD} | sudo chpasswd"
       multipass exec "$instance_name" -- \
@@ -59,18 +64,22 @@ backends:
 prepare: |
   set -e
   if grep -q debian /etc/os-release; then
-    true
-  elif [ -d /opt/rh ]; then
-    export PATH=/opt/rh/rh-python38/root/bin:$PATH
-    pip install virtualenv
+    apt install --yes snapd
+  elif grep -q fedora /etc/os-release; then
+    dnf install --assumeyes snapd
   fi
 
-   snap wait system seed.loaded
+  snap wait system seed.loaded
 
-   # The /snap directory does not exist in some environments
-   [ ! -d /snap ] && ln -s /var/lib/snapd/snap /snap
+  snap install lxd
 
-  snap install --dangerous --classic ./sourcecraft*.snap
+  # The /snap directory does not exist in some environments
+  [ ! -d /snap ] && ln -s /var/lib/snapd/snap /snap
+
+  /snap/bin/lxd waitready --timeout=30
+  /snap/bin/lxd init --auto
+
+  snap install --dangerous --classic tests/spread/sourcecraft*.snap
 
 suites:
   tests/spread/simple/:
