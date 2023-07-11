@@ -27,7 +27,7 @@ sourcecraft = "sourcecraft.cli:main"
 
 [project.optional-dependencies]
 dev = [
-    "coverage[toml]==7.2.2",
+    "coverage[toml]==7.2.7",
     "pyfakefs>=5.2.2",
     "pytest==7.4.0",
     "pytest-check>=2.1.0",
@@ -36,7 +36,7 @@ dev = [
 ]
 types = [
     "mypy[reports]==1.1.1",
-    "pyright==1.1.302",
+    "pyright==1.1.316",
     "types-setuptools",
     "types-requests",
     "types-urllib3"
@@ -45,7 +45,7 @@ docs = [
     "furo==2022.12.07",
     "sphinx==5.3.0",
     "sphinx-autobuild==2021.3.14",
-    "sphinx-copybutton==0.5.1",
+    "sphinx-copybutton==0.5.2",
     "sphinx-design==0.3.0",
     "sphinx-pydantic==0.1.1",
     "sphinx-toolbox==3.4.0",
