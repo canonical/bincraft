@@ -29,7 +29,7 @@ sourcecraft = "sourcecraft.cli:main"
 dev = [
     "coverage[toml]==7.2.2",
     "pyfakefs>=5.2.2",
-    "pytest==7.2.2",
+    "pytest==7.4.0",
     "pytest-check>=2.1.0",
     "pytest-cov==4.0.0",
     "pytest-mock==3.10.0",
