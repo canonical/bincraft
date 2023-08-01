@@ -38,7 +38,7 @@ dev = [
 ]
 types = [
     "mypy[reports]==1.4.1",
-    "pyright==1.1.316",
+    "pyright==1.1.318",
     "types-setuptools",
     "types-requests",
     "types-urllib3"
@@ -51,7 +51,7 @@ docs = [
     "sphinx-design==0.4.1",
     "sphinx-pydantic==0.1.1",
     "sphinx-toolbox==3.4.0",
-    "sphinx-lint==0.6.7",
+    "sphinx-lint==0.6.8",
 ]
 # Python-apt bindings for specific Ubuntu versions.
 # Up to date package links can be found at https://launchpad.net/ubuntu/+source/python-apt
