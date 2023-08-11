@@ -44,7 +44,7 @@ types = [
     "types-urllib3"
 ]
 docs = [
-    "furo==2022.12.07",
+    "furo==2023.7.26",
     "sphinx>=6.0,<7.0",
     "sphinx-autobuild==2021.3.14",
     "sphinx-copybutton==0.5.2",
