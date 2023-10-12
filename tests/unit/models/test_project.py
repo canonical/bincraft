@@ -32,6 +32,8 @@ def test_source_base(name, channel):
         {
             "name": "fake-project",
             "version": "0.0",
+            "summary": "fake summary",
+            "description": "fake description",
             "license": "GPL-2.0-only",
             "parts": {"fake-project": {"plugin": "nil"}},
             "base": {"name": name, "channel": channel},

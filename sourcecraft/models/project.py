@@ -23,7 +23,8 @@ from typing import Any, Optional
 
 import pydantic
 from craft_application.errors import CraftValidationError
-from craft_application.models import Project, ProjectName
+from craft_application.models import BuildInfo, Project, ProjectName
+from craft_application.util import get_host_architecture
 from craft_providers import bases
 
 from sourcecraft.models.util import LicenseStr, SourceBase
@@ -46,6 +47,18 @@ class SourceProject(Project):
         if isinstance(value, str) and value not in values["parts"]:
             raise CraftValidationError(f"Source part not found: {value!r}")
         return value
+
+    def get_build_plan(self) -> list[BuildInfo]:
+        """Obtain the list of architectures and bases from the project file."""
+        base = self.effective_base
+
+        # We still do not support platforms on sourcecraft
+        build_on = get_host_architecture()
+        return [
+            BuildInfo(
+                platform=build_on, build_on=build_on, build_for=build_on, base=base
+            )
+        ]
 
     @property
     def effective_base(self) -> bases.BaseName:

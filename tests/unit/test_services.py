@@ -18,7 +18,7 @@ import datetime
 import platform
 
 import pytest
-from sourcecraft import models, services
+from sourcecraft import models
 
 pyfakefs_xfail = pytest.mark.xfail(
     platform.python_version().startswith("3.12")
@@ -31,40 +31,21 @@ pyfakefs_xfail = pytest.mark.xfail(
 )
 
 
-def test_generate_metadata(app_metadata, basic_project, tmp_path):
-    service = services.SourcePackageService(
-        app_metadata, basic_project, work_dir=tmp_path, prime_dir=tmp_path / "prime"
-    )
-
+def test_generate_metadata(package_service, tmp_path):
     expected = models.SourceMetadata(
         name="fake-project",
-        version="0.0",
+        version="1.0",
         base=models.util.SourceBase(name="ubuntu", channel="22.04"),
     )
 
-    assert service.metadata == expected
+    assert package_service.metadata == expected
 
 
 @pyfakefs_xfail
-def test_pack_tarball_file(basic_project, fake_project_dir, app_metadata):
+def test_pack(package_service, fake_project_dir):
     prime_dir = fake_project_dir / "prime"
-    service = services.SourcePackageService(
-        app_metadata, basic_project, work_dir=fake_project_dir, prime_dir=prime_dir
-    )
-    source_tarball = fake_project_dir / "fake-project_0.0.tar.xz"
 
-    service.pack(fake_project_dir)
-    assert source_tarball.exists()
+    package_service.pack(prime_dir=prime_dir, dest=fake_project_dir)
 
-
-@pyfakefs_xfail
-def test_pack_tarball_yaml(basic_project, fake_project_dir, app_metadata):
-    prime_dir = fake_project_dir / "prime"
-    service = services.SourcePackageService(
-        app_metadata, basic_project, work_dir=fake_project_dir, prime_dir=prime_dir
-    )
-    source_tarball = fake_project_dir / "fake-project_0.0.tar.xz"
-
-    service.pack(fake_project_dir)
-
+    source_tarball = fake_project_dir / "fake-project_1.0.tar.xz"
     assert source_tarball.exists()

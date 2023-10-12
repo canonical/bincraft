@@ -15,7 +15,7 @@
 #  with this program.  If not, see <http://www.gnu.org/licenses/>.
 """Main application class for sourcecraft."""
 
-from craft_application import Application, AppMetadata
+from craft_application import Application, AppMetadata, util
 
 from sourcecraft import models
 
@@ -29,10 +29,13 @@ APP_METADATA = AppMetadata(
 class Sourcecraft(Application):
     """Sourcecraft application definition."""
 
-    def _configure_services(self) -> None:
-        super()._configure_services()
+    def _configure_services(self, platform: str | None, build_for: str | None) -> None:
+        if build_for is None:
+            build_for = util.get_host_architecture()
+
         self.services.set_kwargs(
             "package",
-            work_dir=self._work_dir,
-            prime_dir=self.services.lifecycle.prime_dir,
+            platform=platform,
+            build_for=build_for,
         )
+        super()._configure_services(platform, build_for)

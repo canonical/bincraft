@@ -32,34 +32,32 @@ class SourcePackageService(services.PackageService):
         self,
         app: AppMetadata,
         project: models.SourceProject,
+        services: services.ServiceFactory,
         *,
-        work_dir: pathlib.Path,
-        prime_dir: pathlib.Path,
+        platform: str | None,
+        build_for: str,
     ) -> None:
-        super().__init__(app, project)
-        self._work_dir = work_dir
-        self._prime_dir = prime_dir
+        super().__init__(app, project, services)
+        self._platform = platform
+        self._build_for = build_for
 
-    def pack(self, dest: pathlib.Path) -> list[pathlib.Path]:
+    def pack(self, prime_dir: pathlib.Path, dest: pathlib.Path) -> list[pathlib.Path]:
         """Create one or more packages as appropriate.
 
         :param dest: Directory into which to write the package(s).
         :returns: A list of paths to created packages.
         """
-        project = cast(models.SourceProject, self._project)
-        source_part = project.source_part or project.name
-        source_part_directory = self._work_dir / "parts" / source_part / "src"
-        self.write_metadata(self._prime_dir)
+        self.write_metadata(prime_dir)
 
-        source_package_name = f"{self._project.name}_{self._project.version}.tar.xz"
-        with tarfile.open(dest / source_package_name, mode="w:xz") as tar:
-            tar.add(source_part_directory, arcname=".", recursive=True)
-            tar.add(self._prime_dir / "metadata.yaml", arcname="metadata.yaml")
-        return [dest / source_package_name]
+        binary_package_name = f"{self._project.name}_{self._project.version}.tar.xz"
+        with tarfile.open(dest / binary_package_name, mode="w:xz") as tar:
+            tar.add(prime_dir, arcname=".", recursive=True)
+            tar.add(prime_dir / "metadata.yaml", arcname="metadata.yaml")
+        return [dest / binary_package_name]
 
     @property
     def metadata(self) -> models.SourceMetadata:
-        """Generate the source.yaml model for the output file."""
+        """Generate the metadata.yaml model for the output file."""
         project = cast(models.SourceProject, self._project)
         return models.SourceMetadata(
             name=project.name,

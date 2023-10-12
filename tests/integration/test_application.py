@@ -33,9 +33,8 @@ from sourcecraft import SourcePackageService, application, models
 )
 def test_sourcecraft_pack_clean(app_metadata, directory, monkeypatch, tmp_path, check):
     project_dir = tmp_path / "project"
-    monkeypatch.setenv("CRAFT_MANAGED_MODE", "1")
     monkeypatch.setenv("CRAFT_DEBUG", "1")
-    monkeypatch.setattr("sys.argv", ["sourcecraft", "pack"])
+    monkeypatch.setattr("sys.argv", ["sourcecraft", "pack", "--destructive-mode"])
     shutil.copytree(directory, project_dir)
     monkeypatch.chdir(project_dir)
     services = craft_application.ServiceFactory(
@@ -68,7 +67,7 @@ def test_sourcecraft_pack_clean(app_metadata, directory, monkeypatch, tmp_path, 
         )
     check.equal(tar_metadata, metadata)
 
-    monkeypatch.setattr("sys.argv", ["sourcecraft", "clean"])
+    monkeypatch.setattr("sys.argv", ["sourcecraft", "clean", "--destructive-mode"])
     result = app.run()
 
     assert result == 0
