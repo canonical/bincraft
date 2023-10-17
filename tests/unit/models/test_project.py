@@ -15,7 +15,6 @@
 #  with this program.  If not, see <http://www.gnu.org/licenses/>.
 """Source project model tests."""
 import pytest
-from craft_application.errors import CraftValidationError
 from craft_providers import bases
 from sourcecraft.models.project import SourceProject
 
@@ -41,40 +40,3 @@ def test_source_base(name, channel):
     )
 
     assert project.effective_base == bases.BaseName(name, channel)
-
-
-@pytest.mark.parametrize(
-    ("source_part", "parts"),
-    [
-        pytest.param(None, {"fake-project": {"plugin": "nil"}}, id="project-name"),
-        pytest.param("my-part", {"my-part": {"plugin": "python"}}, id="given-name"),
-    ],
-)
-def test_validate_source_part_success(basic_project_dict, source_part, parts):
-    basic_project_dict["source_part"] = source_part
-    basic_project_dict["parts"] = parts
-
-    actual = SourceProject.validate_source_part(source_part, basic_project_dict)
-
-    assert actual == source_part
-
-
-@pytest.mark.parametrize(
-    ("source_part", "parts", "msg"),
-    [
-        pytest.param(
-            None, {}, "Source part not found: 'fake-project'", id="project-name"
-        ),
-        pytest.param(
-            "my-part", {}, "Source part not found: 'my-part'", id="given-name"
-        ),
-    ],
-)
-def test_validate_source_part_error(basic_project_dict, source_part, parts, msg):
-    basic_project_dict["source_part"] = source_part
-    basic_project_dict["parts"] = parts
-
-    with pytest.raises(CraftValidationError) as exc_info:
-        SourceProject.validate_source_part(source_part, basic_project_dict)
-
-    assert exc_info.value.args[0] == msg

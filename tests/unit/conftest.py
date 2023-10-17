@@ -14,7 +14,6 @@
 #  You should have received a copy of the GNU General Public License along
 #  with this program.  If not, see <http://www.gnu.org/licenses/>.
 """Configuration for sourcecraft unit tests."""
-import pathlib
 
 import pytest
 from sourcecraft.services import SourcePackageService
@@ -26,16 +25,6 @@ def fake_host_architecture(mocker):
     mocker.patch(
         "sourcecraft.models.project.get_host_architecture", return_value="amd64"
     )
-
-
-@pytest.fixture()
-def fake_project_dir(basic_project, fs):
-    root_dir = pathlib.Path("/root/project")
-    fs.makedirs(root_dir)
-    fs.makedir(root_dir / "prime")
-    fs.makedirs(root_dir / "parts/fake-project/src")
-    basic_project.to_yaml_file(pathlib.Path("/root/project/sourcecraft.yaml"))
-    return root_dir
 
 
 @pytest.fixture
