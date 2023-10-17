@@ -14,23 +14,6 @@
 """Configuration for general pytest tests."""
 import pytest
 import sourcecraft.application
-from sourcecraft.models import SourceProject
-
-
-@pytest.fixture()
-def basic_project_dict():
-    return {
-        "name": "fake-project",
-        "version": "0.0",
-        "license": "GPL-3.0",
-        "base": {"name": "ubuntu", "channel": "22.04"},
-        "parts": {"fake-project": {"plugin": "nil"}},
-    }
-
-
-@pytest.fixture()
-def basic_project(basic_project_dict):
-    return SourceProject.unmarshal(basic_project_dict)
 
 
 @pytest.fixture()

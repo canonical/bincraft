@@ -19,11 +19,7 @@ This module defines a sourcecraft.yaml file, exportable to a JSON schema.
 """
 from __future__ import annotations
 
-from typing import Any, Optional
-
-import pydantic
-from craft_application.errors import CraftValidationError
-from craft_application.models import BuildInfo, Project, ProjectName
+from craft_application.models import BuildInfo, Project
 from craft_application.util import get_host_architecture
 from craft_providers import bases
 
@@ -35,18 +31,11 @@ class SourceProject(Project):
 
     base: SourceBase
     license: LicenseStr
-    source_part: Optional[ProjectName]
 
-    @pydantic.validator("source_part")
-    def validate_source_part(
-        cls, value: Optional[str], values: dict[str, Any]
-    ) -> Optional[str]:
-        """Validate the source part."""
-        if value is None and values["name"] not in values["parts"]:
-            raise CraftValidationError(f"Source part not found: {values['name']!r}")
-        if isinstance(value, str) and value not in values["parts"]:
-            raise CraftValidationError(f"Source part not found: {value!r}")
-        return value
+    @property
+    def effective_base(self) -> bases.BaseName:
+        """Base name for craft-providers."""
+        return bases.BaseName(self.base.name, self.base.channel)
 
     def get_build_plan(self) -> list[BuildInfo]:
         """Obtain the list of architectures and bases from the project file."""
@@ -59,8 +48,3 @@ class SourceProject(Project):
                 platform=build_on, build_on=build_on, build_for=build_on, base=base
             )
         ]
-
-    @property
-    def effective_base(self) -> bases.BaseName:
-        """Base name for craft-providers."""
-        return bases.BaseName(self.base.name, self.base.channel)
