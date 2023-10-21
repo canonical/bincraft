@@ -37,7 +37,7 @@ dev = [
     "pytest-mock==3.11.1",
 ]
 types = [
-    "mypy[reports]==1.4.1",
+    "mypy[reports]==1.6.1",
     "pyright==1.1.318",
     "types-setuptools",
     "types-requests",
