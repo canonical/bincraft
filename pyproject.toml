@@ -34,7 +34,7 @@ dev = [
     "pytest==7.4.0",
     "pytest-check>=2.1.0",
     "pytest-cov==4.1.0",
-    "pytest-mock==3.11.1",
+    "pytest-mock==3.12.0",
 ]
 types = [
     "mypy[reports]==1.6.1",
