@@ -3,8 +3,8 @@ name = "sourcecraft"
 version = "0.0.0"
 readme = "README.rst"
 dependencies = [
-    # craft-application needs a release.
-    "craft-application@git+https://github.com/canonical/craft-application",
+    # the last-known commit of craft-application compatible with sourcecraft
+    "craft-application @ git+https://github.com/canonical/craft-application@e092315a10e104f27ea8f4d65c2e3e34eaca903d#egg=craft-application",
     "craft-parts>=1.19",
     "craft-providers",
     "license-expression>=30.0.0",
