@@ -28,7 +28,7 @@ from sourcecraft import models
 class SourcePackageService(services.PackageService):
     """Package service subclass for Sourcecraft."""
 
-    def __init__(
+    def __init__(  # noqa: PLR0913 (too-many-arguments)
         self,
         app: AppMetadata,
         project: models.SourceProject,
