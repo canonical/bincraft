@@ -1,6 +1,6 @@
 #  This file is part of sourcecraft.
 #
-#  Copyright 2023 Canonical Ltd.
+#  Copyright 2023-2024 Canonical Ltd.
 #
 #  This program is free software: you can redistribute it and/or modify it
 #  under the terms of the GNU General Public License version 3, as
@@ -17,6 +17,11 @@
 
 from . import util
 from .metadata import SourceMetadata
-from .project import SourceProject
+from .project import SourcecraftBuildPlanner, SourceProject
 
-__all__ = ["SourceMetadata", "SourceProject", "util"]
+__all__ = [
+    "SourcecraftBuildPlanner",
+    "SourceMetadata",
+    "SourceProject",
+    "util",
+]
