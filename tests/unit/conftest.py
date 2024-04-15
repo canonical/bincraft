@@ -1,6 +1,6 @@
 #  This file is part of sourcecraft.
 #
-#  Copyright 2023 Canonical Ltd.
+#  Copyright 2023-2024 Canonical Ltd.
 #
 #  This program is free software: you can redistribute it and/or modify it
 #  under the terms of the GNU General Public License version 3, as
@@ -16,6 +16,7 @@
 """Configuration for sourcecraft unit tests."""
 
 import pytest
+from sourcecraft.models import SourceProject
 from sourcecraft.services import SourcePackageService
 
 
@@ -36,19 +37,18 @@ def extra_project_params():
 @pytest.fixture
 def default_project(extra_project_params):
     from craft_application.models import ProjectName, SummaryStr, VersionStr
-    from sourcecraft.models.project import Project
-    from sourcecraft.models.util import SourceBase
+    from sourcecraft.models.util import LicenseStr, SourceBase
 
     parts = extra_project_params.pop("parts", {})
 
-    return Project(
+    return SourceProject(
         name=ProjectName("fake-project"),
         version=VersionStr("1.0"),
         summary=SummaryStr("fake project summary"),
         description="fake project description",
         base=SourceBase(name="ubuntu", channel="22.04"),
         parts=parts,
-        license="MIT",
+        license=LicenseStr("MIT"),
         **extra_project_params,
     )
 
@@ -71,8 +71,27 @@ def default_factory(default_project):
     return factory
 
 
+@pytest.fixture()
+def default_build_plan():
+    from craft_application import models, util
+
+    # Set the build info base to match the host's, so we can test in destructive
+    # mode with no issues.
+    arch = util.get_host_architecture()
+    base = util.get_host_base()
+
+    return [
+        models.BuildInfo(
+            platform="generic-x86-64",
+            build_on=arch,
+            build_for=arch,
+            base=base,
+        )
+    ]
+
+
 @pytest.fixture
-def package_service(default_project, default_factory):
+def package_service(default_project, default_factory, default_build_plan):
     from sourcecraft.application import APP_METADATA
     from sourcecraft.services import SourcePackageService
 
@@ -80,6 +99,5 @@ def package_service(default_project, default_factory):
         app=APP_METADATA,
         project=default_project,
         services=default_factory,
-        platform="amd64",
-        build_for="amd64",
+        build_plan=default_build_plan,
     )

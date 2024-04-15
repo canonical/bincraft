@@ -1,6 +1,6 @@
 #  This file is part of sourcecraft.
 #
-#  Copyright 2023 Canonical Ltd.
+#  Copyright 2023-2024 Canonical Ltd.
 #
 #  This program is free software: you can redistribute it and/or modify it
 #  under the terms of the GNU General Public License version 3, as
@@ -21,6 +21,7 @@ import tarfile
 from typing import cast
 
 from craft_application import AppMetadata, services
+from craft_application.models import BuildInfo
 
 from sourcecraft import models
 
@@ -28,18 +29,17 @@ from sourcecraft import models
 class SourcePackageService(services.PackageService):
     """Package service subclass for Sourcecraft."""
 
-    def __init__(  # noqa: PLR0913 (too-many-arguments)
+    def __init__(
         self,
         app: AppMetadata,
         project: models.SourceProject,
         services: services.ServiceFactory,
         *,
-        platform: str | None,
-        build_for: str,
+        build_plan: list[BuildInfo],
     ) -> None:
-        super().__init__(app, project, services)
-        self._platform = platform
-        self._build_for = build_for
+        super().__init__(app=app, services=services, project=project)
+        self._platform = build_plan[0].platform
+        self._build_for = build_plan[0].build_for
 
     def pack(self, prime_dir: pathlib.Path, dest: pathlib.Path) -> list[pathlib.Path]:
         """Create one or more packages as appropriate.
@@ -61,6 +61,6 @@ class SourcePackageService(services.PackageService):
         project = cast(models.SourceProject, self._project)
         return models.SourceMetadata(
             name=project.name,
-            version=project.version,
+            version=cast(str, project.version),
             base=project.base,
         )
