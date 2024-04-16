@@ -17,7 +17,7 @@ jobs:
           # https://github.com/canonical/sourcecraft/issues/14
           snapcraft-channel: latest/edge
       - name: Upload snap
-        uses: actions/upload-artifact@v3
+        uses: actions/upload-artifact@v4
         with:
           name: snap
           path: ${{ steps.build-snap.outputs.snap }}
@@ -47,7 +47,7 @@ jobs:
         with:
           fetch-depth: 0
       - name: Download snap
-        uses: actions/download-artifact@v3
+        uses: actions/download-artifact@v4
         with:
           name: snap
           path: tests/spread
