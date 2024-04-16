@@ -65,7 +65,7 @@ lunar-dev = [
 
 [build-system]
 requires = [
-    "setuptools==68.2.2",
+    "setuptools==69.5.1",
     "setuptools-scm",
 ]
 build-backend = "setuptools.build_meta"
