@@ -58,13 +58,9 @@ def test_sourcecraft_pack_clean(app_metadata, directory, monkeypatch, tmp_path, 
     source_file = project_dir / f"{metadata.name}_{metadata.version}.tar.xz"
     check.is_true(source_file.exists())
     with tarfile.open(source_file) as tar:
-        tar_metadata = models.SourceMetadata.unmarshal(
-            yaml.safe_load(
-                tar.extractfile(
-                    "metadata.yaml"
-                )  # pyright: ignore[reportGeneralTypeIssues]
-            )
-        )
+        raw_tar_metadata = tar.extractfile("metadata.yaml")
+        assert raw_tar_metadata is not None
+        tar_metadata = models.SourceMetadata.unmarshal(yaml.safe_load(raw_tar_metadata))
     check.equal(tar_metadata, metadata)
 
     monkeypatch.setattr("sys.argv", ["sourcecraft", "clean", "--destructive-mode"])
