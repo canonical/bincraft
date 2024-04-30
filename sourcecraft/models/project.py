@@ -51,7 +51,7 @@ class SourcecraftBuildPlanner(BuildPlanner):
 class SourceProject(Project):
     """Sourcecraft project definition."""
 
-    base: SourceBase
+    base: SourceBase  # type: ignore[reportGeneralTypeIssues]
     license: LicenseStr  # type: ignore[reportIncompatibleVariableOverride]
 
     @property
