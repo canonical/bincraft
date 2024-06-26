@@ -70,6 +70,9 @@ prepare: |
 
   snap install lxd
 
+  # Currently we're using the fetch-service from the 'beta' channel
+  snap install --beta fetch-service
+
   # The /snap directory does not exist in some environments
   [ ! -d /snap ] && ln -s /var/lib/snapd/snap /snap
 
