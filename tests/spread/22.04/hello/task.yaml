@@ -8,5 +8,5 @@ execute: |
   MATCH 'version: 2.12.1' metadata.yaml
 
 restore: |
-  rm hello*.tar.xz
+  rm -f hello*.tar.xz
   sourcecraft clean
