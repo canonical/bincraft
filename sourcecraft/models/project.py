@@ -19,9 +19,12 @@ This module defines a sourcecraft.yaml file, exportable to a JSON schema.
 """
 from __future__ import annotations
 
+from typing import cast
+
 from craft_application.models import BuildInfo, BuildPlanner, Project
 from craft_application.util import get_host_architecture
 from craft_providers import bases
+from typing_extensions import override
 
 from sourcecraft.models.util import LicenseStr, SourceBase
 
@@ -58,3 +61,10 @@ class SourceProject(Project):
     def effective_base(self) -> bases.BaseName:
         """Base name for craft-providers."""
         return bases.BaseName(self.base.name, self.base.channel)
+
+    @classmethod
+    @override
+    def _providers_base(cls, base: str) -> bases.BaseAlias | None:
+        # We need to cast here because the superclass assumes base is a string
+        source_base = cast(SourceBase, base)
+        return bases.get_base_alias((source_base.name, source_base.channel))
