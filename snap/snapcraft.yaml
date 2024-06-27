@@ -19,6 +19,9 @@ parts:
     build-attributes:
       - enable-patchelf
     stage-packages:
+      - apt
+      - apt-transport-https
+      - apt-utils
       - libapt-pkg6.0
       - libpython3.10-stdlib
       - libpython3.10-minimal
