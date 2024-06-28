@@ -10,4 +10,4 @@ platforms:
 parts:
   hello:
     plugin: autotools
-    source: https://ftp.gnu.org/gnu/hello/hello-2.12.1.tar.gz
+    source: https://launchpad.net/ubuntu/+archive/primary/+sourcefiles/hello/2.10-3build1/hello_2.10.orig.tar.gz
