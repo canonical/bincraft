@@ -1,10 +1,17 @@
 name: shell-script
 description: A basic shell script.
-base:
-  name: ubuntu
-  channel: "22.04"
+base: "ubuntu@22.04"
 version: "0.0"
 license: GPL-3.0-Only
+platforms:
+  amd64:
+  arm64:
+  armhf:
+  i386:
+  powerpc:
+  ppc64el:
+  riscv64:
+  s390x:
 
 parts:
   shell-script:

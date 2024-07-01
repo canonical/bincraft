@@ -4,11 +4,11 @@ description: |
   The only part ("test-empty") contains no source and has no output, and it
   gets built on any platform for any platform. The output file contains
   nothing of value.
-base:
-  name: ubuntu
-  channel: "22.04"
+base: "ubuntu@24.04"
 version: "0.0"
 license: GPL-3.0-Only
+platforms:
+  amd64:
 
 parts:
   test-empty:

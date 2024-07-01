@@ -49,7 +49,9 @@ class SourcePackageService(services.PackageService):
         """
         self.write_metadata(prime_dir)
 
-        binary_package_name = f"{self._project.name}_{self._project.version}.tar.xz"
+        binary_package_name = (
+            f"{self._project.name}_{self._project.version}_{self._platform}.tar.xz"
+        )
         with tarfile.open(dest / binary_package_name, mode="w:xz") as tar:
             tar.add(prime_dir, arcname=".", recursive=True)
             tar.add(prime_dir / "metadata.yaml", arcname="metadata.yaml")

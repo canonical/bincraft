@@ -13,13 +13,11 @@ backends:
     location: snapd-spread/us-east1-b
     halt-timeout: 2h
     systems:
-      - ubuntu-20.04-64:
-          workers: 2
       - ubuntu-22.04-64:
           workers: 2
       - ubuntu-24.04-64:
-          image: ubuntu-23.04-64
-      - fedora-38-64:
+          workers: 4
+      - fedora-39-64:
           workers: 2
 
   multipass:
@@ -81,5 +79,20 @@ prepare: |
   snap install --dangerous --classic tests/spread/sourcecraft*.snap
 
 suites:
-  tests/spread/simple/:
-    summary: "Basic tests to ensure that the application even runs."
+  tests/spread/22.04/:
+    summary: "22.04 spread tests"
+    systems:
+      - ubuntu-22.04*
+      - fedora-*
+
+  tests/spread/24.04/:
+    summary: "24.04 spread tests."
+    systems:
+      - ubuntu-24.04*
+      - fedora-39-64
+
+  tests/spread/devel/:
+    summary: "Tests using the devel build base."
+    systems:
+      - ubuntu-24.04*
+      - fedora-39-64

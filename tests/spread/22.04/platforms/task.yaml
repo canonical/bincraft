@@ -1,0 +1,23 @@
+summary: Build a simple artefact with platforms
+
+execute: |
+  # build one artefact
+  sourcecraft --verbosity=trace pack --platform=platform1
+
+  if [[ ! -e "platforms_0.1_platform1.tar.xz" ]]; then
+    exit 1
+  fi
+
+  # remove artefacts
+  rm platforms_0.1_*.tar.xz
+
+  # build all artefacts
+  sourcecraft --verbosity=trace pack
+
+  if [[ ! -e "platforms_0.1_platform1.tar.xz" ]] || [[ ! -e "platforms_0.1_platform2.tar.xz" ]]; then
+    exit 1
+  fi
+
+restore: |
+  rm platforms_0.1_*.tar.xz
+  sourcecraft clean

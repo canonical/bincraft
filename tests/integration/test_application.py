@@ -1,6 +1,6 @@
 #  This file is part of sourcecraft.
 #
-#  Copyright 2023 Canonical Ltd.
+#  Copyright 2023-2024 Canonical Ltd.
 #
 #  This program is free software: you can redistribute it and/or modify it
 #  under the terms of the GNU General Public License version 3, as
@@ -14,7 +14,6 @@
 #  You should have received a copy of the GNU General Public License along
 #  with this program.  If not, see <http://www.gnu.org/licenses/>.
 """Integration tests for the application as a whole."""
-import pathlib
 import shutil
 import tarfile
 
@@ -23,15 +22,14 @@ import pytest
 import yaml
 from sourcecraft import SourcePackageService, application, models
 
+from tests.integration.conftest import source_directories
 
-@pytest.mark.parametrize(
-    "directory",
-    [
-        pytest.param(path, id=path.name)
-        for path in (pathlib.Path(__file__).parent / "test-projects").iterdir()
-    ],
-)
+pytestmark = pytest.mark.parametrize("directory", source_directories())
+
+
 def test_sourcecraft_pack_clean(app_metadata, directory, monkeypatch, tmp_path, check):
+    # TODO: use craft-platforms to get host architecture (#82)
+    arch = craft_application.util.get_host_architecture()  # type: ignore[reportAttributeAccessIssue]
     project_dir = tmp_path / "project"
     monkeypatch.setenv("CRAFT_DEBUG", "1")
     monkeypatch.setattr("sys.argv", ["sourcecraft", "pack", "--destructive-mode"])
@@ -55,7 +53,7 @@ def test_sourcecraft_pack_clean(app_metadata, directory, monkeypatch, tmp_path, 
     metadata = models.SourceMetadata.from_yaml_file(metadata_file)
     check.equal(metadata.name, app.project.name)
     check.equal(metadata.version, app.project.version)
-    source_file = project_dir / f"{metadata.name}_{metadata.version}.tar.xz"
+    source_file = project_dir / f"{metadata.name}_{metadata.version}_{arch}.tar.xz"
     check.is_true(source_file.exists())
     with tarfile.open(source_file) as tar:
         raw_tar_metadata = tar.extractfile("metadata.yaml")

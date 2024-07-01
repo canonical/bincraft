@@ -3,7 +3,7 @@ name = "sourcecraft"
 version = "0.0.0"
 readme = "README.rst"
 dependencies = [
-    "craft-application>=2.4.0",
+    "craft-application>=3.0.0",
     "craft-parts>=1.19",
     "craft-providers",
     "license-expression>=30.0.0",

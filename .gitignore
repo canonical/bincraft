@@ -107,5 +107,8 @@ dmypy.json
 # spread data
 /.spread-*.yaml
 
-# Local snaps
-/sourcecraft_*.snap
+# local snaps
+sourcecraft_*.snap
+
+# local artefacts
+*.tar.xz

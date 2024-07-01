@@ -1,6 +1,6 @@
 #  This file is part of sourcecraft.
 #
-#  Copyright 2023 Canonical Ltd.
+#  Copyright 2023-2024 Canonical Ltd.
 #
 #  This program is free software: you can redistribute it and/or modify it
 #  under the terms of the GNU General Public License version 3, as
@@ -14,19 +14,10 @@
 #  You should have received a copy of the GNU General Public License along
 #  with this program.  If not, see <http://www.gnu.org/licenses/>.
 """Various utility models for sourcecraft models."""
-from typing import Literal
 
 import license_expression  # type: ignore[import]
 from craft_application.errors import CraftValidationError
-from craft_application.models import CraftBaseModel
 from pydantic import ConstrainedStr
-
-
-class SourceBase(CraftBaseModel):
-    """Source base file configuration."""
-
-    name: Literal["ubuntu"]
-    channel: Literal["22.04", "23.04", "devel"]
 
 
 class LicenseStr(ConstrainedStr):

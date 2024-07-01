@@ -15,6 +15,7 @@
 #  with this program.  If not, see <http://www.gnu.org/licenses/>.
 """Configuration for sourcecraft unit tests."""
 
+import craft_application.models
 import pytest
 from sourcecraft.models import SourceProject
 from sourcecraft.services import SourcePackageService
@@ -23,9 +24,7 @@ from sourcecraft.services import SourcePackageService
 @pytest.fixture(autouse=True)
 def fake_host_architecture(mocker):
     """Set the host deb_arch to amd64."""
-    mocker.patch(
-        "sourcecraft.models.project.get_host_architecture", return_value="amd64"
-    )
+    mocker.patch("platform.machine", return_value="x86_64")
 
 
 @pytest.fixture
@@ -37,7 +36,7 @@ def extra_project_params():
 @pytest.fixture
 def default_project(extra_project_params):
     from craft_application.models import ProjectName, SummaryStr, VersionStr
-    from sourcecraft.models.util import LicenseStr, SourceBase
+    from sourcecraft.models.util import LicenseStr
 
     parts = extra_project_params.pop("parts", {})
 
@@ -46,7 +45,12 @@ def default_project(extra_project_params):
         version=VersionStr("1.0"),
         summary=SummaryStr("fake project summary"),
         description="fake project description",
-        base=SourceBase(name="ubuntu", channel="22.04"),
+        base="ubuntu@24.04",
+        platforms={
+            "amd64": craft_application.models.Platform(
+                build_on=["amd64"], build_for=["amd64"]
+            )
+        },
         parts=parts,
         license=LicenseStr("MIT"),
         **extra_project_params,
@@ -77,6 +81,7 @@ def default_build_plan():
 
     # Set the build info base to match the host's, so we can test in destructive
     # mode with no issues.
+    # TODO: use craft-platforms to get host architecture (#82)
     arch = util.get_host_architecture()
     base = util.get_host_base()
 
