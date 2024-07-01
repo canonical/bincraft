@@ -1,0 +1,12 @@
+summary: Build a simple hello-world C program
+
+execute: |
+  sourcecraft --verbosity=trace pack
+
+  tar -f hello_2.12.1_*.tar.xz -x metadata.yaml
+  MATCH 'name: hello' metadata.yaml
+  MATCH 'version: 2.12.1' metadata.yaml
+
+restore: |
+  rm hello*.tar.xz
+  sourcecraft clean

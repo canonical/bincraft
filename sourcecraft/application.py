@@ -24,7 +24,7 @@ APP_METADATA = AppMetadata(
     name="sourcecraft",
     summary="Verify your sources",
     ProjectClass=models.SourceProject,
-    BuildPlannerClass=models.SourcecraftBuildPlanner,
+    BuildPlannerClass=models.BuildPlanner,
 )
 
 

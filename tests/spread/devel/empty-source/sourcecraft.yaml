@@ -1,0 +1,16 @@
+name: test-empty
+description: |
+  This is about the simplest source app you can have.
+  The only part ("test-empty") contains no source and has no output, and it
+  gets built on any platform for any platform. The output file contains
+  nothing of value.
+base: "ubuntu@24.04"
+build-base: "devel"
+version: "0.0"
+license: GPL-3.0-Only
+platforms:
+  amd64:
+
+parts:
+  test-empty:
+    plugin: nil

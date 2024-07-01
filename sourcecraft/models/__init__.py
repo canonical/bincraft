@@ -17,10 +17,10 @@
 
 from . import util
 from .metadata import SourceMetadata
-from .project import SourcecraftBuildPlanner, SourceProject
+from .project import BuildPlanner, SourceProject
 
 __all__ = [
-    "SourcecraftBuildPlanner",
+    "BuildPlanner",
     "SourceMetadata",
     "SourceProject",
     "util",

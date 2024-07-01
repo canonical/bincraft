@@ -1,6 +1,6 @@
 #  This file is part of sourcecraft.
 #
-#  Copyright 2023 Canonical Ltd.
+#  Copyright 2023-2024 Canonical Ltd.
 #
 #  This program is free software: you can redistribute it and/or modify it
 #  under the terms of the GNU General Public License version 3, as
@@ -14,9 +14,10 @@
 #  You should have received a copy of the GNU General Public License along
 #  with this program.  If not, see <http://www.gnu.org/licenses/>.
 """soss.yaml description for sourcecraft output."""
+
 from craft_application.models import BaseMetadata
 
-from sourcecraft.models import util
+from sourcecraft import const
 
 
 class SourceMetadata(BaseMetadata):
@@ -24,4 +25,4 @@ class SourceMetadata(BaseMetadata):
 
     name: str
     version: str
-    base: util.SourceBase
+    base: const.BaseStr

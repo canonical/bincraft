@@ -1,0 +1,15 @@
+name: platforms-all
+description: A source project
+base: "ubuntu@24.04"
+build-base: "devel"
+version: "0.1"
+license: GPL-3.0-Only
+
+platforms:
+  all:
+    build-on: [amd64, arm64]
+    build-for: [all]
+
+parts:
+  empty:
+    plugin: nil

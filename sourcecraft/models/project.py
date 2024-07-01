@@ -19,52 +19,63 @@ This module defines a sourcecraft.yaml file, exportable to a JSON schema.
 """
 from __future__ import annotations
 
-from typing import cast
-
-from craft_application.models import BuildInfo, BuildPlanner, Project
-from craft_application.util import get_host_architecture
+import craft_application.models
+from craft_application.errors import CraftValidationError
 from craft_providers import bases
-from typing_extensions import override
+from craft_providers.errors import BaseConfigurationError
 
-from sourcecraft.models.util import LicenseStr, SourceBase
-
-
-class SourcecraftBuildPlanner(BuildPlanner):
-    """A project model that creates build plans."""
-
-    base: SourceBase
-
-    def get_build_plan(self) -> list[BuildInfo]:
-        """Get the build plan for this project."""
-        base = bases.BaseName(self.base.name, self.base.channel)
-
-        # We still do not support platforms on sourcecraft
-        build_on = get_host_architecture()
-
-        return [
-            BuildInfo(
-                platform=build_on,
-                build_on=build_on,
-                build_for=build_on,
-                base=base,
-            )
-        ]
+from sourcecraft import const
+from sourcecraft.models.util import LicenseStr
 
 
-class SourceProject(Project):
+class BuildPlanner(craft_application.models.BuildPlanner):
+    """The BuildPlanner obtains a build plan for the project."""
+
+    # can be removed after https://github.com/canonical/craft-application/issues/348
+    @property
+    def effective_base(self) -> bases.BaseName:
+        """Get the Base name for craft-providers."""
+        if self.build_base == "devel":
+            return bases.BaseName("ubuntu", self.build_base)
+
+        return super().effective_base
+
+
+class SourceProject(craft_application.models.Project):
     """Sourcecraft project definition."""
 
-    base: SourceBase  # type: ignore[reportGeneralTypeIssues]
+    base: const.BaseStr  # type: ignore[reportGeneralTypeIssues]
+    build_base: const.BuildBaseStr | None = None
     license: LicenseStr  # type: ignore[reportIncompatibleVariableOverride]
 
+    # can be removed after https://github.com/canonical/craft-application/issues/348
+    @classmethod
+    def _providers_base(cls, base: str) -> bases.BaseAlias | None:
+        """Get a BaseAlias from the Project base.
+
+        :param base: The base name.
+
+        :returns: The BaseAlias for the base or None if the base does not map to
+          a BaseAlias.
+
+        :raises CraftValidationError: If the project's base cannot be determined.
+        """
+        if base == "devel":
+            return bases.get_base_alias(("ubuntu", base))
+
+        return super()._providers_base(base)
+
+    # can be removed after https://github.com/canonical/craft-application/issues/348
     @property
     def effective_base(self) -> bases.BaseName:
         """Base name for craft-providers."""
-        return bases.BaseName(self.base.name, self.base.channel)
+        base = self.build_base if self.build_base else self.base
 
-    @classmethod
-    @override
-    def _providers_base(cls, base: str) -> bases.BaseAlias | None:
-        # We need to cast here because the superclass assumes base is a string
-        source_base = cast(SourceBase, base)
-        return bases.get_base_alias((source_base.name, source_base.channel))
+        try:
+            if base == "devel":
+                name, channel = "ubuntu", str(self.base)
+            else:
+                name, channel = base.split("@")
+            return bases.BaseName(name, channel)
+        except (ValueError, BaseConfigurationError) as err:
+            raise CraftValidationError(f"Unknown base {base!r}") from err

@@ -1,6 +1,6 @@
 #  This file is part of sourcecraft.
 #
-#  Copyright 2023 Canonical Ltd.
+#  Copyright 2023-2024 Canonical Ltd.
 #
 #  This program is free software: you can redistribute it and/or modify it
 #  under the terms of the GNU General Public License version 3, as
@@ -21,7 +21,7 @@ def test_generate_metadata(package_service, tmp_path):
     expected = models.SourceMetadata(
         name="fake-project",
         version="1.0",
-        base=models.util.SourceBase(name="ubuntu", channel="22.04"),
+        base="ubuntu@24.04",
     )
 
     assert package_service.metadata == expected
@@ -30,5 +30,5 @@ def test_generate_metadata(package_service, tmp_path):
 def test_pack(package_service, tmp_path):
     package_service.pack(prime_dir=tmp_path / "prime", dest=tmp_path)
 
-    source_tarball = tmp_path / "fake-project_1.0.tar.xz"
+    source_tarball = tmp_path / "fake-project_1.0_generic-x86-64.tar.xz"
     assert source_tarball.exists()
