@@ -2,7 +2,7 @@ name: hello
 description: |
   Build a hello-world C application
 base: "ubuntu@22.04"
-version: "2.12.1"
+version: "2.10"
 license: GPL-3.0-or-later
 platforms:
   amd64:
