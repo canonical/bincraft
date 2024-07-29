@@ -91,8 +91,10 @@ suites:
       - ubuntu-24.04*
       - fedora-39-64
 
-  tests/spread/devel/:
-    summary: "Tests using the devel build base."
-    systems:
-      - ubuntu-24.04*
-      - fedora-39-64
+  # 'build-base: devel' fails due to an issue with the 24.10 buildd image
+  #  https://github.com/canonical/snapcraft/issues/4921
+  # tests/spread/devel/:
+  #   summary: "Tests using the devel build base."
+  #   systems:
+  #     - ubuntu-24.04*
+  #     - fedora-39-64
