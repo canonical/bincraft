@@ -14,11 +14,26 @@
 #  You should have received a copy of the GNU General Public License along
 #  with this program.  If not, see <http://www.gnu.org/licenses/>.
 """Source project model tests."""
+
+from typing import cast
+
 import pydantic
 import pytest
 from craft_application.models import BuildInfo, BuildPlanner
 from craft_providers import bases
 from sourcecraft.models.project import SourceProject
+
+
+@pytest.fixture(
+    params=[
+        "GPL-2.0",
+        "MIT",
+        "proprietary",
+        None,
+    ],
+)
+def valid_sourcecraft_license(request: pytest.FixtureRequest) -> str | None:
+    return cast(str | None, request.param)
 
 
 @pytest.mark.parametrize(
@@ -31,14 +46,14 @@ from sourcecraft.models.project import SourceProject
         ("ubuntu@24.04", "devel"),
     ],
 )
-def test_source_base(base, build_base):
+def test_source_base(base, build_base, valid_sourcecraft_license):
     project = SourceProject.unmarshal(
         {
             "name": "fake-project",
             "version": "0.0",
             "summary": "fake summary",
             "description": "fake description",
-            "license": "GPL-2.0-only",
+            "license": valid_sourcecraft_license,
             "platforms": {"arm64": None},
             "parts": {"fake-project": {"plugin": "nil"}},
             "base": base,
@@ -144,7 +159,7 @@ def test_source_base(base, build_base):
 )
 def test_build_planner_get_build_plan(platforms, expected_build_infos):
     """Test `get_build_plan()` function with different platforms."""
-    planner = BuildPlanner.parse_obj(
+    planner = BuildPlanner.model_validate(
         {"name": "test", "base": "ubuntu@24.04", "platforms": platforms}
     )
 
@@ -173,7 +188,7 @@ def test_build_planner_get_build_plan(platforms, expected_build_infos):
 def test_build_on_all_invalid(platforms):
     """`build-on: all` is invalid, even when build-for is valid."""
     with pytest.raises(pydantic.ValidationError) as error:
-        BuildPlanner.parse_obj(
+        BuildPlanner.model_validate(
             {"name": "test", "base": "ubuntu@24.04", "platforms": platforms}
         )
 
@@ -182,7 +197,7 @@ def test_build_on_all_invalid(platforms):
 
 def test_build_for_all_with_other():
     with pytest.raises(pydantic.ValidationError) as error:
-        BuildPlanner.parse_obj(
+        BuildPlanner.model_validate(
             {
                 "name": "test",
                 "base": "ubuntu@24.04",

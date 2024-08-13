@@ -35,15 +35,12 @@ def extra_project_params():
 
 @pytest.fixture
 def default_project(extra_project_params):
-    from craft_application.models import ProjectName, SummaryStr, VersionStr
-    from sourcecraft.models.util import LicenseStr
-
     parts = extra_project_params.pop("parts", {})
 
     return SourceProject(
-        name=ProjectName("fake-project"),
-        version=VersionStr("1.0"),
-        summary=SummaryStr("fake project summary"),
+        name="fake-project",
+        version="1.0",
+        summary="fake project summary",
         description="fake project description",
         base="ubuntu@24.04",
         platforms={
@@ -52,7 +49,7 @@ def default_project(extra_project_params):
             )
         },
         parts=parts,
-        license=LicenseStr("MIT"),
+        license="MIT",
         **extra_project_params,
     )
 
