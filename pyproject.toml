@@ -3,13 +3,11 @@ name = "sourcecraft"
 version = "0.0.0"
 readme = "README.rst"
 dependencies = [
-    "craft-application>=3.0.0",
-    "craft-parts>=1.19",
-    "craft-providers",
-    "license-expression>=30.0.0",
+    "craft-application~=4.0",
+    "craft-parts~=2.0",
+    "craft-providers~=2.0",
     "overrides>=7.3.1",
-    # Pin pydantic-yaml < 1.0 until https://github.com/canonical/craft-parts/issues/499
-    "pydantic-yaml<1.0",
+    "pydantic~=2.8",
 ]
 classifiers = [
     "Development Status :: 2 - Pre-Alpha",

@@ -17,15 +17,16 @@
 
 This module defines a sourcecraft.yaml file, exportable to a JSON schema.
 """
+
 from __future__ import annotations
 
 import craft_application.models
 from craft_application.errors import CraftValidationError
+from craft_application.models import constraints
 from craft_providers import bases
 from craft_providers.errors import BaseConfigurationError
 
 from sourcecraft import const
-from sourcecraft.models.util import LicenseStr
 
 
 class BuildPlanner(craft_application.models.BuildPlanner):
@@ -45,8 +46,8 @@ class SourceProject(craft_application.models.Project):
     """Sourcecraft project definition."""
 
     base: const.BaseStr  # type: ignore[reportGeneralTypeIssues]
-    build_base: const.BuildBaseStr | None = None
-    license: LicenseStr  # type: ignore[reportIncompatibleVariableOverride]
+    build_base: const.BuildBaseStr | None = None  # type: ignore[reportIncompatibleVariableOverride]
+    license: constraints.LicenseStr | None = None
 
     # can be removed after https://github.com/canonical/craft-application/issues/348
     @classmethod

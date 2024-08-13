@@ -15,7 +15,6 @@
 #  with this program.  If not, see <http://www.gnu.org/licenses/>.
 """Data models for Sourcecraft."""
 
-from . import util
 from .metadata import SourceMetadata
 from .project import BuildPlanner, SourceProject
 
@@ -23,5 +22,4 @@ __all__ = [
     "BuildPlanner",
     "SourceMetadata",
     "SourceProject",
-    "util",
 ]
