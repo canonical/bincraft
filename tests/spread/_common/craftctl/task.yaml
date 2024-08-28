@@ -1,0 +1,27 @@
+summary: craftctl tool test
+
+
+prepare: |
+  # copy sources from the common space
+  cp -v ${SPREAD_PATH}/tests/spread/_common/projects/hello-proj/* .
+
+execute: |
+  ARTIFACT_NAME="craftctl-test_0.1_craftctl.tar.xz"
+
+  sourcecraft pack
+
+  # test if archive was created
+  test -f ${ARTIFACT_NAME}
+
+  # test if all stages were executed
+  test ! -d parts -a ! -d stage -a ! -d prime
+
+  # test if archive is correct
+  tar Jtf ${ARTIFACT_NAME} | MATCH 'metadata.yaml'
+
+restore: |
+  # cleanup after pack
+  rm -f ./*.tar.xz
+
+  # remove lifecycle directories
+  sourcecraft clean

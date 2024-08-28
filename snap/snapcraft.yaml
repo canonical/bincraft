@@ -8,6 +8,9 @@ grade: devel
 license: GPL-3.0
 compression: lzo
 
+environment:
+  PATH: "$SNAP/libexec/sourcecraft:/snap/bin:/usr/local/sbin:/usr/local/bin:/usr/sbin:/usr/bin:/sbin:/bin"
+
 apps:
   sourcecraft:
     command: bin/python $SNAP/bin/sourcecraft
@@ -37,8 +40,11 @@ parts:
       - PARTS_PYTHON_VENV_ARGS: --system-site-packages
     override-build: |
       craftctl default
+      sed -i -e '1 s|^#!/.*|#!/snap/sourcecraft/current/bin/python -E|' $CRAFT_PART_INSTALL/bin/craftctl
       # Compile all Python files in the source directory to bytecode.
       python3 -m compileall --invalidation-mode checked-hash -j 0 -q $CRAFT_PART_INSTALL
+    organize:
+      bin/craftctl: libexec/sourcecraft/craftctl
     prime:
       - -usr/share/man
       - -usr/share/lintian
