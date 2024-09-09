@@ -12,7 +12,9 @@
 # You should have received a copy of the GNU General Public License along
 # with this program.  If not, see <http://www.gnu.org/licenses/>.
 """Configuration for general pytest tests."""
+
 import pathlib
+from itertools import chain
 
 import pytest
 import sourcecraft.application
@@ -42,22 +44,25 @@ noble_only = pytest.mark.skipif(
     not is_ubuntu_series("24.04"), reason="platform must be ubuntu 24.04"
 )
 
+_DISTRO_TO_MARK = {
+    "22.04": jammy_only,
+    "24.04": noble_only,
+    "devel": noble_only,
+}
+
 
 def source_directories():
     """A list of source directories to test for the current platform."""
     parent_dir = pathlib.Path(__file__).parent / "test-projects"
 
-    return (
-        [
-            pytest.param(path, marks=jammy_only, id=path.name)
-            for path in (parent_dir / "22.04").iterdir()
-        ]
-        + [
-            pytest.param(path, marks=noble_only, id=path.name)
-            for path in (parent_dir / "24.04").iterdir()
-        ]
-        + [
-            pytest.param(path, marks=noble_only, id=path.name)
-            for path in (parent_dir / "devel").iterdir()
-        ]
+    return list(
+        chain(
+            *(
+                [
+                    pytest.param(path, marks=mark, id=f"{path.name}_{distro}")
+                    for path in (parent_dir / distro).iterdir()
+                ]
+                for distro, mark in _DISTRO_TO_MARK.items()
+            )
+        )
     )
