@@ -14,6 +14,7 @@
 #  You should have received a copy of the GNU General Public License along
 #  with this program.  If not, see <http://www.gnu.org/licenses/>.
 """Services for sourcecraft."""
+
 from __future__ import annotations
 
 import pathlib
@@ -54,7 +55,6 @@ class SourcePackageService(services.PackageService):
         )
         with tarfile.open(dest / binary_package_name, mode="w:xz") as tar:
             tar.add(prime_dir, arcname=".", recursive=True)
-            tar.add(prime_dir / "metadata.yaml", arcname="metadata.yaml")
         return [dest / binary_package_name]
 
     @property

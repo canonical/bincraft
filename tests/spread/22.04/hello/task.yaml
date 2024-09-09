@@ -3,7 +3,7 @@ summary: Build a simple hello-world C program
 execute: |
   sourcecraft --verbosity=trace pack
 
-  tar -f hello_2.10_*.tar.xz -x metadata.yaml
+  tar -f hello_2.10_*.tar.xz -x ./metadata.yaml
   MATCH 'name: hello' metadata.yaml
   MATCH "version: '2.10'" metadata.yaml
 
