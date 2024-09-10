@@ -14,10 +14,26 @@
 #  You should have received a copy of the GNU General Public License along
 #  with this program.  If not, see <http://www.gnu.org/licenses/>.
 """Command-line interface entrypoint."""
+
 import craft_application
+from craft_application import commands
 
 from sourcecraft import Sourcecraft, SourcePackageService
 from sourcecraft.application import APP_METADATA
+
+
+def _populate_commands(app: Sourcecraft) -> None:
+    app.add_command_group(
+        "Other",
+        [
+            commands.InitCommand,
+        ],
+    )
+    source_store_commands = commands.get_source_store_command_group()
+    app.add_command_group(
+        source_store_commands.name,
+        source_store_commands.commands,
+    )
 
 
 def main() -> int:
@@ -28,5 +44,6 @@ def main() -> int:
     )
 
     app = Sourcecraft(app=APP_METADATA, services=services)
+    _populate_commands(app)
 
     return app.run()
