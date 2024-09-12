@@ -15,7 +15,7 @@
 #  with this program.  If not, see <http://www.gnu.org/licenses/>.
 """Main application class for sourcecraft."""
 
-from craft_application import AppFeatures, Application, AppMetadata
+from craft_application import Application, AppMetadata
 from overrides import override  # type: ignore[reportUnknownVariableType]
 
 from sourcecraft import models
@@ -25,7 +25,6 @@ APP_METADATA = AppMetadata(
     summary="Verify your sources",
     ProjectClass=models.SourceProject,
     BuildPlannerClass=models.BuildPlanner,
-    features=AppFeatures(fetch_service=True),
 )
 
 
