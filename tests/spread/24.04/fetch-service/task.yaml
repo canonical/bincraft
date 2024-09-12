@@ -1,0 +1,22 @@
+summary: Pack a sourcecraft project using the fetch-service
+
+systems:
+  # Currently the integration only supports Ubuntu (openssl dependency)
+  - ubuntu-24.04*
+
+execute: |
+  sourcecraft pack --use-fetch-service
+
+  test -f fetch-service*.tar.xz
+
+  # Check that the session-report was generated
+  test -f session-report.json
+
+  # Smoke-checks to verify that the 'hello' deb and the 'black' wheel went through
+  # the fetch-service
+  MATCH '"name": "hello"' session-report.json
+  MATCH '"name": "black"' session-report.json
+
+restore: |
+  rm fetch-service*.tar.xz
+  sourcecraft clean

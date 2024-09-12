@@ -7,9 +7,6 @@ execute: |
   MATCH 'name: hello' metadata.yaml
   MATCH "version: '2.10'" metadata.yaml
 
-  # Check that the session-report was generated
-  test -f session-report.json
-
 restore: |
   rm hello*.tar.xz
   sourcecraft clean

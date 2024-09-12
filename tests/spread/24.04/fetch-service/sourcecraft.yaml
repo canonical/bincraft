@@ -1,0 +1,17 @@
+name: fetch-service
+description: Build a project using the fetch-service
+base: "ubuntu@24.04"
+version: "2.10"
+license: GPL-3.0-or-later
+platforms:
+  amd64:
+
+parts:
+  debs:
+    plugin: nil
+    stage-packages: [hello]
+
+  python:
+    plugin: python
+    python-packages: [black]
+    source: .
