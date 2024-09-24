@@ -10,12 +10,7 @@ jobs:
       - uses: actions/checkout@v4
       - name: Build snap
         id: build-snap
-        uses: snapcore/action-build@v1
-        with:
-          # Uses pyproject.toml only introduced in craft-parts 1.21.
-          # We can use stable once Snapcraft 8.0 is released.
-          # https://github.com/canonical/sourcecraft/issues/14
-          snapcraft-channel: latest/edge
+        uses: canonical/action-build@v1
       - name: Upload snap
         uses: actions/upload-artifact@v4
         with:
