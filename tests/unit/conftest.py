@@ -15,8 +15,11 @@
 #  with this program.  If not, see <http://www.gnu.org/licenses/>.
 """Configuration for sourcecraft unit tests."""
 
+from typing import cast
+
 import craft_application.models
 import pytest
+from craft_platforms import DebianArchitecture
 from sourcecraft.models import SourceProject
 from sourcecraft.services import SourcePackageService
 
@@ -54,32 +57,11 @@ def default_project(extra_project_params):
     )
 
 
-@pytest.fixture
-def default_factory(default_project):
-    from craft_application.services import ServiceFactory
-    from sourcecraft.application import APP_METADATA
-
-    factory = ServiceFactory(
-        app=APP_METADATA,
-        project=default_project,
-        PackageClass=SourcePackageService,
-    )
-    factory.set_kwargs(
-        "package",
-        build_for="amd64",
-    )
-
-    return factory
-
-
 @pytest.fixture()
 def default_build_plan():
     from craft_application import models, util
 
-    # Set the build info base to match the host's, so we can test in destructive
-    # mode with no issues.
-    # TODO: use craft-platforms to get host architecture (#82)
-    arch = util.get_host_architecture()
+    arch = DebianArchitecture.from_host()
     base = util.get_host_base()
 
     return [
@@ -93,13 +75,23 @@ def default_build_plan():
 
 
 @pytest.fixture
-def package_service(default_project, default_factory, default_build_plan):
+def default_factory(default_project, default_build_plan):
+    from craft_application.services import ServiceFactory
     from sourcecraft.application import APP_METADATA
-    from sourcecraft.services import SourcePackageService
 
-    return SourcePackageService(
+    factory = ServiceFactory(
         app=APP_METADATA,
         project=default_project,
-        services=default_factory,
+        PackageClass=SourcePackageService,
+    )
+    factory.update_kwargs(
+        "package",
         build_plan=default_build_plan,
     )
+
+    return factory
+
+
+@pytest.fixture
+def package_service(default_factory) -> SourcePackageService:
+    return cast(SourcePackageService, default_factory.package)

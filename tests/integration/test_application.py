@@ -24,6 +24,7 @@ from pathlib import Path
 import craft_application
 import pytest
 import yaml
+from craft_platforms import DebianArchitecture
 from sourcecraft import SourcePackageService, application, models
 
 from tests.integration.conftest import source_directories
@@ -32,8 +33,7 @@ pytestmark = pytest.mark.parametrize("directory", source_directories())
 
 
 def test_sourcecraft_pack_clean(app_metadata, directory, monkeypatch, tmp_path, check):
-    # TODO: use craft-platforms to get host architecture (#82)
-    arch = craft_application.util.get_host_architecture()  # type: ignore[reportAttributeAccessIssue]
+    arch = DebianArchitecture.from_host()
     project_dir = tmp_path / "project"
     monkeypatch.setenv("CRAFT_DEBUG", "1")
     monkeypatch.setattr("sys.argv", ["sourcecraft", "pack", "--destructive-mode"])
@@ -77,8 +77,7 @@ def test_sourcecraft_pack_clean(app_metadata, directory, monkeypatch, tmp_path, 
 def test_sourcecraft_metadata_is_packed_only_once(
     app_metadata, directory, monkeypatch, tmp_path, check
 ):
-    # TODO: use craft-platforms to get host architecture (#82)
-    arch = craft_application.util.get_host_architecture()  # type: ignore[reportAttributeAccessIssue]
+    arch = DebianArchitecture.from_host()
     project_dir = tmp_path / "project"
     monkeypatch.setenv("CRAFT_DEBUG", "1")
     monkeypatch.setattr("sys.argv", ["sourcecraft", "pack", "--destructive-mode"])
