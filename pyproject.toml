@@ -6,6 +6,7 @@ dependencies = [
     "craft-application~=4.0",
     "craft-parts~=2.0",
     "craft-providers~=2.0",
+    "craft-platforms>=0.3",
     "overrides>=7.3.1",
     "pydantic~=2.8",
 ]
