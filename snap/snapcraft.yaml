@@ -16,6 +16,19 @@ apps:
     command: bin/python $SNAP/bin/sourcecraft
 
 parts:
+  libgit2:
+    source: https://github.com/libgit2/libgit2/archive/refs/tags/v1.7.2.tar.gz
+    source-checksum: sha256/de384e29d7efc9330c6cdb126ebf88342b5025d920dcb7c645defad85195ea7f
+    plugin: cmake
+    cmake-parameters:
+      - -DCMAKE_INSTALL_PREFIX=/usr
+      - -DCMAKE_BUILD_TYPE=RelWithDebInfo
+    build-attributes:
+      - enable-patchelf
+    build-packages:
+      - libssl-dev
+    prime:
+      - -usr/include
   sourcecraft:
     source: .
     plugin: python
@@ -36,8 +49,11 @@ parts:
       - python3.10-venv
       - python3-apt
       - python3-pip-whl
+      - libffi-dev
+      - cargo
     build-environment:
       - PARTS_PYTHON_VENV_ARGS: --system-site-packages
+      - PIP_NO_BINARY: ":all:"
     override-build: |
       craftctl default
       sed -i -e '1 s|^#!/.*|#!/snap/sourcecraft/current/bin/python -E|' $CRAFT_PART_INSTALL/bin/craftctl
@@ -49,3 +65,4 @@ parts:
       - -usr/share/man
       - -usr/share/lintian
       - -usr/share/doc
+    after: [libgit2]
