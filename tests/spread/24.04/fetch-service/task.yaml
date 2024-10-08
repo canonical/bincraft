@@ -5,18 +5,19 @@ systems:
   - ubuntu-24.04*
 
 execute: |
-  sourcecraft pack --use-fetch-service
+  sourcecraft pack --use-fetch-service permissive
 
   test -f fetch-service*.tar.xz
 
   # Check that the session-report was generated
-  test -f session-report.json
+  test -f fetch-service*.json
 
   # Smoke-checks to verify that the 'hello' deb and the 'black' wheel went through
   # the fetch-service
-  MATCH '"name": "hello"' session-report.json
-  MATCH '"name": "black"' session-report.json
+  MATCH '"component-name": "hello"' fetch-service*.json
+  MATCH '"component-name": "black"' fetch-service*.json
 
 restore: |
+  rm fetch-service*.json
   rm fetch-service*.tar.xz
   sourcecraft clean

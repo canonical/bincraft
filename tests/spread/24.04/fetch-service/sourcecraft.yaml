@@ -1,5 +1,6 @@
 name: fetch-service
 description: Build a project using the fetch-service
+summary: "Fetch service testing"
 base: "ubuntu@24.04"
 version: "2.10"
 license: GPL-3.0-or-later
