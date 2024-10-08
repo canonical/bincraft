@@ -59,6 +59,7 @@ parts:
       - python3-pip-whl
       - libffi-dev
       - cargo
+      - pkg-config
     build-environment:
       - PARTS_PYTHON_VENV_ARGS: --system-site-packages
       - PIP_NO_BINARY: ":all:"
