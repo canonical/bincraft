@@ -48,7 +48,7 @@ docs = [
     "sphinx-copybutton==0.5.2",
     "sphinx-design==0.6.1",
     "sphinx-pydantic==0.1.1",
-    "sphinx-toolbox==3.8.0",
+    "sphinx-toolbox==3.8.1",
     "sphinx-lint==0.9.1",
 ]
 # Python-apt bindings for specific Ubuntu versions.
