@@ -1,0 +1,10 @@
+summary: Check if staging environment is correctly set
+
+execute: |
+  printenv CRAFT_SOURCE_STORE_GIT_URL | NOMATCH "staging"
+
+  . <(sourcecraft.staging-env)
+  printenv CRAFT_SOURCE_STORE_GIT_URL | MATCH "staging"
+
+  deactivate
+  printenv CRAFT_SOURCE_STORE_GIT_URL | NOMATCH "staging"

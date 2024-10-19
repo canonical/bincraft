@@ -22,6 +22,8 @@ environment:
 apps:
   sourcecraft:
     command: bin/python $SNAP/bin/sourcecraft
+  staging-env:
+    command: scripts/cat_file.sh $SNAP/scripts/staging_env.sh
 
 parts:
   libgit2:
@@ -37,6 +39,12 @@ parts:
       - libssl-dev
     prime:
       - -usr/include
+  staging_env:
+    source: ./tools
+    plugin: dump
+    organize:
+      staging_env.sh: scripts/staging_env.sh
+      cat_file.sh: scripts/cat_file.sh
   sourcecraft:
     source: .
     plugin: python
