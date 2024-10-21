@@ -14,6 +14,8 @@
 #  You should have received a copy of the GNU General Public License along
 #  with this program.  If not, see <http://www.gnu.org/licenses/>.
 """Tests for sourcecraft services."""
+
+from craft_platforms import DebianArchitecture
 from sourcecraft import models
 
 
@@ -22,6 +24,7 @@ def test_generate_metadata(package_service, tmp_path):
         name="fake-project",
         version="1.0",
         base="ubuntu@24.04",
+        architecture=DebianArchitecture.from_host(),
     )
 
     assert package_service.metadata == expected
