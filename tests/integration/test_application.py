@@ -57,6 +57,7 @@ def test_sourcecraft_pack_clean(app_metadata, directory, monkeypatch, tmp_path, 
     metadata = models.SourceMetadata.from_yaml_file(metadata_file)
     check.equal(metadata.name, app.project.name)
     check.equal(metadata.version, app.project.version)
+    check.equal(metadata.architecture, arch)
     source_file = project_dir / f"{metadata.name}_{metadata.version}_{arch}.tar.xz"
     check.is_true(source_file.exists())
     with tarfile.open(source_file) as tar:

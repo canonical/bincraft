@@ -6,6 +6,7 @@ execute: |
   tar -f hello_2.10_*.tar.xz -x ./metadata.yaml
   MATCH 'name: hello' metadata.yaml
   MATCH "version: '2.10'" metadata.yaml
+  MATCH "architecture: amd64" metadata.yaml
 
 restore: |
   rm hello*.tar.xz
