@@ -21,6 +21,8 @@ environment:
 
 apps:
   sourcecraft:
+    command-chain:
+      - snap/command-chain/detect_staging
     command: bin/python $SNAP/bin/sourcecraft
   staging-env:
     command: scripts/cat_file.sh $SNAP/scripts/staging_env.sh
@@ -45,6 +47,7 @@ parts:
     organize:
       staging_env.sh: scripts/staging_env.sh
       cat_file.sh: scripts/cat_file.sh
+      detect_staging.sh: snap/command-chain/detect_staging
   sourcecraft:
     source: .
     plugin: python

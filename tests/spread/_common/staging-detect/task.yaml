@@ -1,0 +1,27 @@
+summary: Check if staging environment is correctly detected
+environment:
+  TEST_INSTANCE/staging: staging
+  TEST_INSTANCE/qastaging: qastaging
+
+prepare: |
+  # there is no secret service provider by default
+  if grep -q fedora /etc/os-release; then
+    dnf install --setopt=install_weak_deps=false -y gnome-keyring
+  fi
+
+execute: |
+  # It should default to production
+  # No credentials found for 'sourcecraft' on 'dashboard.snapcraft.io'.
+  sourcecraft logout 2>&1 | NOMATCH "staging"
+
+
+  export LAUNCHPAD_INSTANCE="${TEST_INSTANCE}"
+
+  # It should default to staging now and print to stderr
+  # No credentials found for 'sourcecraft' on 'dashboard.staging.snapcraft.io'.
+  sourcecraft logout 2>&1 | MATCH "staging"
+
+restore: |
+  if grep -q fedora /etc/os-release; then
+    dnf remove -y gnome-keyring
+  fi
