@@ -18,6 +18,9 @@ architectures:
 
 environment:
   PATH: "$SNAP/libexec/sourcecraft:/snap/bin:/usr/local/sbin:/usr/local/bin:/usr/sbin:/usr/bin:/sbin:/bin"
+  # FIXME: remove it once production will work
+  # This is temporary workaround as all builds are happening on production
+  CRAFT_SOURCE_STORE_GIT_URL: "https://git.staging.snapcraftcontent.com/"
 
 apps:
   sourcecraft:
