@@ -48,6 +48,7 @@ extensions.extend(
         "sphinx_toolbox",
         "sphinx_toolbox.more_autodoc",
         "sphinx.ext.autodoc",  # Must be loaded after more_autodoc
+        "sphinx_toolbox.collapse",
     ]
 )
 
@@ -59,6 +60,10 @@ extensions.extend(
 
 intersphinx_mapping = {
     "python": ("https://docs.python.org/3", None),
+    "craft-parts": (
+        "https://canonical-craft-parts.readthedocs-hosted.com/en/latest/",
+        None,
+    ),
 }
 
 # Type hints configuration

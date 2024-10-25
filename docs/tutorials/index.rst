@@ -1,11 +1,16 @@
-.. _tutorial:
+.. _tutorials:
 
 Tutorials
-*********
+=========
 
-If you want to learn the basics from experience, then our tutorials will help
-you acquire the necessary competencies from real-life examples with fully
-reproducible steps.
+Tutorials offer lessons that walk through Sourcecraft from end to end. By
+completing them, you'll practice the fundamentals of Sourcecraft and acquire
+knowledge through hands-on instruction.
+
+:ref:`tutorial-onboard-a-source`
 
 .. toctree::
    :maxdepth: 1
+   :hidden:
+
+   onboard-a-source

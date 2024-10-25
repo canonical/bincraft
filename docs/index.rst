@@ -15,7 +15,7 @@ Sourcecraft
 
 .. list-table::
 
-    * - | :ref:`Tutorial <tutorial>`
+    * - | :ref:`Tutorial <tutorials>`
         | **Get started** with a hands-on introduction to Sourcecraft
     * - | :ref:`How-to guides <howto>`
         | **Step-by-step guides** covering key operations and common tasks

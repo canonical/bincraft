@@ -1,0 +1,37 @@
+# Example sourcecraft.yaml configuration for the "Onboard and release a source"
+# tutorial.
+
+name: <user>-curl
+version: git
+base: ubuntu@24.04
+title: curl (<user>)
+summary: Curl is a command-line tool for transferring data specified with URL syntax.
+description: |
+  A test source by <user>, using a clone of the [curl
+  project](https://github.com/curl/curl).
+
+  Learn how to use curl by reading [the
+  manpage](https://curl.se/docs/manpage.html) or [everything
+  curl](https://everything.curl.dev).
+
+  libcurl is the library curl is using to do its job. It is readily available
+  to be used by your software. Read [the libcurl
+  manpage](https://curl.se/libcurl/c/libcurl.html) to learn how.
+license: curl
+source-code: https://github.com/curl/curl
+
+platforms:
+  amd64:
+
+parts:
+  curl:
+    source: .
+    plugin: autotools
+    build-packages:
+      - libpsl-dev
+      - libssl-dev
+    autotools-configure-parameters:
+      - --prefix=/
+      - --with-openssl
+    stage-packages:
+      - libpsl5t64
