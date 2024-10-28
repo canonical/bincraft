@@ -223,7 +223,7 @@ precisely control our source's history:
 
 .. literalinclude:: code/onboard-a-source/task.yaml
   :language: bash
-  :start-at: git checkout --orphan master
+  :start-at: git branch -m old-master
   :end-at: git commit -m "feat: initial commit"
   :dedent: 2
 
