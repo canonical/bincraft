@@ -5,7 +5,7 @@ systems:
   - ubuntu-24.04*
 
 execute: |
-  sourcecraft pack --use-fetch-service permissive
+  sourcecraft pack --enable-fetch-service permissive
 
   test -f fetch-service*.tar.xz
 
