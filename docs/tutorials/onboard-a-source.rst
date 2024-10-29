@@ -127,10 +127,10 @@ development, everyone who experiments with Sourcecraft must connect to its
 staging servers.
 
 Go to the `staging Snap Store <https://dashboard.staging.snapcraft.io>`_ and
-create an account. The registration flow is the same as for a normal Ubuntu One
-account. We recommend you use the same email as your existing Ubuntu One
-account. Your username must be unique across both staging and production, so
-you can't reuse your existing username.
+create an entirely new account. The registration flow is the same as for a
+normal Ubuntu One account. We recommend you use the same email as your existing
+Ubuntu One account. Your username must be unique across both staging and
+production, so you can't reuse your existing username.
 
 Once you sign up, you can freely register sources, view those authored by
 others, and publish snaps and rocks built from sources.
