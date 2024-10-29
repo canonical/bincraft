@@ -40,7 +40,7 @@ dont-execute: |
   sourcecraft register $USER-curl
   sourcecraft setup-origin --plane "ubuntu/public" --external
   sourcecraft commit --channel latest/edge
-  sourcecraft release-status --channel latest/edge
+  sourcecraft buildsets --channel latest/edge
   git clean -fd
   git checkout --orphan curl-8_9_1-release curl-8_9_1
   git commit -m "feat: initial commit"
