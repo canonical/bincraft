@@ -239,7 +239,7 @@ Create the source recipe
 
 Now we can begin configuring the source's recipe for building.
 
-To start, we need to create the config – the ``sourecraft.yaml`` file. Let's
+To start, we need to create the config – the ``sourcecraft.yaml`` file. Let's
 run Sourcecraft with the ``init`` argument, which creates a template recipe and
 places it at the root of the source's repository:
 
@@ -458,8 +458,8 @@ with its status:
 
 .. literalinclude:: code/onboard-a-source/task.yaml
   :language: bash
-  :start-at: sourcecraft release-status --channel latest/edge
-  :end-at: sourcecraft release-status --channel latest/edge
+  :start-at: sourcecraft buildsets --channel latest/edge
+  :end-at: sourcecraft buildsets --channel latest/edge
   :dedent: 2
 
 Our release on the ``latest/edge`` channel will indicate its source is
@@ -505,7 +505,7 @@ tested, we can release it with the ``beta`` risk level.
   :dedent: 2
 
 And with that, we've created a beta release that the staging server will
-publish. Let's verify it succeeded by running ``sourcecraft release-status``
+publish. Let's verify it succeeded by running ``sourcecraft buildsets``
 like we did for our ``edge`` release.
 
 
