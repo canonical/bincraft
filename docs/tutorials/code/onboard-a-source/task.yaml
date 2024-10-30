@@ -44,7 +44,7 @@ dont-execute: |
   git clean -fd
   git checkout --orphan curl-8_9_1-release curl-8_9_1
   git commit -m "feat: initial commit"
-  git rev-parse main | xargs git cherry-pick
+  git rev-parse master | xargs git cherry-pick
   git push -u origin curl-8_9_1-release
   sourcecraft commit --channel latest/beta
   deactivate

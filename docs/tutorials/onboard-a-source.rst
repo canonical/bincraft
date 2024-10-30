@@ -132,8 +132,12 @@ normal Ubuntu One account. We recommend you use the same email as your existing
 Ubuntu One account. Your username must be unique across both staging and
 production, so you can't reuse your existing username.
 
-Once you sign up, you can freely register sources, view those authored by
-others, and publish snaps and rocks built from sources.
+For your new account, make sure to also `sign the Developer Programme Agreement
+<https://staging.snapcraft.io/account/agreement>`_. The signed agreement from
+your production account doesn't transfer.
+
+.. Once you sign up, you can freely register sources, view those authored by
+.. others, and publish snaps and rocks built from sources.
 
 
 Sign in to Sourcecraft
@@ -147,13 +151,11 @@ Let's point all the pertinent services to their staging servers. Run the
 following command to modify your current terminal session to use the staging
 endpoints:
 
-.. collapse:: Activate the staging environment
-
-  .. literalinclude:: code/onboard-a-source/task.yaml
-    :language: bash
-    :start-at: . <(sourcecraft.staging-env)
-    :end-at: . <(sourcecraft.staging-env)
-    :dedent: 2
+.. literalinclude:: code/onboard-a-source/task.yaml
+  :language: bash
+  :start-at: . <(sourcecraft.staging-env)
+  :end-at: . <(sourcecraft.staging-env)
+  :dedent: 2
 
 With our store credentials and system's environment sorted, we can authenticate
 with Sourcecraft:
@@ -334,7 +336,7 @@ purpose of onboarding sources directly.
 
 You'll notice that ``build-packages`` and ``stage-packages`` list dependencies.
 They originate from the official `Ubuntu package repository
-<https://packages.ubuntu.com>`_, and as an consequence our source will depend
+<https://packages.ubuntu.com>`_, and as a consequence our source will depend
 on packages hosted externally. At a later point, these packages could also be
 hosted on the Source Store.
 
@@ -485,7 +487,7 @@ and do just that:
 .. literalinclude:: code/onboard-a-source/task.yaml
   :language: bash
   :start-at: git clean -fd
-  :end-at: git rev-parse main | xargs git cherry-pick
+  :end-at: git rev-parse master | xargs git cherry-pick
   :dedent: 2
 
 With the recipe added on top of the release branch, we should test the package
