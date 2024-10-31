@@ -1,13 +1,12 @@
 .. _reference:
 
 Reference
-*********
+=========
+
+This section of the documentation contains an in-depth description of
+Sourcecraft's components, commands and keywords.
 
 .. toctree::
    :maxdepth: 1
 
-Indices and tables
-==================
-
-* :ref:`genindex`
-* :ref:`modindex`
+   plugins

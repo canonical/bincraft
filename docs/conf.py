@@ -14,6 +14,11 @@
 # with this program.  If not, see <http://www.gnu.org/licenses/>.
 
 import datetime
+import os
+import pathlib
+import sys
+
+import craft_parts_docs  # type: ignore
 
 project = "Sourcecraft"
 author = "Canonical"
@@ -44,15 +49,34 @@ extensions.extend(
         "sphinx.ext.viewcode",
         "sphinx.ext.coverage",
         "sphinx.ext.doctest",
+        "sphinx.ext.ifconfig",
         "sphinx-pydantic",
         "sphinx_toolbox",
         "sphinx_toolbox.more_autodoc",
         "sphinx.ext.autodoc",  # Must be loaded after more_autodoc
         "sphinx_toolbox.collapse",
+        "sphinxcontrib.details.directive",
+        "canonical.terminal-output",
     ]
 )
 
 # endregion
+
+exclude_patterns = [
+    "_build",
+    "Thumbs.db",
+    ".DS_Store",
+    "env",
+    "sphinx-starter-pack",
+    # Excluded here because they are either included explicitly in other
+    # documents (so they generate "duplicate label" errors) or they aren't
+    # used in this documentation at all (so they generate "unreferenced"
+    # errors).
+    "common/craft-parts/explanation/*",
+    "common/craft-parts/how-to/*",
+    "common/craft-parts/reference/*.rst",
+    # Extra non-craft-parts exclusions can be added after this comment
+]
 
 # region Options for extensions
 # Intersphinx extension
@@ -66,6 +90,11 @@ intersphinx_mapping = {
     ),
 }
 
+# Reusable reST declarations
+rst_epilog = """
+.. include:: /reuse/links.txt
+"""
+
 # Type hints configuration
 set_type_checking_flag = True
 typehints_fully_qualified = False
@@ -76,3 +105,11 @@ github_username = "canonical"
 github_repository = "sourcecraft"
 
 # endregion
+
+# Setup libraries documentation snippets for use in Sourcecraft docs.
+common_docs_path = pathlib.Path(__file__).parent / "common"
+craft_parts_docs_path = pathlib.Path(craft_parts_docs.__file__).parent / "craft-parts"
+(common_docs_path / "craft-parts").unlink(missing_ok=True)
+(common_docs_path / "craft-parts").symlink_to(
+    craft_parts_docs_path, target_is_directory=True
+)
