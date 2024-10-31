@@ -16,10 +16,12 @@
 import pathlib
 from itertools import chain
 
+import craft_application
 import pytest
 import sourcecraft.application
 from craft_parts import errors
 from craft_parts.utils import os_utils
+from sourcecraft.cli import _populate_commands
 
 
 @pytest.fixture()
@@ -66,3 +68,34 @@ def source_directories():
             )
         )
     )
+
+
+@pytest.fixture
+def empty_project_dir(
+    tmp_path: pathlib.Path,
+    monkeypatch: pytest.MonkeyPatch,
+) -> pathlib.Path:
+    project_dir = tmp_path / "project"
+    project_dir.mkdir()
+    monkeypatch.chdir(project_dir)
+    return project_dir
+
+
+@pytest.fixture
+def service_factory(
+    app_metadata: craft_application.AppMetadata,
+) -> craft_application.ServiceFactory:
+    return craft_application.ServiceFactory(
+        app=app_metadata,
+        PackageClass=sourcecraft.SourcePackageService,
+    )
+
+
+@pytest.fixture
+def sourcecraft_app(
+    app_metadata: craft_application.AppMetadata,
+    service_factory: craft_application.ServiceFactory,
+) -> sourcecraft.Sourcecraft:
+    app = sourcecraft.Sourcecraft(app_metadata, service_factory)
+    _populate_commands(app)
+    return app

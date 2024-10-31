@@ -20,6 +20,7 @@ import shutil
 import tarfile
 from collections import Counter
 from pathlib import Path
+from typing import cast
 
 import craft_application
 import pytest
@@ -27,9 +28,12 @@ import yaml
 from craft_platforms import DebianArchitecture
 from sourcecraft import SourcePackageService, application, models
 
-from tests.integration.conftest import source_directories
+from tests.integration.conftest import noble_only, source_directories
 
-pytestmark = pytest.mark.parametrize("directory", source_directories())
+
+@pytest.fixture(params=source_directories())
+def directory(request: pytest.FixtureRequest) -> Path:
+    return cast(Path, request.param)
 
 
 def test_sourcecraft_pack_clean(app_metadata, directory, monkeypatch, tmp_path, check):
@@ -125,3 +129,50 @@ def test_sourcecraft_metadata_is_packed_only_once(
         assert not (project_dir / "parts").exists(), "Parts directory should be cleaned"
     with check:
         assert not (project_dir / "stage").exists(), "Stage directory should be cleaned"
+
+
+@noble_only
+def test_sourcecraft_init_and_pack(
+    empty_project_dir: Path,
+    sourcecraft_app: application.Sourcecraft,
+    monkeypatch: pytest.MonkeyPatch,
+    check,
+):
+    """Test if created file is ready to use."""
+    arch = DebianArchitecture.from_host()
+    monkeypatch.setenv("CRAFT_DEBUG", "1")
+
+    monkeypatch.setattr("sys.argv", ["sourcecraft", "init"])
+    init_result = sourcecraft_app.run()
+    assert init_result == 0
+
+    monkeypatch.setattr("sys.argv", ["sourcecraft", "pack", "--destructive-mode"])
+    result = sourcecraft_app.run()
+
+    assert result == 0
+    check.is_true((empty_project_dir / "prime").exists())
+    check.is_true((empty_project_dir / "parts").exists())
+    check.is_true((empty_project_dir / "stage").exists())
+    metadata_file = empty_project_dir / "prime/metadata.yaml"
+    check.is_true(metadata_file.exists())
+    metadata = models.SourceMetadata.from_yaml_file(metadata_file)
+    check.equal(metadata.name, sourcecraft_app.project.name)
+    check.equal(metadata.version, sourcecraft_app.project.version)
+    check.equal(metadata.architecture, arch)
+    source_file = (
+        empty_project_dir / f"{metadata.name}_{metadata.version}_{arch}.tar.xz"
+    )
+    check.is_true(source_file.exists())
+    with tarfile.open(source_file) as tar:
+        raw_tar_metadata = tar.extractfile("./metadata.yaml")
+        assert raw_tar_metadata is not None
+        tar_metadata = models.SourceMetadata.unmarshal(yaml.safe_load(raw_tar_metadata))
+    check.equal(tar_metadata, metadata)
+
+    monkeypatch.setattr("sys.argv", ["sourcecraft", "clean", "--destructive-mode"])
+    result = sourcecraft_app.run()
+
+    assert result == 0
+    check.is_false((empty_project_dir / "prime").exists())
+    check.is_false((empty_project_dir / "parts").exists())
+    check.is_false((empty_project_dir / "stage").exists())
