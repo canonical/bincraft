@@ -51,6 +51,8 @@ parts:
       staging_env.sh: scripts/staging_env.sh
       cat_file.sh: scripts/cat_file.sh
       detect_staging.sh: snap/command-chain/detect_staging
+    prime:
+      - "-docs/"
   sourcecraft:
     source: .
     plugin: python

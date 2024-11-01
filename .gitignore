@@ -58,6 +58,7 @@ coverage.xml
 # Sphinx documentation
 docs/_build/
 docs/common/craft-parts
+docs/reference/commands
 
 # PyBuilder
 target/

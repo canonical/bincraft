@@ -25,6 +25,8 @@ APP_METADATA = AppMetadata(
     summary="Verify your sources",
     ProjectClass=models.SourceProject,
     BuildPlannerClass=models.BuildPlanner,
+    # TODO: replace 'latest' with '{version}' once sourcecraft is versioned (#181)
+    docs_url="https://canonical-sourcecraft.readthedocs-hosted.com/en/latest",
 )
 
 
