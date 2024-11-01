@@ -9,4 +9,5 @@ Sourcecraft's components, commands and keywords.
 .. toctree::
    :maxdepth: 1
 
+   commands
    plugins
