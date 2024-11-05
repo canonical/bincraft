@@ -7,10 +7,13 @@
 ###########################################
 summary: Test "Onboard and release a source" tutorial
 
+# environment variables can't be set in the prepare section
+environment:
+  LP_ACCOUNT: $USER
+
 # TODO: Get a staging account working so we can test this
 prepare: |
   LP_ACCOUNT=$USER
-
 
 dont-execute: |
   sudo snap install sourcecraft --classic --channel latest/beta
@@ -18,25 +21,17 @@ dont-execute: |
   sudo usermod -a -G lxd $USER
   groups $USER
   lxd init --minimal
-  . <(sourcecraft.staging-env)
-  sourcecraft login
   git clone git@github.com:curl/curl.git $USER-curl
-  cd $USER-curl
-  git remote rename origin upstream
-  git remote add origin git+ssh://$LP_ACCOUNT@git.launchpad.net/~$LP_ACCOUNT/+git/$USER-curl
-  git branch -m old-master
-  git checkout --orphan master
-  git commit -m "feat: initial commit"
-  sourcecraft init
-  sourcecraft pack
-  mkdir temp
-  tar -xf $USER-curl_git_amd64.tar.xz -C temp
-  ./temp/bin/curl -I https://canonical.com
+  # This is a placeholder for the code that is in
+  # the 'execute' section, which should prepare
+  # sourcecraft repository and pack it
   echo "$USER-curl_*_amd64.tar.xz" >> .gitignore
   git add .gitignore
   git add sourcecraft.yaml
   git commit -m "feat: add sourcecraft recipe"
   git push -u origin master
+  . <(sourcecraft.staging-env)
+  sourcecraft login
   sourcecraft register $USER-curl
   sourcecraft setup-origin --plane "ubuntu/public" --external
   sourcecraft commit --channel latest/edge
@@ -48,3 +43,41 @@ dont-execute: |
   git push -u origin curl-8_9_1-release
   sourcecraft commit --channel latest/beta
   deactivate
+
+execute: |
+  # we clone via HTTPs in spread test, so we don't need to set up keys
+  git clone https://github.com/curl/curl.git $USER-curl
+  # the code below should be run after setting lxd
+  # in the placeholder that is marked in the 'dont-execute' section
+  cd $USER-curl
+  git remote rename origin upstream
+  git remote add origin git+ssh://$LP_ACCOUNT@git.launchpad.net/~$LP_ACCOUNT/+git/$USER-curl
+  git branch -m old-master
+  git checkout --orphan master
+  git commit -m "feat: initial commit"
+  sourcecraft init
+  # the next two instructions simulate editing 'sourcecraft.yaml'
+  # delete the 'nil' plugin
+  sed -i '/plugin: nil/d' sourcecraft.yaml
+  # set 'autotools' plugin (indentation is important)
+  cat >> sourcecraft.yaml << EOF
+      plugin: autotools
+      build-packages:
+        - libpsl-dev
+        - libssl-dev
+      autotools-configure-parameters:
+        - --prefix=/
+        - --with-openssl
+      stage-packages:
+        - libpsl5t64
+  EOF
+
+  # pack and test curl
+  sourcecraft pack
+  mkdir temp
+  tar -xf $USER-curl_git_amd64.tar.xz -C temp
+  ./temp/bin/curl -I https://canonical.com
+
+restore: |
+  # delete cloned repository
+  rm -rf $USER-curl

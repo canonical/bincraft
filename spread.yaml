@@ -7,6 +7,7 @@ environment:
 
 include:
   - tests/spread/
+  - docs/
 
 backends:
   google:
@@ -82,6 +83,21 @@ prepare: |
   snap install --dangerous --classic tests/spread/sourcecraft*.snap
 
 suites:
+  docs/tutorials/code/:
+    summary: tests tutorial from the docs
+    systems:
+      - ubuntu-24.04-64
+
+  docs/howto/code/:
+    summary: tests how-to guides from the docs
+    systems:
+      - ubuntu-24.04-64
+
+  docs/reference/code/:
+    summary: tests reference code from the docs
+    systems:
+      - ubuntu-24.04-64
+
   tests/spread/22.04/:
     summary: "22.04 spread tests"
     systems:
