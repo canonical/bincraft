@@ -5,7 +5,7 @@ environment:
 
 prepare: |
   # there is no secret service provider by default
-  if grep -q fedora /etc/os-release; then
+  if grep -q centos /etc/os-release; then
     dnf install --setopt=install_weak_deps=false -y gnome-keyring
   fi
 
@@ -22,6 +22,6 @@ execute: |
   sourcecraft logout 2>&1 | MATCH "staging"
 
 restore: |
-  if grep -q fedora /etc/os-release; then
+  if grep -q centos /etc/os-release; then
     dnf remove -y gnome-keyring
   fi
