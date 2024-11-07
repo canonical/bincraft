@@ -18,8 +18,9 @@ backends:
           workers: 2
       - ubuntu-24.04-64:
           workers: 4
-      - fedora-39-64:
+      - centos-9-64:
           workers: 2
+          storage: preserve-size
 
   multipass:
     type: adhoc
@@ -63,8 +64,13 @@ prepare: |
   set -e
   if grep -q debian /etc/os-release; then
     apt install --yes snapd
-  elif grep -q fedora /etc/os-release; then
+  elif grep -q centos /etc/os-release; then
+    # Enable EPEL see https://docs.fedoraproject.org/en-US/epel/
+    dnf config-manager --set-enabled crb
+    dnf install -y epel-release epel-next-release
+
     dnf install --assumeyes snapd
+    systemctl enable --now snapd.socket
   fi
 
   snap wait system seed.loaded
@@ -102,13 +108,12 @@ suites:
     summary: "22.04 spread tests"
     systems:
       - ubuntu-22.04*
-      - fedora-*
 
   tests/spread/24.04/:
     summary: "24.04 spread tests."
     systems:
       - ubuntu-24.04*
-      - fedora-39-64
+      - centos-9-64
 
   # 'build-base: devel' fails due to an issue with the 24.10 buildd image
   #  https://github.com/canonical/snapcraft/issues/4921
@@ -116,4 +121,4 @@ suites:
   #   summary: "Tests using the devel build base."
   #   systems:
   #     - ubuntu-24.04*
-  #     - fedora-39-64
+  #     - centos-9-64

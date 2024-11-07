@@ -35,7 +35,7 @@ jobs:
         spread-jobs:
           - google:ubuntu-22.04-64
           - google:ubuntu-24.04-64
-          - google:fedora-39-64
+          - google:centos-9-64
 
     steps:
       - uses: actions/checkout@v4
