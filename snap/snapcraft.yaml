@@ -62,7 +62,7 @@ parts:
       - apt
       - apt-transport-https
       - apt-utils
-      - libapt-pkg6.0
+      - libapt-pkg6.0t64
       - libpython3.12-stdlib
       - libpython3.12-minimal
       - python-apt-common
