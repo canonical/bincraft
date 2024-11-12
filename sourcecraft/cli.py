@@ -23,12 +23,6 @@ from sourcecraft.application import APP_METADATA
 
 
 def _populate_commands(app: Sourcecraft) -> None:
-    app.add_command_group(
-        "Other",
-        [
-            commands.InitCommand,
-        ],
-    )
     source_store_commands = commands.get_source_store_command_group()
     app.add_command_group(
         source_store_commands.name,
