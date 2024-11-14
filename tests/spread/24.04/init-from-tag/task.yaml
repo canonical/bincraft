@@ -1,0 +1,19 @@
+summary: Check if init sets correctly version based on tag
+
+environment:
+  PROJECT_NAME: "craft-platforms"
+  REPO_URL: "https://github.com/canonical/craft-platforms.git"
+  REF: "0.4.0"
+
+execute: |
+  git clone --depth 1 --branch "${REF}" "${REPO_URL}" "${PROJECT_NAME}"
+  pushd "${PROJECT_NAME}"
+
+  sourcecraft init
+  MATCH "name: ${PROJECT_NAME}" sourcecraft.yaml
+  MATCH "version: ${REF}" sourcecraft.yaml
+
+  popd
+
+restore: |
+  rm -rf ./"${PROJECT_NAME}"

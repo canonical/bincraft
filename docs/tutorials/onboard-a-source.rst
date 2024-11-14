@@ -376,7 +376,7 @@ into an archive. If successful, the terminal will write:
 
 .. code:: console
 
-  Packed <user>-curl_git_amd64.tar.xz
+  Packed <user>-curl_<commit-short-sha>_amd64.tar.xz
 
 That confirms that the source built successfully for amd64.
 
