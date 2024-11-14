@@ -2,7 +2,7 @@
 # tutorial.
 
 name: <user>-curl
-version: git
+version: <commit-short-sha>
 base: ubuntu@24.04
 title: curl (<user>)
 summary: Curl is a command-line tool for transferring data specified with URL syntax.

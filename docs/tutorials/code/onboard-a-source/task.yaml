@@ -75,7 +75,7 @@ execute: |
   # pack and test curl
   sourcecraft pack
   mkdir temp
-  tar -xf $USER-curl_git_amd64.tar.xz -C temp
+  tar -xf $USER-curl_*_amd64.tar.xz -C temp
   ./temp/bin/curl -I https://canonical.com
 
 restore: |

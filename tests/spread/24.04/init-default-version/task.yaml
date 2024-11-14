@@ -1,0 +1,17 @@
+summary: Check if init sets correctly default version
+
+environment:
+  PROJECT_NAME: "test-proj"
+
+execute: |
+  mkdir "${PROJECT_NAME}"
+  pushd "${PROJECT_NAME}"
+
+  sourcecraft init
+  MATCH "name: ${PROJECT_NAME}" sourcecraft.yaml
+  MATCH "version: 0.1" sourcecraft.yaml
+
+  popd
+
+restore: |
+  rm -rf ./"${PROJECT_NAME}"
