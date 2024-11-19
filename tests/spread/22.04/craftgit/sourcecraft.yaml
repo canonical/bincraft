@@ -1,0 +1,25 @@
+name: craftgit-test
+version: 0.1
+base: ubuntu@22.04
+summary:
+description: Just a dummy build to check if craft.git from package works
+platforms:
+  amd64:
+
+parts:
+  git-test:
+    plugin: nil
+    source: .
+    override-pull: |
+      echo "checking if craft.git from snap is available during pull"
+      which craft.git | grep "$SNAP/libexec/sourcecraft/craft.git"
+      craft.git clone --depth 1 https://git.launchpad.net/ubuntu/+source/hello
+    override-build: |
+      echo "checking if craft.git from snap is available during build"
+      which craft.git | grep "$SNAP/libexec/sourcecraft/craft.git"
+    override-stage: |
+      echo "checking if craft.git from snap is available during stage"
+      which craft.git | grep "$SNAP/libexec/sourcecraft/craft.git"
+    override-prime: |
+      echo "checking if craft.git from snap is available during prime"
+      which craft.git | grep "$SNAP/libexec/sourcecraft/craft.git"
