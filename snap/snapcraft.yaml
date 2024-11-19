@@ -59,20 +59,14 @@ parts:
       - "-usr/lib/x86_64-linux-gnu/perl"
       - "-usr/lib/x86_64-linux-gnu/libperl*"
       - "-usr/lib/x86_64-linux-gnu/libgdbm*"
-  craftgit-wrapper:
+  sourcecraft-scripts:
     source: snap/local
     plugin: dump
     organize:
       craft.git: libexec/sourcecraft/craft.git
-  staging_env:
-    source: ./tools
-    plugin: dump
-    organize:
       staging_env.sh: scripts/staging_env.sh
       cat_file.sh: scripts/cat_file.sh
       detect_staging.sh: snap/command-chain/detect_staging
-    prime:
-      - "-docs/"
   sourcecraft:
     source: .
     plugin: python
