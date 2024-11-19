@@ -1,0 +1,15 @@
+summary: Check if user can use application without SecretService provider
+
+prepare: |
+  if grep -q ubuntu /etc/os-release; then
+    apt remove --assume-yes gnome-keyring
+  fi
+
+execute: |
+  # It should fallback to the FileKeyring instead of "No keyring found"
+  sourcecraft logout 2>&1 | MATCH "No credentials found"
+
+restore: |
+  if grep -q ubuntu /etc/os-release; then
+    apt install --assume-yes gnome-keyring
+  fi
