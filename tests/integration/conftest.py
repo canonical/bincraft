@@ -24,7 +24,7 @@ from craft_parts.utils import os_utils
 from sourcecraft.cli import _populate_commands
 
 
-@pytest.fixture()
+@pytest.fixture
 def app_metadata():
     return sourcecraft.application.APP_METADATA
 

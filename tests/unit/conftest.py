@@ -24,12 +24,6 @@ from sourcecraft.models import SourceProject
 from sourcecraft.services import SourcePackageService
 
 
-@pytest.fixture(autouse=True)
-def fake_host_architecture(mocker):
-    """Set the host deb_arch to amd64."""
-    mocker.patch("platform.machine", return_value="x86_64")
-
-
 @pytest.fixture
 def extra_project_params():
     """Configuration fixture for the Project used by the default services."""
@@ -57,7 +51,7 @@ def default_project(extra_project_params):
     )
 
 
-@pytest.fixture()
+@pytest.fixture
 def default_build_plan():
     from craft_application import models, util
 
