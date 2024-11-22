@@ -12,7 +12,8 @@ Tooling
 =======
 We use a large number of tools for our project. Most of these are installed for you with tox, but you'll need to install:
 
-- Python 3.8 (default on Ubuntu 20.04, available on Ubuntu 22.04 through the deadsnakes_ PPA) with setuptools.
+- Python 3.12 (default on Ubuntu 24.04, available on Ubuntu 20.04 and 22.04
+  through the deadsnakes_ PPA) with setuptools.
 - tox_ version 4 or later. (3.8+ will automatically provision a v4 virtualenv)
 - Pyright_ (it's recommended you install with ``snap install --classic pyright``)
 - ShellCheck_  (also available via snap: ``snap install shellcheck``)
@@ -24,7 +25,6 @@ Other tools
 ###########
 Some other tools we use for code quality include:
 
-- Black_ for code formatting
 - pytest_ for testing
 
 A complete list is kept in our pyproject.toml_ file in dev dependencies.
@@ -70,7 +70,6 @@ You can also see all the environments by simply running ``tox list``
 
 Running ``tox run -m format`` and ``tox run -m lint`` before committing code is recommended.
 
-.. _Black: https://black.readthedocs.io
 .. _`Canonical contributor licence agreement`: http://www.ubuntu.com/legal/contributors/
 .. _deadsnakes: https://launchpad.net/~deadsnakes/+archive/ubuntu/ppa
 .. _`git submodules`: https://git-scm.com/book/en/v2/Git-Tools-Submodules#_cloning_submodules
