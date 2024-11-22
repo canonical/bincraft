@@ -40,7 +40,7 @@ lint = [
     "yamllint==1.35.1",
 ]
 types = [
-    "mypy[reports]==1.9.0",
+    "mypy[reports]==1.13.0",
     "types-setuptools",
     "types-requests",
     "types-urllib3"
