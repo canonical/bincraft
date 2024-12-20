@@ -1,5 +1,6 @@
 name: shell-script
 description: A basic shell script.
+summary: packaging shell script
 base: "ubuntu@24.04"
 version: "0.0"
 license: GPL-3.0-Only

@@ -1,4 +1,5 @@
 name: test-empty
+summary: empty package
 description: |
   This is about the simplest source app you can have.
   The only part ("test-empty") contains no source and has no output, and it

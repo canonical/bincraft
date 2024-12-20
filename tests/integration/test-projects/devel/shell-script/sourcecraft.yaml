@@ -1,5 +1,6 @@
 name: shell-script
 description: A basic shell script.
+summary: packaging shell script
 base: "ubuntu@24.04"
 build-base: devel
 version: "0.0"

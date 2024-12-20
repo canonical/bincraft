@@ -7,6 +7,11 @@ execute: |
   MATCH 'name: hello' metadata.yaml
   MATCH "version: '2.10'" metadata.yaml
   MATCH "architecture: amd64" metadata.yaml
+  MATCH "title: hello package" metadata.yaml
+  MATCH "summary: binary package for hello application" metadata.yaml
+  MATCH "description: " metadata.yaml
+  MATCH "contact: null" metadata.yaml
+  MATCH "license: GPL-3.0-or-later" metadata.yaml
 
 restore: |
   rm -f hello*.tar.xz

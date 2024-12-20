@@ -211,3 +211,51 @@ def test_build_for_all_with_other():
     assert (
         "one of the platforms has 'all' in 'build-for', but there are 2 platforms"
     ) in str(error.value)
+
+
+@pytest.mark.parametrize(
+    ("contact", "expected_contact"),
+    [
+        pytest.param(
+            "https://contact.url.localhost",
+            ["https://contact.url.localhost"],
+            id="single-url",
+        ),
+        pytest.param("fake-mail@localhost", ["fake-mail@localhost"], id="single-email"),
+        pytest.param(
+            ["fake-mail@localhost", "another-fake-mail@localhost"],
+            ["fake-mail@localhost", "another-fake-mail@localhost"],
+            id="multiple-emails",
+        ),
+        pytest.param(
+            ["https://contact.url.localhost", "https://another.url.localhost"],
+            ["https://contact.url.localhost", "https://another.url.localhost"],
+            id="multiple-urls",
+        ),
+        pytest.param(
+            ["https://contact.url.localhost", "another-fake-mail@localhost"],
+            ["https://contact.url.localhost", "another-fake-mail@localhost"],
+            id="mixed",
+        ),
+        pytest.param(None, None, id="no-contact"),
+    ],
+)
+def test_contact(
+    contact: str | list[str] | None,
+    expected_contact: list[str] | None,
+):
+    project = SourceProject.unmarshal(
+        {
+            "name": "fake-project",
+            "version": "0.0",
+            "summary": "fake summary",
+            "description": "fake description",
+            "license": None,
+            "platforms": {"arm64": None},
+            "parts": {"fake-project": {"plugin": "nil"}},
+            "contact": contact,
+            "base": "ubuntu@24.04",
+        }
+    )
+
+    assert project.contact == expected_contact

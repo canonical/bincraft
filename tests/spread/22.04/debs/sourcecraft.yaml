@@ -1,6 +1,7 @@
 name: debs
 description: |
   Use build- and stage- packages
+summary: "deb packages packing"
 base: "ubuntu@22.04"
 version: "1.0"
 license: GPL-3.0

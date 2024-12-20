@@ -66,4 +66,9 @@ class SourcePackageService(services.PackageService):
             version=cast(str, project.version),
             base=project.base,
             architecture=self._build_for,
+            summary=project.summary,
+            description=project.description,
+            title=project.title,
+            contact=project.contact,
+            license=project.license,
         )

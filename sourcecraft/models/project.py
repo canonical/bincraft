@@ -21,6 +21,7 @@ This module defines a sourcecraft.yaml file, exportable to a JSON schema.
 from __future__ import annotations
 
 import craft_application.models
+import pydantic
 from craft_application.errors import CraftValidationError
 from craft_application.models import constraints
 from craft_providers import bases
@@ -49,6 +50,10 @@ class SourceProject(craft_application.models.Project):
     build_base: const.BuildBaseStr | None = None  # type: ignore[reportIncompatibleVariableOverride]
     license: constraints.LicenseStr | None = None
 
+    summary: constraints.SummaryStr  # type: ignore[reportGeneralTypeIssues]
+    description: str  # type: ignore[reportGeneralTypeIssues]
+    contact: constraints.UniqueStrList | None = None  # type: ignore[reportGeneralTypeIssues]
+
     # can be removed after https://github.com/canonical/craft-application/issues/348
     @classmethod
     def _providers_base(cls, base: str) -> bases.BaseAlias | None:
@@ -65,6 +70,15 @@ class SourceProject(craft_application.models.Project):
             return bases.get_base_alias(("ubuntu", base))
 
         return super()._providers_base(base)
+
+    @pydantic.field_validator("contact", mode="before")
+    @classmethod
+    def _vectorise_contact(
+        cls, field_value: str | constraints.UniqueStrList | None
+    ) -> constraints.UniqueStrList | None:
+        if isinstance(field_value, str):
+            field_value = [field_value]
+        return field_value
 
     # can be removed after https://github.com/canonical/craft-application/issues/348
     @property
