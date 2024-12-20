@@ -1,6 +1,8 @@
 name: hello
 description: |
   Build a hello-world C application
+summary: binary package for hello application
+title: hello package
 base: "ubuntu@22.04"
 version: "2.10"
 license: GPL-3.0-or-later

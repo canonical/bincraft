@@ -1,5 +1,6 @@
 name: platforms-all
 description: A source project
+summary: package with all build-for
 base: "ubuntu@24.04"
 version: "0.1"
 license: GPL-3.0-Only

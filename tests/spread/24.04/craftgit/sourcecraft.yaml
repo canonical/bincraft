@@ -1,7 +1,7 @@
 name: craftgit-test
 version: 0.1
 base: ubuntu@24.04
-summary:
+summary: using craft.git in override steps
 description: Just a dummy build to check if craft.git from package works
 platforms:
   amd64:

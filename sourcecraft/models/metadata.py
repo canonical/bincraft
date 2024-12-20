@@ -27,3 +27,8 @@ class SourceMetadata(BaseMetadata):
     version: str
     base: const.BaseStr
     architecture: str
+    summary: str
+    description: str
+    license: str | None
+    title: str | None
+    contact: list[str] | None

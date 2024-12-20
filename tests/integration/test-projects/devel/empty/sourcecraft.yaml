@@ -1,5 +1,6 @@
 name: empty
 description: An empty source project
+summary: empty project summary
 base: "ubuntu@24.04"
 build-base: devel
 version: "0.0"

@@ -1,5 +1,6 @@
 name: platforms
 description: A source project
+summary: package with platforms
 base: "ubuntu@22.04"
 version: "0.1"
 license: GPL-3.0-Only

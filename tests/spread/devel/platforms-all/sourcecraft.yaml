@@ -1,5 +1,6 @@
 name: platforms-all
 description: A source project
+summary: package with all build-for
 base: "ubuntu@24.04"
 build-base: "devel"
 version: "0.1"

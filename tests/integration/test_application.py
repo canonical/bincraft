@@ -36,6 +36,22 @@ def directory(request: pytest.FixtureRequest) -> Path:
     return cast(Path, request.param)
 
 
+def check_metadata(
+    check,
+    metadata: models.SourceMetadata,
+    app: application.Sourcecraft,
+) -> None:
+    arch = DebianArchitecture.from_host()
+    check.equal(metadata.name, app.project.name)
+    check.equal(metadata.version, app.project.version)
+    check.equal(metadata.architecture, arch)
+    check.equal(metadata.description, app.project.description)
+    check.equal(metadata.summary, app.project.summary)
+    check.equal(metadata.title, app.project.title)
+    check.equal(metadata.contact, app.project.contact)
+    check.equal(metadata.license, app.project.license)
+
+
 def test_sourcecraft_pack_clean(app_metadata, directory, monkeypatch, tmp_path, check):
     arch = DebianArchitecture.from_host()
     project_dir = tmp_path / "project"
@@ -59,9 +75,8 @@ def test_sourcecraft_pack_clean(app_metadata, directory, monkeypatch, tmp_path, 
     metadata_file = project_dir / "prime/metadata.yaml"
     check.is_true(metadata_file.exists())
     metadata = models.SourceMetadata.from_yaml_file(metadata_file)
-    check.equal(metadata.name, app.project.name)
-    check.equal(metadata.version, app.project.version)
-    check.equal(metadata.architecture, arch)
+    check_metadata(check, metadata, app)
+    check.equal(metadata.base, app.project.base)
     source_file = project_dir / f"{metadata.name}_{metadata.version}_{arch}.tar.xz"
     check.is_true(source_file.exists())
     with tarfile.open(source_file) as tar:
@@ -156,9 +171,7 @@ def test_sourcecraft_init_and_pack(
     metadata_file = empty_project_dir / "prime/metadata.yaml"
     check.is_true(metadata_file.exists())
     metadata = models.SourceMetadata.from_yaml_file(metadata_file)
-    check.equal(metadata.name, sourcecraft_app.project.name)
-    check.equal(metadata.version, sourcecraft_app.project.version)
-    check.equal(metadata.architecture, arch)
+    check_metadata(check, metadata, sourcecraft_app)
     source_file = (
         empty_project_dir / f"{metadata.name}_{metadata.version}_{arch}.tar.xz"
     )
