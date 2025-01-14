@@ -33,6 +33,6 @@ def test_sourcecraft_yaml_creation(
 
     assert result == 0
 
-    assert (
-        empty_project_dir / "sourcecraft.yaml"
-    ).exists(), "Sourcecraft yaml should be created"
+    assert (empty_project_dir / "sourcecraft.yaml").exists(), (
+        "Sourcecraft yaml should be created"
+    )
