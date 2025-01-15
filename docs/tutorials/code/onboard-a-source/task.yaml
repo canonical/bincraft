@@ -21,7 +21,7 @@ dont-execute: |
   sudo usermod -a -G lxd $USER
   groups $USER
   lxd init --minimal
-  git clone git@github.com:curl/curl.git $USER-curl
+  git clone --branch curl-8_7_1 git@github.com:curl/curl.git $USER-curl
   # This is a placeholder for the code that is in
   # the 'execute' section, which should prepare
   # sourcecraft repository and pack it
@@ -46,13 +46,13 @@ dont-execute: |
 
 execute: |
   # we clone via HTTPs in spread test, so we don't need to set up keys
-  git clone https://github.com/curl/curl.git $USER-curl
+  git clone --branch curl-8_7_1 https://github.com/curl/curl.git $USER-curl
   # the code below should be run after setting lxd
   # in the placeholder that is marked in the 'dont-execute' section
   cd $USER-curl
   git remote rename origin upstream
   git remote add origin git+ssh://$LP_ACCOUNT@git.launchpad.net/~$LP_ACCOUNT/+git/$USER-curl
-  git branch -m old-master
+  git branch curl-8_7_1-old
   git checkout --orphan master
   git commit -m "feat: initial commit"
   sourcecraft init
