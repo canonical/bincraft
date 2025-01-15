@@ -185,8 +185,8 @@ your username:
 
 .. literalinclude:: code/onboard-a-source/task.yaml
   :language: bash
-  :start-at: git clone git@github.com:curl/curl.git $USER-curl
-  :end-at: git clone git@github.com:curl/curl.git $USER-curl
+  :start-at: git clone --branch curl-8_7_1 git@github.com:curl/curl.git $USER-curl
+  :end-at: git clone --branch curl-8_7_1 git@github.com:curl/curl.git $USER-curl
   :dedent: 2
 
 The next set of commands refers to your Launchpad account, and we can't assume
@@ -225,7 +225,7 @@ precisely control our source's history:
 
 .. literalinclude:: code/onboard-a-source/task.yaml
   :language: bash
-  :start-at: git branch -m old-master
+  :start-at: git branch curl-8_7_1-old
   :end-at: git commit -m "feat: initial commit"
   :dedent: 2
 
