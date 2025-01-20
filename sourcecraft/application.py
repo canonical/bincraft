@@ -40,4 +40,9 @@ class Sourcecraft(Application):
             build_plan=self._build_plan,
         )
 
+        self.services.update_kwargs(
+            "source_store",
+            namespace="bin",
+        )
+
         super()._configure_services(provider_name)
