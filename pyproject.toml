@@ -5,7 +5,6 @@ readme = "README.rst"
 dependencies = [
     "craft-application @ git+https://git.launchpad.net/~canonical-starcraft/craft-application/+git/craft-application-refactor@feature/refactor",
     "craft-parts~=2.4",
-    "craft-store @ git+https://git.launchpad.net/~canonical-starcraft/craft-store/+git/craft-store-refactor@feature/refactor",
     "craft-providers~=2.0",
     "craft-platforms>=0.3",
     "overrides>=7.3.1",

@@ -27,3 +27,4 @@ Sourcecraft.
    /common/craft-parts/reference/plugins/qmake_plugin
    /common/craft-parts/reference/plugins/rust_plugin
    /common/craft-parts/reference/plugins/scons_plugin
+   /common/craft-parts/reference/plugins/jlink_plugin
