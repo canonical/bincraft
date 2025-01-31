@@ -43,7 +43,7 @@ deactivate() {
 
 export STORE_DASHBOARD_URL="https://dashboard.staging.snapcraft.io"
 export UBUNTU_ONE_SSO_URL="https://login.staging.ubuntu.com"
-export STORE_PUBLISHER_GW="https://api.staging.snapcraft.io"
+export STORE_PUBLISHER_GW="https://api.staging.charmhub.io"
 export CRAFT_SOURCE_STORE_GATEWAY="https://api.staging.pkg.store"
 export CRAFT_SOURCE_STORE_GIT_URL="https://git.staging.snapcraftcontent.com/"
 
