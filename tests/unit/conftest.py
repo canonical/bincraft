@@ -21,7 +21,7 @@ import craft_application.models
 import pytest
 from craft_platforms import DebianArchitecture
 from sourcecraft.models import SourceProject
-from sourcecraft.services import SourcePackageService
+from sourcecraft.services import SourceInitService, SourcePackageService
 
 
 @pytest.fixture
@@ -74,6 +74,7 @@ def default_factory(default_project, default_build_plan):
     from sourcecraft.application import APP_METADATA
 
     ServiceFactory.register("package", SourcePackageService)
+    ServiceFactory.register("init", SourceInitService)
     factory = ServiceFactory(
         app=APP_METADATA,
         project=default_project,
