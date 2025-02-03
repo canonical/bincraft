@@ -15,8 +15,10 @@
 #  with this program.  If not, see <http://www.gnu.org/licenses/>.
 """Sourcecraft services."""
 
+from .init import SourceInitService
 from .package import SourcePackageService
 
 __all__ = [
+    "SourceInitService",
     "SourcePackageService",
 ]

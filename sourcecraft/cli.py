@@ -23,6 +23,7 @@ from craft_cli import Dispatcher
 
 from sourcecraft import Sourcecraft, SourcePackageService
 from sourcecraft.application import APP_METADATA
+from sourcecraft.services import SourceInitService
 
 
 def _populate_commands(app: Sourcecraft) -> None:
@@ -36,6 +37,7 @@ def _populate_commands(app: Sourcecraft) -> None:
 def _create_app() -> Sourcecraft:
     """Create a Sourcecraft application instance."""
     craft_application.ServiceFactory.register("package", SourcePackageService)
+    craft_application.ServiceFactory.register("init", SourceInitService)
     services = craft_application.ServiceFactory(
         app=APP_METADATA  # type: ignore[call-arg]
     )
