@@ -27,6 +27,7 @@ apps:
     command-chain:
       - snap/command-chain/detect_staging
     command: bin/python $SNAP/bin/sourcecraft
+    completer: completion.sh
   staging-env:
     command: scripts/cat_file.sh $SNAP/scripts/staging_env.sh
 
@@ -106,3 +107,12 @@ parts:
       - -usr/share/lintian
       - -usr/share/doc
     after: [libgit2]
+
+  bash-completion:
+    after: [sourcecraft]
+    plugin: nil
+    build-environment:
+      - PYTHONPATH: $CRAFT_STAGE/lib/python3.12/site-packages
+    override-build: |
+      python3 -m craft_cli.completion $CRAFT_PROJECT_NAME sourcecraft.cli:get_app_info \
+        > $CRAFT_PART_INSTALL/completion.sh

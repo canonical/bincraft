@@ -15,8 +15,11 @@
 #  with this program.  If not, see <http://www.gnu.org/licenses/>.
 """Command-line interface entrypoint."""
 
+from typing import Any
+
 import craft_application
 from craft_application import commands
+from craft_cli import Dispatcher
 
 from sourcecraft import Sourcecraft, SourcePackageService
 from sourcecraft.application import APP_METADATA
@@ -41,6 +44,14 @@ def _create_app() -> Sourcecraft:
     _populate_commands(app)
 
     return app
+
+
+def get_app_info() -> tuple[Dispatcher, dict[str, Any]]:
+    """Retrieve application info. Used by craft-cli's completion module."""
+    app = _create_app()
+    dispatcher = app._create_dispatcher()  # pyright: ignore[reportPrivateUsage]
+
+    return dispatcher, app.app_config
 
 
 def main() -> int:
