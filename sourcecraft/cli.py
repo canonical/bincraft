@@ -35,9 +35,9 @@ def _populate_commands(app: Sourcecraft) -> None:
 
 def _create_app() -> Sourcecraft:
     """Create a Sourcecraft application instance."""
-    services = craft_application.ServiceFactory(  # type: ignore[call-arg]
-        app=APP_METADATA,
-        PackageClass=SourcePackageService,
+    craft_application.ServiceFactory.register("package", SourcePackageService)
+    services = craft_application.ServiceFactory(
+        app=APP_METADATA  # type: ignore[call-arg]
     )
 
     app = Sourcecraft(app=APP_METADATA, services=services)

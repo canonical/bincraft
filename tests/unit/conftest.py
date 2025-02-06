@@ -73,10 +73,10 @@ def default_factory(default_project, default_build_plan):
     from craft_application.services import ServiceFactory
     from sourcecraft.application import APP_METADATA
 
+    ServiceFactory.register("package", SourcePackageService)
     factory = ServiceFactory(
         app=APP_METADATA,
         project=default_project,
-        PackageClass=SourcePackageService,
     )
     factory.update_kwargs(
         "package",
