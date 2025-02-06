@@ -90,3 +90,8 @@ def default_factory(default_project, default_build_plan):
 @pytest.fixture
 def package_service(default_factory) -> SourcePackageService:
     return cast(SourcePackageService, default_factory.package)
+
+
+@pytest.fixture
+def init_service(default_factory) -> SourceInitService:
+    return cast(SourceInitService, default_factory.init)

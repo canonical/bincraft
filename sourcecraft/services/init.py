@@ -17,11 +17,23 @@
 
 from __future__ import annotations
 
+import json
 import pathlib
+import re
+import subprocess
 from typing import Any
+from urllib import parse
 
+import craft_cli
+import yaml
 from craft_application import services
+from craft_application.util import dump_yaml
 from typing_extensions import override
+
+# regex for Go package versions, such as:
+# v0.0.0-20190502131153-809d4375e1fb
+# v0.21.1-0.20240508182429-e35e4ccd0d2d
+COMMIT_RE = re.compile(r"v\d+\.\d+\.\d+-(?:\d+\.)?\d{14}-(?P<hash>[a-f0-9]+)")
 
 
 class SourceInitService(services.InitService):
@@ -29,4 +41,218 @@ class SourceInitService(services.InitService):
 
     @override
     def _get_context(self, name: str, *, project_dir: pathlib.Path) -> dict[str, Any]:
-        return super()._get_context(name, project_dir=project_dir)
+        context = super()._get_context(name, project_dir=project_dir)
+        # 'get_go_project_parts()' needs the project directory
+        context["project_dir"] = project_dir
+        context["get_go_project_parts"] = get_go_project_parts
+        return context
+
+
+def get_go_project_parts(name: str, project_dir: pathlib.Path) -> str:
+    """Parse a go.mod file and return a parts entry for it and its packages.
+
+    :param name: The project name.
+    :param project_dir: The project directory.
+
+    :raises CraftError: If the Go packages couldn't be parsed.
+
+    :returns: A parts definition for the Go project, formatted as a multi-line yaml string.
+    """
+    craft_cli.emit.progress("Parsing 'go.mod' file.")
+    go_packages = _get_packages(project_dir)
+    parts = _create_parts(go_packages, name)
+
+    try:
+        part_str = dump_yaml({"parts": parts})
+    except yaml.YAMLError as err:
+        raise craft_cli.errors.CraftError(
+            message="Failed to parse 'go.mod' file.",
+        ) from err
+
+    return part_str
+
+
+def _run(cmd: list[str], cwd: pathlib.Path) -> str:
+    """Run a command with subprocess and return the output.
+
+    :param cmd: The command to run.
+    :param cwd: The working directory to run the command in.
+
+    :returns: The output of the command.
+    """
+    craft_cli.emit.debug(f"Running command: {' '.join(cmd)!r}")
+    result = subprocess.run(cmd, cwd=cwd, capture_output=True, text=True, check=True)
+    return result.stdout
+
+
+def _get_packages(project_dir: pathlib.Path) -> list[dict[str, Any]]:
+    """Get packages for a Go project doing a 'go mod edit -json'.
+
+    :param project_dir: The project directory.
+
+    :raises CraftError: If go is not installed.
+    :raises CraftError: If the project doesn't have a 'go.mod' file.
+    :raises CraftError: If the 'go' command fails.
+
+    :returns: A list of Go packages.
+    """
+    # ensure Go is installed
+    try:
+        version = _run(["go", "version"], project_dir)
+    # 'go' is provided by the user, so be thorough with error handling
+    except (subprocess.CalledProcessError, OSError) as err:
+        raise craft_cli.errors.CraftError(
+            message="Couldn't initialize Go project because 'go' executable couldn't be found or executed.",
+            resolution="Install 'go' and try again.",
+        ) from err
+    craft_cli.emit.debug(f"Using go: {version.strip()}")
+
+    # this check isn't necessary because the 'go' command below will fail anyways.
+    # However, being in the wrong directory may be a common mistake, so give a friendly error.
+    if not (project_dir / "go.mod").exists():
+        raise craft_cli.errors.CraftError(
+            message=f"Could not find a 'go.mod' file in the project directory {str(project_dir)!r}",
+            resolution="Change to the directory containing the Go project or use '--project-dir'",
+        )
+
+    try:
+        package_data = _run(["go", "mod", "edit", "-json"], project_dir)
+    except subprocess.CalledProcessError as err:
+        raise craft_cli.errors.CraftError(
+            message="Failed to get package data for the project.",
+            details=f"{' '.join(err.cmd)!r} failed with error:\n{err.stderr}",
+            resolution="Ensure the Go project is valid.",
+        ) from err
+
+    try:
+        mod_info = json.loads(package_data)
+    except json.JSONDecodeError as err:
+        raise craft_cli.errors.CraftError(
+            message="Failed to parse package data for the project.",
+            resolution="Ensure the Go project is valid.",
+        ) from err
+
+    packages: list[dict[str, Any]] = mod_info.get("Require") or []
+    craft_cli.emit.debug(f"Found {len(packages)} packages.")
+    return packages
+
+
+def _create_parts(go_packages: list[dict[str, Any]], name: str) -> dict[str, Any]:
+    """Parse a list of Go packages and create a list of parts for dependencies.
+
+    :param go_packages: A list of Go packages data.
+    :param name: The project name, used as the final part name.
+
+    :returns: A dictionary of parts data for all Go packages.
+    """
+    parts: dict[str, Any] = {}
+    unhandled_deps: list[str] = []
+
+    for package in go_packages:
+        url = package.get("Path")
+        version = package.get("Version")
+        if not url or not version:
+            # this is unexpected - packages should always URL and version
+            craft_cli.emit.progress(
+                f"Skipping package without a URL and version: {package!r}",
+                permanent=True,
+            )
+            continue
+
+        # ignore gopkg.in and top-level domains like 'go.starlark.net'
+        if url.startswith("gopkg.in") or "/" not in url:
+            unhandled_deps.append(f"{url} {version}")
+        else:
+            parts.update(_create_part(url, version))
+
+    if unhandled_deps:
+        unhandled_yaml = yaml.dump(unhandled_deps)
+        craft_cli.emit.progress(
+            f"The following modules couldn't be parsed and were ignored:\n{unhandled_yaml}",
+            permanent=True,
+        )
+
+    parts.update({name: _create_final_part(parts)})
+
+    return parts
+
+
+def _create_part(url: str, version: str) -> dict[str, Any]:
+    """Create a part for a Go dependency.
+
+    :param url: The URL of the package.
+    :param version: The version of the package.
+
+    :returns: A part definition for the Go package.
+    """
+    craft_cli.emit.debug(f"Processing package: {url} {version}")
+    part = {"plugin": "go-use"}
+
+    if url.startswith("golang.org/x"):
+        # get '<package>' from 'golang.org/x/<package>'
+        mod_name = url.rsplit("/", maxsplit=1)[-1]
+        part["source"] = f"https://go.googlesource.com/{mod_name}.git"
+    else:
+        part["source"] = f"https://{url}.git"
+
+    if m := COMMIT_RE.match(version):
+        git_hash = m.group("hash")
+        # 'source-commit' doesn't support short hashes (craft-parts#1008)
+        part["override-pull"] = (
+            "# remove this override pull once this dependency has been onboarded\n"
+            "craftctl default\n"
+            f"git checkout {git_hash}\n"
+        )
+    else:
+        part["source-tag"] = version
+
+    part_name = _formulate_part_name(url)
+
+    return {part_name: part}
+
+
+def _formulate_part_name(url: str) -> str:
+    """Convert a URL into a part name.
+
+    The format is `go-<domain>-<path>` where the top-level domain is removed,
+    slashes are replaced with hyphens, and the part name is lowercased.
+
+    :param url: The URL of the package.
+
+    :returns: A part name for the Go package.
+    """
+    # go deps don't have a scheme, so add one to parse the URL
+    parsed_url = parse.urlparse(f"https://{url}")
+
+    # remove top-level domain (like .com, .org)
+    domain_name = parsed_url.netloc.split(".")[0]
+
+    # avoid using '/' in the part name, this behavior is undefined in craft-parts (craft-parts#1016)
+    path = parsed_url.path.replace("/", "-")
+
+    # remove leading hyphens and the '.git' suffix
+    path = path.lstrip("-").removesuffix(".git")
+
+    return f"go-{domain_name}-{path}".lower()
+
+
+def _create_final_part(parts: dict[str, Any]) -> dict[str, Any]:
+    """Create the final part for a Go project.
+
+    :param parts: A dictionary of parts data for all Go packages.
+
+    :returns: A part definition to build the Go project using the dependencies.
+    """
+    final_part = {
+        "plugin": "go",
+        "source": ".",
+        "build-snaps": ["go"],
+        "build-environment": [
+            {"GOPROXY": "off"},
+        ],
+    }
+
+    if parts:
+        final_part["after"] = list(parts.keys())
+
+    return final_part

@@ -10,6 +10,7 @@ dependencies = [
     "craft-platforms>=0.3",
     "overrides>=7.3.1",
     "pydantic~=2.8",
+    "pyyaml~=6.0",
 ]
 classifiers = [
     "Development Status :: 2 - Pre-Alpha",

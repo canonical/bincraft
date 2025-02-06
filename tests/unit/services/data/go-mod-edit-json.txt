@@ -1,0 +1,20 @@
+{
+    "Module": {
+        "Path": "go-project"
+    },
+    "Go": "1.22",
+    "Require": [
+        {
+            "Path": "github.com/BurntSushi/toml",
+            "Version": "v1.4.0"
+        },
+        {
+            "Path": "golang.org/x/mod",
+            "Version": "v0.17.0",
+            "Indirect": true
+        }
+    ],
+    "Exclude": null,
+    "Replace": null,
+    "Retract": null
+}
