@@ -1,0 +1,10 @@
+{
+	"Module": {
+		"Path": "github.com/BurntSushi/toml"
+	},
+	"Go": "1.18",
+	"Require": null,
+	"Exclude": null,
+	"Replace": null,
+	"Retract": null
+}
