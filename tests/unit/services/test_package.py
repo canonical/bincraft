@@ -58,10 +58,10 @@ def package_service_with_custom_project(
     from craft_application.services import ServiceFactory
     from sourcecraft.application import APP_METADATA
 
+    ServiceFactory.register("package", SourcePackageService)
     factory = ServiceFactory(
         app=APP_METADATA,
         project=default_project.model_copy(update=extra_project_fields),
-        PackageClass=SourcePackageService,
     )
     factory.update_kwargs(
         "package",
