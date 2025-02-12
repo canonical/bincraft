@@ -53,6 +53,7 @@ docs = [
     "sphinx-lint==1.0.0",
     "sphinxcontrib-details-directive",
     "canonical-sphinx-extensions",
+    "sphinxext-rediraffe",
 ]
 # Python-apt bindings for specific Ubuntu versions.
 # Up to date package links can be found at https://launchpad.net/ubuntu/+source/python-apt

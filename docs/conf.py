@@ -60,6 +60,7 @@ extensions.extend(
         "sphinx_toolbox.collapse",
         "sphinxcontrib.details.directive",
         "canonical.terminal-output",
+        "sphinxext.rediraffe",
     ]
 )
 
@@ -108,6 +109,9 @@ github_username = "canonical"
 github_repository = "sourcecraft"
 
 # endregion
+
+# Client-side page redirects.
+rediraffe_redirects = "redirects.txt"
 
 # Setup libraries documentation snippets for use in Sourcecraft docs.
 common_docs_path = pathlib.Path(__file__).parent / "common"
