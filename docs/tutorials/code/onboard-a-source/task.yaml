@@ -21,14 +21,13 @@ dont-execute: |
   sudo usermod -a -G lxd $USER
   groups $USER
   lxd init --minimal
-  git clone --branch curl-8_7_1 git@github.com:curl/curl.git $USER-curl
+  git clone https://github.com/curl/curl $USER-curl
   # This is a placeholder for the code that is in
   # the 'execute' section, which should prepare
   # sourcecraft repository and pack it
-  echo "$USER-curl_*_amd64.tar.xz" >> .gitignore
-  git add .gitignore
-  git add sourcecraft.yaml
-  git commit -m "feat: add sourcecraft recipe"
+  echo "*.tar.xz" >> .gitignore
+  git add sourcecraft.yaml .gitignore
+  git commit -m "feat: onboard with sourcecraft"
   git push -u origin master
   . <(sourcecraft.staging-env)
   sourcecraft login
@@ -36,23 +35,17 @@ dont-execute: |
   sourcecraft setup-origin --plane "ubuntu/public" --external
   sourcecraft commit --channel latest/edge
   sourcecraft buildsets --channel latest/edge
-  git clean -fd
-  git checkout --orphan curl-8_9_1-release curl-8_9_1
-  git commit -m "feat: initial commit"
-  git rev-parse master | xargs git cherry-pick
-  git push -u origin curl-8_9_1-release
-  sourcecraft commit --channel latest/beta
   deactivate
 
 execute: |
   # we clone via HTTPs in spread test, so we don't need to set up keys
-  git clone --branch curl-8_7_1 https://github.com/curl/curl.git $USER-curl
+  git clone https://github.com/curl/curl $USER-curl
   # the code below should be run after setting lxd
   # in the placeholder that is marked in the 'dont-execute' section
   cd $USER-curl
   git remote rename origin upstream
   git remote add origin git+ssh://$LP_ACCOUNT@git.launchpad.net/~$LP_ACCOUNT/+git/$USER-curl
-  git branch curl-8_7_1-old
+  git branch -m old-master
   git checkout --orphan master
   git commit -m "feat: initial commit"
   sourcecraft init
@@ -60,13 +53,15 @@ execute: |
   # delete the 'nil' plugin
   sed -i '/plugin: nil/d' sourcecraft.yaml
   # set 'autotools' plugin (indentation is important)
-  cat >> sourcecraft.yaml << EOF
+  cat >> sourcecraft.yaml << 'EOF'
       plugin: autotools
+      build-environment:
+        - LDFLAGS: "-Wl,-rpath,'\\$\\$ORIGIN/../lib'"
       build-packages:
         - libpsl-dev
         - libssl-dev
       autotools-configure-parameters:
-        - --prefix=/
+        - --prefix=/usr
         - --with-openssl
       stage-packages:
         - libpsl5t64
@@ -75,8 +70,8 @@ execute: |
   # pack and test curl
   sourcecraft pack
   mkdir temp
-  tar -xf $USER-curl_*_amd64.tar.xz -C temp
-  ./temp/bin/curl -I https://canonical.com
+  tar -xf $USER-curl_*.tar.xz -C temp
+  ./temp/usr/bin/curl -I https://canonical.com
 
 restore: |
   # delete cloned repository

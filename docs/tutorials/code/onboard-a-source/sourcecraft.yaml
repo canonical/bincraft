@@ -5,7 +5,7 @@ name: <user>-curl
 version: <commit-short-sha>
 base: ubuntu@24.04
 title: curl (<user>)
-summary: Curl is a command-line tool for transferring data specified with URL syntax.
+summary: Curl is a command-line tool for transferring data using URL syntax.
 description: |
   A test source by <user>, using a clone of the [curl
   project](https://github.com/curl/curl).
@@ -27,11 +27,13 @@ parts:
   curl:
     source: .
     plugin: autotools
+    build-environment:
+      - LDFLAGS: "-Wl,-rpath,'\\$\\$ORIGIN/../lib'"
     build-packages:
       - libpsl-dev
       - libssl-dev
     autotools-configure-parameters:
-      - --prefix=/
+      - --prefix=/usr
       - --with-openssl
     stage-packages:
       - libpsl5t64
