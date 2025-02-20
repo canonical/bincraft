@@ -32,20 +32,6 @@ apps:
     command: scripts/cat_file.sh $SNAP/scripts/staging_env.sh
 
 parts:
-  libgit2:
-    source: https://github.com/libgit2/libgit2/archive/refs/tags/v1.7.2.tar.gz
-    source-checksum: sha256/de384e29d7efc9330c6cdb126ebf88342b5025d920dcb7c645defad85195ea7f
-    plugin: cmake
-    cmake-parameters:
-      - -DCMAKE_INSTALL_PREFIX=/usr
-      - -DCMAKE_BUILD_TYPE=RelWithDebInfo
-    build-attributes:
-      - enable-patchelf
-    build-packages:
-      - libssl-dev
-    prime:
-      - -usr/include
-      - -usr/bin
   git:
     plugin: nil
     stage-packages: [git]
@@ -85,6 +71,7 @@ parts:
       - python3-minimal
       - python3.12-minimal
       - python3.12-venv
+      - libgit2-1.7
     build-packages:
       - python3.12-dev
       - python3-pip-whl
@@ -92,6 +79,7 @@ parts:
       - cargo
       - pkg-config
       - git
+      - libgit2-dev
     build-environment:
       - PARTS_PYTHON_VENV_ARGS: --system-site-packages
       - PIP_NO_BINARY: ":all:"
@@ -106,7 +94,6 @@ parts:
       - -usr/share/man
       - -usr/share/lintian
       - -usr/share/doc
-    after: [libgit2]
 
   bash-completion:
     after: [sourcecraft]
