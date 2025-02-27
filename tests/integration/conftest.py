@@ -21,7 +21,6 @@ import pytest
 import sourcecraft.application
 from craft_parts import errors
 from craft_parts.utils import os_utils
-from sourcecraft.cli import _populate_commands
 
 
 @pytest.fixture
@@ -96,6 +95,4 @@ def sourcecraft_app(
     app_metadata: craft_application.AppMetadata,
     service_factory: craft_application.ServiceFactory,
 ) -> sourcecraft.Sourcecraft:
-    app = sourcecraft.Sourcecraft(app_metadata, service_factory)
-    _populate_commands(app)
-    return app
+    return sourcecraft.Sourcecraft(app_metadata, service_factory)

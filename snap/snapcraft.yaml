@@ -54,6 +54,19 @@ parts:
       staging_env.sh: scripts/staging_env.sh
       cat_file.sh: scripts/cat_file.sh
       detect_staging.sh: snap/command-chain/detect_staging
+      sitecustomize.py: lib/python3.12/site-packages/sitecustomize.py
+
+  sourcecraft-libs:
+    source: .
+    plugin: nil
+    build-attributes:
+      - enable-patchelf
+    stage-packages:
+      - python3-apt
+    organize:
+      "usr/lib/python3/dist-packages/*": "lib/python3.12/site-packages/"
+
+
   sourcecraft:
     source: .
     plugin: python
@@ -66,8 +79,6 @@ parts:
       - libapt-pkg6.0t64
       - libpython3.12-stdlib
       - libpython3.12-minimal
-      - python-apt-common
-      - python3-apt
       - python3-minimal
       - python3.12-minimal
       - python3.12-venv
@@ -81,7 +92,6 @@ parts:
       - git
       - libgit2-dev
     build-environment:
-      - PARTS_PYTHON_VENV_ARGS: --system-site-packages
       - PIP_NO_BINARY: ":all:"
     override-build: |
       craftctl default
@@ -94,10 +104,13 @@ parts:
       - -usr/share/man
       - -usr/share/lintian
       - -usr/share/doc
+    after: [sourcecraft-libs]
 
   bash-completion:
     after: [sourcecraft]
     plugin: nil
+    build-snaps:
+      - craft-sd/latest/edge
     build-environment:
       - PYTHONPATH: $CRAFT_STAGE/lib/python3.12/site-packages
     override-build: |

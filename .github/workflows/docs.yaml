@@ -28,6 +28,8 @@ jobs:
         run: pip install tox
       - name: Lint documentation
         run: tox run --colored yes -e lint-docs
+      - name: Install Craft-SD
+        run: sudo snap install craft-sd --channel latest/edge
       - name: Build documentation
         run: tox run --colored yes -e build-docs
       - name: Upload documentation

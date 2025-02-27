@@ -36,6 +36,11 @@ def directory(request: pytest.FixtureRequest) -> Path:
     return cast(Path, request.param)
 
 
+@pytest.fixture
+def inject_craft_sd(monkeypatch: pytest.MonkeyPatch) -> None:
+    monkeypatch.syspath_prepend("/snap/craft-sd/current/craft-plugins")
+
+
 def check_metadata(
     check,
     metadata: models.SourceMetadata,
@@ -189,3 +194,22 @@ def test_sourcecraft_init_and_pack(
     check.is_false((empty_project_dir / "prime").exists())
     check.is_false((empty_project_dir / "parts").exists())
     check.is_false((empty_project_dir / "stage").exists())
+
+
+@noble_only
+@pytest.mark.usefixtures("inject_craft_sd")
+def test_sourcecraft_buildsets_help(
+    empty_project_dir: Path,
+    sourcecraft_app: application.Sourcecraft,
+    monkeypatch: pytest.MonkeyPatch,
+    check,
+):
+    """Test if created file is ready to use."""
+    monkeypatch.setenv("CRAFT_DEBUG", "1")
+
+    monkeypatch.setattr("sys.argv", ["sourcecraft", "help", "buildsets"])
+
+    with pytest.raises(SystemExit) as exit_err:
+        sourcecraft_app.run()
+
+    assert exit_err.value.code == 0, "Application exit with success"
