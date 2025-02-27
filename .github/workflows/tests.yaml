@@ -63,8 +63,15 @@ jobs:
           sudo apt-get update
           sudo apt-get install -y libapt-pkg-dev
           echo "::endgroup::"
+          echo "::group::Begin snap install"
+          echo "Installing snaps in the background while running apt and pip..."
+          sudo snap install --no-wait --channel latest/edge craft-sd
+          echo "::endgroup::"
           echo "::group::pip install"
           python -m pip install tox
+          echo "::endgroup::"
+          echo "::group::Wait for snap to complete"
+          snap watch --last=install
           echo "::endgroup::"
           mkdir -p results
       - name: Setup Tox environments

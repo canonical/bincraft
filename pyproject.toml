@@ -3,14 +3,16 @@ name = "sourcecraft"
 version = "0.0.0"
 readme = "README.rst"
 dependencies = [
-    "craft-application @ git+https://git.launchpad.net/~canonical-starcraft/craft-application/+git/craft-application-refactor@feature/refactor",
+    "craft-application~=4.9",
     "craft-cli~=2.15",
     "craft-parts~=2.4",
     "craft-providers~=2.0",
     "craft-platforms>=0.3",
+    "craft-store~=3.2",
     "overrides>=7.3.1",
     "pydantic~=2.8",
     "pyyaml~=6.0",
+    "tabulate~=0.9",
 ]
 classifiers = [
     "Development Status :: 2 - Pre-Alpha",

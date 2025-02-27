@@ -18,20 +18,11 @@
 from typing import Any
 
 import craft_application
-from craft_application import commands
 from craft_cli import Dispatcher
 
 from sourcecraft import Sourcecraft, SourcePackageService
 from sourcecraft.application import APP_METADATA
 from sourcecraft.services import SourceInitService
-
-
-def _populate_commands(app: Sourcecraft) -> None:
-    source_store_commands = commands.get_source_store_command_group()
-    app.add_command_group(
-        source_store_commands.name,
-        source_store_commands.commands,
-    )
 
 
 def _create_app() -> Sourcecraft:
@@ -42,16 +33,14 @@ def _create_app() -> Sourcecraft:
         app=APP_METADATA  # type: ignore[call-arg]
     )
 
-    app = Sourcecraft(app=APP_METADATA, services=services)
-    _populate_commands(app)
-
-    return app
+    return Sourcecraft(app=APP_METADATA, services=services)
 
 
 def get_app_info() -> tuple[Dispatcher, dict[str, Any]]:
     """Retrieve application info. Used by craft-cli's completion module."""
     app = _create_app()
-    dispatcher = app._create_dispatcher()  # pyright: ignore[reportPrivateUsage]
+    app._load_plugins()  # pyright: ignore[reportPrivateUsage]  # noqa: SLF001
+    dispatcher = app._create_dispatcher()  # pyright: ignore[reportPrivateUsage]  # noqa: SLF001
 
     return dispatcher, app.app_config
 

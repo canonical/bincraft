@@ -16,9 +16,18 @@ sphinx:
 #  - epub
 
 build:
+  apt_packages:
+    - snapd
   os: ubuntu-24.04
   tools:
     python: "3.12"
+  jobs:
+    # RTD does not allow installing snaps so we have to "stage" them manually
+    # inside a virtual env that is created
+    pre_build:
+      - snap download craft-sd --channel 'latest/edge'
+      - unsquashfs craft-sd*.snap
+      - cp -rv squashfs-root/craft-plugins/* ${READTHEDOCS_VIRTUALENV_PATH}/lib/python3.12/site-packages/
 
 python:
   install:
