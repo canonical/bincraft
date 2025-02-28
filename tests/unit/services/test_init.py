@@ -22,6 +22,8 @@ from typing import Any
 
 import craft_cli
 import pytest
+import sourcecraft
+from sourcecraft.application import APP_METADATA
 from sourcecraft.services import init
 
 DATA_DIR = pathlib.Path(__file__).parent / "data"
@@ -102,6 +104,25 @@ def fake_parts_yaml() -> str:
             source: .
         """
     )
+
+
+def test_profile_docs_url(init_service, tmp_path, emitter):
+    """Test that the URL to the init profile docs is shown."""
+    go_mod = tmp_path / "go.mod"
+    go_mod.write_text("module example.com/hello")
+
+    go_template = pathlib.Path(sourcecraft.__file__).parent / "templates/go"
+
+    init_service.initialise_project(
+        project_dir=tmp_path, project_name="test-name", template_dir=go_template
+    )
+
+    base_url = APP_METADATA.versioned_docs_url
+    assert base_url is not None
+
+    expected_url = base_url + "/reference/profiles/go"
+    expected_message = f"Go to {expected_url} to read more about the 'go' profile."
+    emitter.assert_message(expected_message)
 
 
 def test_get_context(init_service, tmp_path, mocker):

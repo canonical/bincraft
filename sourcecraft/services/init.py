@@ -40,6 +40,29 @@ class SourceInitService(services.InitService):
     """Init service subclass for Sourcecraft."""
 
     @override
+    def initialise_project(
+        self,
+        *,
+        project_dir: pathlib.Path,
+        project_name: str,
+        template_dir: pathlib.Path,
+    ) -> None:
+        super().initialise_project(
+            project_dir=project_dir,
+            project_name=project_name,
+            template_dir=template_dir,
+        )
+
+        init_profile = template_dir.name
+        if init_profile != "simple":
+            versioned_docs = self._app.versioned_docs_url
+            reference_docs = f"{versioned_docs}/reference/profiles/{init_profile}"
+            craft_cli.emit.message(
+                f"Go to {reference_docs} to read more about the "
+                f"{init_profile!r} profile."
+            )
+
+    @override
     def _get_context(self, name: str, *, project_dir: pathlib.Path) -> dict[str, Any]:
         context = super()._get_context(name, project_dir=project_dir)
         # 'get_go_project_parts()' needs the project directory
