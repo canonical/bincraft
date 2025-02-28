@@ -155,6 +155,7 @@ quote-style = "double"
 
 [tool.ruff.lint]
 # Follow ST063 - Maintaining and updating linting specifications for updating these.
+# Handy link: https://docs.astral.sh/ruff/rules/
 select = [  # Base linting rule selections.
     # See the internal document for discussion:
     # https://docs.google.com/document/d/1i1n8pDmFmWi4wTDpk-JfnWCVUThPJiggyPi2DYwBBu4/edit
@@ -223,14 +224,14 @@ select = [  # Base linting rule selections.
     "RUF001", "RUF002", "RUF003",  # Ambiguous unicode characters
     "RUF005",  # Encourages unpacking rather than concatenation
     "RUF008",  # Do not use mutable default values for dataclass attributes
+    "B035",    # Don't use static keys in dict comprehensions.
     "RUF013",  # Prohibit implicit Optionals (PEP 484)
     "RUF100",  # #noqa directive that doesn't flag anything
     "RUF200",  # If ruff fails to parse pyproject.toml...
 ]
 ignore = [
-    "ANN10",  # Type annotations for `self` and `cls`
     #"E203",  # Whitespace before ":"  -- Commented because ruff doesn't currently check E203
-    "E501",  # Line too long (reason: ruff will automatically fix this for us)
+    "E501",  # Line too long (reason: black will automatically fix this for us)
     "D105",  # Missing docstring in magic method (reason: magic methods already have definitions)
     "D107",  # Missing docstring in __init__ (reason: documented in class docstring)
     "D203",  # 1 blank line required before class docstring (reason: pep257 default)
@@ -249,6 +250,7 @@ ignore = [
     "TRY003",  # Avoid specifying long messages outside the exception class
 ]
 
+
 [tool.ruff.lint.per-file-ignores]
 "tests/**.py" = [  # Some things we want for the main project are unnecessary in tests.
     "D",  # Ignore docstring rules in tests
@@ -262,7 +264,7 @@ ignore = [
     "SLF",  # Allow accessing private members from tests.
 ]
 "__init__.py" = [
-    "I001" # isort leaves init files alone by default, this makes ruff ignore them too.
+    "I001",  # isort leaves init files alone by default, this makes ruff ignore them too.
 ]
 
 [tool.ruff.lint.pep8-naming]
