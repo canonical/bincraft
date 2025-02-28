@@ -10,4 +10,5 @@ Sourcecraft's components, commands and keywords.
    :maxdepth: 1
 
    commands
+   init-profiles
    plugins
