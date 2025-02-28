@@ -1,0 +1,2 @@
+# Don't format spread tests, they sometimes expect specific formatting
+tests/spread

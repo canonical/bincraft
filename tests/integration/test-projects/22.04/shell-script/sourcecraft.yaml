@@ -23,16 +23,13 @@ parts:
     after: [shell-script]
     plugin: nil
     build-packages: [bash]
-    override-stage:
-      bash $CRAFT_STAGE/script.sh
+    override-stage: bash $CRAFT_STAGE/script.sh
   test-dash:
     after: [shell-script]
     plugin: nil
     build-packages: [dash]
-    override-stage:
-      dash $CRAFT_STAGE/script.sh
+    override-stage: dash $CRAFT_STAGE/script.sh
   test-sh:
     after: [shell-script]
     plugin: nil
-    override-stage:
-      /bin/sh $CRAFT_STAGE/script.sh
+    override-stage: /bin/sh $CRAFT_STAGE/script.sh
