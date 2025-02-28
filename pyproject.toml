@@ -43,7 +43,8 @@ types = [
     "mypy[reports]==1.13.0",
     "types-setuptools",
     "types-requests",
-    "types-urllib3"
+    "types-urllib3",
+    "types-PyYAML",
 ]
 docs = [
     "canonical-sphinx~=0.2.0",

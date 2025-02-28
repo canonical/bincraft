@@ -57,8 +57,7 @@ Before we begin
 To complete this tutorial, you'll need a few items ready and at hand:
 
 - A system running Ubuntu 22.04 or Ubuntu 24.04.
-- Connection to the `Canonical company VPN
-  <https://wiki.canonical.com/InformationInfrastructure/IS/HowTo/CompanyOpenVPN#Setting_up_VPN>`_.
+- Connection to the `Canonical company VPN`_.
 - A local user with super user privileges.
 - Your `Launchpad <https://launchpad.net>`_ account set up with your public SSH
   key.
@@ -224,7 +223,7 @@ account, which the Source Store will obtain the code from.
 .. literalinclude:: code/onboard-a-source/task.yaml
   :language: bash
   :start-at: cd $USER-curl
-  :end-at: git remote add origin git+ssh://$LP_ACCOUNT@git.launchpad.net/~$LP_ACCOUNT/+git/$USER-curl
+  :end-before: git branch -m old-master
   :dedent: 2
 
 To wrap up our repository setup, let's split from the default branch so we can
@@ -289,7 +288,7 @@ replicate the first sentence from the curl README:
 .. literalinclude:: code/onboard-a-source/sourcecraft.yaml
   :caption: sourcecraft.yaml
   :language: yaml
-  :start-at: summary: Curl is a command-line tool for transferring data using URL syntax.
+  :start-after: title: curl (<user>)
   :end-at: summary: Curl is a command-line tool for transferring data using URL syntax.
 
 The ``description``, ``license``, and ``source-code`` keys provide a fuller
@@ -527,3 +526,5 @@ Next steps
   documentation.
 - Become familiar with `channels and tracks
   <https://snapcraft.io/docs/channels>`_ from the Snap documentation.
+
+.. _Canonical Company VPN: https://wiki.canonical.com/InformationInfrastructure/IS/HowTo/CompanyOpenVPN#Setting_up_VPN
