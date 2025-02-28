@@ -92,6 +92,10 @@ intersphinx_mapping = {
         "https://canonical-craft-parts.readthedocs-hosted.com/en/latest/",
         None,
     ),
+    "launchpad": (
+        "https://documentation.ubuntu.com/launchpad/en/latest/",
+        None,
+    ),
 }
 
 # Reusable reST declarations
