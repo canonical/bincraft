@@ -10,24 +10,8 @@ We use a forking, feature-based workflow, so you should start by forking the rep
 
 Tooling
 =======
-We use a large number of tools for our project. Most of these are installed for you with tox, but you'll need to install:
-
-- Python 3.12 (default on Ubuntu 24.04, available on Ubuntu 20.04 and 22.04
-  through the deadsnakes_ PPA) with setuptools.
-- tox_ version 4 or later. (3.8+ will automatically provision a v4 virtualenv)
-- Pyright_ (it's recommended you install with ``snap install --classic pyright``)
-- ShellCheck_  (also available via snap: ``snap install shellcheck``)
-- ruff_ (also available via snap: ``snap install ruff``)
-
-Once you have all of those installed, you can install the necessary virtual environments for this repository using tox.
-
-Other tools
-###########
-Some other tools we use for code quality include:
-
-- pytest_ for testing
-
-A complete list is kept in our pyproject.toml_ file in dev dependencies.
+We use a large number of tools for our project. Most of these are installed for
+you with ``make setup``, but you'll need to install Python 3.12 separately.
 
 Initial Setup
 #############
@@ -36,48 +20,37 @@ After cloning the repository but before making any changes, it's worth ensuring 
 
 On Linux, you will need to be able to build ``python-apt``, which requires the
 ``libapt-pkg-dev`` package to be installed. (Non-Debian-like distros may work but
-are untested. You can use lxd_ or multipass_ to build a container or VM.)
+are untested. You can use `lxd`_ or `multipass`_ to build a container or VM.)
 
-Running ``tox`` with no parameters will create the necessary virtual environments for linting and testing and run those::
+First, use ``make`` to create the necessary virtual environments for linting and testing::
 
-    tox
+    make setup
 
-If you want to install the environments but not run the tests, you can run::
+Next, you can run lints and tests with::
 
-    tox --notest
+    make lint
+    make test
 
-If you'd like to run the tests with a newer version of Python, you can pass a specific environment. You must have an appropriately versioned Python interpreter installed. For example, to run with Python 3.10, run::
+If you'd like to run the tests with a specific version of Python, you can pass
+an environment variable. The makefile uses `uv`_, so all you need to do is re-run
+setup with the appropriate variable:
 
-    tox -e test-py310
+    UV_PYTHON="3.12" make setup
 
-Tox environments and labels
-###########################
+Makefile targets
+################
 
-We group tox environments with the following labels:
+The provided makefile has a ``help`` target that can help you in a pinch, but
+the most common (and useful) targets are as follows:
 
-* ``format``: Runs all code formatters with auto-fixing
-* ``type``: Runs all type checkers
-* ``lint``: Runs all linters (including type checkers)
-* ``unit-tests``: Runs unit tests in Python versions on supported LTS's + latest
-* ``integration-tests``: Same as above but for integration tests
-* ``tests``: The union of ``unit-tests`` and ``integration-tests``
+* ``format``: Runs all code formatters
+* ``lint``: Runs all linters and type checkers
+* ``test``: Runs all tests
+* ``test-fast``: Runs a subset of just the fastest tests
+* ``docs``: Builds the docs and outputs to ``docs/_build``.
 
-For each of these, you can see which environments will be run with ``tox list``. For example:
-
-    tox list -m lint
-
-You can also see all the environments by simply running ``tox list``
-
-Running ``tox run -m format`` and ``tox run -m lint`` before committing code is recommended.
-
-.. _`Canonical contributor licence agreement`: http://www.ubuntu.com/legal/contributors/
-.. _deadsnakes: https://launchpad.net/~deadsnakes/+archive/ubuntu/ppa
-.. _`git submodules`: https://git-scm.com/book/en/v2/Git-Tools-Submodules#_cloning_submodules
+.. _Canonical contributor licence agreement: http://www.ubuntu.com/legal/contributors/
+.. _git submodules: https://git-scm.com/book/en/v2/Git-Tools-Submodules#_cloning_submodules
 .. _lxd: https://ubuntu.com/lxd
 .. _multipass: https://multipass.run
-.. _pyproject.toml: ./pyproject.toml
-.. _Pyright: https://github.com/microsoft/pyright
-.. _pytest: https://pytest.org
-.. _ruff: https://github.com/charliermarsh/ruff
-.. _ShellCheck: https://www.shellcheck.net/
-.. _tox: https://tox.wiki
+.. _uv: https://docs.astral.sh/uv/
