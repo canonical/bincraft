@@ -11,6 +11,8 @@ on:
       - "docs/**"
       - "pyproject.toml"
       - ".github/workflows/docs.yaml"
+      - "Makefile"
+      - "common.mk"
 
 jobs:
   sphinx:
@@ -23,15 +25,13 @@ jobs:
       - name: Setup Python
         uses: actions/setup-python@v5
         with:
-          python-version: "3.11"
-      - name: Install Tox
-        run: pip install tox
+          python-version: "3.10"
+      - name: Set up environment
+        run: make setup
       - name: Lint documentation
-        run: tox run --colored yes -e lint-docs
-      - name: Install Craft-SD
-        run: sudo snap install craft-sd --channel latest/edge
+        run: make lint-docs
       - name: Build documentation
-        run: tox run --colored yes -e build-docs
+        run: make docs
       - name: Upload documentation
         uses: actions/upload-artifact@v4
         with:
