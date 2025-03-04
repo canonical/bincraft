@@ -97,8 +97,9 @@ the Chisel example, the final ``chisel`` part includes this:
 
 In addition to listing ``go`` in the ``build-snap`` key, to provide the Go compiler
 during build-time, this part also declares a build-environment with ``GOPROXY=off``.
-Declaring this ensures that the part is built without any access to external repositories
-or proxies, which means that all Go dependencies come from the parts themselves.
+Declaring this ensures that the part is built without any access to external
+repositories or proxies, which means that all Go dependencies come from the parts
+themselves.
 
 .. _go-profile-limitations:
 
