@@ -95,8 +95,6 @@ parts:
     override-build: |
       craftctl default
       sed -i -e '1 s|^#!/.*|#!/snap/sourcecraft/current/bin/python -E|' $CRAFT_PART_INSTALL/bin/craftctl
-      # Compile all Python files in the source directory to bytecode.
-      python3 -m compileall --invalidation-mode checked-hash -j 0 -q $CRAFT_PART_INSTALL
     organize:
       bin/craftctl: libexec/sourcecraft/craftctl
     prime:
@@ -105,8 +103,17 @@ parts:
       - -usr/share/doc
     after: [sourcecraft-libs]
 
-  bash-completion:
+  sourcecraft-bytecode:
     after: [sourcecraft, sourcecraft-scripts]
+    source: .
+    plugin: nil
+    override-prime: |
+      # Compile all Python files in the prime directory to bytecode.
+      python3 -m compileall --invalidation-mode checked-hash -j 0 -q "${CRAFT_PRIME}/lib/python3.12/"
+      python3 -m compileall --invalidation-mode checked-hash -j 0 -q "${CRAFT_PRIME}/usr/lib/python3.12/"
+
+  bash-completion:
+    after: [sourcecraft-bytecode]
     plugin: nil
     build-snaps:
       - craft-sd/latest/edge
