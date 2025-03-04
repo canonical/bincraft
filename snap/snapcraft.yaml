@@ -106,12 +106,14 @@ parts:
     after: [sourcecraft-libs]
 
   bash-completion:
-    after: [sourcecraft]
+    after: [sourcecraft, sourcecraft-scripts]
     plugin: nil
     build-snaps:
       - craft-sd/latest/edge
     build-environment:
       - PYTHONPATH: $CRAFT_STAGE/lib/python3.12/site-packages
+      # need to set it so commands will be populated during generation
+      - STORE_PUBLISHER_GW: "bash-completion"
     override-build: |
       python3 -m craft_cli.completion $CRAFT_PROJECT_NAME sourcecraft.cli:get_app_info \
         > $CRAFT_PART_INSTALL/completion.sh
