@@ -38,6 +38,7 @@ def directory(request: pytest.FixtureRequest) -> Path:
 
 @pytest.fixture
 def inject_craft_sd(monkeypatch: pytest.MonkeyPatch) -> None:
+    monkeypatch.setenv("STORE_PUBLISHER_GW", "hello")
     monkeypatch.syspath_prepend("/snap/craft-sd/current/craft-plugins")
 
 
@@ -196,7 +197,6 @@ def test_sourcecraft_init_and_pack(
     check.is_false((empty_project_dir / "stage").exists())
 
 
-@noble_only
 @pytest.mark.usefixtures("inject_craft_sd")
 def test_sourcecraft_buildsets_help(
     empty_project_dir: Path,
