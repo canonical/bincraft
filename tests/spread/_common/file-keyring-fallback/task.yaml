@@ -6,6 +6,7 @@ prepare: |
   fi
 
 execute: |
+  . <(sourcecraft.staging-env)
   # It should fallback to the FileKeyring instead of "No keyring found"
   sourcecraft logout 2>&1 | MATCH "No credentials found"
 
