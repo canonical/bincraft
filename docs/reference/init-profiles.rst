@@ -3,7 +3,8 @@
 Sourcecraft init profiles
 =========================
 
-This section describes the profiles that are available to initialize Sourcecraft projects.
+This section describes the profiles that are available to initialize Sourcecraft
+projects.
 
 .. toctree::
    :maxdepth: 1
