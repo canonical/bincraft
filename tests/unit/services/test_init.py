@@ -106,10 +106,12 @@ def fake_parts_yaml() -> str:
     )
 
 
-def test_profile_docs_url(init_service, tmp_path, emitter):
+def test_profile_docs_url(init_service, mocker, fake_parts, tmp_path, emitter):
     """Test that the URL to the init profile docs is shown."""
     go_mod = tmp_path / "go.mod"
     go_mod.write_text("module example.com/hello")
+    mocker.patch("sourcecraft.services.init._get_packages")
+    mocker.patch("sourcecraft.services.init._create_parts", return_value=fake_parts)
 
     go_template = pathlib.Path(sourcecraft.__file__).parent / "templates/go"
 
