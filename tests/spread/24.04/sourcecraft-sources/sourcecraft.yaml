@@ -1,0 +1,23 @@
+name: sourcecraft-sources
+version: '0.1'
+base: ubuntu@24.04
+
+license: GPL-3.0-Only
+
+title: Sourcecraft Sources
+summary: project that pulls sourcecraft sources
+description: |
+  Sourcecraft should be able to pull sourcecraft sources.
+
+platforms:
+  amd64:
+
+parts:
+  fake-sourcecraft-part:
+    plugin: nil
+    source: sourcecraft:fake-package
+    source-channel: latest/edge
+    override-pull: |
+      echo "Mimic pull behavior"
+      # this may be enabled once we're no longer behind VPN
+      # craftctl default
