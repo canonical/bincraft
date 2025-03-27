@@ -1,6 +1,6 @@
 #  This file is part of sourcecraft.
 #
-#  Copyright 2023-2024 Canonical Ltd.
+#  Copyright 2023-2025 Canonical Ltd.
 #
 #  This program is free software: you can redistribute it and/or modify it
 #  under the terms of the GNU General Public License version 3, as
@@ -15,13 +15,16 @@
 #  with this program.  If not, see <http://www.gnu.org/licenses/>.
 """Configuration for sourcecraft unit tests."""
 
-from typing import cast
+import pathlib
+from typing import Any, cast
 
-import craft_application.models
 import pytest
-from craft_platforms import DebianArchitecture
+from craft_application import services
+from craft_application.services.buildplan import BuildPlanService
+from sourcecraft.application import APP_METADATA
 from sourcecraft.models import SourceProject
 from sourcecraft.services import SourceInitService, SourcePackageService
+from typing_extensions import override
 
 
 @pytest.fixture
@@ -31,60 +34,63 @@ def extra_project_params():
 
 
 @pytest.fixture
-def default_project(extra_project_params):
+def default_project_raw(
+    extra_project_params: dict[str, Any], host_architecture: str
+) -> dict[str, Any]:
     parts = extra_project_params.pop("parts", {})
 
-    return SourceProject(
-        name="fake-project",
-        version="1.0",
-        summary="fake project summary",
-        description="fake project description",
-        base="ubuntu@24.04",
-        platforms={
-            "amd64": craft_application.models.Platform(
-                build_on=["amd64"], build_for=["amd64"]
-            )
-        },
-        parts=parts,
-        license="MIT",
-        **extra_project_params,
-    )
+    return {
+        "name": "fake-project",
+        "version": "1.0",
+        "summary": "fake project summary",
+        "description": "fake project description",
+        "base": "ubuntu@24.04",
+        "platforms": {host_architecture: None},
+        "parts": parts,
+        "license": "MIT",
+    } | extra_project_params
 
 
 @pytest.fixture
-def default_build_plan():
-    from craft_application import models, util
-
-    arch = DebianArchitecture.from_host()
-    base = util.get_host_base()
-
-    return [
-        models.BuildInfo(
-            platform="generic-x86-64",
-            build_on=arch,
-            build_for=arch,
-            base=base,
-        )
-    ]
+def default_project(default_project_raw: dict[str, Any]) -> SourceProject:
+    return SourceProject.model_validate(default_project_raw)
 
 
 @pytest.fixture
-def default_factory(default_project, default_build_plan):
-    from craft_application.services import ServiceFactory
-    from sourcecraft.application import APP_METADATA
+def fake_project_service_class(
+    default_project_raw: dict[str, Any],
+    default_project: SourceProject,
+) -> type[services.ProjectService]:
+    class FakeProjectService(services.ProjectService):
+        @override
+        def _load_raw_project(self) -> dict[str, Any]:  # type: ignore[reportIncompatibleMethodOverride]
+            return default_project_raw
 
-    ServiceFactory.register("package", SourcePackageService)
-    ServiceFactory.register("init", SourceInitService)
-    factory = ServiceFactory(
-        app=APP_METADATA,
-        project=default_project,
-    )
-    factory.update_kwargs(
-        "package",
-        build_plan=default_build_plan,
-    )
+        @override
+        def resolve_project_file_path(self):
+            return (self._project_dir / f"{self._app.name}.yaml").resolve()
 
-    return factory
+        def set(self, value: SourceProject) -> None:
+            """Set the project model. Only for use during testing!"""
+            self._project_model = value
+            self._platform = next(iter(value.platforms))
+            self._build_for = value.platforms[self._platform].build_for[0]  # type: ignore[reportOptionalSubscript]
+
+    return FakeProjectService
+
+
+@pytest.fixture
+def default_factory(
+    default_project,
+    fake_project_service_class,
+    project_path: pathlib.Path,
+) -> services.ServiceFactory:
+    services.ServiceFactory.register("package", SourcePackageService)
+    services.ServiceFactory.register("init", SourceInitService)
+    services.ServiceFactory.register("project", fake_project_service_class)
+    service_factory = services.ServiceFactory(app=APP_METADATA)
+    service_factory.update_kwargs("project", project_dir=project_path)
+    return service_factory
 
 
 @pytest.fixture
@@ -95,3 +101,13 @@ def package_service(default_factory) -> SourcePackageService:
 @pytest.fixture
 def init_service(default_factory) -> SourceInitService:
     return cast(SourceInitService, default_factory.init)
+
+
+@pytest.fixture
+def build_plan_service(default_factory) -> BuildPlanService:
+    return cast(BuildPlanService, default_factory.get("build_plan"))
+
+
+@pytest.fixture
+def project_service(default_factory) -> services.ProjectService:
+    return cast(services.ProjectService, default_factory.get("project"))

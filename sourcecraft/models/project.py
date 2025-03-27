@@ -1,6 +1,6 @@
 #  This file is part of sourcecraft.
 #
-#  Copyright 2023-2024 Canonical Ltd.
+#  Copyright 2023-2025 Canonical Ltd.
 #
 #  This program is free software: you can redistribute it and/or modify it
 #  under the terms of the GNU General Public License version 3, as
@@ -28,19 +28,6 @@ from craft_providers import bases
 from craft_providers.errors import BaseConfigurationError
 
 from sourcecraft import const
-
-
-class BuildPlanner(craft_application.models.BuildPlanner):
-    """The BuildPlanner obtains a build plan for the project."""
-
-    # can be removed after https://github.com/canonical/craft-application/issues/348
-    @property
-    def effective_base(self) -> bases.BaseName:
-        """Get the Base name for craft-providers."""
-        if self.build_base == "devel":
-            return bases.BaseName("ubuntu", self.build_base)
-
-        return super().effective_base
 
 
 class SourceProject(craft_application.models.Project):

@@ -1,6 +1,6 @@
 #  This file is part of sourcecraft.
 #
-#  Copyright 2023-2024 Canonical Ltd.
+#  Copyright 2023-2025 Canonical Ltd.
 #
 #  This program is free software: you can redistribute it and/or modify it
 #  under the terms of the GNU General Public License version 3, as
@@ -18,15 +18,7 @@
 from typing import cast
 
 import pytest
-from craft_platforms import DebianArchitecture
 from sourcecraft import SourcePackageService, models
-
-
-def test_pack(package_service, tmp_path):
-    package_service.pack(prime_dir=tmp_path / "prime", dest=tmp_path)
-
-    source_tarball = tmp_path / "fake-project_1.0_generic-x86-64.tar.xz"
-    assert source_tarball.exists()
 
 
 @pytest.fixture(
@@ -45,42 +37,46 @@ def test_pack(package_service, tmp_path):
     ],
     ids=lambda p: f"{'_'.join(p)}-updated" or "default",
 )
-def extra_project_fields(request: pytest.FixtureRequest) -> dict[str, str]:
+def extra_project_params(request: pytest.FixtureRequest) -> dict[str, str]:
     return cast(dict[str, str], request.param)
 
 
 @pytest.fixture
-def package_service_with_custom_project(
-    extra_project_fields: dict[str, str | list[str] | None],
-    default_project,
-    default_build_plan,
+def package_service_with_configured_project(
+    project_service,
+    package_service: SourcePackageService,
 ) -> SourcePackageService:
-    from craft_application.services import ServiceFactory
-    from sourcecraft.application import APP_METADATA
+    project_service.configure(platform=None, build_for=None)
+    return package_service
 
-    ServiceFactory.register("package", SourcePackageService)
-    factory = ServiceFactory(
-        app=APP_METADATA,
-        project=default_project.model_copy(update=extra_project_fields),
-    )
-    factory.update_kwargs(
-        "package",
-        build_plan=default_build_plan,
+
+def test_pack(
+    package_service_with_configured_project: SourcePackageService,
+    tmp_path,
+    default_project: models.SourceProject,
+    host_architecture: str,
+):
+    package_service_with_configured_project.pack(
+        prime_dir=tmp_path / "prime", dest=tmp_path
     )
 
-    return cast(SourcePackageService, factory.package)
+    source_tarball = (
+        tmp_path
+        / f"{default_project.name}_{default_project.version}_{host_architecture}.tar.xz"
+    )
+    assert source_tarball.exists()
 
 
 def test_generate_metadata(
-    package_service_with_custom_project: SourcePackageService,
-    tmp_path,
-    extra_project_fields: dict[str, str | list[str] | None],
+    package_service_with_configured_project: SourcePackageService,
+    host_architecture: str,
+    extra_project_params: dict[str, str],
 ):
     expected = models.SourceMetadata(
         name="fake-project",
         version="1.0",
         base="ubuntu@24.04",
-        architecture=DebianArchitecture.from_host(),
+        architecture=host_architecture,
         summary="fake project summary",
         description="fake project description",
         title=None,
@@ -88,6 +84,6 @@ def test_generate_metadata(
         contact=None,
     )
 
-    assert package_service_with_custom_project.metadata == expected.model_copy(
-        update=extra_project_fields
+    assert package_service_with_configured_project.metadata == expected.model_copy(
+        update=extra_project_params
     )
