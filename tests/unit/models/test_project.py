@@ -1,6 +1,6 @@
 #  This file is part of sourcecraft.
 #
-#  Copyright 2023-2024 Canonical Ltd.
+#  Copyright 2023-2025 Canonical Ltd.
 #
 #  This program is free software: you can redistribute it and/or modify it
 #  under the terms of the GNU General Public License version 3, as
@@ -17,9 +17,9 @@
 
 from typing import cast
 
-import pydantic
+import craft_platforms
 import pytest
-from craft_application.models import BuildInfo, BuildPlanner
+import pytest_mock
 from craft_providers import bases
 from sourcecraft.models.project import SourceProject
 
@@ -73,10 +73,10 @@ def test_source_base(base, build_base, valid_sourcecraft_license):
         pytest.param(
             {"amd64": None},
             [
-                BuildInfo(
-                    build_on="amd64",
-                    build_for="amd64",
-                    base=bases.BaseName(name="ubuntu", version="24.04"),
+                craft_platforms.BuildInfo(
+                    build_on=craft_platforms.DebianArchitecture.AMD64,
+                    build_for=craft_platforms.DebianArchitecture.AMD64,
+                    build_base=craft_platforms.DistroBase("ubuntu", "24.04"),
                     platform="amd64",
                 )
             ],
@@ -90,16 +90,16 @@ def test_source_base(base, build_base, valid_sourcecraft_license):
                 },
             },
             [
-                BuildInfo(
-                    build_on="arm64",
-                    build_for="arm64",
-                    base=bases.BaseName(name="ubuntu", version="24.04"),
+                craft_platforms.BuildInfo(
+                    build_on=craft_platforms.DebianArchitecture.ARM64,
+                    build_for=craft_platforms.DebianArchitecture.ARM64,
+                    build_base=craft_platforms.DistroBase("ubuntu", "24.04"),
                     platform="arm64",
                 ),
-                BuildInfo(
-                    build_on="armhf",
-                    build_for="arm64",
-                    base=bases.BaseName(name="ubuntu", version="24.04"),
+                craft_platforms.BuildInfo(
+                    build_on=craft_platforms.DebianArchitecture.ARMHF,
+                    build_for=craft_platforms.DebianArchitecture.ARM64,
+                    build_base=craft_platforms.DistroBase("ubuntu", "24.04"),
                     platform="arm64",
                 ),
             ],
@@ -113,10 +113,10 @@ def test_source_base(base, build_base, valid_sourcecraft_license):
                 },
             },
             [
-                BuildInfo(
-                    build_on="amd64",
-                    build_for="amd64",
-                    base=bases.BaseName(name="ubuntu", version="24.04"),
+                craft_platforms.BuildInfo(
+                    build_on=craft_platforms.DebianArchitecture.AMD64,
+                    build_for=craft_platforms.DebianArchitecture.AMD64,
+                    build_base=craft_platforms.DistroBase("ubuntu", "24.04"),
                     platform="amd64v2",
                 )
             ],
@@ -130,10 +130,10 @@ def test_source_base(base, build_base, valid_sourcecraft_license):
                 },
             },
             [
-                BuildInfo(
-                    build_on="amd64",
+                craft_platforms.BuildInfo(
+                    build_on=craft_platforms.DebianArchitecture.AMD64,
                     build_for="all",
-                    base=bases.BaseName(name="ubuntu", version="24.04"),
+                    build_base=craft_platforms.DistroBase("ubuntu", "24.04"),
                     platform="platform1",
                 )
             ],
@@ -146,10 +146,10 @@ def test_source_base(base, build_base, valid_sourcecraft_license):
                 },
             },
             [
-                BuildInfo(
-                    build_on="amd64",
+                craft_platforms.BuildInfo(
+                    build_on=craft_platforms.DebianArchitecture.AMD64,
                     build_for="all",
-                    base=bases.BaseName(name="ubuntu", version="24.04"),
+                    build_base=craft_platforms.DistroBase("ubuntu", "24.04"),
                     platform="all",
                 )
             ],
@@ -157,13 +157,21 @@ def test_source_base(base, build_base, valid_sourcecraft_license):
         ),
     ],
 )
-def test_build_planner_get_build_plan(platforms, expected_build_infos):
-    """Test `get_build_plan()` function with different platforms."""
-    planner = BuildPlanner.model_validate(
-        {"name": "test", "base": "ubuntu@24.04", "platforms": platforms}
-    )
+def test_build_planner_get_build_plan(
+    platforms: dict[str, dict[str, str | list[str]]],
+    expected_build_infos,
+    build_plan_service,
+    default_project,
+    mocker: pytest_mock.MockerFixture,
+):
+    """Test build planner service."""
+    project_data = default_project.model_dump()
+    project_data.update({"platforms": platforms})
 
-    actual_build_infos = planner.get_build_plan()
+    # .plan() filters build plan to match current host architecture,
+    # so we have to use an unfiltered plan to match all cases
+    # build_plan_service._gen_exhaustive_build_plan
+    actual_build_infos = build_plan_service._gen_exhaustive_build_plan(project_data)
 
     assert actual_build_infos == expected_build_infos
 
@@ -171,10 +179,6 @@ def test_build_planner_get_build_plan(platforms, expected_build_infos):
 @pytest.mark.parametrize(
     "platforms",
     [
-        pytest.param(
-            {"all": None},
-            id="build-on-all-implicit",
-        ),
         pytest.param(
             {"platform1": {"build-on": ["all"], "build-for": ["s390x"]}},
             id="build-on-all-build-for-other",
@@ -185,32 +189,54 @@ def test_build_planner_get_build_plan(platforms, expected_build_infos):
         ),
     ],
 )
-def test_build_on_all_invalid(platforms):
+def test_build_on_all_invalid(
+    platforms,
+    default_project: SourceProject,
+    project_service,
+    build_plan_service,
+    mocker: pytest_mock.MockerFixture,
+):
     """`build-on: all` is invalid, even when build-for is valid."""
-    with pytest.raises(pydantic.ValidationError) as error:
-        BuildPlanner.model_validate(
-            {"name": "test", "base": "ubuntu@24.04", "platforms": platforms}
-        )
+    project_dict = default_project.model_dump()
+    project_dict.update({"platforms": platforms})
+    mocker.patch.object(project_service, "_load_raw_project", return_value=project_dict)
+    with pytest.raises(ValueError, match="'all' is not a valid DebianArchitecture"):
+        _ = build_plan_service.plan()
 
-    assert "'all' cannot be used for 'build-on'" in str(error.value)
+
+def test_all_cannot_be_implicit_platform(
+    default_project: SourceProject,
+    project_service,
+    build_plan_service,
+    mocker: pytest_mock.MockerFixture,
+):
+    """`build-on: all` is invalid, even when build-for is valid."""
+    project_dict = default_project.model_dump()
+    project_dict.update({"platforms": {"all": None}})
+    mocker.patch.object(project_service, "_load_raw_project", return_value=project_dict)
+    with pytest.raises(
+        ValueError, match="Input should be a valid dictionary or instance of Platform"
+    ):
+        _ = build_plan_service.plan()
 
 
-def test_build_for_all_with_other():
-    with pytest.raises(pydantic.ValidationError) as error:
-        BuildPlanner.model_validate(
-            {
-                "name": "test",
-                "base": "ubuntu@24.04",
-                "platforms": {
-                    "platform1": {"build-on": ["amd64"], "build-for": ["all"]},
-                    "platform2": {"build-on": ["amd64"], "build-for": ["s390x"]},
-                },
-            }
-        )
+def test_build_for_all_with_other(
+    default_project: SourceProject,
+    project_service,
+    build_plan_service,
+    mocker: pytest_mock.MockerFixture,
+):
+    platforms = {
+        "platform1": {"build-on": ["amd64"], "build-for": ["all"]},
+        "platform2": {"build-on": ["amd64"], "build-for": ["s390x"]},
+    }
+    project_dict = default_project.model_dump()
+    project_dict.update({"platforms": platforms})
+    mocker.patch.object(project_service, "_load_raw_project", return_value=project_dict)
+    with pytest.raises(craft_platforms.AllOnlyBuildError) as error:
+        _ = build_plan_service.plan()
 
-    assert (
-        "one of the platforms has 'all' in 'build-for', but there are 2 platforms"
-    ) in str(error.value)
+    assert "build-for: all must be the only build-for architecture" in str(error.value)
 
 
 @pytest.mark.parametrize(

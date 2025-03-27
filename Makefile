@@ -60,6 +60,7 @@ else ifeq ($(shell which apt-get),)
 	$(warning Cannot install build dependencies without apt.)
 	$(warning Please ensure the equivalents to these packages are installed: $(APT_PACKAGES))
 else
+	sudo $(APT) update
 	sudo $(APT) install $(APT_PACKAGES)
 endif
 ifeq ($(shell snap list | grep craft-sd),)

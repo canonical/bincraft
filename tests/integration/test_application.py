@@ -1,6 +1,6 @@
 #  This file is part of sourcecraft.
 #
-#  Copyright 2023-2024 Canonical Ltd.
+#  Copyright 2023-2025 Canonical Ltd.
 #
 #  This program is free software: you can redistribute it and/or modify it
 #  under the terms of the GNU General Public License version 3, as
@@ -44,35 +44,37 @@ def inject_craft_sd(monkeypatch: pytest.MonkeyPatch) -> None:
 
 def check_metadata(
     check,
+    *,
     metadata: models.SourceMetadata,
-    app: application.Sourcecraft,
+    project: models.SourceProject,
+    arch: str,
 ) -> None:
-    arch = DebianArchitecture.from_host()
-    check.equal(metadata.name, app.project.name)
-    check.equal(metadata.version, app.project.version)
+    check.equal(metadata.name, project.name)
+    check.equal(metadata.version, project.version)
     check.equal(metadata.architecture, arch)
-    check.equal(metadata.description, app.project.description)
-    check.equal(metadata.summary, app.project.summary)
-    check.equal(metadata.title, app.project.title)
-    check.equal(metadata.contact, app.project.contact)
-    check.equal(metadata.license, app.project.license)
+    check.equal(metadata.description, project.description)
+    check.equal(metadata.summary, project.summary)
+    check.equal(metadata.title, project.title)
+    check.equal(metadata.contact, project.contact)
+    check.equal(metadata.license, project.license)
 
 
-def test_sourcecraft_pack_clean(app_metadata, directory, monkeypatch, tmp_path, check):
-    arch = DebianArchitecture.from_host()
+def test_sourcecraft_pack_clean(
+    app_metadata, directory, monkeypatch, tmp_path, check, host_architecture: str
+):
     project_dir = tmp_path / "project"
     monkeypatch.setenv("CRAFT_DEBUG", "1")
     monkeypatch.setattr("sys.argv", ["sourcecraft", "pack", "--destructive-mode"])
     shutil.copytree(directory, project_dir)
     monkeypatch.chdir(project_dir)
-    services = craft_application.ServiceFactory(
-        app=app_metadata,
-        PackageClass=SourcePackageService,
-    )
+    craft_application.ServiceFactory.register("package", SourcePackageService)
+    services = craft_application.ServiceFactory(app=app_metadata)
 
     app = application.Sourcecraft(app_metadata, services)
 
     result = app.run()
+
+    project = app.services.get("project").get()
 
     assert result == 0
     check.is_true((project_dir / "prime").exists())
@@ -81,9 +83,17 @@ def test_sourcecraft_pack_clean(app_metadata, directory, monkeypatch, tmp_path, 
     metadata_file = project_dir / "prime/metadata.yaml"
     check.is_true(metadata_file.exists())
     metadata = models.SourceMetadata.from_yaml_file(metadata_file)
-    check_metadata(check, metadata, app)
-    check.equal(metadata.base, app.project.base)
-    source_file = project_dir / f"{metadata.name}_{metadata.version}_{arch}.tar.xz"
+    project = cast(models.SourceProject, app.services.get("project").get())
+    check_metadata(
+        check,
+        metadata=metadata,
+        project=project,
+        arch=host_architecture,
+    )
+    check.equal(metadata.base, project.base)
+    source_file = (
+        project_dir / f"{metadata.name}_{metadata.version}_{host_architecture}.tar.xz"
+    )
     check.is_true(source_file.exists())
     with tarfile.open(source_file) as tar:
         raw_tar_metadata = tar.extractfile("./metadata.yaml")
@@ -109,10 +119,8 @@ def test_sourcecraft_metadata_is_packed_only_once(
     monkeypatch.setattr("sys.argv", ["sourcecraft", "pack", "--destructive-mode"])
     shutil.copytree(directory, project_dir)
     monkeypatch.chdir(project_dir)
-    services = craft_application.ServiceFactory(
-        app=app_metadata,
-        PackageClass=SourcePackageService,
-    )
+    craft_application.ServiceFactory.register("package", SourcePackageService)
+    services = craft_application.ServiceFactory(app=app_metadata)
 
     app = application.Sourcecraft(app_metadata, services)
 
@@ -157,10 +165,10 @@ def test_sourcecraft_init_and_pack(
     empty_project_dir: Path,
     sourcecraft_app: application.Sourcecraft,
     monkeypatch: pytest.MonkeyPatch,
+    host_architecture: str,
     check,
 ):
     """Test if created file is ready to use."""
-    arch = DebianArchitecture.from_host()
     monkeypatch.setenv("CRAFT_DEBUG", "1")
 
     monkeypatch.setattr("sys.argv", ["sourcecraft", "init"])
@@ -177,9 +185,16 @@ def test_sourcecraft_init_and_pack(
     metadata_file = empty_project_dir / "prime/metadata.yaml"
     check.is_true(metadata_file.exists())
     metadata = models.SourceMetadata.from_yaml_file(metadata_file)
-    check_metadata(check, metadata, sourcecraft_app)
+    project = cast(models.SourceProject, sourcecraft_app.services.get("project").get())
+    check_metadata(
+        check,
+        metadata=metadata,
+        project=project,
+        arch=host_architecture,
+    )
     source_file = (
-        empty_project_dir / f"{metadata.name}_{metadata.version}_{arch}.tar.xz"
+        empty_project_dir
+        / f"{metadata.name}_{metadata.version}_{host_architecture}.tar.xz"
     )
     check.is_true(source_file.exists())
     with tarfile.open(source_file) as tar:

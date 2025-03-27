@@ -1,4 +1,4 @@
-# Copyright 2023-2024 Canonical Ltd.
+# Copyright 2023-2025 Canonical Ltd.
 #
 # This program is free software: you can redistribute it and/or modify it
 # under the terms of the GNU General Public License version 3, as
@@ -84,10 +84,10 @@ def empty_project_dir(
 def service_factory(
     app_metadata: craft_application.AppMetadata,
 ) -> craft_application.ServiceFactory:
-    return craft_application.ServiceFactory(
-        app=app_metadata,
-        PackageClass=sourcecraft.SourcePackageService,
+    craft_application.ServiceFactory.register(
+        "package", sourcecraft.SourcePackageService
     )
+    return craft_application.ServiceFactory(app=app_metadata)
 
 
 @pytest.fixture

@@ -13,6 +13,7 @@
 # with this program.  If not, see <http://www.gnu.org/licenses/>.
 """Configuration for general pytest tests."""
 
+import craft_platforms
 import pytest
 
 
@@ -21,3 +22,9 @@ def pytest_collection_modifyitems(items: list[pytest.Item]) -> None:
     for item in items:
         if "tests/integration" in str(item.path):
             item.add_marker(pytest.mark.slow)
+
+
+@pytest.fixture
+def host_architecture() -> str:
+    """Architecture of the host that runs tests."""
+    return craft_platforms.DebianArchitecture.from_host().value
