@@ -18,11 +18,17 @@
 from typing import Any
 
 import craft_application
+from craft_application.commands import TestCommand
 from craft_cli import Dispatcher
 
 from sourcecraft import Sourcecraft, SourcePackageService
 from sourcecraft.application import APP_METADATA
 from sourcecraft.services import SourceInitService
+
+
+def register_commands(app: craft_application.Application) -> None:
+    """Register extra commands for testcraft."""
+    app.add_command_group("Lifecycle", [TestCommand], ordered=True)
 
 
 def _create_app() -> Sourcecraft:
@@ -33,7 +39,9 @@ def _create_app() -> Sourcecraft:
         app=APP_METADATA  # type: ignore[call-arg]
     )
 
-    return Sourcecraft(app=APP_METADATA, services=services)
+    app = Sourcecraft(app=APP_METADATA, services=services)
+    register_commands(app)
+    return app
 
 
 def get_app_info() -> tuple[Dispatcher, dict[str, Any]]:

@@ -1,0 +1,5 @@
+summary: test the 'craft-test' project
+
+execute: |
+  tar -xf "$PROJECT_PATH"/spread/craft-test*tar.xz
+  ./usr/bin/hello | MATCH "Hello, world!"
