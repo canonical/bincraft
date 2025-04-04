@@ -36,7 +36,7 @@ dev = [
     "pytest-mock==3.14.0",
 ]
 lint = [
-    "codespell[toml]==2.3.0",
+    "codespell[toml]==2.4.1",
 ]
 types = [
     "mypy[reports]==1.13.0",
