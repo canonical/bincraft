@@ -17,6 +17,8 @@
 
 from __future__ import annotations
 
+import dataclasses
+import itertools
 import json
 import pathlib
 import re
@@ -85,14 +87,29 @@ def get_go_project_parts(name: str, project_dir: pathlib.Path) -> str:
     go_packages = _get_packages(project_dir)
     parts = _create_parts(go_packages, name)
 
-    try:
-        part_str = dump_yaml({"parts": parts})
-    except yaml.YAMLError as err:
-        raise craft_cli.errors.CraftError(
-            message="Failed to parse 'go.mod' file.",
-        ) from err
+    parts_stringified = ["parts:"]
 
-    return part_str
+    for part in parts:
+        part_name, part_definition = part.part_definition.popitem()
+        if origin_url := part.origin_url:
+            parts_stringified.append(f"  # {origin_url}")
+        part_prefix = "  " if part.parsed else "  # "
+
+        try:
+            part_str = dump_yaml({part_name: part_definition})
+        except yaml.YAMLError as err:
+            raise craft_cli.errors.CraftError(
+                message="Failed to parse 'go.mod' file.",
+            ) from err
+        else:
+            parts_stringified.extend(
+                f"{part_prefix}{part_definition_line}"
+                for part_definition_line in part_str.splitlines()
+            )
+
+        parts_stringified.append("")
+
+    return "\n".join(parts_stringified)
 
 
 def _run(cmd: list[str], cwd: pathlib.Path) -> str:
@@ -160,7 +177,17 @@ def _get_packages(project_dir: pathlib.Path) -> list[dict[str, Any]]:
     return packages
 
 
-def _create_parts(go_packages: list[dict[str, Any]], name: str) -> dict[str, Any]:
+@dataclasses.dataclass
+class _GoPart:
+    """Part that represents entry in parts dict."""
+
+    origin_url: str
+    origin_version: str
+    part_definition: dict[str, Any]
+    parsed: bool = False
+
+
+def _create_parts(go_packages: list[dict[str, Any]], name: str) -> list[_GoPart]:
     """Parse a list of Go packages and create a list of parts for dependencies.
 
     :param go_packages: A list of Go packages data.
@@ -168,8 +195,7 @@ def _create_parts(go_packages: list[dict[str, Any]], name: str) -> dict[str, Any
 
     :returns: A dictionary of parts data for all Go packages.
     """
-    parts: dict[str, Any] = {}
-    unhandled_deps: list[str] = []
+    parts: list[_GoPart] = []
 
     for package in go_packages:
         url = package.get("Path")
@@ -182,12 +208,20 @@ def _create_parts(go_packages: list[dict[str, Any]], name: str) -> dict[str, Any
             )
             continue
 
-        # ignore gopkg.in and top-level domains like 'go.starlark.net'
-        if url.startswith("gopkg.in") or "/" not in url:
-            unhandled_deps.append(f"{url} {version}")
-        else:
-            parts.update(_create_part(url, version))
+        # mark top-level domains like 'go.starlark.net' as not parsed
+        unparsable_part = "/" not in url
+        parts.append(
+            _GoPart(
+                origin_url=url,
+                origin_version=version,
+                part_definition=_create_part(url, version),
+                parsed=not unparsable_part,
+            )
+        )
 
+    unhandled_deps = [
+        f"{part.origin_url} {part.origin_version}" for part in parts if not part.parsed
+    ]
     if unhandled_deps:
         unhandled_yaml = yaml.dump(unhandled_deps)
         craft_cli.emit.progress(
@@ -195,7 +229,14 @@ def _create_parts(go_packages: list[dict[str, Any]], name: str) -> dict[str, Any
             permanent=True,
         )
 
-    parts.update({name: _create_final_part(parts)})
+    parts.append(
+        _GoPart(
+            origin_url="",
+            origin_version="",
+            part_definition={name: _create_final_part(parts)},
+            parsed=True,
+        )
+    )
 
     return parts
 
@@ -215,17 +256,31 @@ def _create_part(url: str, version: str) -> dict[str, Any]:
         # get '<package>' from 'golang.org/x/<package>'
         mod_name = url.rsplit("/", maxsplit=1)[-1]
         part["source"] = f"https://go.googlesource.com/{mod_name}.git"
+    elif url.startswith("gopkg.in"):
+        # get '<package>' from 'github.com'
+        _, *package_details = url.split("/")
+        maximum_go_pkg_elements = 2
+        if len(package_details) > maximum_go_pkg_elements or len(package_details) == 0:
+            raise craft_cli.errors.CraftError(
+                message=f"Incorrect gopkg.in definition for {url!r}",
+            )
+
+        pkg_name, *_ = package_details[-1].rsplit(".", maxsplit=1)
+        domain = (
+            package_details[0]
+            if len(package_details) == maximum_go_pkg_elements
+            else f"go-{pkg_name}"
+        )
+
+        part["source"] = f"https://github.com/{domain}/{pkg_name}.git"
+    elif "/" not in url:
+        part["source"] = f"https://{url}"
     else:
         part["source"] = f"https://{url}.git"
 
     if m := COMMIT_RE.match(version):
         git_hash = m.group("hash")
-        # 'source-commit' doesn't support short hashes (craft-parts#1008)
-        part["override-pull"] = (
-            "# remove this override pull once this dependency has been onboarded\n"
-            "craftctl default\n"
-            f"git checkout {git_hash}\n"
-        )
+        part["source-commit"] = git_hash
     else:
         part["source-tag"] = version
 
@@ -248,18 +303,24 @@ def _formulate_part_name(url: str) -> str:
     parsed_url = parse.urlparse(f"https://{url}")
 
     # remove top-level domain (like .com, .org)
-    domain_name = parsed_url.netloc.split(".")[0]
+    domain_name = parsed_url.netloc.rsplit(".", maxsplit=1)[0]
+    domain_name = domain_name.replace(".", "-")
 
     # avoid using '/' in the part name, this behavior is undefined in craft-parts (craft-parts#1016)
     path = parsed_url.path.replace("/", "-")
+    # avoid using '.' in the part name, this behavior is undefined in craft-parts (craft-parts#1016)
+    path = path.replace(".", "-")
 
-    # remove leading hyphens and the '.git' suffix
-    path = path.lstrip("-").removesuffix(".git")
+    # remove leading and following hyphens and the '.git' suffix
+    path = path.strip("-").removesuffix(".git")
 
-    return f"go-{domain_name}-{path}".lower()
+    if not domain_name.startswith("go-"):
+        domain_name = f"go-{domain_name}"
+
+    return f"{domain_name}-{path}".rstrip("-").lower()
 
 
-def _create_final_part(parts: dict[str, Any]) -> dict[str, Any]:
+def _create_final_part(parts: list[_GoPart]) -> dict[str, Any]:
     """Create the final part for a Go project.
 
     :param parts: A dictionary of parts data for all Go packages.
@@ -276,6 +337,8 @@ def _create_final_part(parts: dict[str, Any]) -> dict[str, Any]:
     }
 
     if parts:
-        final_part["after"] = list(parts.keys())
+        final_part["after"] = list(
+            itertools.chain(*[list(part.part_definition.keys()) for part in parts])
+        )
 
     return final_part

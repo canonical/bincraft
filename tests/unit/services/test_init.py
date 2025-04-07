@@ -22,9 +22,12 @@ from typing import Any
 
 import craft_cli
 import pytest
+import pytest_mock
 import sourcecraft
+import yaml
 from sourcecraft.application import APP_METADATA
 from sourcecraft.services import init
+from sourcecraft.services.init import _GoPart
 
 DATA_DIR = pathlib.Path(__file__).parent / "data"
 
@@ -49,30 +52,51 @@ def fake_packages() -> list[dict[str, Any]]:
 
 
 @pytest.fixture
-def fake_parts() -> dict[str, dict[str, Any]]:
-    """Returns a dict of fake parts.
+def fake_parts() -> list[_GoPart]:
+    """Returns a list of expected parts.
 
     These are the parts that are expected from parsing the 'fake_packages' fixture.
     """
-    return {
-        "go-github-burntsushi-toml": {
-            "plugin": "go-use",
-            "source": "https://github.com/BurntSushi/toml.git",
-            "source-tag": "v1.4.0",
-        },
-        "go-golang-x-mod": {
-            "plugin": "go-use",
-            "source": "https://go.googlesource.com/mod.git",
-            "source-tag": "v0.17.0",
-        },
-        "test-name": {
-            "after": ["go-github-burntsushi-toml", "go-golang-x-mod"],
-            "build-environment": [{"GOPROXY": "off"}],
-            "build-snaps": ["go"],
-            "plugin": "go",
-            "source": ".",
-        },
-    }
+    return [
+        _GoPart(
+            origin_version="v1.4.0",
+            origin_url="github.com/BurntSushi/toml",
+            parsed=True,
+            part_definition={
+                "go-github-burntsushi-toml": {
+                    "plugin": "go-use",
+                    "source": "https://github.com/BurntSushi/toml.git",
+                    "source-tag": "v1.4.0",
+                }
+            },
+        ),
+        _GoPart(
+            origin_version="v0.17.0",
+            origin_url="golang.org/x/mod",
+            parsed=True,
+            part_definition={
+                "go-golang-x-mod": {
+                    "plugin": "go-use",
+                    "source": "https://go.googlesource.com/mod.git",
+                    "source-tag": "v0.17.0",
+                }
+            },
+        ),
+        _GoPart(
+            origin_version="",
+            origin_url="",
+            parsed=True,
+            part_definition={
+                "test-name": {
+                    "after": ["go-github-burntsushi-toml", "go-golang-x-mod"],
+                    "build-environment": [{"GOPROXY": "off"}],
+                    "build-snaps": ["go"],
+                    "plugin": "go",
+                    "source": ".",
+                }
+            },
+        ),
+    ]
 
 
 @pytest.fixture
@@ -84,14 +108,18 @@ def fake_parts_yaml() -> str:
     return textwrap.dedent(
         """\
         parts:
+          # github.com/BurntSushi/toml
           go-github-burntsushi-toml:
             plugin: go-use
             source: https://github.com/BurntSushi/toml.git
             source-tag: v1.4.0
+
+          # golang.org/x/mod
           go-golang-x-mod:
             plugin: go-use
             source: https://go.googlesource.com/mod.git
             source-tag: v0.17.0
+
           test-name:
             after:
             - go-github-burntsushi-toml
@@ -180,7 +208,7 @@ def test_get_packages_empty(tmp_path, mocker, fake_packages, emitter):
 
     packages = init._get_packages(tmp_path)
 
-    assert packages == []
+    assert not packages
     emitter.assert_debug("Found 0 packages.")
 
 
@@ -259,14 +287,21 @@ def test_create_empty_parts():
     """Create empty parts for an empty project."""
     parts = init._create_parts([], "test-name")
 
-    assert parts == {
-        "test-name": {
-            "plugin": "go",
-            "source": ".",
-            "build-snaps": ["go"],
-            "build-environment": [{"GOPROXY": "off"}],
-        }
-    }
+    assert parts == [
+        _GoPart(
+            origin_url="",
+            origin_version="",
+            part_definition={
+                "test-name": {
+                    "plugin": "go",
+                    "source": ".",
+                    "build-snaps": ["go"],
+                    "build-environment": [{"GOPROXY": "off"}],
+                }
+            },
+            parsed=True,
+        ),
+    ]
 
 
 @pytest.mark.parametrize(
@@ -296,8 +331,41 @@ def test_create_part_ignore_incomplete_part(
     )
 
 
-def test_create_part_ignore_parts(fake_packages, fake_parts, emitter):
-    """Ignore packages that can't be parsed."""
+@pytest.mark.parametrize(
+    "package_data",
+    [
+        pytest.param(
+            {
+                "Path": "gopkg.in",
+                "Version": "v2.0.0",
+            },
+            id="missing_package",
+        ),
+        pytest.param(
+            {
+                "Path": "gopkg.in/tomb/pkg/v2",
+                "Version": "v2.0.0",
+            },
+            id="incorrect_path",
+        ),
+    ],
+)
+def test_create_parts_error_out_for_incorrect_gopkg_in_packages(
+    package_data, fake_packages, fake_parts, emitter
+):
+    """Error out on incomplete gopkg.in packages."""
+    incomplete_package = {
+        "Time": "2024-05-23T12:37:56Z",
+        **package_data,
+    }
+    fake_packages.append(incomplete_package)
+
+    with pytest.raises(craft_cli.CraftError, match="Incorrect gopkg.in definition for"):
+        _ = init._create_parts(fake_packages, "test-name")
+
+
+def test_create_part_include_commented_out_parts(fake_packages, fake_parts, emitter):
+    """Include packages that cannot be parsed in the after keyword."""
     fake_packages.extend(
         [
             {
@@ -327,11 +395,62 @@ def test_create_part_ignore_parts(fake_packages, fake_parts, emitter):
 
     parts = init._create_parts(fake_packages, "test-name")
 
-    assert parts == fake_parts
+    expected_tomb_part_name = "go-gopkg-tomb-v2"
+    expected_yaml_part_name = "go-gopkg-yaml-v3"
+    expected_starlark_part_name = "go-starlark"
+
+    main_part = fake_parts[-1]
+    for part_definition in main_part.part_definition.values():
+        part_definition["after"].extend(
+            [
+                expected_tomb_part_name,
+                expected_yaml_part_name,
+                expected_starlark_part_name,
+            ]
+        )
+
+    assert parts == [
+        *fake_parts[:-1],
+        _GoPart(
+            origin_url="gopkg.in/tomb.v2",
+            origin_version="v2.0.0",
+            part_definition={
+                expected_tomb_part_name: {
+                    "plugin": "go-use",
+                    "source": "https://github.com/go-tomb/tomb.git",
+                    "source-tag": "v2.0.0",
+                }
+            },
+            parsed=True,
+        ),
+        _GoPart(
+            origin_url="gopkg.in/yaml.v3",
+            origin_version="v3.0.1",
+            part_definition={
+                expected_yaml_part_name: {
+                    "plugin": "go-use",
+                    "source": "https://github.com/go-yaml/yaml.git",
+                    "source-tag": "v3.0.1",
+                }
+            },
+            parsed=True,
+        ),
+        _GoPart(
+            origin_url="go.starlark.net",
+            origin_version="v0.0.0-20220328144851-d1966c6b9fcd",
+            part_definition={
+                expected_starlark_part_name: {
+                    "plugin": "go-use",
+                    "source": "https://go.starlark.net",
+                    "source-commit": "d1966c6b9fcd",
+                }
+            },
+            parsed=False,
+        ),
+        main_part,
+    ]
     emitter.assert_progress(
         "The following modules couldn't be parsed and were ignored:\n"
-        "- gopkg.in/tomb.v2 v2.0.0\n"
-        "- gopkg.in/yaml.v3 v3.0.1\n"
         "- go.starlark.net v0.0.0-20220328144851-d1966c6b9fcd\n",
         permanent=True,
     )
@@ -345,40 +464,68 @@ def test_create_part_ignore_parts(fake_packages, fake_parts, emitter):
     ],
 )
 def test_create_part_with_hash(fake_packages, version, package_hash):
-    """Create a part that checks out a specific hash."""
+    """Create a part that uses short commit notation."""
+    fake_package_url = "github.com/blakesmith/ar"
     fake_packages.append(
         {
-            "Path": "github.com/blakesmith/ar",
+            "Path": fake_package_url,
             "Version": version,
         }
     )
 
     parts = init._create_parts(fake_packages, "test-name")
 
-    assert parts["go-github-blakesmith-ar"] == {
-        "plugin": "go-use",
-        "source": "https://github.com/blakesmith/ar.git",
-        "override-pull": (
-            "# remove this override pull once this dependency has been onboarded\n"
-            "craftctl default\n"
-            f"git checkout {package_hash}\n"
-        ),
-    }
+    for part in parts:
+        if part.origin_url == fake_package_url and part.origin_version == version:
+            assert part.part_definition["go-github-blakesmith-ar"] == {
+                "plugin": "go-use",
+                "source": f"https://{fake_package_url}.git",
+                "source-commit": package_hash,
+            }
+            break
+    else:
+        pytest.fail("Additional part not found")
+
+
+def test_create_parts_wrapps_yaml_decode_error_correctly(
+    tmp_path, fake_parts, mocker: pytest_mock.MockerFixture
+) -> None:
+    mocker.patch("sourcecraft.services.init.dump_yaml", side_effect=yaml.YAMLError)
+    mocker.patch("sourcecraft.services.init._get_packages")
+    mocker.patch("sourcecraft.services.init._create_parts", return_value=fake_parts)
+    with pytest.raises(craft_cli.CraftError, match="Failed to parse 'go.mod' file."):
+        _ = init.get_go_project_parts("test-name", tmp_path)
 
 
 def test_create_golang_part(fake_packages):
     """Create a part from a golang.org package."""
+    additional_part_url = "golang.org/x/net"
+    additional_part_version = "v0.33.0"
     fake_packages.append(
         {
-            "Path": "golang.org/x/net",
-            "Version": "v0.33.0",
+            "Path": additional_part_url,
+            "Version": additional_part_version,
         }
     )
 
     parts = init._create_parts(fake_packages, "test-name")
+    assert len(parts) == len(fake_packages) + 1, (
+        "Parts collection should include all packages + main part"
+    )
 
-    assert parts["go-golang-x-net"] == {
-        "plugin": "go-use",
-        "source": "https://go.googlesource.com/net.git",
-        "source-tag": "v0.33.0",
-    }
+    for part in parts:
+        if (
+            part.origin_url == additional_part_url
+            and part.origin_version == additional_part_version
+        ):
+            assert part.part_definition == {
+                "plugin": "go-use",
+                "source": "https://go.googlesource.com/net.git",
+                "source-tag": additional_part_version,
+            }
+        break
+    else:
+        pytest.fail(
+            f"Additional part {additional_part_url!r} "
+            f"{additional_part_version!r} not found"
+        )
