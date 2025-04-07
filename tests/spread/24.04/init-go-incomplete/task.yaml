@@ -1,0 +1,26 @@
+summary: Init incomplete go project
+
+environment:
+  PROJECT_NAME: "go-project"
+
+execute: |
+  pushd "${PROJECT_NAME}"
+
+  sourcecraft init --profile go --verbosity=trace
+  sourcecraft pack --verbosity=trace 2>&1 | MATCH "A part named 'go-starlark' is not defined in the parts list"
+
+  MATCH "# go.starlark.net" sourcecraft.yaml
+
+  if [[ -f go-project*.tar.xz ]]; then
+    echo "Project should fail to pack"
+    exit 1
+  fi
+
+  popd
+
+restore: |
+  pushd "${PROJECT_NAME}"
+
+  rm sourcecraft.yaml
+
+  popd
