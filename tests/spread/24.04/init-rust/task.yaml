@@ -1,0 +1,56 @@
+summary: Init and build a rust project
+
+environment:
+  PROJECT_NAME: "rust-project"
+  CARGO_SOURCE/snap: "snap"
+  CARGO_SOURCE/os: "os"
+
+prepare: |
+  if [[ "${CARGO_SOURCE}" == "os" ]]; then
+    if grep -q debian /etc/os-release; then
+      apt install --yes cargo
+    elif grep -q centos /etc/os-release; then
+      dnf install --setopt=install_weak_deps=false -y cargo
+    fi
+  elif [[ "${CARGO_SOURCE}" == "snap" ]]; then
+    snap install --classic rustup
+    rustup toolchain install stable
+  fi
+
+execute: |
+
+  pushd "${PROJECT_NAME}"
+
+  sourcecraft init --profile rust --verbosity=trace
+
+  # Cargo.lock has to be removed before build is triggered
+  rm -v "Cargo.lock"
+
+  sourcecraft pack --verbosity=trace
+
+  mkdir -p output
+  tar -xvf "${PROJECT_NAME}"*.tar.xz -C output
+
+  if [[ "$(output/bin/${PROJECT_NAME})" != "hello cargo-use!" ]]; then
+      exit 1
+  fi
+
+  popd
+
+restore: |
+  pushd "${PROJECT_NAME}"
+
+  rm sourcecraft.yaml "${PROJECT_NAME}"*.tar.xz
+  rm -r output
+
+  popd
+
+  if [[ "${CARGO_SOURCE}" == "os" ]]; then
+    if grep -q debian /etc/os-release; then
+      apt remove --yes cargo rustc
+    elif grep -q centos /etc/os-release; then
+      dnf remove -y cargo
+    fi
+  elif [[ "${CARGO_SOURCE}" == "snap" ]]; then
+    snap remove rustup
+  fi
