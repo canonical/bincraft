@@ -32,6 +32,8 @@ from craft_application import services
 from craft_application.util import dump_yaml
 from typing_extensions import override
 
+from sourcecraft.init_profiles import fill_init_context
+
 # regex for Go package versions, such as:
 # v0.0.0-20190502131153-809d4375e1fb
 # v0.21.1-0.20240508182429-e35e4ccd0d2d
@@ -70,6 +72,7 @@ class SourceInitService(services.InitService):
         # 'get_go_project_parts()' needs the project directory
         context["project_dir"] = project_dir
         context["get_go_project_parts"] = get_go_project_parts
+        fill_init_context(context)
         return context
 
 
