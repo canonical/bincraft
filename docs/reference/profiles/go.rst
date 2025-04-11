@@ -24,13 +24,13 @@ The Go init profile makes use of `Go workspaces`_. With multi-module workspaces,
 communicate to Go that your project's dependencies are available locally. Put simply,
 the process is:
 
-* Download the dependencies that your project has into a local directory. This set of
-  dependencies includes both the modules that are explicitly listed in your ``go.mod``
-  file and the modules that *those* modules depend on, repeating until all dependencies
-  are accounted for;
-* Create a Go workspace in that directory;
-* Tell Go to use each dependency;
-* Perform the build of the workspace-enabled project.
+1. Download the dependencies into a local directory. This set of dependencies includes
+   both direct dependencies defined in ``go.mod`` and the packages that *those*
+   dependencies need.
+2. Create a Go workspace in that directory.
+3. Tell Go to use each dependency.
+4. Build the workspace-enabled project.
+
 
 .. _go-profile-deps-parts:
 
