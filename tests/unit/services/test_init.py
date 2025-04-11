@@ -89,7 +89,7 @@ def fake_parts() -> list[_GoPart]:
             part_definition={
                 "test-name": {
                     "after": ["go-github-burntsushi-toml", "go-golang-x-mod"],
-                    "build-environment": [{"GOPROXY": "off"}],
+                    "build-environment": [{"GOFLAGS": "-json"}, {"GOPROXY": "off"}],
                     "build-snaps": ["go"],
                     "plugin": "go",
                     "source": ".",
@@ -125,6 +125,7 @@ def fake_parts_yaml() -> str:
             - go-github-burntsushi-toml
             - go-golang-x-mod
             build-environment:
+            - GOFLAGS: -json
             - GOPROXY: 'off'
             build-snaps:
             - go
@@ -296,7 +297,7 @@ def test_create_empty_parts():
                     "plugin": "go",
                     "source": ".",
                     "build-snaps": ["go"],
-                    "build-environment": [{"GOPROXY": "off"}],
+                    "build-environment": [{"GOFLAGS": "-json"}, {"GOPROXY": "off"}],
                 }
             },
             parsed=True,

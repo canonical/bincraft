@@ -89,6 +89,7 @@ the Chisel example, the final ``chisel`` part includes this:
      build-snaps:
      - go
      build-environment:
+     - GOFLAGS: -json
      - GOPROXY: 'off'
      after:
      - go-github-blakesmith-ar
@@ -100,6 +101,10 @@ during build-time, this part also declares a build-environment with ``GOPROXY=of
 Declaring this ensures that the part is built without any access to external
 repositories or proxies, which means that all Go dependencies come from the parts
 themselves.
+
+Finally, due to an `upstream issue in Go <https://github.com/golang/go/issues/72896>`_,
+the part declares a build-environment with ``GOFLAGS=-json`` to better present missing
+dependency errors that have not been made part of the workspace.
 
 .. _go-profile-limitations:
 

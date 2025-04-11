@@ -335,6 +335,7 @@ def _create_final_part(parts: list[_GoPart]) -> dict[str, Any]:
         "source": ".",
         "build-snaps": ["go"],
         "build-environment": [
+            {"GOFLAGS": "-json"},
             {"GOPROXY": "off"},
         ],
     }
