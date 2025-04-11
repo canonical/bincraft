@@ -10,3 +10,4 @@ projects.
    :maxdepth: 1
 
    profiles/go
+   profiles/python

@@ -1,0 +1,173 @@
+.. _onboard-a-python-project:
+
+Onboard a Python project
+========================
+
+This page describes the steps needed to onboard a Python project to the Source Store
+with the help of the :ref:`python-profile`.
+
+
+Initialize the project
+----------------------
+
+Start by cloning the Python sources and running ``sourcecraft init --profile=python``.
+The Python profile will process the existing Python project and create parts for the
+build dependencies, the runtime dependencies, and for the Python sources themselves.
+
+For example, running ``sourcecraft init --profile=python`` on a directory containing the
+source code for `Craft CLI`_ will generate a project file that includes these parts:
+
+.. code-block:: yaml
+   :caption: sourcecraft.yaml of Craft CLI
+
+   parts:
+     # (...)
+     typing-extensions:
+       after:
+         - build-deps
+       plugin: python
+       python-packages: []
+       source: https://github.com/python/typing_extensions
+       source-type: git
+       source-tag: 4.13.1
+       build-environment:
+         - PIP_NO_INDEX: "1"
+         - PIP_NO_BUILD_ISOLATION: "0"
+         - PYTHONPATH: ${CRAFT_STAGE}/lib/python3.12/site-packages/
+       stage:
+         - -bin/activate*
+         - -bin/pip
+         - -bin/pip3*
+         - -bin/python*
+         - -lib/python3.12/site-packages/pip/
+         - -lib/python3.12/site-packages/pip-*dist-info/
+         - -pyvenv.cfg
+     jinja2:
+       after:
+         - markupsafe
+       plugin: python
+       python-packages: []
+       source: https://github.com/pallets/jinja/
+       source-type: git
+       source-tag: 3.1.6
+       build-environment:
+         - PIP_NO_INDEX: "1"
+         - PIP_NO_BUILD_ISOLATION: "0"
+         - PYTHONPATH: ${CRAFT_STAGE}/lib/python3.12/site-packages/
+       stage:
+         - -bin/activate*
+         - -bin/pip
+         - -bin/pip3*
+         - -bin/python*
+         - -lib/python3.12/site-packages/pip/
+         - -lib/python3.12/site-packages/pip-*dist-info/
+         - -pyvenv.cfg
+     # (...)
+
+
+As described on the profile's :ref:`documentation <python-profile>`, the ``parts`` key
+will include parts for build-time dependencies and parts for runtime dependencies. For
+the Craft CLI project, the full list looks like this:
+
+.. _python-all-parts:
+
+.. code-block:: yaml
+   :caption: all parts for Craft CLI
+   :emphasize-lines: 11
+
+   parts:
+     setuptools:
+     flit-core:
+     packaging:
+     pathspec:
+     setuptools-scm:
+     pluggy:
+     trove-classifiers:
+     hatchling:
+     hatch-vcs:
+     build-deps:
+     markupsafe:
+     overrides:
+     platformdirs:
+     typing-extensions:
+     jinja2:
+     craft-cli:
+
+
+The ``build-deps`` part acts as a "signpost": the parts that are needed during the
+build come before it, and the parts that are needed at runtime come after it.
+
+
+Build the Sourcecraft project
+-----------------------------
+
+Run ``sourcecraft build`` to verify that Sourcecraft is able to build the Python sources
+with the declared parts. If this step fails, examine the error and update the
+corresponding part. Keep in mind the existing
+:ref:`limitations <python-profile-limitations>` of the profile.
+
+
+Remove unnecessary build-time dependencies
+------------------------------------------
+
+Since the profile adds parts for
+:ref:`common build-time dependencies <python-profile-build-parts>`, it's likely that
+some of them aren't needed. One-by-one, remove the unnecessary parts from the project
+file and then verify that ``sourcecraft build`` still works. You can use the
+:ref:`build-deps <python-all-parts>` part to identify the parts that are build-time
+only.
+
+
+Onboard the dependencies
+------------------------
+
+Once the Sourcecraft project has been successfully built, it's time to update each
+part that maps to a dependency so that its source comes from the Source Store
+instead of its original remote source control repository. For each dependency, use the
+`Bld`_ tool to determine whether the dependency has previously been onboarded.
+
+If the dependency already exists on the Source Store, update the corresponding part
+so that the ``source`` and ``source-channel`` keys reflect this fact. To illustrate,
+let's say that for our Craft CLI case the `Jinja2`_ dependency is
+already onboarded. In that case, you would update the corresponding part to read:
+
+.. code-block:: yaml
+   :caption: sourcecraft.yaml of Craft CLI
+   :emphasize-lines: 8,9
+
+   parts:
+     # (...)
+    jinja2:
+      after:
+        - markupsafe
+      plugin: python
+      python-packages: []
+      source: sourcecraft:jinja2
+      source-channel: latest/edge
+      build-environment:
+        - PIP_NO_INDEX: "1"
+        - PIP_NO_BUILD_ISOLATION: "0"
+        - PYTHONPATH: ${CRAFT_STAGE}/lib/python3.12/site-packages/
+      stage:
+        - -bin/activate*
+        - -bin/pip
+        - -bin/pip3*
+        - -bin/python*
+        - -lib/python3.12/site-packages/pip/
+        - -lib/python3.12/site-packages/pip-*dist-info/
+        - -pyvenv.cfg
+
+If, on the other hand, the dependency doesn't exist on the Source Store, it also needs
+to be onboarded, following the process described on this page.
+
+
+Onboard the sources
+-------------------
+
+Finally, after all the parts for the dependencies are pulling their sources from the
+Source Store, we can onboard the Python sources themselves. Refer to the
+:ref:`tutorial <tutorial-onboard-a-source>` for detailed instructions on how to do this.
+
+.. _Bld: https://canonical-bld.readthedocs-hosted.com/en/latest/index.html
+.. _Craft CLI: https://github.com/canonical/craft-cli
+.. _Jinja2: https://jinja.palletsprojects.com/en/stable/
