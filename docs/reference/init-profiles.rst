@@ -9,5 +9,6 @@ projects.
 .. toctree::
    :maxdepth: 1
 
-   profiles/go
    profiles/python
+   profiles/go
+   profiles/rust
