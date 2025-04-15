@@ -39,7 +39,7 @@ def _create_app() -> Sourcecraft:
         app=APP_METADATA  # type: ignore[call-arg]
     )
 
-    app = Sourcecraft(app=APP_METADATA, services=services)
+    app = Sourcecraft(app=APP_METADATA, services=services, extra_loggers={"httpx"})
     register_commands(app)
     return app
 
