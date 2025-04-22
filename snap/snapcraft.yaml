@@ -137,6 +137,6 @@ parts:
       - CGO_ENABLED: 0
       - GOFLAGS: -trimpath -ldflags=-w -ldflags=-s
     organize:
-      bin/spread: libexec/sourcecraft/spread
+      bin/spread: libexec/sourcecraft/craft.spread
     stage:
       - libexec/sourcecraft/

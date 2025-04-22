@@ -15,11 +15,13 @@
 #  with this program.  If not, see <http://www.gnu.org/licenses/>.
 """Source project model tests."""
 
-from typing import cast
+import re
+from typing import Any, cast
 
 import craft_platforms
 import pytest
 import pytest_mock
+from craft_application import errors
 from craft_providers import bases
 from sourcecraft.models.project import SourceProject
 
@@ -177,20 +179,28 @@ def test_build_planner_get_build_plan(
 
 
 @pytest.mark.parametrize(
-    "platforms",
+    ("platforms", "error"),
     [
         pytest.param(
             {"platform1": {"build-on": ["all"], "build-for": ["s390x"]}},
+            "- 'all' cannot be used for 'build-on' (in field 'platforms.platform1.build-on')",
             id="build-on-all-build-for-other",
         ),
         pytest.param(
             {"platform1": {"build-on": ["all"], "build-for": ["all"]}},
+            "- 'all' cannot be used for 'build-on' (in field 'platforms.platform1.build-on')",
             id="build-on-all-build-for-all",
+        ),
+        pytest.param(
+            {"all": None},
+            "- input should be a valid dictionary or instance of Platform (in field 'platforms.all')",
+            id="platform-all",
         ),
     ],
 )
 def test_build_on_all_invalid(
-    platforms,
+    platforms: dict[str | None, Any],
+    error: str,
     default_project: SourceProject,
     project_service,
     build_plan_service,
@@ -200,22 +210,9 @@ def test_build_on_all_invalid(
     project_dict = default_project.model_dump()
     project_dict.update({"platforms": platforms})
     mocker.patch.object(project_service, "_load_raw_project", return_value=project_dict)
-    with pytest.raises(ValueError, match="'all' is not a valid DebianArchitecture"):
-        _ = build_plan_service.plan()
-
-
-def test_all_cannot_be_implicit_platform(
-    default_project: SourceProject,
-    project_service,
-    build_plan_service,
-    mocker: pytest_mock.MockerFixture,
-):
-    """`build-on: all` is invalid, even when build-for is valid."""
-    project_dict = default_project.model_dump()
-    project_dict.update({"platforms": {"all": None}})
-    mocker.patch.object(project_service, "_load_raw_project", return_value=project_dict)
     with pytest.raises(
-        ValueError, match="Input should be a valid dictionary or instance of Platform"
+        errors.CraftValidationError,
+        match=re.escape(f"Bad sourcecraft.yaml content:\n{error}"),
     ):
         _ = build_plan_service.plan()
 
