@@ -413,7 +413,7 @@ toml = [
 
 [[package]]
 name = "craft-application"
-version = "5.0.3"
+version = "5.1.0"
 source = { registry = "https://pypi.org/simple" }
 dependencies = [
     { name = "annotated-types" },
@@ -433,9 +433,9 @@ dependencies = [
     { name = "snap-helpers" },
     { name = "typing-extensions" },
 ]
-sdist = { url = "https://files.pythonhosted.org/packages/24/d9/cceb011d0a714d5e5c78bc181bbbf19ec0d6c8e064c602fddb6fc6226afc/craft_application-5.0.3.tar.gz", hash = "sha256:b10f4d9a9198510a88291b978fd5c95b485ecf86bc57bc1fbad3049e63488a5d", size = 342091, upload_time = "2025-04-14T23:12:32.606Z" }
+sdist = { url = "https://files.pythonhosted.org/packages/0a/92/f4957affd458c68475e1d60b013e0a7934905f14b4a3835f5e7d38c9d770/craft_application-5.1.0.tar.gz", hash = "sha256:d398aed07fb0ae046b3083770383946f72f8b58881894159fccd312107b6f1c5", size = 354680, upload_time = "2025-04-24T20:29:18.315Z" }
 wheels = [
-    { url = "https://files.pythonhosted.org/packages/0e/58/88f6c34661199a0e305e5772ba23bf40469eaca6213a033a7b679a29e5fb/craft_application-5.0.3-py3-none-any.whl", hash = "sha256:b3a0fd2f66f33fbd9543ad3376b48bbce8207a7f2455cd4a474fb8290a6d5024", size = 172921, upload_time = "2025-04-14T23:12:30.967Z" },
+    { url = "https://files.pythonhosted.org/packages/55/92/6bd5d4da468ba1f6b88724c8ac07c13e54cb542d712906d6a526c0c6524e/craft_application-5.1.0-py3-none-any.whl", hash = "sha256:9a3595d5a57697e56a56c7c41d06e230d91cac49d12dc7b3ff3442abd7537ef8", size = 174971, upload_time = "2025-04-24T20:29:16.46Z" },
 ]
 
 [[package]]
@@ -711,11 +711,11 @@ wheels = [
 
 [[package]]
 name = "h11"
-version = "0.14.0"
+version = "0.16.0"
 source = { registry = "https://pypi.org/simple" }
-sdist = { url = "https://files.pythonhosted.org/packages/f5/38/3af3d3633a34a3316095b39c8e8fb4853a28a536e55d347bd8d8e9a14b03/h11-0.14.0.tar.gz", hash = "sha256:8f19fbbe99e72420ff35c00b27a34cb9937e902a8b810e2c88300c6f0a3b699d", size = 100418, upload_time = "2022-09-25T15:40:01.519Z" }
+sdist = { url = "https://files.pythonhosted.org/packages/01/ee/02a2c011bdab74c6fb3c75474d40b3052059d95df7e73351460c8588d963/h11-0.16.0.tar.gz", hash = "sha256:4e35b956cf45792e4caa5885e69fba00bdbc6ffafbfa020300e549b208ee5ff1", size = 101250, upload_time = "2025-04-24T03:35:25.427Z" }
 wheels = [
-    { url = "https://files.pythonhosted.org/packages/95/04/ff642e65ad6b90db43e668d70ffb6736436c7ce41fcc549f4e9472234127/h11-0.14.0-py3-none-any.whl", hash = "sha256:e3fe4ac4b851c468cc8363d500db52c2ead036020723024a109d37346efaa761", size = 58259, upload_time = "2022-09-25T15:39:59.68Z" },
+    { url = "https://files.pythonhosted.org/packages/04/4b/29cac41a4d98d144bf5f6d33995617b185d14b22401f75ca86f384e87ff1/h11-0.16.0-py3-none-any.whl", hash = "sha256:63cf8bbe7522de3bf65932fda1d9c2772064ffb3dae62d55932da54b31cb6c86", size = 37515, upload_time = "2025-04-24T03:35:24.344Z" },
 ]
 
 [[package]]
@@ -733,15 +733,15 @@ wheels = [
 
 [[package]]
 name = "httpcore"
-version = "1.0.7"
+version = "1.0.9"
 source = { registry = "https://pypi.org/simple" }
 dependencies = [
     { name = "certifi" },
     { name = "h11" },
 ]
-sdist = { url = "https://files.pythonhosted.org/packages/6a/41/d7d0a89eb493922c37d343b607bc1b5da7f5be7e383740b4753ad8943e90/httpcore-1.0.7.tar.gz", hash = "sha256:8551cb62a169ec7162ac7be8d4817d561f60e08eaa485234898414bb5a8a0b4c", size = 85196, upload_time = "2024-11-15T12:30:47.531Z" }
+sdist = { url = "https://files.pythonhosted.org/packages/06/94/82699a10bca87a5556c9c59b5963f2d039dbd239f25bc2a63907a05a14cb/httpcore-1.0.9.tar.gz", hash = "sha256:6e34463af53fd2ab5d807f399a9b45ea31c3dfa2276f15a2c3f00afff6e176e8", size = 85484, upload_time = "2025-04-24T22:06:22.219Z" }
 wheels = [
-    { url = "https://files.pythonhosted.org/packages/87/f5/72347bc88306acb359581ac4d52f23c0ef445b57157adedb9aee0cd689d2/httpcore-1.0.7-py3-none-any.whl", hash = "sha256:a3fff8f43dc260d5bd363d9f9cf1830fa3a458b332856f34282de498ed420edd", size = 78551, upload_time = "2024-11-15T12:30:45.782Z" },
+    { url = "https://files.pythonhosted.org/packages/7e/f5/f66802a942d491edb555dd61e3a9961140fd64c90bce1eafd741609d334d/httpcore-1.0.9-py3-none-any.whl", hash = "sha256:2d400746a40668fc9dec9810239072b40b4484b640a8c38fd654a024c7a1bf55", size = 78784, upload_time = "2025-04-24T22:06:20.566Z" },
 ]
 
 [[package]]
@@ -2107,7 +2107,7 @@ types = [
 
 [package.metadata]
 requires-dist = [
-    { name = "craft-application", specifier = "~=5.0" },
+    { name = "craft-application", specifier = "~=5.1" },
     { name = "craft-cli", specifier = "~=3.0" },
     { name = "craft-parts", specifier = "~=2.8" },
     { name = "craft-platforms", specifier = ">=0.3" },
