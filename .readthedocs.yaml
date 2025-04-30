@@ -35,6 +35,6 @@ build:
     # RTD does not allow installing snaps so we have to "stage" them manually
     # inside the venv
     pre_build:
-      - snap download craft-sd --channel 'latest/edge'
+      - snap download craft-sd --channel 'latest/beta'
       - unsquashfs craft-sd*.snap
       - cp -rv squashfs-root/craft-plugins/* ${READTHEDOCS_VIRTUALENV_PATH}/lib/python3.12/site-packages
