@@ -64,7 +64,7 @@ else
 	sudo $(APT) install $(APT_PACKAGES)
 endif
 ifeq ($(shell snap list | grep craft-sd),)
-	sudo snap install craft-sd --edge
+	sudo snap install craft-sd --beta
 endif
 
 # If additional build dependencies need installing in order to build the linting env.

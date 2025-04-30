@@ -16,4 +16,4 @@
 
 # This script is created to be part of the snap package and installs
 # an additional snap required for the application runtime
-snap install craft-sd --channel latest/edge
+snap install craft-sd --channel latest/beta

@@ -116,7 +116,7 @@ parts:
     after: [sourcecraft-bytecode]
     plugin: nil
     build-snaps:
-      - craft-sd/latest/edge
+      - craft-sd/latest/beta
     build-environment:
       - PYTHONPATH: $CRAFT_STAGE/lib/python3.12/site-packages
       # need to set it so commands will be populated during generation
