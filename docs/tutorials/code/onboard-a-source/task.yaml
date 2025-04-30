@@ -32,7 +32,7 @@ dont-execute: |
   . <(sourcecraft.staging-env)
   sourcecraft login
   sourcecraft register $USER-curl
-  sourcecraft setup-origin --plane "ubuntu/public" --external
+  sourcecraft setup-origin --external
   sourcecraft commit --channel latest/edge
   sourcecraft buildsets --channel latest/edge
   deactivate
