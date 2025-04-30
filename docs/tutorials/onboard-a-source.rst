@@ -445,7 +445,7 @@ following:
 .. literalinclude:: code/onboard-a-source/task.yaml
   :language: bash
   :start-at: sourcecraft register $USER-curl
-  :end-at: sourcecraft setup-origin --plane "ubuntu/public" --external
+  :end-at: sourcecraft setup-origin --external
   :dedent: 2
 
 
