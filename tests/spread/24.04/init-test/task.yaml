@@ -1,0 +1,23 @@
+summary: Check if init sets correctly default version
+
+systems:
+  - ubuntu-24.04*
+
+environment:
+  PROJECT_NAME: "test-proj"
+  CI: "1"
+
+execute: |
+  mkdir "${PROJECT_NAME}"
+  pushd "${PROJECT_NAME}"
+
+  sourcecraft init
+  sourcecraft init --profile=test
+  # Remove once https://github.com/canonical/craft-application/issues/752 is fixed
+  sourcecraft pack
+  sourcecraft test
+
+  popd
+
+restore: |
+  rm -rf ./"${PROJECT_NAME}"
