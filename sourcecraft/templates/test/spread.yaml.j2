@@ -1,0 +1,19 @@
+project: {{ name }}
+
+backends:
+  craft:
+    type: craft
+    systems:
+      - ubuntu-24.04
+      # Uncomment to test on more platforms
+      #- ubuntu-22.04
+      #- ubuntu-20.04
+
+suites:
+  spread/general/:
+    summary: General integration tests
+
+exclude:
+  - .git
+
+kill-timeout: 1h
