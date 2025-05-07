@@ -39,6 +39,9 @@ publish-pypi: clean package-pip lint-twine  ##- Publish Python packages to pypi
 
 # Find dependencies that need installing
 APT_PACKAGES :=
+ifeq ($(shell which cargo),)
+APT_PACKAGES += cargo
+endif
 ifeq ($(wildcard /usr/include/libxml2/libxml/xpath.h),)
 APT_PACKAGES += libxml2-dev
 endif
