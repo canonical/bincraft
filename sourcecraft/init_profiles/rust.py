@@ -32,13 +32,13 @@ def get_rust_project_parts(name: str, project_dir: pathlib.Path) -> str:
     """Generate the YAML for the parts for the project at ``project_dir`` and its dependencies."""
     # The generation happens in sequential steps:
     # First, use cargo to collect package metadata
-    metadata = get_metadata(project_dir)
+    metadata = _get_metadata(project_dir)
 
     # Next, strip down this metadata into a lightweight model with the data we need.
-    packages = get_packages(metadata)
+    packages = _get_packages(metadata)
 
     # Convert this model into a set of parts.
-    parts = get_parts(packages)
+    parts = _get_parts(packages)
 
     dependencies = list(parts.keys())
 
@@ -97,7 +97,7 @@ def _run(cmd: list[str], cwd: pathlib.Path) -> str:
     return result.stdout
 
 
-def get_metadata(target: pathlib.Path) -> dict[str, Any]:
+def _get_metadata(target: pathlib.Path) -> dict[str, Any]:
     """Get the metadata for the packages that are required to build ``target``."""
     craft_cli.emit.progress("Retrieving dependencies data from crates.io")
     try:
@@ -117,7 +117,7 @@ def get_metadata(target: pathlib.Path) -> dict[str, Any]:
         raise craft_cli.CraftError("Cannot parse metadata for the project") from err
 
 
-def get_packages(metadata: dict[str, Any]) -> Iterator[RustPackage]:
+def _get_packages(metadata: dict[str, Any]) -> Iterator[RustPackage]:
     """Create iterator over all dependencies."""
     unparsed_packages = metadata.get("packages", [])
 
@@ -141,12 +141,12 @@ def get_packages(metadata: dict[str, Any]) -> Iterator[RustPackage]:
         )
 
 
-def get_parts(packages: Iterator[RustPackage]) -> dict[str, Any]:
+def _get_parts(packages: Iterator[RustPackage]) -> dict[str, Any]:
     """Create the parts spec for all dependencies."""
-    return {rust_package.name: build_part(rust_package) for rust_package in packages}
+    return {rust_package.name: _build_part(rust_package) for rust_package in packages}
 
 
-def build_part(package: RustPackage) -> dict[str, Any]:
+def _build_part(package: RustPackage) -> dict[str, Any]:
     """Create a part spec for a single rust dependency."""
     return {
         "source": package.source_url,
