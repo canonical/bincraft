@@ -17,6 +17,7 @@ Sourcecraft.
    /common/craft-parts/reference/plugins/dump_plugin
    /common/craft-parts/reference/plugins/go_plugin
    /common/craft-parts/reference/plugins/go_use_plugin
+   /common/craft-parts/reference/plugins/gradle_plugin
    /common/craft-parts/reference/plugins/make_plugin
    /common/craft-parts/reference/plugins/maven_plugin
    /common/craft-parts/reference/plugins/uv_plugin.rst
