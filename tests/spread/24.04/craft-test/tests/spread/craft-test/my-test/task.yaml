@@ -1,5 +1,5 @@
 summary: test the 'craft-test' project
 
 execute: |
-  tar -xf "$PROJECT_PATH"/spread/craft-test*tar.xz
+  tar -xf "$CRAFT_ARTIFACT"
   ./usr/bin/hello | MATCH "Hello, world!"

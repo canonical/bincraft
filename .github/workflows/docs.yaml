@@ -10,6 +10,7 @@ on:
     paths:
       - "docs/**"
       - "pyproject.toml"
+      - "uv.lock"
       - ".github/workflows/docs.yaml"
       - "Makefile"
       - "common.mk"
