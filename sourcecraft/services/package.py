@@ -44,7 +44,7 @@ class SourcePackageService(services.PackageService):
         )
         with tarfile.open(dest / binary_package_name, mode="w:xz") as tar:
             tar.add(prime_dir, arcname=".", recursive=True)
-        return [pathlib.Path(binary_package_name)]
+        return [dest / binary_package_name]
 
     @property
     def metadata(self) -> models.SourceMetadata:

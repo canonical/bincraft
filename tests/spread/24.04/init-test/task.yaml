@@ -13,8 +13,6 @@ execute: |
 
   sourcecraft init
   sourcecraft init --profile=test
-  # Remove once https://github.com/canonical/craft-application/issues/752 is fixed
-  sourcecraft pack
   sourcecraft test
 
   popd
