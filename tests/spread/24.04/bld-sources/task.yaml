@@ -1,0 +1,14 @@
+summary: Pack bld sources using sourcecraft
+
+execute: |
+  sourcecraft pack
+
+  tar -xf bld-sources_0.1_amd64.tar.xz
+
+  test -x bin/starcraft-test
+  test -f metadata.yaml
+  MATCH 'name: bld-sources' metadata.yaml
+
+restore: |
+  sourcecraft clean
+  rm -rf bin metadata.yaml
