@@ -90,6 +90,10 @@ prepare: |
 
   snap install --dangerous --classic tests/spread/sourcecraft*.snap
 
+  if [ -f tests/spread/craft-sd*.snap ]; then
+    snap install --dangerous tests/spread/craft-sd*.snap
+  fi
+
 suites:
   docs/tutorials/code/:
     summary: tests tutorial from the docs
