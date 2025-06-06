@@ -99,7 +99,7 @@ sourcecraft = "sourcecraft.cli:main"
 
 [build-system]
 requires = [
-    "setuptools==75.8.2",
+    "setuptools==80.9.0",
     "setuptools-scm",
 ]
 build-backend = "setuptools.build_meta"
