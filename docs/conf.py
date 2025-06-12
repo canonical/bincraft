@@ -20,9 +20,6 @@ import sys
 
 import craft_parts_docs  # type: ignore
 
-project_dir = pathlib.Path("..").resolve()
-sys.path.insert(0, str(project_dir.absolute()))
-
 project = "Sourcecraft"
 author = "Canonical"
 
@@ -48,6 +45,7 @@ html_theme_options = {
 
 extensions = [
     "canonical_sphinx",
+    "sphinx_sitemap",
 ]
 # endregion
 
@@ -120,10 +118,24 @@ always_document_param_types = True
 github_username = "canonical"
 github_repository = "sourcecraft"
 
-# endregion
-
 # Client-side page redirects.
 rediraffe_redirects = "redirects.txt"
+
+# Sitemap configuration: https://sphinx-sitemap.readthedocs.io/
+html_baseurl = "https://canonical-sourcecraft.readthedocs-hosted.com/"
+
+if "READTHEDOCS_VERSION" in os.environ:
+    version = os.environ["READTHEDOCS_VERSION"]
+    sitemap_url_scheme = "{version}{link}"
+else:
+    sitemap_url_scheme = "latest/{link}"
+
+# endregion
+
+# region Automated documentation
+
+project_dir = pathlib.Path(__file__).parents[1].resolve()
+sys.path.insert(0, str(project_dir.absolute()))
 
 # Setup libraries documentation snippets for use in Sourcecraft docs.
 common_docs_path = pathlib.Path(__file__).parent / "common"
@@ -133,11 +145,11 @@ craft_parts_docs_path = pathlib.Path(craft_parts_docs.__file__).parent / "craft-
     craft_parts_docs_path, target_is_directory=True
 )
 
-
 def generate_cli_docs(nil):
-    gen_cli_docs_path = (project_dir / "tools" / "docs" / "gen_cli_docs.py").resolve()
+    gen_cli_docs_path = (project_dir / "tools/docs/gen_cli_docs.py").resolve()
     os.system("%s %s" % (gen_cli_docs_path, project_dir / "docs"))
-
 
 def setup(app):
     app.connect("builder-inited", generate_cli_docs)
+
+# endregion
