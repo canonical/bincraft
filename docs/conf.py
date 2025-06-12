@@ -36,6 +36,14 @@ ogp_image = "https://assets.ubuntu.com/v1/253da317-image-document-ubuntudocs.svg
 html_context = {
     "product_page": "github.com/canonical/sourcecraft",
     "github_url": "https://github.com/canonical/sourcecraft",
+    "repo_default_branch": "main",
+    "repo_folder": "/docs/",
+    "github_issues": "enabled",
+    "discourse": "", # Hide Discourse link
+}
+
+html_theme_options = {
+    'source_edit_link': 'https://github.com/canonical/sourcecraft',
 }
 
 extensions = [
