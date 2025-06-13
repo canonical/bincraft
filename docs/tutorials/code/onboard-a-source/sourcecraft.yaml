@@ -1,13 +1,13 @@
 # Example sourcecraft.yaml configuration for the "Onboard and release a source"
 # tutorial.
 
-name: <user>-curl
+name: <username>-curl
 version: <commit-short-sha>
 base: ubuntu@24.04
-title: curl (<user>)
+title: curl (<username>)
 summary: Curl is a command-line tool for transferring data using URL syntax.
 description: |
-  A test source by <user>, using a clone of the [curl
+  A test source by <username>, using a clone of the [curl
   project](https://github.com/curl/curl).
 
   Learn how to use curl by reading [the
