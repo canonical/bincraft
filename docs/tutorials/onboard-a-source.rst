@@ -23,7 +23,7 @@ and onboarding new sources on your own.
 Lesson plan
 -----------
 
-First, we run through onboarding a source. We show you how to:
+First, we run through onboarding a source. We will:
 
 #. Configure your credentials.
 #. Obtain the project's code.
@@ -32,7 +32,7 @@ First, we run through onboarding a source. We show you how to:
 #. Push the mirrored code to a new repository.
 #. Register the source.
 
-We then release the source, which requires that we:
+We then release the source. We will:
 
 #. Sync the target branch intended for release with the upstream repository.
 #. Rebuild the project.
@@ -56,12 +56,12 @@ Before we begin
 
 To complete this tutorial, you'll need a few items ready and at hand:
 
-- A system running Ubuntu 22.04 or Ubuntu 24.04.
-- Connection to the `Canonical company VPN`_.
-- A local user with super user privileges.
-- Your `Launchpad <https://launchpad.net>`_ account set up with your public SSH
-  key.
-- Your GitHub account.
+- A system running Ubuntu 22.04 or Ubuntu 24.04
+- Connection to the `Canonical company VPN`_
+- A local user with super user privileges
+- Your `Launchpad <https://launchpad.net>`_ account `set up with your public SSH
+  key <https://help.launchpad.net/YourAccount/CreatingAnSSHKeyPair>`_
+- Your GitHub account
 
 
 Install Sourcecraft and LXD
@@ -129,10 +129,11 @@ normal Ubuntu One account. It's easiest to use the same email as your existing
 Ubuntu One account. Your username must be unique across both staging and
 production, so you can't reuse your existing username.
 
-.. tip::
+.. admonition:: If account registration fails
+  :class: tip
 
-  It's possible that account registration is unreliable. If it fails, re-try the
-  process using an e-mail subaddress, like ``<name>+staging@canonical.com``.
+  Retry the process using an email subaddress, like ``<name>+staging@canonical.com``.
+  Registration might not be reliable.
 
 For your new account, make sure to also `sign the Developer Programme Agreement
 <https://staging.snapcraft.io/account/agreement>`_. The signed agreement from
@@ -149,9 +150,10 @@ Before we can start preparing curl as a source, we need to ensure your local
 system's environment is primed to connect to the staging store server for
 testing, because by default Sourcecraft reaches for the production store.
 
-.. important::
+.. admonition:: Before continuing
+  :class: warning
 
-  Before continuing, make sure you're connected to the Canonical VPN.
+  Make sure you're connected to the Canonical VPN.
 
 Let's point all the pertinent services to their staging servers. Run the
 following command to modify your current terminal session to use the staging
@@ -196,8 +198,7 @@ your username:
   :dedent: 2
 
 The next set of commands refers to your Launchpad account, and we can't assume
-its name is equivalent to your system username. We must first declare a
-variable for it.
+its name is equivalent to your system username. Let's assign it to a variable.
 
 .. tabs::
 
@@ -217,7 +218,7 @@ variable for it.
 
       LP_ACCOUNT=<launchpad-account>
 
-Now we need to reconfigure the repository's ``origin`` to your Launchpad
+Now we'll reconfigure the repository's ``origin`` to your Launchpad
 account, which the Source Store will obtain the code from.
 
 .. literalinclude:: code/onboard-a-source/task.yaml
@@ -346,6 +347,7 @@ the main part to be:
   :language: yaml
   :start-at: source: .
   :end-at: source: .
+  :dedent: 4
 
 We shouldn't use an outside source for the main part, otherwise it defeats the
 purpose of onboarding sources directly.
@@ -370,7 +372,7 @@ Review the project file
 
 Here's the complete code for our project file, with the comments removed:
 
-.. collapse:: sourcecraft.yaml
+.. dropdown:: Project file
 
   .. literalinclude:: code/onboard-a-source/sourcecraft.yaml
     :caption: sourcecraft.yaml
