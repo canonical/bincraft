@@ -48,7 +48,7 @@ source. It's light enough to rapidly build and test, and doesn't require
 intricate dependency management.
 
 We'll onboard a personal copy of curl, so your username will be prepended to
-the source's name, with the format ``<user>-curl``.
+the source's name, with the format ``<username>-curl``.
 
 
 Before we begin
@@ -193,8 +193,8 @@ your username:
 
 .. literalinclude:: code/onboard-a-source/task.yaml
   :language: bash
-  :start-at: git clone https://github.com/curl/curl $USER-curl
-  :end-at: git clone https://github.com/curl/curl $USER-curl
+  :start-at: git clone https://github.com/curl/curl <username>-curl
+  :end-at: git clone https://github.com/curl/curl <username>-curl
   :dedent: 2
 
 The next set of commands refers to your Launchpad account, and we can't assume
@@ -206,8 +206,8 @@ its name is equivalent to your system username. Let's assign it to a variable.
 
     .. literalinclude:: code/onboard-a-source/task.yaml
       :language: bash
-      :start-at: LP_ACCOUNT=$USER
-      :end-at: LP_ACCOUNT=$USER
+      :start-at: LP_ACCOUNT=<username>
+      :end-at: LP_ACCOUNT=<username>
       :dedent: 2
 
   .. tab:: Different Launchpad name and username
@@ -223,7 +223,7 @@ account, which the Source Store will obtain the code from.
 
 .. literalinclude:: code/onboard-a-source/task.yaml
   :language: bash
-  :start-at: cd $USER-curl
+  :start-at: cd <username>-curl
   :end-before: git branch -m old-master
   :dedent: 2
 
@@ -274,13 +274,13 @@ define the source's public profile in the store.
 
 For ``title``, we need a name that appears in human-friendly contexts.
 Capitalisation and punctuation matter here. Let's change it to the following,
-replacing ``<user>`` with your username:
+replacing ``<username>`` with your username:
 
 .. literalinclude:: code/onboard-a-source/sourcecraft.yaml
   :caption: sourcecraft.yaml
   :language: yaml
-  :start-at: title: curl (<user>)
-  :end-at: title: curl (<user>)
+  :start-at: title: curl (<username>)
+  :end-at: title: curl (<username>)
 
 After that, let's make ``summary`` a brief, one-line description that can fit
 under the title in the store page. Its length limit is 79 characters. Let's
@@ -289,7 +289,7 @@ replicate the first sentence from the curl README:
 .. literalinclude:: code/onboard-a-source/sourcecraft.yaml
   :caption: sourcecraft.yaml
   :language: yaml
-  :start-after: title: curl (<user>)
+  :start-after: title: curl (<username>)
   :end-at: summary: Curl is a command-line tool for transferring data using URL syntax.
 
 The ``description``, ``license``, and ``source-code`` keys provide a fuller
@@ -377,7 +377,7 @@ Here's the complete code for our project file, with the comments removed:
   .. literalinclude:: code/onboard-a-source/sourcecraft.yaml
     :caption: sourcecraft.yaml
     :language: yaml
-    :start-at: name: <user>-curl
+    :start-at: name: <username>-curl
     :end-at: - libpsl5t64
 
 We're done with the project file, so let's save it and begin testing.
@@ -401,7 +401,7 @@ into an archive. If successful, the terminal will print:
 
 .. code:: console
 
-  Packed <user>-curl_<commit-short-sha>_amd64.tar.xz
+  Packed <username>-curl_<commit-short-sha>_amd64.tar.xz
 
 That confirms that the source built successfully for amd64.
 
@@ -446,7 +446,7 @@ following:
 
 .. literalinclude:: code/onboard-a-source/task.yaml
   :language: bash
-  :start-at: sourcecraft register $USER-curl
+  :start-at: sourcecraft register <username>-curl
   :end-at: sourcecraft setup-origin --external
   :dedent: 2
 
