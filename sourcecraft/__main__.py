@@ -15,7 +15,13 @@
 #  with this program.  If not, see <http://www.gnu.org/licenses/>.
 """Entrypoint to use if running with python -m sourcecraft."""
 
+import os
 import sys
+import warnings
+
+# This needs to happen before we import any external packages.
+if not os.getenv("CRAFT_DEBUG"):
+    warnings.simplefilter("ignore")
 
 from sourcecraft.cli import main
 
