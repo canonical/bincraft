@@ -1,0 +1,104 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<project xmlns="http://maven.apache.org/POM/4.0.0" xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xsi:schemaLocation="http://maven.apache.org/POM/4.0.0 http://maven.apache.org/xsd/maven-4.0.0.xsd">
+        <modelVersion>4.0.0</modelVersion>
+
+        <groupId>io.github.backpaper0.hello</groupId>
+        <artifactId>hello-maven-central</artifactId>
+        <version>1.2.0</version>
+
+        <name>hello-maven-central</name>
+        <description>Hello, Maven Central Repository.</description>
+        <url>https://backpaper0.github.io/hello-maven-central</url>
+
+        <properties>
+                <project.build.sourceEncoding>UTF-8</project.build.sourceEncoding>
+                <maven.compiler.source>21</maven.compiler.source>
+                <maven.compiler.target>21</maven.compiler.target>
+        </properties>
+
+        <licenses>
+                <license>
+                        <name>MIT License</name>
+                        <url>http://www.opensource.org/licenses/mit-license.php</url>
+                </license>
+        </licenses>
+
+        <developers>
+                <developer>
+                        <name>Uragami Taichi</name>
+                        <email>backpaper0@gmail.com</email>
+                </developer>
+        </developers>
+
+        <scm>
+                <connection>git@github.com:backpaper0/hello-maven-central.git</connection>
+                <developerConnection>git@github.com:backpaper0/hello-maven-central.git</developerConnection>
+                <url>https://github.com/backpaper0/hello-maven-central</url>
+        </scm>
+
+        <build>
+                <plugins>
+                        <plugin>
+                                <groupId>org.apache.maven.plugins</groupId>
+                                <artifactId>maven-source-plugin</artifactId>
+                                <version>3.3.0</version>
+                                <executions>
+                                        <execution>
+                                                <id>attach-sources</id>
+                                                <goals>
+                                                        <goal>jar-no-fork</goal>
+                                                </goals>
+                                        </execution>
+                                </executions>
+                        </plugin>
+                        <plugin>
+                                <groupId>org.apache.maven.plugins</groupId>
+                                <artifactId>maven-javadoc-plugin</artifactId>
+                                <version>3.6.3</version>
+                                <executions>
+                                        <execution>
+                                                <id>attach-javadocs</id>
+                                                <goals>
+                                                        <goal>jar</goal>
+                                                </goals>
+                                        </execution>
+                                </executions>
+                        </plugin>
+                </plugins>
+        </build>
+
+        <profiles>
+                <profile>
+                        <id>deploy</id>
+                        <build>
+                                <plugins>
+                                        <plugin>
+                                                <groupId>org.apache.maven.plugins</groupId>
+                                                <artifactId>maven-gpg-plugin</artifactId>
+                                                <version>3.1.0</version>
+                                                <executions>
+                                                        <execution>
+                                                                <id>sign-artifacts</id>
+                                                                <phase>verify</phase>
+                                                                <goals>
+                                                                        <goal>sign</goal>
+                                                                </goals>
+                                                        </execution>
+                                                </executions>
+                                        </plugin>
+                                        <plugin>
+                                                <groupId>org.sonatype.central</groupId>
+                                                <artifactId>central-publishing-maven-plugin</artifactId>
+                                                <version>0.1.2</version>
+                                                <extensions>true</extensions>
+                                                <configuration>
+                                                        <publishingServerId>central</publishingServerId>
+                                                        <tokenEnabled>true</tokenEnabled>
+                                                </configuration>
+                                        </plugin>
+                                </plugins>
+                        </build>
+                </profile>
+        </profiles>
+
+</project>

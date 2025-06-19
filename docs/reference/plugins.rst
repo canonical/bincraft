@@ -14,6 +14,7 @@ Sourcecraft.
    /common/craft-parts/reference/plugins/autotools_plugin
    /common/craft-parts/reference/plugins/cargo_use_plugin
    /common/craft-parts/reference/plugins/cmake_plugin
+   /common/craft-parts/reference/plugins/dotnet_v2_plugin
    /common/craft-parts/reference/plugins/dump_plugin
    /common/craft-parts/reference/plugins/go_plugin
    /common/craft-parts/reference/plugins/go_use_plugin
