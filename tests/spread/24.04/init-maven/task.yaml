@@ -1,0 +1,25 @@
+summary: Test 'sourcecraft init --profile=maven'
+
+systems:
+  # The created package needs a 24.04 system to test.
+  - ubuntu-24.04*
+
+prepare: |
+  apt install --yes maven
+
+execute: |
+  sourcecraft init --profile=maven
+
+  # Version 1.2.0 of the "hello-maven-central" doesn't have a corresponding tag.
+  sed -i 's/source-tag: 1.2.0/source-commit: 157957dbbebd363c7ced2e4d3c48d982c08bcc6f/' sourcecraft.yaml
+
+  sourcecraft pack
+
+  mkdir unpacked
+  cd unpacked/
+  tar -xf ../init-maven*tar.xz
+  java -jar jar/java-craft-hello-0.1.0.jar | MATCH "Hello, craft!"
+
+restore: |
+  rm -f ./init-maven*tar.xz
+  rm -rf ./unpacked

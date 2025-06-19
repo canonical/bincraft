@@ -17,6 +17,7 @@
 
 from typing import Any
 
+from .maven import get_maven_project_parts
 from .python import get_python_project_parts
 from .rust import get_rust_project_parts
 
@@ -26,5 +27,6 @@ __all__ = ["fill_init_context"]
 
 def fill_init_context(context: dict[str, Any]) -> None:
     """Fill ``context`` with profile-specific functions."""
+    context["get_maven_project_parts"] = get_maven_project_parts
     context["get_python_project_parts"] = get_python_project_parts
     context["get_rust_project_parts"] = get_rust_project_parts

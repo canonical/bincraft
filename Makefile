@@ -54,6 +54,9 @@ endif
 ifeq ($(wildcard /usr/share/doc/libgit2-dev/copyright),)
 APT_PACKAGES += libgit2-dev
 endif
+ifeq ($(shell which mvn),)
+APT_PACKAGES += maven
+endif
 
 # Used for installing build dependencies in CI.
 .PHONY: install-build-deps
