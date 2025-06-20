@@ -4,10 +4,10 @@ Validate dependency origins
 ===========================
 
 This guide takes you through building your source package locally with the
-:external+launchpad:doc:`fetch service <reference/services/fetch-service>`, a network
-mediator that tracks network requests and the dependencies downloaded during the build
-process. Building with the fetch service makes for a quick, efficient way to check if
-your project's dependencies are represented on the Source Store.
+:external+launchpad:doc:`fetch service <developer/reference/services/fetch-service>`, a
+network mediator that tracks network requests and the dependencies downloaded during the
+build process. Building with the fetch service makes for a quick, efficient way to check
+if your project's dependencies are represented on the Source Store.
 
 After you validate the origin of every dependency in your source, it's ready for
 onboarding into the Source Store.
