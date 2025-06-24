@@ -15,43 +15,17 @@
 #  with this program.  If not, see <http://www.gnu.org/licenses/>.
 """Tests for the 'rust' init profile."""
 
-import textwrap
+import shutil
+from pathlib import Path
 from unittest.mock import ANY
 
 import yaml
 from sourcecraft.init_profiles import rust
 
 
-def test_get_parts(tmp_path):
-    cargo_toml = tmp_path / "Cargo.toml"
-    cargo_toml.write_text(
-        textwrap.dedent(
-            """\
-            [package]
-            name = "integration-test"
-            version = "0.1.2"
-            edition = "2021"
-
-            # See more keys and their definitions at https://doc.rust-lang.org/cargo/reference/manifest.html
-
-            [dependencies]
-            equivalent = "1.0.2"
-            hashbrown = "0.15.3"
-
-            [profile.release]
-            codegen-units = 1
-            lto = "fat"
-            strip = true
-            panic = "abort"
-            """
-        )
-    )
-
-    main_path = tmp_path / "src" / "main.rs"
-    main_path.parent.mkdir(exist_ok=True)
-    main_path.write_text("fn main() {}")
-
-    parts = rust.get_rust_project_parts("project-name", tmp_path)
+def test_get_parts():
+    project_path = Path(__file__).parent / "test_rust/integration-test"
+    parts = rust.get_rust_project_parts("project-name", project_path)
 
     data = yaml.safe_load(parts)
     parts_data = data.get("parts", {})
@@ -65,7 +39,7 @@ def test_get_parts(tmp_path):
     assert parts_data["hashbrown"] == {
         "source": "https://github.com/rust-lang/hashbrown",
         "source-type": "git",
-        "source-tag": "0.15.3",
+        "source-tag": "0.15.4",
         "source-depth": 1,
         "plugin": "cargo-use",
     }
@@ -81,6 +55,29 @@ def test_get_parts(tmp_path):
         ],
         "after": ANY,
     }
+    after = parts_data["project-name"]["after"]
+    assert "equivalent" in after
+    assert "hashbrown" in after
+
+
+def test_get_parts_no_cargo_lock(tmp_path):
+    """Check that get_rust_project_parts() works in the absence of Cargo.lock."""
+    project_path = tmp_path / "integration-test"
+    shutil.copytree(Path(__file__).parent / "test_rust/integration-test", project_path)
+    cargo_lock = project_path / "Cargo.lock"
+    assert cargo_lock.is_file()
+    cargo_lock.unlink()
+
+    parts = rust.get_rust_project_parts("project-name", project_path)
+
+    data = yaml.safe_load(parts)
+    parts_data = data.get("parts", {})
+
+    # Since the dependencies aren't pinned/locked, the actual versions will vary over
+    # time - for this test, it's enough to check that the parts are there.
+    assert "equivalent" in parts_data
+    assert "hashbrown" in parts_data
+
     after = parts_data["project-name"]["after"]
     assert "equivalent" in after
     assert "hashbrown" in after
