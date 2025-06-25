@@ -92,6 +92,8 @@ parts:
       - libgit2-dev
     build-environment:
       - PIP_NO_BINARY: ":all:"
+    python-requirements:
+      - frozen-requirements.txt
     override-build: |
       craftctl default
       sed -i -e '1 s|^#!/.*|#!/snap/sourcecraft/current/bin/python -E|' $CRAFT_PART_INSTALL/bin/craftctl
