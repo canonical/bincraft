@@ -2,39 +2,27 @@ name: Publish
 
 on:
   push:
-    branches: ["main", "remote-build-publish"]
+    branches:
+      - main
+      - work/lp-push
 
 concurrency:
   group: ${{ github.workflow }}-${{ github.ref }}
   cancel-in-progress: true
 
 jobs:
-  get-architectures:
-    name: 🖥 Get snap architectures
-    runs-on: ubuntu-latest
-    outputs:
-      architectures: ${{ steps.get-architectures.outputs.architectures }}
-      architectures-list: ${{ steps.get-architectures.outputs.architectures-list }}
-    steps:
-      - name: 🖥 Get snap architectures
-        id: get-architectures
-        uses: snapcrafters/ci/get-architectures@main
-      - name: Summary
-        run: |
-          echo Architectures: ${{ steps.get-architectures.outputs.architectures }} >> "$GITHUB_STEP_SUMMARY"
-
   publish:
-    name: 🚢 Publish to latest/edge
-    needs: get-architectures
+    name: 🚢 Publish code to Launchpad
     runs-on: ubuntu-latest
-    strategy:
-      matrix:
-        architecture: ${{ fromJSON(needs.get-architectures.outputs.architectures-list) }}
     steps:
-      - name: 🚢 Pack with Remote Build and Publish to latest/edge
-        uses: canonical/starflow/snap-publish@main
+      - name: Checkout sourcecraft
+        uses: actions/checkout@v4
         with:
-          architecture: ${{ matrix.architecture }}
-          channel: latest/edge
-          launchpad-token: ${{ secrets.LAUNCHPAD_CREDENTIALS }}
-          store-token: ${{ secrets.SNAPCRAFT_STORE_CREDENTIALS_EDGE }}
+          fetch-depth: 0
+
+      - name: Push sourcecraft to LP
+        env:
+          PAT: ${{ secrets.LP_PUSH }}
+        run: |
+          echo ${GITHUB_REF} → "${GITHUB_REF#refs/heads/}"
+          git push "https://$PAT@git.launchpad.net/~canonical-starcraft/saucestore/+git/sourcecraft" "${GITHUB_REF#refs/heads/}"
