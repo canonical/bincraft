@@ -68,10 +68,14 @@ def test_maven_parts(tmp_path):
         "source-type": "git",
         "source-tag": "1.2.0",
         "plugin": "maven-use",
+        "build-attributes": ["self-contained"],
     }
 
     main_part = parts["java-java-craft-hello"]
-    assert main_part["source"] == "."
-    assert main_part["plugin"] == "maven"
-    assert main_part["after"] == ["java-hello-maven-central"]
-    assert main_part["build-packages"] == maven.DEFAULT_BUILD_PACKAGES
+    assert main_part == {
+        "source": ".",
+        "plugin": "maven",
+        "after": ["java-hello-maven-central"],
+        "build-packages": maven.DEFAULT_BUILD_PACKAGES,
+        "build-attributes": ["self-contained"],
+    }

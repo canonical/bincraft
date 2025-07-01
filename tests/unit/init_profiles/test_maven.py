@@ -138,11 +138,13 @@ def test_create_parts(tmp_path, hello_pom):
             "source": "https://github.com/backpaper0/hello-maven-central",
             "source-tag": "1.2.0",
             "source-type": "git",
+            "build-attributes": ["self-contained"],
         },
         "java-java-craft-hello": {
             "after": ["java-hello-maven-central"],
             "build-packages": maven.DEFAULT_BUILD_PACKAGES,
             "plugin": "maven",
             "source": ".",
+            "build-attributes": ["self-contained"],
         },
     }

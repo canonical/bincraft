@@ -171,6 +171,7 @@ def _create_parts(artifacts: ArtifactDict, edges: list[str]) -> dict[str, PartTy
             part["source-type"] = "git"
             part["source-tag"] = artifact.version
             part["plugin"] = "maven-use"
+        part["build-attributes"] = ["self-contained"]
         parts[artifact.part_name] = part
 
     for edge in edges:
