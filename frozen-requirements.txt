@@ -36,7 +36,7 @@ craft-cli==3.0.0
     #   sourcecraft
 craft-grammar==2.0.3
     # via craft-application
-craft-parts==2.13.0
+craft-parts==2.16.0
     # via
     #   craft-application
     #   sourcecraft
