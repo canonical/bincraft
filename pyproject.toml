@@ -287,6 +287,8 @@ ignore = [
 
     # Ignored due to common usage in current code
     "TRY003",  # Avoid specifying long messages outside the exception class
+
+    "PLC0415",# Non top-level imports.
 ]
 
 
