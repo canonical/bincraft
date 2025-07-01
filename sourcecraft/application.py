@@ -15,10 +15,17 @@
 #  with this program.  If not, see <http://www.gnu.org/licenses/>.
 """Main application class for sourcecraft."""
 
+from __future__ import annotations
+
+from typing import TYPE_CHECKING
+
 from craft_application import Application, AppMetadata
 from overrides import override  # type: ignore[reportUnknownVariableType]
 
 from sourcecraft import models
+
+if TYPE_CHECKING:
+    from craft_parts.plugins.plugins import PluginType
 
 APP_METADATA = AppMetadata(
     name="sourcecraft",
@@ -41,3 +48,13 @@ class Sourcecraft(Application):
         )
 
         super()._configure_services(provider_name)
+
+    @override
+    def _get_app_plugins(self) -> dict[str, PluginType]:
+        """Get the plugins for this application.
+
+        Should be overridden by applications that need to register plugins at startup.
+        """
+        from sourcecraft.plugins import get_plugins
+
+        return get_plugins()

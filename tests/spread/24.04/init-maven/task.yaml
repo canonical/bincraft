@@ -20,6 +20,17 @@ execute: |
   tar -xf ../init-maven*tar.xz
   java -jar jar/java-craft-hello-0.1.0.jar | MATCH "Hello, craft!"
 
+  # Check that the project from the main part was also 'deployed'
+  test -f maven-use/org/starcraft/java-craft-hello/0.1.0/java-craft-hello-0.1.0.jar
+  test -f maven-use/org/starcraft/java-craft-hello/0.1.0/java-craft-hello-0.1.0.pom
+
+  # Check that the checksums were *not* added, since they likely can't be used because
+  # the artifacts will need to be modified on consumption
+  test ! -f maven-use/org/starcraft/java-craft-hello/0.1.0/java-craft-hello-0.1.0.jar.md5
+  test ! -f maven-use/org/starcraft/java-craft-hello/0.1.0/java-craft-hello-0.1.0.jar.sha1
+  test ! -f maven-use/org/starcraft/java-craft-hello/0.1.0/java-craft-hello-0.1.0.pom.md5
+  test ! -f maven-use/org/starcraft/java-craft-hello/0.1.0/java-craft-hello-0.1.0.pom.sha1
+
 restore: |
   rm -f ./init-maven*tar.xz
   rm -rf ./unpacked
