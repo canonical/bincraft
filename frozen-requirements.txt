@@ -48,7 +48,7 @@ craft-providers==2.2.0
     # via
     #   craft-application
     #   sourcecraft
-craft-store==3.2.1
+craft-store==3.3.0
     # via sourcecraft
 cryptography==44.0.3 ; sys_platform == 'linux'
     # via secretstorage
