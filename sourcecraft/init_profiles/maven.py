@@ -120,11 +120,11 @@ def _parse_nodes(nodes: list[str], repo: pathlib.Path) -> ArtifactDict:
     result = ArtifactDict()
 
     # The lines describing nodes (artifacts) have the following format:
-    # integer-id group-id:artifact-id:artifact-type:version[:dependency-type]
+    # integer-id group-id:artifact-id:artifact-type:version[:dependency-type][ (modifier)]
     # Example:
-    # 1074868579 com.fasterxml.jackson.core:jackson-core:jar:2.11.1:compile
+    # 1074868579 com.fasterxml.jackson.core:jackson-core:jar:2.11.1:compile (optional)
     for line in nodes:
-        str_id, value = line.split(" ")
+        str_id, value, *_ = line.split(" ")
         elements = value.split(":")
 
         # The main project doesn't have a field for the dependency type
