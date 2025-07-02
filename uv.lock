@@ -560,7 +560,7 @@ wheels = [
 
 [[package]]
 name = "craft-store"
-version = "3.2.1"
+version = "3.3.0"
 source = { registry = "https://pypi.org/simple" }
 dependencies = [
     { name = "annotated-types" },
@@ -575,9 +575,9 @@ dependencies = [
     { name = "requests-toolbelt" },
     { name = "typing-extensions" },
 ]
-sdist = { url = "https://files.pythonhosted.org/packages/78/80/edc3cf128f1e3302f0c591539a278b4bd6a09ad23e959f620494ce8cb285/craft_store-3.2.1.tar.gz", hash = "sha256:0c8ae8870362e6e670c0766026849683f6f4563d108a7acca800d4db024a3a21", size = 201049, upload-time = "2025-02-03T15:43:29.715Z" }
+sdist = { url = "https://files.pythonhosted.org/packages/c4/64/af2af291aef5ea2b5fc56d9be151324eabb55c4ed89bc4f11343faa377b5/craft_store-3.3.0.tar.gz", hash = "sha256:02304296d7d5b896bb8d07660c3a29eaff461fc12d40fd2a21a39230f53c288b", size = 217863, upload-time = "2025-07-02T14:09:49.221Z" }
 wheels = [
-    { url = "https://files.pythonhosted.org/packages/da/41/12e8b8d5e6336556579151b67fa673343e7368ea4e07f7afbd6a5c5f40d8/craft_store-3.2.1-py3-none-any.whl", hash = "sha256:e87b222d848051063e576c21679073bcd0c07ad6d116740033f0c7e50b6bfa76", size = 53143, upload-time = "2025-02-03T15:43:28.116Z" },
+    { url = "https://files.pythonhosted.org/packages/e0/81/14c738f7d95737a49d753e0b453c09bf8e9e096d54023200d27a6d58398a/craft_store-3.3.0-py3-none-any.whl", hash = "sha256:e1c8597653922f615db7d23cdc9b8774abc6b7cb18217252266ddbaa05a1c330", size = 52612, upload-time = "2025-07-02T14:09:47.962Z" },
 ]
 
 [[package]]
@@ -2177,7 +2177,7 @@ requires-dist = [
     { name = "craft-parts", specifier = "~=2.13" },
     { name = "craft-platforms", specifier = ">=0.3" },
     { name = "craft-providers", specifier = ">=2.0,<2.3" },
-    { name = "craft-store", specifier = "~=3.2" },
+    { name = "craft-store", specifier = "~=3.3" },
     { name = "overrides", specifier = ">=7.3.1" },
     { name = "pydantic", specifier = "~=2.8" },
     { name = "pyyaml", specifier = "~=6.0" },
