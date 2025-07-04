@@ -11,55 +11,39 @@ summary: Test "Onboard and release a source" tutorial
 environment:
   LP_ACCOUNT: $USER
 
-# Use these commands as replacements for `$USER` env var in Spread commands
-human-friendly-commands: |
-  LP_ACCOUNT=<username>
-  git clone https://github.com/curl/curl <username>-curl
-  # This is a placeholder for the code that is in
-  # the 'execute' section, which should prepare
-  # sourcecraft repository and pack it
-  echo "*.tar.xz" >> .gitignore
-  git add sourcecraft.yaml .gitignore
-  git commit -m "feat: onboard with sourcecraft"
-  git push -u origin master
-  . <(sourcecraft.staging-env)
-  sourcecraft login
-  sourcecraft register <username>-curl
-  sourcecraft setup-origin --external
-  sourcecraft commit --channel latest/edge
-  sourcecraft buildsets --channel latest/edge
-  cd <username>-curl
-  git remote rename origin upstream
-  git remote add origin git+ssh://$LP_ACCOUNT@git.launchpad.net/~$LP_ACCOUNT/+git/<username>-curl
-  git branch -m old-master
-  git checkout --orphan master
-  git commit -m "feat: initial commit"
-  sourcecraft init
-  # the next two instructions simulate editing 'sourcecraft.yaml'
-  # delete the 'nil' plugin
-  # ...
-  sourcecraft pack
-  mkdir temp
-  tar -xf <username>-curl_*.tar.xz -C temp
-  ./temp/usr/bin/curl -I https://canonical.com
-
+# The user-friendly commands, in order, for docs but not run by spread
 dont-execute: |
   sudo snap install sourcecraft --classic --channel latest/beta
   sudo snap install --channel 5.21/stable lxd
   sudo usermod -a -G lxd $USER
   groups $USER
   lxd init --minimal
-  git clone https://github.com/curl/curl $USER-curl
-  # This is a placeholder for the code that is in
-  # the 'execute' section, which should prepare
-  # sourcecraft repository and pack it
+  LP_ACCOUNT=<username>
+  . <(sourcecraft.staging-env)
+  sourcecraft login
+  # [Start forking]
+  git clone git@github.com:curl/curl.git
+  cd curl
+  git push git+ssh://$LP_ACCOUNT@git.launchpad.net/~$LP_ACCOUNT/+git/$LP_ACCOUNT-curl
+  # [End forking]
+  cd ..
+  git clone git+ssh://$LP_ACCOUNT@git.launchpad.net/~$LP_ACCOUNT/+git/$LP_ACCOUNT-curl
+  cd $LP_ACCOUNT-curl
+  git branch -m old-master
+  git push -u origin old-master
+  git checkout --orphan master
+  git commit -m "feat: initial commit"
+  git push --force -u origin master
+  sourcecraft init
+  sourcecraft pack
+  mkdir temp
+  tar -xf $LP_ACCOUNT-curl_*.tar.xz -C temp
+  ./temp/usr/bin/curl -I https://canonical.com
   echo "*.tar.xz" >> .gitignore
   git add sourcecraft.yaml .gitignore
   git commit -m "feat: onboard with sourcecraft"
-  git push -u origin master
-  . <(sourcecraft.staging-env)
-  sourcecraft login
-  sourcecraft register $USER-curl
+  git push
+  sourcecraft register $LP_ACCOUNT-curl
   sourcecraft setup-origin --external
   sourcecraft commit --channel latest/edge
   sourcecraft buildsets --channel latest/edge

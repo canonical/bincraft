@@ -26,7 +26,7 @@ Lesson plan
 First, we run through onboarding a source. We will:
 
 #. Configure your credentials.
-#. Obtain the project's code.
+#. Fork the project's code.
 #. Add a Sourcecraft project file to it.
 #. Iteratively adjust the project file so the project builds.
 #. Push the mirrored code to a new repository.
@@ -47,8 +47,8 @@ Our object is to onboard the `curl <https://curl.se>`_ project as a binary
 source. It's light enough to rapidly build and test, and doesn't require
 intricate dependency management.
 
-We'll onboard a personal copy of curl, so your username will be prepended to
-the source's name, with the format ``<username>-curl``.
+We'll onboard a personal copy of curl on Launchpad. Your username will be prepended
+to the source's name, with the format ``<username>-curl``.
 
 
 Before we begin
@@ -147,7 +147,7 @@ Sign in to Sourcecraft
 ----------------------
 
 Before we can start preparing curl as a source, we need to ensure your local
-system's environment is primed to connect to the staging store server for
+system's environment is primed to connect to the staging Source Store for
 testing, because by default Sourcecraft reaches for the production store.
 
 .. admonition:: Before continuing
@@ -174,28 +174,12 @@ authenticate with Sourcecraft:
   :end-at: sourcecraft login
   :dedent: 2
 
-Your system is now ready, and we can move on to the exciting part -- registering
+Your system is now ready, and we can move on to the more exciting part -- registering
 and pushing source packages.
 
 
-Clone the source's repository
------------------------------
-
-For this tutorial, we'll onboard on behalf of the curl authors, which means
-we'll upload a mirror of the project's repository to Launchpad.
-
-For other projects, including your own software, the better practice would be
-for the authors to onboard directly from the origin repository, without any
-intermediate.
-
-First, locally clone the source's repository, giving it a new name based on
-your username:
-
-.. literalinclude:: code/onboard-a-source/task.yaml
-  :language: bash
-  :start-at: git clone https://github.com/curl/curl <username>-curl
-  :end-at: git clone https://github.com/curl/curl <username>-curl
-  :dedent: 2
+Fork and clone the source
+-------------------------
 
 The next set of commands refers to your Launchpad account, and we can't assume
 its name is equivalent to your system username. Let's assign it to a variable.
@@ -218,29 +202,43 @@ its name is equivalent to your system username. Let's assign it to a variable.
 
       LP_ACCOUNT=<launchpad-account>
 
-Now we'll reconfigure the repository's ``origin`` to your Launchpad
-account, which the Source Store will obtain the code from.
+As mentioned, we'll onboard a personal copy of curl as a source. The original project is
+hosted on GitHub, but for your personal copy we'll fork it on Launchpad.
+
+Let's clone the official curl repository and push a fork of it to your Launchpad
+account, and give it a new name in the process:
 
 .. literalinclude:: code/onboard-a-source/task.yaml
   :language: bash
-  :start-at: cd <username>-curl
-  :end-before: git branch -m old-master
+  :start-after: # [Start forking]
+  :end-before: # [End forking]
   :dedent: 2
 
-To wrap up our repository setup, let's split from the default branch so we can
-precisely control our source's history:
+You can keep the clean copy of the repository for upstream development, but for the rest
+of the tutorial we'll leave it as-is and work on the fork.
+
+Let's now clone the fork:
+
+.. literalinclude:: code/onboard-a-source/task.yaml
+  :language: bash
+  :start-at: cd ..
+  :end-at: cd $LP_ACCOUNT-curl
+  :dedent: 2
+
+To wrap up repository setup, let's trim the history of the default branch, and force it
+onto the fork:
 
 .. literalinclude:: code/onboard-a-source/task.yaml
   :language: bash
   :start-at: git branch -m old-master
-  :end-at: git commit -m "feat: initial commit"
+  :end-at: git push --force -u origin master
   :dedent: 2
 
-If you're wondering about ``--orphan`` and the initial commit, the curl project
-has an extensive commit history, where the commits of the default branch take
-up more than 100MB. The staging Source Store has a temporary limitation where
-the build can time out for large Git repositories, so we needed to scrub the
-history and lower the payload size.
+If ``--orphan`` and ``--force`` gave you pause, you're right to be wary. These are
+dangerous operations that were necessary in this instance. The staging Source Store
+times out when reading repositories over 100MB, and curl has an extraordinarily long
+history. We therefore had to compress the history to reduce the payload size. For most
+projects, *this step isn't necessary*.
 
 
 Create the source's project file
@@ -313,7 +311,7 @@ Configure the platform and parts
 
 The default project file specifies multiple architectures. However, for this
 tutorial we want to focus on a known target that runs on our local machines --
-amd64. Let's therefore remove everything under ``platforms`` except ``amd64:``,
+``amd64``. Let's therefore remove everything under ``platforms`` except ``amd64:``,
 taking care to keep the colon (:).
 
 .. literalinclude:: code/onboard-a-source/sourcecraft.yaml
@@ -403,7 +401,7 @@ into an archive. If successful, the terminal will print:
 
   Packed <username>-curl_<commit-short-sha>_amd64.tar.xz
 
-That confirms that the source built successfully for amd64.
+That confirms that the source built successfully for AMD64.
 
 To be safe, we should test our new binary. We won't try all its capabilities
 with rigour, but let's at least ensure it has basic functionality.
@@ -424,14 +422,14 @@ curl binary is happily working.
 Push the project file
 ---------------------
 
-Next, let's commit the project file and push our work to our forks on Launchpad.
+Next, let's commit the project file and push our work to the fork on Launchpad.
 We should ensure that we don't accidentally commit our test archive, so let's
 also add it to the project's ``.gitignore`` file:
 
 .. literalinclude:: code/onboard-a-source/task.yaml
   :language: bash
   :start-at: echo "*.tar.xz" >> .gitignore
-  :end-at: git push -u origin master
+  :end-at: git push
   :dedent: 2
 
 Now it's time to register the source with the Source Store.
@@ -440,13 +438,12 @@ Now it's time to register the source with the Source Store.
 Register the source
 -------------------
 
-We want a public source that others can access. We can only register a source
-name once, so let's double-check the spellings of ours before we run the
-following:
+We want a public source that others can access. We can only register a source name once,
+so make sure to double-check the spelling before you run this:
 
 .. literalinclude:: code/onboard-a-source/task.yaml
   :language: bash
-  :start-at: sourcecraft register <username>-curl
+  :start-at: sourcecraft register $LP_ACCOUNT-curl
   :end-at: sourcecraft setup-origin --external
   :dedent: 2
 
@@ -454,9 +451,10 @@ following:
 Create a cutting-edge release
 -----------------------------
 
-In Sourcecraft, each release is associated with a different Git branch. Since
-curl uses trunk-based development, the default branch is best suited for the
-``latest/edge`` release.
+In Sourcecraft, the onboarder is responsible for source release management. For the time
+being we have a single platform, and curl uses trunk-based development. Let's therefore
+keep things simple, and push the state of the default branch to the ``latest/edge``
+channel.
 
 Let's release it right now:
 
@@ -490,7 +488,7 @@ with its status:
   :dedent: 2
 
 Our release on the ``latest/edge`` channel will indicate its source is
-``waiting`` while it's still processing. When the amd64 artefact is finished
+``waiting`` while it's still processing. When the AMD64 artefact is finished
 and available, it will show ``succeeded``.
 
 .. TODO: Operation to download the artefact
