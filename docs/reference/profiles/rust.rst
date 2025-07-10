@@ -146,8 +146,8 @@ The profile has a few limitations:
 See also
 --------
 
-The :ref:`onboard-a-go-project` page describes the process of leveraging the Go init
-profile to onboard a Go project to the Source Store.
+The :ref:`onboard-a-rust-project` page describes the process of leveraging the Rust
+init profile to onboard a Rust project to the Source Store.
 
 .. _oxidizr: https://github.com/jnsgruk/oxidizr
 .. _crates.io: https://crates.io
