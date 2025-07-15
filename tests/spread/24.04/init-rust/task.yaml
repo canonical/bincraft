@@ -21,6 +21,9 @@ execute: |
 
   pushd "${PROJECT_NAME}"
 
+  # Restore the original Cargo.lock, in case another variant of this test removed it
+  cp Cargo.lock.orig Cargo.lock
+
   sourcecraft init --profile rust --verbosity=trace
 
   # Cargo.lock has to be removed before build is triggered

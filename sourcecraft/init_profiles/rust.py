@@ -101,7 +101,11 @@ def _get_metadata(target: pathlib.Path) -> dict[str, Any]:
     """Get the metadata for the packages that are required to build ``target``."""
     craft_cli.emit.progress("Retrieving dependencies data from crates.io")
     try:
-        metadata = _run(["cargo", "metadata", "--format-version", "1"], target)
+        command = ["cargo", "metadata", "--format-version", "1"]
+        if (target / "Cargo.lock").is_file():
+            # Ensure the lockfile is used
+            command.append("--locked")
+        metadata = _run(command, target)
     except OSError as err:
         raise craft_cli.CraftError(
             "cargo is not installed",
