@@ -12,3 +12,4 @@ projects.
    profiles/python
    profiles/go
    profiles/rust
+   profiles/maven
