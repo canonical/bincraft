@@ -1,0 +1,136 @@
+.. _onboard-a-maven-project:
+
+Onboard a Maven Project
+=======================
+
+This page describes the steps needed to onboard a Maven project to the Source Store
+with the help of the :ref:`maven-profile`.
+
+Initialize the project
+----------------------
+
+Start by cloning the Maven sources and running ``sourcecraft init --profile=maven``.
+The Maven profile will process the existing :file:`pom.xml` file and create parts for
+each dependency, plus a part for the Maven source itself.
+
+Then, set up the skeleton of your project. For example, the following commands will set
+up a project for `maven-hello`_:
+
+.. code-block:: bash
+
+    git clone -b src/java/maven-hello --single-branch git@github.com:canonical/craft-examples.git
+    cd craft-examples
+    sourcecraft init --profile=maven
+
+This generates a project file that includes these parts:
+
+.. code-block:: yaml
+  :caption: Project file for maven-hello
+
+    parts:
+      java-hello-world:
+        source: .
+        plugin: maven
+        build-packages:
+          - default-jdk
+          - maven
+          - libmaven-resources-plugin-java
+          - libmaven-compiler-plugin-java
+          - libmaven-jar-plugin-java
+          - libmaven-install-plugin-java
+          - libmaven-deploy-plugin-java
+          - libmaven-shade-plugin-java
+          - libmaven-source-plugin-java
+          - libmaven-javadoc-plugin-java
+          - libsurefire-java
+        build-attributes:
+          - self-contained
+        after:
+          - java-hello-maven-central
+      java-hello-maven-central:
+        source: https://github.com/backpaper0/hello-maven-central
+        source-type: git
+        source-tag: 1.2.0
+        plugin: maven-use
+        build-attributes:
+          - self-contained
+
+Add parts for missing dependencies
+----------------------------------
+
+Because of the profile's :ref:`limitations <maven-profile-limitations>`, the ``init``
+command will sometimes fail to discover all dependencies. For each of these missed
+dependencies, add a new part that uses the maven plugin, in the style of the
+:ref:`dependency parts <maven-profile-deps-parts>`. Then, include this new part's name
+in the main part's ``after`` key. Repeat this process until all dependencies are
+accounted for.
+
+In addition, dependencies on `Maven plugins`_ can not be detected dependably, and thus
+may also need to have dependency parts added. Alternatively, there are often Ubuntu
+packages available for common plugins (such as `libmaven-jar-plugin-java`_) which can
+be added as a build package instead.
+
+Build the Sourcecraft project
+-----------------------------
+
+After all Maven dependencies have a corresponding part in the project file, run
+``sourcecraft build`` to verify that the project is able to build the Maven sources
+with the declared parts. If this step fails, examine the error and update the
+corresponding part.
+
+With the example above, the project file will initially fail to build. This is due to
+the profile's :ref:`limitations <maven-profile-limitations>` -- the
+``hello-maven-central`` repository does not use tags, and thus the tag suggested by the
+init profile is nonsensical. A commit hash can be used as an alternative with the
+``source-commit`` key. In this case, the desired hash is
+``76de65e166c05de043b1244f4cc7f65fb6919a47``.
+
+.. code-block:: yaml
+   :caption: Corrected java-hello-maven-central part
+   :emphasize-lines: 4
+
+    java-hello-maven-central:
+        source: https://github.com/backpaper0/hello-maven-central
+        source-type: git
+        source-commit: 76de65e166c05de043b1244f4cc7f65fb6919a47
+        plugin: maven-use
+        build-attributes:
+        - self-contained
+
+Onboard the dependencies
+------------------------
+
+Once the Sourcecraft project has been successfully built, it's time to update each part
+that maps to a dependency so that its source comes the Source Store. For each
+dependency, determine whether it has been previously onboarded.
+
+If the dependency already exists on the Source Store, update the corresponding part so
+that the ``source`` and ``source-channel`` keys reflect this fact. To illustrate, let's
+say that for our ``maven-hello`` case the ``java-hello-maven-central`` part's source
+has already been onboarded to the Source Store. All we have to do is update the
+corresponding part to read:
+
+.. code-block:: yaml
+   :caption: Project file for maven-hello
+   :emphasize-lines: 2,3
+
+    java-hello-maven-central:
+    source: sourcecraft:java-hello-maven-central  # new
+    source-channel: latest/edge                   # new
+    plugin: maven-use
+    build-attributes:
+        - self-contained
+
+If the dependency does not exist on the Source Store, it needs to be onboarded,
+following the process described on this page.
+
+Onboard the sources
+-------------------
+
+Finally, after all the parts for the dependencies are pulling their sources from the
+Source Store, we can onboard the Maven sources themselves. Refer to the :ref:`tutorial
+<tutorial-onboard-a-source>` for detailed instructions on how to do this.
+
+.. _maven-hello: https://github.com/canonical/craft-examples/tree/src/java/maven-hello
+.. _Maven plugins: https://maven.apache.org/plugins/
+.. _libmaven-jar-plugin-java: https://packages.ubuntu.com/search?keywords=libmaven-jar-plugin-java&searchon=names&suite=all&section=all
