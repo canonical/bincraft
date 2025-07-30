@@ -1,4 +1,4 @@
-.. _maven_profile:
+.. _maven-profile:
 
 Maven init profile
 ==================
@@ -151,6 +151,12 @@ Some other limitations include:
   detect Maven plugins (such as `JaCoCo`_), only regular project dependencies (such as
   `joda-time`_). To fix this, either add it as a build package, or locate and add it as
   a :ref:`dependency part <maven-profile-deps-parts>`.
+
+See also
+--------
+
+The :ref:`onboard-a-maven-project` page describes the process of leveraging the Maven
+init profile to onboard a Maven project to the Source Store.
 
 .. _JaCoCo: https://github.com/jacoco/jacoco
 .. _joda-time: https://github.com/JodaOrg/joda-time/
