@@ -11,7 +11,7 @@ Sourcecraft
    howto/index
    reference/index
    explanation/index
-   about-this-documentation
+   contribute-to-this-documentation
 
 
 .. list-table::

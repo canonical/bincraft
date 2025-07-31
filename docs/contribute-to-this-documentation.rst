@@ -1,7 +1,7 @@
-.. _about-this-documentation:
+.. _contribute-to-this-documentation:
 
-About this documentation
-========================
+Contribute to this documentation
+================================
 
 The documentation is Sourcecraft's first-person account of itself to the world. It
 provides knowledge and guidance to people who use, study, and develop the project.
@@ -30,7 +30,7 @@ author the documentation, there are a few paths you can take:
 * Make a change in the codebase.
 * Request a change or report a problem on `GitHub
   <https://github.com/canonical/sourcecraft>`_.
-* Volunteer for a task in the :ref:`about-this-documentation-coda`.
+* Volunteer for a task in the :ref:`contribute-to-this-documentation-coda`.
 
 .. Learn how to do so in the project's `contributing guide
   <https://github.com/canonical/sourcecraft/blob/main/CONTRIBUTING.md>`_.
@@ -47,7 +47,7 @@ Canonical employees in a public and visible way. Lastly, all contributors receiv
 recognition in the Sourcecraft release that they work on.
 
 
-.. _about-this-documentation-coda:
+.. _contribute-to-this-documentation-coda:
 
 Canonical Open Documentation Academy
 ------------------------------------
