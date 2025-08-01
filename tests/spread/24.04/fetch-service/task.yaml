@@ -12,10 +12,11 @@ execute: |
   # Check that the session-report was generated
   test -f fetch-service*.json
 
-  # Smoke-checks to verify that the 'hello' deb and the 'black' wheel went through
-  # the fetch-service
+  # Smoke-checks to verify that the 'hello' deb, 'black' wheel, and 'starcraft-hello'
+  # binary went through the fetch-service
   MATCH '"component-name": "hello"' fetch-service*.json
   MATCH '"component-name": "black"' fetch-service*.json
+  MATCH '"component-name": "starcraft-test"' fetch-service*.json
 
 restore: |
   rm fetch-service*.json
