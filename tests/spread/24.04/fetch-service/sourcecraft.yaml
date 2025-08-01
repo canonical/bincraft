@@ -16,3 +16,8 @@ parts:
     plugin: python
     python-packages: [black]
     source: .
+
+  bld-part:
+    plugin: dump
+    source: bld:starcraft-test
+    source-channel: latest/beta
