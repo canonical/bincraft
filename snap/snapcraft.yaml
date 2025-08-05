@@ -82,6 +82,8 @@ parts:
       - python3.12-minimal
       - python3.12-venv
       - libgit2-1.7
+      - libxml2 # for lxml (craft-parts)
+      - libxslt1.1
     build-packages:
       - python3.12-dev
       - python3-pip-whl
@@ -90,6 +92,8 @@ parts:
       - pkg-config
       - git
       - libgit2-dev
+      - libxml2-dev # for lxml (craft-parts)
+      - libxslt1-dev
     build-environment:
       - PIP_NO_BINARY: ":all:"
     python-requirements:
