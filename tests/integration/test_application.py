@@ -42,6 +42,16 @@ def inject_craft_sd(monkeypatch: pytest.MonkeyPatch) -> None:
     monkeypatch.syspath_prepend("/snap/craft-sd/current/craft-plugins")
 
 
+@pytest.fixture
+def isolated_state_dir(monkeypatch: pytest.MonkeyPatch, tmp_path: Path) -> None:
+    # The new StateService keeps a 'state' directory that is based on the process' pid.
+    # When running multiple tests on the same process we need to 'manually' point the
+    # state directory to somewhere else so that tests don't conflict with each other.
+    state_dir = tmp_path / "craft-state"
+    state_dir.mkdir()
+    monkeypatch.setenv("CRAFT_STATE_DIR", str(state_dir))
+
+
 def check_metadata(
     check,
     *,
@@ -59,6 +69,7 @@ def check_metadata(
     check.equal(metadata.license, project.license)
 
 
+@pytest.mark.usefixtures("isolated_state_dir")
 def test_sourcecraft_pack_clean(
     app_metadata, directory, monkeypatch, tmp_path, check, host_architecture: str
 ):
@@ -110,6 +121,7 @@ def test_sourcecraft_pack_clean(
     check.is_false((project_dir / "stage").exists())
 
 
+@pytest.mark.usefixtures("isolated_state_dir")
 def test_sourcecraft_metadata_is_packed_only_once(
     app_metadata, directory, monkeypatch, tmp_path, check
 ):
@@ -119,6 +131,7 @@ def test_sourcecraft_metadata_is_packed_only_once(
     monkeypatch.setattr("sys.argv", ["sourcecraft", "pack", "--destructive-mode"])
     shutil.copytree(directory, project_dir)
     monkeypatch.chdir(project_dir)
+
     craft_application.ServiceFactory.register("package", SourcePackageService)
     services = craft_application.ServiceFactory(app=app_metadata)
 
