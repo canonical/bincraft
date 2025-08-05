@@ -21,6 +21,7 @@ Sourcecraft.
    /common/craft-parts/reference/plugins/gradle_plugin
    /common/craft-parts/reference/plugins/make_plugin
    /common/craft-parts/reference/plugins/maven_plugin
+   /common/craft-parts/reference/plugins/maven_use_plugin
    /common/craft-parts/reference/plugins/uv_plugin.rst
    /common/craft-parts/reference/plugins/meson_plugin
    /common/craft-parts/reference/plugins/nil_plugin
