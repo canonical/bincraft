@@ -154,14 +154,19 @@ Onboard the dependencies
 
 Once the Sourcecraft project has been successfully built, it's time to update each
 part that maps to a dependency so that its source comes from the Source Store
-instead of its original remote source control repository. For each dependency, determine
-whether it has previously been onboarded.
+instead of its original remote source control repository.
 
-If the dependency already exists on the Source Store, update the corresponding part
-so that the ``source`` and ``source-channel`` keys reflect this fact. To illustrate,
-let's say that for our oxidizr case the `cfg-if`_ Rust crate has
-already been previously onboarded to the Source Store. All we have to do is update the
-corresponding part to read:
+For each dependency, determine whether it has previously been onboarded. Use `Bld`_ to
+check for existing binaries on the Source Store:
+
+.. code-block:: bash
+
+    bld find <package>
+
+If the dependency already exists on the Source Store, update the corresponding part so
+that the ``source`` and ``source-channel`` keys point to it. For our oxidizr example,
+let's say that the `cfg-if`_ Rust crate is onboarded under the name
+librust-cfg-if. In that case, you would update the corresponding part to read:
 
 .. code-block:: yaml
    :caption: sourcecraft.yaml of oxidizr
@@ -174,8 +179,8 @@ corresponding part to read:
        source-channel: latest/edge
        plugin: cargo-use
 
-If the dependency does not exist on the Source Store, it needs to be onboarded,
-following the process described on this page.
+If the dependency doesn't exist on the Source Store, you must onboard it, following the
+process described on this page.
 
 
 Onboard the sources
@@ -185,6 +190,7 @@ Finally, after all the parts for the dependencies are pulling their sources from
 Source Store, we can onboard the Rust sources themselves. Refer to the
 :ref:`tutorial <tutorial-onboard-a-source>` for detailed instructions on how to do this.
 
+.. _Bld: https://canonical-bld.readthedocs-hosted.com/en/latest/index.html
 .. _oxidizr: https://github.com/jnsgruk/oxidizr
 .. _cfg-if:  https://github.com/alexcrichton/cfg-if
 .. _crates.io: https://crates.io

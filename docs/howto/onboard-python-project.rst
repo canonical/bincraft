@@ -123,13 +123,19 @@ Onboard the dependencies
 
 Once the Sourcecraft project has been successfully built, it's time to update each
 part that maps to a dependency so that its source comes from the Source Store
-instead of its original remote source control repository. For each dependency, use the
-`Bld`_ tool to determine whether the dependency has previously been onboarded.
+instead of its original remote source control repository.
 
-If the dependency already exists on the Source Store, update the corresponding part
-so that the ``source`` and ``source-channel`` keys reflect this fact. To illustrate,
-let's say that for our Craft CLI case the `Jinja2`_ dependency is
-already onboarded. In that case, you would update the corresponding part to read:
+For each dependency, determine whether it has previously been onboarded. Use `Bld`_ to
+check for existing binaries on the Source Store:
+
+.. code-block:: bash
+
+    bld find <package>
+
+If the dependency already exists on the Source Store, update the corresponding part so
+that the ``source`` and ``source-channel`` keys point to it. For our Craft CLI example,
+let's say that the `Jinja2`_ dependency is onboarded under the name jinja2. In that
+case, you would update the corresponding part to read:
 
 .. code-block:: yaml
    :caption: sourcecraft.yaml of Craft CLI
@@ -157,8 +163,8 @@ already onboarded. In that case, you would update the corresponding part to read
         - -lib/python3.12/site-packages/pip-*dist-info/
         - -pyvenv.cfg
 
-If, on the other hand, the dependency doesn't exist on the Source Store, it also needs
-to be onboarded, following the process described on this page.
+If the dependency doesn't exist on the Source Store, you must onboard it, following the
+process described on this page.
 
 
 Onboard the sources
