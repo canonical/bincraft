@@ -163,6 +163,32 @@ case, you would update the corresponding part to read:
         - -lib/python3.12/site-packages/pip-*dist-info/
         - -pyvenv.cfg
 
+The source's binary can also be pulled directly, assuming it exists on the Source Store.
+This allows the binary's contents to be staged without having to build it from source.
+To pull the binary of the `Jinja2`_ dependency from the previous example, you would
+instead update the part definition to read:
+
+.. code-block:: yaml
+    :caption: sourcecraft.yaml of Craft CLI
+
+    jinja2:
+      after:
+        - markupsafe
+      plugin: dump
+      source: bld:jinja2
+      source-channel: latest/edge
+      stage:
+        - lib/python3.12/site-packages/jinja2
+
+.. admonition:: Experimental feature
+    :class: important
+
+    The consumption of binary artifacts with Bld is experimental and may not be
+    compatible with certain projects or packages.
+
+To see which approach is more appropriate for your project, refer to
+:ref:`how-to-pull-dependencies-from-the-source-store`.
+
 If the dependency doesn't exist on the Source Store, you must onboard it, following the
 process described on this page.
 
