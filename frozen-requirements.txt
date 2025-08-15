@@ -24,9 +24,9 @@ cffi==1.17.1
     #   pynacl
 chardet==5.2.0
     # via python-debian
-charset-normalizer==3.4.2
+charset-normalizer==3.4.3
     # via requests
-craft-application==5.6.2
+craft-application==5.6.3
     # via sourcecraft
 craft-archives==2.1.0
     # via craft-application
@@ -50,7 +50,7 @@ craft-providers==2.2.0
     #   sourcecraft
 craft-store==3.3.0
     # via sourcecraft
-cryptography==45.0.5 ; sys_platform == 'linux'
+cryptography==45.0.6 ; sys_platform == 'linux'
     # via secretstorage
 distro==1.9.0
     # via
