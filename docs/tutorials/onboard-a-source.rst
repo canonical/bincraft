@@ -136,7 +136,7 @@ production, so you can't reuse your existing username.
   Registration might not be reliable.
 
 For your new account, make sure to also `sign the Developer Programme Agreement
-<https://staging.snapcraft.io/account/agreement>`_. The signed agreement from
+<https://staging-api.snapcraft.io/account/agreement>`_. The signed agreement from
 your production account doesn't transfer.
 
 .. Once you sign up, you can freely register sources, view those authored by
