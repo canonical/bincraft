@@ -3,434 +3,403 @@
 Onboard a source
 ================
 
-In this tutorial we'll onboard a piece of software to the Source Store using
-Sourcecraft. We'll work through the key tasks, which comprise installing
-Sourcecraft, signing up for the private Source Store, preparing a software
-project for ingestion, registering it as a source, publishing it, and updating
-it.
+In this tutorial, we'll onboard a software project to the Source Store. We'll work
+through the key tasks, which comprise installing Sourcecraft, signing up for the private
+Source Store, preparing a software project for ingestion and registering it as a source.
 
-It should take 10 minutes to complete.
+You won't need to come prepared with intricate knowledge of software packaging, but
+familiarity with the Linux command line, Git, and Launchpad is required.
 
-You won't need to come prepared with intricate knowledge of software packaging,
-but familiarity with Linux paradigms, terminal operations, and releases is
-required.
-
-Once you complete this tutorial, you'll become a source author and have your own
-source to maintain. You'll have experience with the fundamentals of Sourcecraft
-and onboarding new sources on your own.
+Once you complete this tutorial, your source will be registered in the Source Store,
+ready for release.
 
 
 Lesson plan
 -----------
 
-First, we run through onboarding a source. We will:
+This tutorial will take about 10 minutes to complete. In that time, we'll:
 
-#. Configure your credentials.
-#. Fork the project's code.
-#. Add a Sourcecraft project file to it.
-#. Iteratively adjust the project file so the project builds.
-#. Push the mirrored code to a new repository.
-#. Register the source.
+#. Configure your credentials
+#. Fork the project's code
+#. Configure the project as a source
+#. Build and test the source
+#. Register the source
 
-We then release the source. We will:
 
-#. Sync the target branch intended for release with the upstream repository.
-#. Rebuild the project.
-#. Push the changes to the mirrored repository.
-#. Release the source on a selected channel.
-
+.. _tutorial-onboard-a-source-work-with:
 
 What we'll work with
 --------------------
 
-Our object is to onboard the `curl <https://curl.se>`_ project as a binary
-source. It's light enough to rapidly build and test, and doesn't require
-intricate dependency management.
+Our object is to onboard `curl <https://curl.se>`_ as a C binary source. It's light
+enough to rapidly build and test, and doesn't require intricate dependency management.
 
-We'll onboard a personal copy of curl on Launchpad. Your username will be prepended
-to the source's name, with the format ``<username>-curl``.
+We'll onboard a personal copy of curl on Launchpad. Your username will be prepended to
+the source's name, with the format ``<username>-curl``.
 
 
 Before we begin
 ---------------
 
-To complete this tutorial, you'll need a few items ready and at hand:
+To complete this tutorial, you need a few items prepared and at hand:
 
 - A system running Ubuntu 22.04 or Ubuntu 24.04
 - Connection to the US server of the `Canonical company VPN`_
 - A local user with super user privileges
-- Your `Launchpad <https://launchpad.net>`_ account `set up with your public SSH
-  key <https://help.launchpad.net/YourAccount/CreatingAnSSHKeyPair>`_
+- Your `Launchpad <https://launchpad.net>`_ account `set up with your public SSH key
+  <https://help.launchpad.net/YourAccount/CreatingAnSSHKeyPair>`_
 - Your GitHub account
 
 
 Install Sourcecraft and LXD
 ---------------------------
 
-Sourcecraft is available as a snap. The most feature-complete version is on the
+Sourcecraft is available as a snap. The version with features we need is on the
 ``latest/beta`` channel.
 
-Let's begin by installing the Sourcecraft snap. In a bash terminal, run:
+Let's begin by installing the snap. In a bash terminal, run:
 
 .. literalinclude:: code/onboard-a-source/task.yaml
-  :language: bash
-  :start-at: sudo snap install sourcecraft --classic --channel latest/beta
-  :end-at: sudo snap install sourcecraft --classic --channel latest/beta
-  :dedent: 2
+    :language: bash
+    :start-at: sudo snap install sourcecraft --classic --channel latest/beta
+    :end-at: sudo snap install sourcecraft --classic --channel latest/beta
+    :dedent: 2
 
-Next, let's add LXD to your system:
-
-.. literalinclude:: code/onboard-a-source/task.yaml
-  :language: bash
-  :start-at: sudo snap install --channel 5.21/stable lxd
-  :end-at: sudo snap install --channel 5.21/stable lxd
-  :dedent: 2
-
-You also need to add your user account to the ``lxd`` group so you can access
-the tool's resources:
+Next, let's add LXD to your system.
 
 .. literalinclude:: code/onboard-a-source/task.yaml
-  :language: bash
-  :start-at: sudo usermod -a -G lxd $USER
-  :end-at: sudo usermod -a -G lxd $USER
-  :dedent: 2
+    :language: bash
+    :start-at: sudo snap install --channel 5.21/stable lxd
+    :end-at: sudo snap install --channel 5.21/stable lxd
+    :dedent: 2
 
-Log out and back in to your account for the new group to become active. Then,
-check that you're a member of the group by running:
+You also need to add your user account to the ``lxd`` group so you can access the tool's
+resources.
 
 .. literalinclude:: code/onboard-a-source/task.yaml
-  :language: bash
-  :start-at: groups $USER
-  :end-at: groups $USER
-  :dedent: 2
+    :language: bash
+    :start-at: sudo usermod -a -G lxd $USER
+    :end-at: sudo usermod -a -G lxd $USER
+    :dedent: 2
+
+Log out and back in to your account for the new group to become active. Then, check that
+you're a member of the group by running:
+
+.. literalinclude:: code/onboard-a-source/task.yaml
+    :language: bash
+    :start-at: groups $USER
+    :end-at: groups $USER
+    :dedent: 2
 
 ``lxd`` should be present in the output.
 
-Finally, initialise LXD with a lightweight, default configuration:
+Finally, initialise LXD with a lightweight, default configuration.
 
 .. literalinclude:: code/onboard-a-source/task.yaml
-  :language: bash
-  :start-at: lxd init --minimal
-  :end-at: lxd init --minimal
-  :dedent: 2
+    :language: bash
+    :start-at: lxd init --minimal
+    :end-at: lxd init --minimal
+    :dedent: 2
 
 
 Sign up for the staging services
 --------------------------------
 
-Let's take a small trip to the web, and ready your profile on the staging
-servers for the Source Store. While the Source Store remains in early stages of
-development, everyone who experiments with Sourcecraft must connect to its
-staging servers.
+Let's take a small trip to the web, and ready your profile on the staging servers for
+the Source Store. While the Source Store remains in early stages of development,
+everyone who experiments with Sourcecraft must connect to its staging servers.
 
-Go to the `staging Snap Store <https://dashboard.staging.snapcraft.io>`_ and
-create an entirely new account. The registration flow is the same as for a
-normal Ubuntu One account. It's easiest to use the same email as your existing
-Ubuntu One account. Your username must be unique across both staging and
-production, so you can't reuse your existing username.
+Go to the `staging Snap Store <https://dashboard.staging.snapcraft.io>`_ and create an
+entirely new account. The registration flow is the same as for a normal Ubuntu One
+account. It's easiest to use the same email as your existing Ubuntu One account. Your
+username must be unique across both staging and production, so you can't reuse your
+existing username.
 
 .. admonition:: If account registration fails
-  :class: tip
+    :class: tip
 
-  Retry the process using an email subaddress, like ``<name>+staging@canonical.com``.
-  Registration might not be reliable.
+    Retry the process by adding a subaddress to your email, as in
+    ``<email>+staging@canonical.com``.
 
-For your new account, make sure to also `sign the Developer Programme Agreement
-<https://staging-api.snapcraft.io/account/agreement>`_. The signed agreement from
-your production account doesn't transfer.
-
-.. Once you sign up, you can freely register sources, view those authored by
-.. others, and publish snaps and rocks built from sources.
+For your new account, `sign the Developer Programme Agreement
+<https://staging-api.snapcraft.io/account/agreement>`_. The signed agreement from your
+production account doesn't transfer.
 
 
 Sign in to Sourcecraft
 ----------------------
 
-Before we can start preparing curl as a source, we need to ensure your local
-system's environment is primed to connect to the staging Source Store for
-testing, because by default Sourcecraft reaches for the production store.
+Before we can start preparing curl as a source, we need to ensure your local system's
+environment is primed to connect to the staging Source Store for testing, because by
+default Sourcecraft reaches for the production store.
 
 .. admonition:: Before continuing
-  :class: warning
+    :class: warning
 
-  Make sure you're connected to the Canonical VPN.
+    Make sure you're connected to the US server of the Canonical VPN.
 
-Let's point all the pertinent services to their staging servers. Run the
-following command to modify your current terminal session to use the staging
-endpoints:
-
-.. literalinclude:: code/onboard-a-source/task.yaml
-  :language: bash
-  :start-at: . <(sourcecraft.staging-env)
-  :end-at: . <(sourcecraft.staging-env)
-  :dedent: 2
-
-With your store credentials and system's environment sorted, you can
-authenticate with Sourcecraft:
+Let's point all the pertinent services to their staging servers. Run the following
+command to modify your current terminal session to use the staging endpoints:
 
 .. literalinclude:: code/onboard-a-source/task.yaml
-  :language: bash
-  :start-at: sourcecraft login
-  :end-at: sourcecraft login
-  :dedent: 2
+    :language: bash
+    :start-at: . <(sourcecraft.staging-env)
+    :end-at: . <(sourcecraft.staging-env)
+    :dedent: 2
+
+With your store credentials and system's environment sorted, you're ready to
+authenticate with Sourcecraft.
+
+.. literalinclude:: code/onboard-a-source/task.yaml
+    :language: bash
+    :start-at: sourcecraft login
+    :end-at: sourcecraft login
+    :dedent: 2
 
 Your system is now ready, and we can move on to the more exciting part -- registering
-and pushing source packages.
+curl as a source.
 
 
 Fork and clone the source
 -------------------------
 
-The next set of commands refers to your Launchpad account, and we can't assume
-its name is equivalent to your system username. Let's assign it to a variable.
+The next set of commands refers to your Launchpad account, and we can't assume its name
+is equivalent to your system username. Let's assign it to a variable.
 
 .. tabs::
 
-  .. tab:: Same Launchpad name and username
+    .. tab:: Same Launchpad name and username
 
-    .. literalinclude:: code/onboard-a-source/task.yaml
-      :language: bash
-      :start-at: LP_ACCOUNT=<username>
-      :end-at: LP_ACCOUNT=<username>
-      :dedent: 2
+        .. literalinclude:: code/onboard-a-source/task.yaml
+            :language: bash
+            :start-at: LP_ACCOUNT=<username>
+            :end-at: LP_ACCOUNT=<username>
+            :dedent: 2
 
-  .. tab:: Different Launchpad name and username
+    .. tab:: Different Launchpad name and username
 
-    Replace ``<launchpad-account>`` with your actual Launchpad name.
+        Replace ``<launchpad-account>`` with your actual Launchpad name.
 
-    .. code:: bash
+        .. code:: bash
 
-      LP_ACCOUNT=<launchpad-account>
+            LP_ACCOUNT=<launchpad-account>
 
-As mentioned, we'll onboard a personal copy of curl as a source. The original project is
-hosted on GitHub, but for your personal copy we'll fork it on Launchpad.
+The original curl project is hosted on GitHub, but all sources must be forked on
+Launchpad.
 
 Let's clone the official curl repository and push a fork of it to your Launchpad
-account, and give it a new name in the process:
+account, and give it a new name in the process.
 
 .. literalinclude:: code/onboard-a-source/task.yaml
-  :language: bash
-  :start-after: # [Start forking]
-  :end-before: # [End forking]
-  :dedent: 2
+    :language: bash
+    :start-after: # [Start forking]
+    :end-before: # [End forking]
+    :dedent: 2
 
 You can keep the clean copy of the repository for upstream development, but for the rest
 of the tutorial we'll leave it as-is and work on the fork.
 
-Let's now clone the fork:
+Let's now clone the fork.
 
 .. literalinclude:: code/onboard-a-source/task.yaml
-  :language: bash
-  :start-at: cd ..
-  :end-at: cd $LP_ACCOUNT-curl
-  :dedent: 2
-
-To wrap up repository setup, let's trim the history of the default branch, and force it
-onto the fork:
-
-.. literalinclude:: code/onboard-a-source/task.yaml
-  :language: bash
-  :start-at: git branch -m old-master
-  :end-at: git push --force -u origin master
-  :dedent: 2
-
-If ``--orphan`` and ``--force`` gave you pause, you're right to be wary. These are
-dangerous operations that were necessary in this instance. The staging Source Store
-times out when reading repositories over 100MB, and curl has an extraordinarily long
-history. We therefore had to compress the history to reduce the payload size. For most
-projects, *this step isn't necessary*.
+    :language: bash
+    :start-at: cd ..
+    :end-at: cd $LP_ACCOUNT-curl
+    :dedent: 2
 
 
 Create the source's project file
 --------------------------------
 
-Now we can begin configuring the source's project file -- ``sourcecraft.yaml``.
+Now we can begin working on defining the source through the project file,
+``sourcecraft.yaml``. This file is the source's manifest, and the Source Store reads it
+to register, distribute, and build the source.
 
-To start, we need to create it. Let's run Sourcecraft with the ``init``
-argument, which creates a template project file and places it at the root of the
-repository:
+To start, we need to create the file. Let's run Sourcecraft with the ``init`` argument,
+which creates a template project file and places it at the root of the repository.
 
 .. literalinclude:: code/onboard-a-source/task.yaml
-  :language: bash
-  :start-at: sourcecraft init
-  :end-at: sourcecraft init
-  :dedent: 2
+    :language: bash
+    :start-at: sourcecraft init
+    :end-at: sourcecraft init
+    :dedent: 2
 
-If you take a look inside the project file, you'll notice all the keys except
-the project name are placeholders. On its own, an initialised project file can't
-do much for us, so we must fill it with details about our source.
+If you take a look inside the file, you'll notice all the keys except the project name
+are placeholders. On its own, an initialized project file can't do much for us, so let's
+fill it with details about our source.
 
 
 Configure the base project settings
 -----------------------------------
 
-Let's begin editing the project file so it can build curl.
+The keys at the beginning of the file define the source's package information. Several
+of them can be left as-is for this tutorial, but we must edit the ones that define the
+source's profile in the store.
 
-The keys at the beginning of the file define the source's metadata. Several of
-them are pre-populated and can be left as-is, but we must edit the ones that
-define the source's public profile in the store.
-
-For ``title``, we need a name that appears in human-friendly contexts.
-Capitalisation and punctuation matter here. Let's change it to the following,
-replacing ``<username>`` with your username:
+For ``version``, normally we would pin our source to a specific version of curl.
+However, we're doing a simple onboarding, without actually releasing. It would make most
+sense to indicate that this is an unversioned branch.
 
 .. literalinclude:: code/onboard-a-source/sourcecraft.yaml
-  :caption: sourcecraft.yaml
-  :language: yaml
-  :start-at: title: curl (<username>)
-  :end-at: title: curl (<username>)
+    :caption: sourcecraft.yaml
+    :language: yaml
+    :start-at: version: dev
+    :end-at: version: dev
 
-After that, let's make ``summary`` a brief, one-line description that can fit
-under the title in the store page. Its length limit is 79 characters. Let's
-replicate the first sentence from the curl README:
-
-.. literalinclude:: code/onboard-a-source/sourcecraft.yaml
-  :caption: sourcecraft.yaml
-  :language: yaml
-  :start-after: title: curl (<username>)
-  :end-at: summary: Curl is a command-line tool for transferring data using URL syntax.
-
-The ``description``, ``license``, and ``source-code`` keys provide a fuller
-account of the software, and offer details about who made it, what it's for,
-how it works, how it's maintained, and its license. The ``description`` key
-accepts a subset of Markdown syntax, including lists and links.
-
-Since a source is in effect a copy of a project's source code, we don't want to
-stray too far from what the original authors intended, so let's reuse the first
-chunk of the curl README, but explain that this is a test package:
+For ``title``, we need a name that appears in human-friendly contexts. Capitalization
+and punctuation matter. Let's change it to the following, replacing ``<username>`` with
+your store username:
 
 .. literalinclude:: code/onboard-a-source/sourcecraft.yaml
-  :caption: sourcecraft.yaml
-  :language: yaml
-  :start-at: description: |
-  :end-at: source-code: https://github.com/curl/curl
+    :caption: sourcecraft.yaml
+    :language: yaml
+    :start-at: title: curl (<username>)
+    :end-at: title: curl (<username>)
+
+After that, let's make ``summary`` a brief, one-line description that can accompany the
+title. Its length limit is 79 characters. Let's reuse the first sentence from the curl
+README.
+
+.. literalinclude:: code/onboard-a-source/sourcecraft.yaml
+    :caption: sourcecraft.yaml
+    :language: yaml
+    :start-after: title: curl (<username>)
+    :end-at: summary: Curl is a command-line tool for transferring data using URL syntax
+
+The ``description``, ``license``, and ``source-code`` keys provide a fuller account of
+the software, and offer details about who made it, what it's for, how it works, how it's
+maintained, and its license. The ``description`` key accepts a subset of Markdown
+syntax, including lists and links.
+
+Since a source is in effect a copy of a project's source code, we don't want to stray
+from what the original authors intended, so let's reuse the first chunk of the curl
+README, but explain that this is a test package.
+
+.. literalinclude:: code/onboard-a-source/sourcecraft.yaml
+    :caption: sourcecraft.yaml
+    :language: yaml
+    :start-at: description: |
+    :end-at: source-code: https://github.com/curl/curl
 
 
 Configure the platform and parts
 --------------------------------
 
-The default project file specifies multiple architectures. However, for this
-tutorial we want to focus on a known target that runs on our local machines --
-``amd64``. Let's therefore remove everything under ``platforms`` except ``amd64:``,
-taking care to keep the colon (:).
+The default project file specifies multiple architectures. However, for this tutorial we
+want to focus on a known target that runs on most local machines -- ``amd64``. Let's
+therefore remove everything under ``platforms`` except ``amd64:``, taking care to keep
+the colon (:).
 
 .. literalinclude:: code/onboard-a-source/sourcecraft.yaml
-  :caption: sourcecraft.yaml
-  :language: yaml
-  :start-at: platforms:
-  :end-at: amd64:
+    :caption: sourcecraft.yaml
+    :language: yaml
+    :start-at: platforms:
+    :end-at: amd64:
 
-The next step is the most complex in a project file -- declaring the source's
-parts. The ``parts`` key configures how the source files actually build, using
-declarative syntax shared with other Canonical packaging tools. If you're
-familiar with these tools -- Snapcraft, Rockcraft, and Charmcraft -- you'll be
-familiar with the next section. If not, don't fret. To onboard curl as a source
-you don't need a complete understanding of craft parts, and we'll cover the
-exact code needed.
+The next step is the most complex in a project file -- declaring the source's parts. The
+``parts`` key configures how the source's files actually build, using declarative syntax
+shared with other Canonical packaging tools. If you're familiar with these tools --
+Snapcraft, Rockcraft, and Charmcraft -- you'll recognize the syntax in the next section.
+If not, don't fret. To onboard curl as a source you don't need a complete understanding
+of parts.
 
-Let's fill the ``parts`` key. Curl builds with Autotools, so we need to declare
-a well-formed part with it and the necessary upstream libraries:
-
-.. literalinclude:: code/onboard-a-source/sourcecraft.yaml
-  :caption: sourcecraft.yaml
-  :language: yaml
-  :start-at: parts:
-  :end-at: - libpsl5t64
-
-Crucially, unlike parts in other craft tools, Sourcecraft expects the source of
-the main part to be:
+Let's fill the ``parts`` key. Curl builds with Autotools, so we need to declare a part
+with it and its necessary upstream libraries.
 
 .. literalinclude:: code/onboard-a-source/sourcecraft.yaml
-  :caption: sourcecraft.yaml
-  :language: yaml
-  :start-at: source: .
-  :end-at: source: .
-  :dedent: 4
+    :caption: sourcecraft.yaml
+    :language: yaml
+    :start-at: parts:
+    :end-at: - libpsl5t64
 
-We shouldn't use an outside source for the main part, otherwise it defeats the
-purpose of onboarding sources directly.
+Crucially, unlike parts in other packaging tools, Sourcecraft expects the source of the
+main part to be:
 
-You'll notice that ``build-packages`` and ``stage-packages`` list dependencies.
-They originate from the official `Ubuntu package repository
-<https://packages.ubuntu.com>`_, and as a consequence our source will depend
-on packages hosted externally. At a later point, these packages could also be
-hosted on the Source Store.
+.. literalinclude:: code/onboard-a-source/sourcecraft.yaml
+    :caption: sourcecraft.yaml
+    :language: yaml
+    :start-at: source: .
+    :end-at: source: .
+    :dedent: 4
 
-Additional change that was done using ``build-environment`` attribute ensures
-that our ``curl`` binary will use it's own freshly built ``libcurl.so``
-instead of the one provided by your operating system.
+We shouldn't use an outside source for the main part, otherwise it defeats the purpose
+of onboarding this sources directly.
 
-.. and we could include them in parts with a special syntax. We'll demonstrate
-  how to include sources in the next tutorial, when we build a packaged app
-  with curl.
+You'll notice that ``build-packages`` and ``stage-packages`` list dependencies. They
+originate from the official `Ubuntu package repository <https://packages.ubuntu.com>`_,
+and as a consequence our source will depend on packages hosted externally. At a later
+point, these packages could also be onboarded to the Source Store.
+
+Lastly, we added the ``build-environment`` key, which defines a handful of library
+linker settings for Autotools, the purpose of which is ti ensure that the package is
+cleanly built using curl's compiled libraries.
 
 
 Review the project file
 -----------------------
 
-Here's the complete code for our project file, with the comments removed:
+Here's the complete code for our project file, with the comments removed.
 
 .. dropdown:: Project file
 
-  .. literalinclude:: code/onboard-a-source/sourcecraft.yaml
-    :caption: sourcecraft.yaml
-    :language: yaml
-    :start-at: name: <username>-curl
-    :end-at: - libpsl5t64
+    .. literalinclude:: code/onboard-a-source/sourcecraft.yaml
+        :caption: sourcecraft.yaml
+        :language: yaml
+        :start-at: name: <username>-curl
+        :end-at: - libpsl5t64
 
-We're done with the project file, so let's save it and begin testing.
+We're done with the project file, so let's save it and begin building.
 
 
-Test the source locally
------------------------
+Build and test the source locally
+---------------------------------
 
-For a first test, we should ensure that the binary of our source builds
-correctly. That's what the ``pack`` operation is for. Let's try it now:
+For a first test, we should ensure that the binary of our source builds correctly.
+That's what the ``pack`` operation is for. Let's try it now.
 
 .. literalinclude:: code/onboard-a-source/task.yaml
-  :language: bash
-  :start-at: sourcecraft pack
-  :end-at: sourcecraft pack
-  :dedent: 2
+    :language: bash
+    :start-at: sourcecraft pack
+    :end-at: sourcecraft pack
+    :dedent: 2
 
-Next is where LXD comes in. You'll see the ``pack`` operation spinning up a
-container for the selected architecture and inside curl is built and compressed
-into an archive. If successful, the terminal will print:
+Next is where LXD comes in. You'll see the ``pack`` operation spinning up a container
+for the selected architecture and inside curl is built and compressed into an archive.
+If successful, the terminal will print:
 
-.. code:: console
+.. code-block:: console
 
-  Packed <username>-curl_<commit-short-sha>_amd64.tar.xz
+    Packed <username>-curl_dev_amd64.tar.xz
 
 That confirms that the source built successfully for AMD64.
 
-To be safe, we should test our new binary. We won't try all its capabilities
-with rigour, but let's at least ensure it has basic functionality.
+To be safe, we should test our new binary. We won't try all its capabilities with
+rigour, but let's at least ensure it has basic functionality.
 
-All we need to do is extract the archive and ping an endpoint with high
-availability:
+All we need to do is extract the archive and ping an endpoint with high availability.
 
 .. literalinclude:: code/onboard-a-source/task.yaml
-  :language: bash
-  :start-at: mkdir temp
-  :end-at: ./temp/usr/bin/curl -I https://canonical.com
-  :dedent: 2
+    :language: bash
+    :start-at: mkdir temp
+    :end-at: ./temp/usr/bin/curl -I https://canonical.com
+    :dedent: 2
 
-If the first line of the result is ``HTTP/2 200``, then we know our newly-built
-curl binary is happily working.
+If the first line of the result is ``HTTP/2 200``, then we know our newly-built curl
+binary is happily working.
 
 
 Push the project file
 ---------------------
 
-Next, let's commit the project file and push our work to the fork on Launchpad.
-We should ensure that we don't accidentally commit our test archive, so let's
-also add it to the project's ``.gitignore`` file:
+Next, let's commit the project file and push our work to the fork on Launchpad. We
+should ensure that we don't accidentally commit our test archive, so let's also add it
+to the project's ``.gitignore`` file.
 
 .. literalinclude:: code/onboard-a-source/task.yaml
-  :language: bash
-  :start-at: echo "*.tar.xz" >> .gitignore
-  :end-at: git push
-  :dedent: 2
+    :language: bash
+    :start-at: echo "*.tar.xz" >> .gitignore
+    :end-at: git push
+    :dedent: 2
 
 Now it's time to register the source with the Source Store.
 
@@ -438,93 +407,40 @@ Now it's time to register the source with the Source Store.
 Register the source
 -------------------
 
-We want a public source that others can access. We can only register a source name once,
-so make sure to double-check the spelling before you run this:
+It's time for the most crucial step, where we register our source with the store, making
+it available to developers. You can only register a source name once, so make sure
+to double-check the spelling.
 
 .. literalinclude:: code/onboard-a-source/task.yaml
-  :language: bash
-  :start-at: sourcecraft register $LP_ACCOUNT-curl
-  :end-at: sourcecraft setup-origin --external
-  :dedent: 2
+    :language: bash
+    :start-at: sourcecraft register $LP_ACCOUNT-curl
+    :end-at: sourcecraft setup-origin --external
+    :dedent: 2
 
 
-Create a cutting-edge release
------------------------------
+Conclusion and wrap-up
+----------------------
 
-In Sourcecraft, the onboarder is responsible for source release management. For the time
-being we have a single platform, and curl uses trunk-based development. Let's therefore
-keep things simple, and push the state of the default branch to the ``latest/edge``
-channel.
+And we're done! Your personal copy of the curl source is registered in the Source Store.
 
-Let's release it right now:
+For housekeeping, it's a good idea to restore your environment to its default state.
 
 .. literalinclude:: code/onboard-a-source/task.yaml
-  :language: bash
-  :start-at: sourcecraft commit --channel latest/edge
-  :end-at: sourcecraft commit --channel latest/edge
-  :dedent: 2
-
-The ``sourcecraft commit`` command is the key to source management. We run it
-every time we create or update a release. By specifying a target channel, we're
-publishing the current commit of our local repository to it.
-
-Committing triggers the remote build as well. The staging server has received
-our source and begun building it. The build will likely take a few minutes, so
-now is a good time to take a quick break.
-
-
-Check the status of the release
--------------------------------
-
-After we release our source on a channel, we ought to verify that the Source
-Store was able to build it correctly and that it's available for use. If we run
-the following command from the root of our repository, the store will reply
-with its status:
-
-.. literalinclude:: code/onboard-a-source/task.yaml
-  :language: bash
-  :start-at: sourcecraft buildsets --channel latest/edge
-  :end-at: sourcecraft buildsets --channel latest/edge
-  :dedent: 2
-
-Our release on the ``latest/edge`` channel will indicate its source is
-``waiting`` while it's still processing. When the AMD64 artefact is finished
-and available, it will show ``succeeded``.
-
-.. TODO: Operation to download the artefact
-
-
-Wrap up
--------
-
-For housekeeping, it's a good idea to exit the staging environment so you have a
-clean terminal:
-
-.. literalinclude:: code/onboard-a-source/task.yaml
-  :language: bash
-  :start-at: deactivate
-  :end-at: deactivate
-  :dedent: 2
-
-You now have a source with that other software packages can ingest. If you were
-the author of the official curl source, it would be up to you to keep it working
-and up-to-date.
-
-Being an author of a source is a notable accomplishment. You should take pride
-in it, and also reflect on the responsibility asked of you. Other package
-developers could make use of your source, and if they do, their software will
-depend on its continued security and functionality.
+    :language: bash
+    :start-at: deactivate
+    :end-at: deactivate
+    :dedent: 2
 
 
 Next steps
 ----------
 
-.. - Proceed to the tutorial where we `Build a package with a source <>`_.
+A registered source on its own can't be consumed by anyone, since it has no releases.
+When you're ready to ship a version of your source, proceed to the next tutorial,
+:ref:`tutorial-release-a-source`.
 
-- Learn more about the ``parts`` key by completing
-  :external+craft-parts:doc:`tutorials/hello-craft-parts` in the Craft Parts
-  documentation.
-- Become familiar with `channels and tracks
-  <https://snapcraft.io/docs/channels>`_ from the Snap documentation.
+You can learn more about how parts works by completing
+:external+craft-parts:doc:`tutorials/hello-craft-parts` in the Craft Parts
+documentation.
 
 .. _Canonical Company VPN: https://wiki.canonical.com/InformationInfrastructure/IS/HowTo/CompanyOpenVPN#Setting_up_VPN
