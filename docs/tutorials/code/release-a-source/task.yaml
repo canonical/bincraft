@@ -1,0 +1,31 @@
+###########################################
+# IMPORTANT
+# Comments matter!
+# The docs use the wrapping comments as
+# markers for including said instructions
+# as snippets in the docs.
+###########################################
+
+summary: Test "Release a source" tutorial
+
+environment:
+  LP_ACCOUNT: $USER
+
+dont-execute: |
+  . <(sourcecraft.staging-env)
+  sourcecraft login
+  cd curl
+  git branch 8.14-24.04 curl-8_14_0
+  git checkout 8.14-24.04
+  git log master --oneline
+  git cherry-pick <commit-SHA> --no-commit
+  sourcecraft pack
+  mkdir temp
+  tar -xf *-curl_*.tar.xz -C temp
+  ./temp/usr/bin/curl -I https://canonical.com
+  git add sourcecraft.yaml
+  git commit -m "feat: onboard with sourcecraft"
+  git push -u origin 8.14-24.04
+  sourcecraft commit --channel 8.14-24.04/edge
+  sourcecraft buildsets --channel 8.14-24.04/edge
+  deactivate

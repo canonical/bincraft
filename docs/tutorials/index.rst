@@ -14,3 +14,4 @@ knowledge through hands-on instruction.
    :hidden:
 
    onboard-a-source
+   release-a-source

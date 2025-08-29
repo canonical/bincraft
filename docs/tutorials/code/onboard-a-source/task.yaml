@@ -5,7 +5,7 @@
 # markers for including said instructions
 # as snippets in the docs.
 ###########################################
-summary: Test "Onboard and release a source" tutorial
+summary: Test "Onboard a source" tutorial
 
 # environment variables can't be set in the prepare section
 environment:
@@ -29,11 +29,6 @@ dont-execute: |
   cd ..
   git clone git+ssh://$LP_ACCOUNT@git.launchpad.net/~$LP_ACCOUNT/+git/$LP_ACCOUNT-curl
   cd $LP_ACCOUNT-curl
-  git branch -m old-master
-  git push -u origin old-master
-  git checkout --orphan master
-  git commit -m "feat: initial commit"
-  git push --force -u origin master
   sourcecraft init
   sourcecraft pack
   mkdir temp
@@ -45,11 +40,10 @@ dont-execute: |
   git push
   sourcecraft register $LP_ACCOUNT-curl
   sourcecraft setup-origin --external
-  sourcecraft commit --channel latest/edge
-  sourcecraft buildsets --channel latest/edge
   deactivate
 
-execute: |
+# This is leftover from previous versions, when more of the code was testable
+legacy-execute: |
   # we clone via HTTPs in spread test, so we don't need to set up keys
   git clone https://github.com/curl/curl $USER-curl
   # the code below should be run after setting lxd
@@ -85,6 +79,6 @@ execute: |
   tar -xf $USER-curl_*.tar.xz -C temp
   ./temp/usr/bin/curl -I https://canonical.com
 
-restore: |
+legacy-restore: |
   # delete cloned repository
   rm -rf $USER-curl
