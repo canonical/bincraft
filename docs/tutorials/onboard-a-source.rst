@@ -331,7 +331,7 @@ and as a consequence our source will depend on packages hosted externally. At a 
 point, these packages could also be onboarded to the Source Store.
 
 Lastly, we added the ``build-environment`` key, which defines a handful of library
-linker settings for Autotools, the purpose of which is ti ensure that the package is
+linker settings for Autotools, the purpose of which is to ensure that the package is
 cleanly built using curl's compiled libraries.
 
 
