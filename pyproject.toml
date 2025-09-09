@@ -63,6 +63,7 @@ docs = [
     # sphinx-prompt >=1.9.0 needs Sphinx 8 but apparently doesn't declare it
     # https://github.com/sbrunner/sphinx-prompt/releases/tag/1.9.0
     "sphinx-prompt~=1.8.0",
+    "pydantic-kitbash>=0.0.8",
 ]
 # Python-apt bindings for specific Ubuntu versions.
 # Up to date package links can be found at https://launchpad.net/ubuntu/+source/python-apt
