@@ -57,6 +57,7 @@ html_js_files = [
 
 extensions = [
     "canonical_sphinx",
+    "pydantic_kitbash",
     "sphinx_sitemap",
 ]
 # endregion

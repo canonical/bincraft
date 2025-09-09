@@ -33,13 +33,41 @@ from sourcecraft import const
 class SourceProject(craft_application.models.Project):
     """Sourcecraft project definition."""
 
-    base: const.BaseStr  # type: ignore[reportGeneralTypeIssues]
-    build_base: const.BuildBaseStr | None = None  # type: ignore[reportIncompatibleVariableOverride]
+    base: const.BaseStr = pydantic.Field(  # type: ignore[reportGeneralTypeIssues]
+        description="The base system image to be used as the run-time environment",
+        examples=["ubuntu@22.04", "ubuntu@24.04"],
+    )
+    """The base system image to be used as the run-time environment.
+
+    If the ``build-base`` key is unset, then the ``base`` key also determines the build
+    environment. For example, ``base: ubuntu@24.04`` builds the source in an Ubuntu
+    24.04 environment if ``build-base`` is unset.
+    """
+
+    build_base: const.BuildBaseStr | None = pydantic.Field(  # type: ignore[reportIncompatibleVariableOverride]
+        default=None,
+        description="The build environment to use when building the source.",
+        examples=["ubuntu@24.04", "devel"],
+    )
+    """The build environment to use when building the source."""
+
     license: constraints.LicenseStr | None = None
 
     summary: constraints.SummaryStr  # type: ignore[reportGeneralTypeIssues]
+
     description: str  # type: ignore[reportGeneralTypeIssues]
-    contact: constraints.UniqueStrList | None = None  # type: ignore[reportGeneralTypeIssues]
+    """The full description of the project.
+
+    This is a free-form field, but it is typically assigned a few brief paragraphs
+    detailing what the source is, what it does, what need it meets, and who it is
+    useful for.
+    """
+
+    contact: constraints.UniqueStrList | None = pydantic.Field(  # type: ignore[reportGeneralTypeIssues]
+        default=None,
+        description="The author's contact links and email addresses.",
+        examples=["[contact@example.com, https://example.com/contact]"],
+    )
 
     # can be removed after https://github.com/canonical/craft-application/issues/348
     @classmethod
