@@ -43,7 +43,7 @@ Before we begin
 
 To complete this tutorial, you need a few items prepared and at hand:
 
-- A system running Ubuntu 22.04 or Ubuntu 24.04
+- A system running Ubuntu 24.04
 - Connection to the US server of the `Canonical company VPN`_
 - A local user with super user privileges
 - Your `Launchpad <https://launchpad.net>`_ account `set up with your public SSH key
