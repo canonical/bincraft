@@ -77,12 +77,13 @@ after they approve and create the track. Once the track is available, we can con
 Connect to the staging services
 -------------------------------
 
-Like in the previous tutorial, before we can operate Sourcecraft and the Source Store.
+Like in the previous tutorial, we must enter the staging environment before we can work
+with Sourcecraft and the Source Store.
 
 Connect to the US server of the `Canonical company VPN`_.
 
-Let's re-activate the staging environment, log back in if needed, and go to our forked
-curl repository.
+Activate the staging environment, log back in if needed, and go to the local copy of our
+curl fork.
 
 .. literalinclude:: code/release-a-source/task.yaml
     :language: bash
@@ -138,9 +139,9 @@ for our curl release:
 Recreate the source's project file
 ----------------------------------
 
-Next, we need to recreate the commit that brought in the ``sourcecraft.yaml`` project
-file. Whenever we publish a significant version of curl, such as 8.13 and 8.14, we'll
-need to recreate the file in the release branch.
+Next, we need to redo the commit that brought in the ``sourcecraft.yaml`` project file.
+Whenever we publish a significant version of curl, such as 8.13 and 8.14, we'll need to
+insert the file into the release's branch.
 
 The log of the original branch contains our original commit.
 
