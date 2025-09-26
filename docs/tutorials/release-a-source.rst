@@ -104,7 +104,7 @@ release branch from it.
 .. literalinclude:: code/release-a-source/task.yaml
     :language: bash
     :start-at: git branch 8.14-24.04 curl-8_14_0
-    :end-at: git checkout 8.14-24.04
+    :end-at: git switch 8.14-24.04
     :dedent: 2
 
 We named the branch ``8.14-24.04``, not after the original tag name, but instead after

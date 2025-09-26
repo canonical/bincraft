@@ -16,7 +16,7 @@ dont-execute: |
   sourcecraft login
   cd curl
   git branch 8.14-24.04 curl-8_14_0
-  git checkout 8.14-24.04
+  git switch 8.14-24.04
   git log master --oneline
   git cherry-pick <commit-SHA> --no-commit
   sourcecraft pack
