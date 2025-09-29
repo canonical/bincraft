@@ -29,6 +29,7 @@ dont-execute: |
   cd ..
   git clone git+ssh://$LP_ACCOUNT@git.launchpad.net/~$LP_ACCOUNT/+git/$LP_ACCOUNT-curl
   cd $LP_ACCOUNT-curl
+  git remote add upstream git@github.com:curl/curl.git
   sourcecraft init
   sourcecraft pack
   mkdir temp
@@ -41,6 +42,8 @@ dont-execute: |
   sourcecraft register $LP_ACCOUNT-curl
   sourcecraft setup-origin --external
   deactivate
+  cd ..
+  rm -rf curl
 
 # This is leftover from previous versions, when more of the code was testable
 legacy-execute: |
