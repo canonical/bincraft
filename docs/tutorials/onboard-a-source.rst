@@ -116,7 +116,7 @@ username must be unique across both staging and production, so you can't reuse y
 existing username.
 
 .. admonition:: If account registration fails
-    :class: tip
+    :class: hint
 
     Retry the process by adding a subaddress to your email, as in
     ``<email>+staging@canonical.com``.
@@ -206,6 +206,28 @@ Let's now clone the fork.
     :start-at: cd ..
     :end-at: cd $LP_ACCOUNT-curl
     :dedent: 2
+
+We won't cover fetching upstream changes in this tutorial, but we should prepare our
+fork for later syncing. The optimal way is to add our local clone as a remote for the
+fork.
+
+.. literalinclude:: code/onboard-a-source/task.yaml
+    :language: bash
+    :start-at: git remote add upstream git@github.com:curl/curl.git
+    :end-at: git remote add upstream git@github.com:curl/curl.git
+    :dedent: 2
+
+Here's how changes will flow between the repositories:
+
+.. code-block:: text
+
+    curl on Github   curl fork on Launchpad
+               │           ▲
+               │           │
+               │           │
+               │           │
+               ▼           │
+              Local curl fork
 
 
 Create the source's project file
@@ -423,12 +445,13 @@ Conclusion and wrap-up
 
 And we're done! Your personal copy of the curl source is registered in the Source Store.
 
-For housekeeping, it's a good idea to restore your environment to its default state.
+For housekeeping, it's a good idea to restore your environment to its default state. We
+should also remove the initial curl clone, as we won't be using it in the future.
 
 .. literalinclude:: code/onboard-a-source/task.yaml
     :language: bash
     :start-at: deactivate
-    :end-at: deactivate
+    :end-at: rm -rf curl
     :dedent: 2
 
 
