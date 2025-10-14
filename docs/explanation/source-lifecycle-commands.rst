@@ -150,4 +150,4 @@ Queries all the buildsets of the given channel.
     a5bad1a     6a226a4   2025-08-29T20:54:20Z  ubuntu@24.04  amd64   -          3         1.5-24.04/edge  succeeded  2025-02-13T20:06:36Z
     a8967e7     384fcd1   2025-08-29T20:54:20Z  ubuntu@24.04  amd64   -          1         1.5-24.04/edge  succeeded  2025-02-13T19:28:21Z
 
-.. _Packaging Policy: https://docs.google.com/document/d/1yy4ElVjLKO8uZSAW1rRdAFZzPl1kW-IIkwOxs5f48qc/edit?tab=t.0#heading=h.oedu3k21b02i
+.. _Packaging Policy: https://docs.google.com/document/d/1YPnmfA_q3Qg0kgW2orgXPs1Cj3K14jGblmALtSElkP0/edit?tab=t.0#heading=h.9bqjtgcwkse2
