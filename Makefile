@@ -85,35 +85,3 @@ docs:
 .PHONY: docs-auto
 docs-auto:
 	STORE_PUBLISHER_GW=docs uv run --group docs sphinx-autobuild -b dirhtml --open-browser --port=8080 --watch $(PROJECT) -W $(DOCS) $(DOCS_OUTPUT)
-
-# Update the current uv lockfile and pip requirements based on pyproject.toml constraints
-# This will not update dependencies unless necessary due to pyproject.toml declarations
-.PHONY: deps-lock-python-packages
-deps-lock-python-packages: _uv-lock _deps-pip-requirements
-
-# Upgrade all Python packages to their latest version, as constrained by pyproject.toml
-.PHONY: deps-upgrade-python-packages
-deps-upgrade-python-packages: _uv-upgrade _deps-pip-requirements
-
-# Name for the requirements file in _deps-pip-requirements
-FREEZE_OUTPUT ?= frozen-requirements.txt
-# Extra arguments to "uv export" in _deps-pip-requirements
-FREEZE_EXTRA_ARGS ?=
-
-# Generate a requirements file based on uv.lock
-# Should only be used by other make targets and CI; use "deps-lock-python-packages" instead
-.PHONY: _deps-pip-requirements
-_deps-pip-requirements:
-	uv export --quiet --no-hashes --no-dev --no-emit-workspace $(FREEZE_EXTRA_ARGS) > $(FREEZE_OUTPUT)
-
-# Update the uv lockfile based on pyproject.toml
-# Should only be used by other make targets and CI; use "deps-lock-python-packages" instead
-.PHONY: _uv-lock
-_uv-lock:
-	UV_FROZEN=false uv lock
-
-# Update all Python packages to their latest version, as constrained by pyproject.toml
-# Should only be used by other make targets and CI; use "deps-upgrade-python-packages" instead
-.PHONY: _uv-upgrade
-_uv-upgrade:
-	UV_FROZEN=false uv lock --upgrade
