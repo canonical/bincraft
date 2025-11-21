@@ -237,18 +237,21 @@ Now we can begin working on defining the source through the project file,
 ``sourcecraft.yaml``. This file is the source's manifest, and the Source Store reads it
 to register, distribute, and build the source.
 
-To start, we need to create the file. Let's run Sourcecraft with the ``init`` argument,
-which creates a template project file and places it at the root of the repository.
+To start, we need to create the file. Let's run Sourcecraft with the ``init`` argument
+and the simple init profile.
 
 .. literalinclude:: code/onboard-a-source/task.yaml
     :language: bash
-    :start-at: sourcecraft init
-    :end-at: sourcecraft init
+    :start-at: sourcecraft init --profile simple
+    :end-at: sourcecraft init --profile simple
     :dedent: 2
 
-If you take a look inside the file, you'll notice all the keys except the project name
-are placeholders. On its own, an initialized project file can't do much for us, so let's
-fill it with details about our source.
+If you take a look inside the file, you'll find placeholder settings. We'll have to
+define everything about curl and its components by hand. For sources in popular
+languages, Sourcecraft provides special init profiles that automatically populate the
+project's dependencies.
+
+Let's fill the file with details about curl.
 
 
 Configure the base project settings
