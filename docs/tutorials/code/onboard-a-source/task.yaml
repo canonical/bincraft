@@ -30,7 +30,7 @@ dont-execute: |
   git clone git+ssh://$LP_ACCOUNT@git.launchpad.net/~$LP_ACCOUNT/+git/$LP_ACCOUNT-curl
   cd $LP_ACCOUNT-curl
   git remote add upstream git@github.com:curl/curl.git
-  sourcecraft init
+  sourcecraft init --profile simple
   sourcecraft pack
   mkdir temp
   tar -xf $LP_ACCOUNT-curl_*.tar.xz -C temp
