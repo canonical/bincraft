@@ -376,8 +376,8 @@ Here's the complete code for our project file, with the comments removed.
 We're done with the project file, so let's save it and begin building.
 
 
-Build and test the source locally
----------------------------------
+Build the source locally
+------------------------
 
 For a first test, we should ensure that the binary of our source builds correctly.
 That's what the ``pack`` operation is for. Let's try it now.
@@ -398,6 +398,10 @@ If successful, the terminal will print:
 
 That confirms that the source built successfully for AMD64.
 
+
+Test the source manually
+------------------------
+
 To be safe, we should test our new binary. We won't try all its capabilities with
 rigour, but let's at least ensure it has basic functionality.
 
@@ -406,11 +410,62 @@ All we need to do is extract the archive and ping an endpoint with high availabi
 .. literalinclude:: code/onboard-a-source/task.yaml
     :language: bash
     :start-at: mkdir temp
-    :end-at: ./temp/usr/bin/curl -I https://canonical.com
+    :end-at: ./temp/usr/bin/curl -V
     :dedent: 2
 
-If the first line of the result is ``HTTP/2 200``, then we know our newly-built curl
+If the first line of the result describes curl 8, then we know our newly-built curl
 binary is happily working.
+
+
+Add an integration test
+-----------------------
+
+With the manual test done, it's time to start thinking about automated testing. We want
+our source publishing and building correctly on cloud infrastructure, so it will need
+at least one test that runs automatically.
+
+Within the lifecycle of a source, the final step is testing. Sourcecraft runs Spread on
+the built source. Let's write a simple test.
+
+First, initialize the project again using the test init profile.
+
+.. literalinclude:: code/onboard-a-source/task.yaml
+    :language: bash
+    :start-at: sourcecraft init --profile test
+    :end-at: sourcecraft init --profile test
+    :dedent: 2
+
+Sourcecraft added ``spread.yaml`` and a ``spread`` directory to the project. We don't
+need to know the inner workings of Spread, but we can put together a simple test quickly
+using the provided test file.
+
+Open ``spread/general/test/task.yaml``, and edit in the highlighted lines.
+
+.. literalinclude:: code/onboard-a-source/source-test.yaml
+    :language: yaml
+    :emphasize-lines: 1, 8
+
+This test command is the same as our manual test, but we pass its result to ``MATCH``, a
+special function in Spread that asserts values. If the result is different or undefined,
+the test exits with an error.
+
+Let's try testing the source. This operation should take about two minutes.
+
+.. literalinclude:: code/onboard-a-source/task.yaml
+    :language: bash
+    :start-at: sourcecraft test
+    :end-at: sourcecraft test
+    :dedent: 2
+
+The test command rebuilds the source first, to ensure that Sourcecraft never tests a
+modified artifact. After it finishes, you should see a simple success message:
+
+.. code-block:: text
+
+    Testing successful.
+
+With a Spread test in place, the Source Store will automatically test our source with
+every publication.
 
 
 Push the project file

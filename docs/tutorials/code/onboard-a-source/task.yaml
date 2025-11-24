@@ -34,7 +34,9 @@ dont-execute: |
   sourcecraft pack
   mkdir temp
   tar -xf $LP_ACCOUNT-curl_*.tar.xz -C temp
-  ./temp/usr/bin/curl -I https://canonical.com
+  ./temp/usr/bin/curl -V
+  sourcecraft init --profile test
+  sourcecraft test
   echo "*.tar.xz" >> .gitignore
   git add sourcecraft.yaml .gitignore
   git commit -m "feat: onboard with sourcecraft"
