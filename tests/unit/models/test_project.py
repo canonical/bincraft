@@ -19,6 +19,8 @@ from typing import cast
 
 import pytest
 from craft_providers import bases
+from pydantic_core import ValidationError
+from sourcecraft import const
 from sourcecraft.models.project import SourceProject
 
 
@@ -41,7 +43,7 @@ def valid_sourcecraft_license(request: pytest.FixtureRequest) -> str | None:
         ("ubuntu@22.04", "ubuntu@22.04"),
         ("ubuntu@24.04", None),
         ("ubuntu@24.04", "ubuntu@24.04"),
-        ("ubuntu@24.04", "devel"),
+        ("ubuntu@26.04", "devel"),
     ],
 )
 def test_source_base(base, build_base, valid_sourcecraft_license):
@@ -63,6 +65,25 @@ def test_source_base(base, build_base, valid_sourcecraft_license):
         assert project.effective_base == bases.BaseName("ubuntu", base)
     else:
         assert project.effective_base == bases.BaseName(*base.split("@"))
+
+
+@pytest.mark.parametrize("build_base", [const.CURRENT_DEVEL_BASE, None])
+def test_devel_base_validation(build_base):
+    devel_base = const.CURRENT_DEVEL_BASE
+    data = {
+        "name": "fake-project",
+        "version": "0.0",
+        "summary": "fake summary",
+        "description": "fake description",
+        "platforms": {"arm64": None},
+        "parts": {"fake-project": {"plugin": "nil"}},
+        "base": devel_base,
+        "build-base": build_base,
+    }
+
+    expected = f"A development build-base must be used when base is '{devel_base}'"
+    with pytest.raises(ValidationError, match=expected):
+        _ = SourceProject.unmarshal(data)
 
 
 @pytest.mark.parametrize(

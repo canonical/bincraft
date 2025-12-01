@@ -18,6 +18,9 @@
 
 from typing import Literal
 
-CommonBaseStr = Literal["ubuntu@22.04", "ubuntu@24.04"]
+CommonBaseStr = Literal["ubuntu@22.04", "ubuntu@24.04", "ubuntu@26.04"]
 BaseStr = CommonBaseStr
 BuildBaseStr = CommonBaseStr | Literal["devel"]
+
+CURRENT_DEVEL_BASE = "ubuntu@26.04"
+"""The base that is currently considered to be under development and thus unstable."""

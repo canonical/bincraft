@@ -20,12 +20,16 @@ This module defines a sourcecraft.yaml file, exportable to a JSON schema.
 
 from __future__ import annotations
 
+from collections.abc import Iterable
+
 import craft_application.models
 import pydantic
 from craft_application.errors import CraftValidationError
 from craft_application.models import constraints
+from craft_application.models.project import DevelBaseInfo
 from craft_providers import bases
 from craft_providers.errors import BaseConfigurationError
+from typing_extensions import override
 
 from sourcecraft import const
 
@@ -109,3 +113,14 @@ class SourceProject(craft_application.models.Project):
             return bases.BaseName(name, channel)
         except (ValueError, BaseConfigurationError) as err:
             raise CraftValidationError(f"Unknown base {base!r}") from err
+
+    @classmethod
+    @override
+    def _get_devel_bases(cls) -> Iterable[DevelBaseInfo]:
+        version = const.CURRENT_DEVEL_BASE.split("@")[1]
+        return [
+            DevelBaseInfo(
+                current_devel_base=bases.get_base_alias(("ubuntu", version)),
+                devel_base=bases.BuilddBaseAlias.DEVEL,
+            )
+        ]

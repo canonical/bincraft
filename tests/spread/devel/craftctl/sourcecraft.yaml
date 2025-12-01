@@ -1,6 +1,6 @@
 name: craftctl-test
 version: 0.1
-base: "ubuntu@24.04"
+base: "ubuntu@26.04"
 build-base: "devel"
 summary: Echo
 description: Just a dummy build to demonstrate the different build steps
