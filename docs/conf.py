@@ -36,23 +36,21 @@ html_context = {
     "repo_default_branch": "main",
     "repo_folder": "/docs/",
     "github_issues": "enabled",
-    "discourse": "", # Hide Discourse link
+    "discourse": "",  # Hide Discourse link
 }
 
 html_theme_options = {
-    'source_edit_link': 'https://github.com/canonical/sourcecraft',
+    "source_edit_link": "https://github.com/canonical/sourcecraft",
 }
 
 html_static_path = ["_static"]
 templates_path = ["_templates"]
 
 # Static resources for Google Analytics
-html_css_files = [
-    'css/cookie-banner.css'
-]
+html_css_files = ["css/cookie-banner.css"]
 
 html_js_files = [
-    'js/bundle.js',
+    "js/bundle.js",
 ]
 
 extensions = [
@@ -98,6 +96,8 @@ exclude_patterns = [
     "common/craft-parts/explanation/*",
     "common/craft-parts/how-to/*",
     "common/craft-parts/reference/*.rst",
+    # The Python Plugin v2 docs will be added in SCRCRAFT-75
+    "common/craft-parts/reference/plugins/python_v2_plugin.rst",
     # Extra non-craft-parts exclusions can be added after this comment
 ]
 
@@ -158,11 +158,14 @@ craft_parts_docs_path = pathlib.Path(craft_parts_docs.__file__).parent / "craft-
     craft_parts_docs_path, target_is_directory=True
 )
 
+
 def generate_cli_docs(nil):
     gen_cli_docs_path = (project_dir / "tools/docs/gen_cli_docs.py").resolve()
     os.system("%s %s" % (gen_cli_docs_path, project_dir / "docs"))
 
+
 def setup(app):
     app.connect("builder-inited", generate_cli_docs)
+
 
 # endregion
