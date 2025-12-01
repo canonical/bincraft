@@ -31,21 +31,13 @@
 # $ deactivate
 
 deactivate() {
-    unset STORE_DASHBOARD_URL
-    unset UBUNTU_ONE_SSO_URL
-    unset STORE_PUBLISHER_GW
-    unset CRAFT_SOURCE_STORE_GATEWAY
-    unset CRAFT_SOURCE_STORE_GIT_URL
+    unset CRAFT_SD_ENV
     export PS1="${ORIGINAL_PS1}"
-    unset ORIGINAL_PS1
     unset -f deactivate
+    unset ORIGINAL_PS1
 }
 
-export STORE_DASHBOARD_URL="https://dashboard.staging.snapcraft.io"
-export UBUNTU_ONE_SSO_URL="https://login.staging.ubuntu.com"
-export STORE_PUBLISHER_GW="https://api.staging.charmhub.io"
-export CRAFT_SOURCE_STORE_GATEWAY="https://api.staging.pkg.store"
-export CRAFT_SOURCE_STORE_GIT_URL="https://git.staging.snapcraftcontent.com/"
+export CRAFT_SD_ENV="STAGING"
 
 export ORIGINAL_PS1="${ORIGINAL_PS1:-}"
 if [ -z "${ORIGINAL_PS1}" ]; then

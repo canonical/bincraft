@@ -38,7 +38,7 @@ def directory(request: pytest.FixtureRequest) -> Path:
 
 @pytest.fixture
 def inject_craft_sd(monkeypatch: pytest.MonkeyPatch) -> None:
-    monkeypatch.setenv("STORE_PUBLISHER_GW", "hello")
+    monkeypatch.setenv("CRAFT_SD_ENV", "STAGING")
     monkeypatch.syspath_prepend("/snap/craft-sd/current/craft-plugins")
 
 

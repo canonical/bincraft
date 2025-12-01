@@ -80,8 +80,8 @@ install-lint-build-deps:
 # This override is necessary to enable craft-sd
 .PHONY: docs
 docs:
-	STORE_PUBLISHER_GW=docs uv run $(UV_DOCS_GROUPS) sphinx-build -b dirhtml -W $(DOCS) $(DOCS_OUTPUT)
+	CRAFT_SD_ENV="PROD" uv run $(UV_DOCS_GROUPS) sphinx-build -b dirhtml -W $(DOCS) $(DOCS_OUTPUT)
 
 .PHONY: docs-auto
 docs-auto:
-	STORE_PUBLISHER_GW=docs uv run --group docs sphinx-autobuild -b dirhtml --open-browser --port=8080 --watch $(PROJECT) -W $(DOCS) $(DOCS_OUTPUT)
+	CRAFT_SD_ENV="PROD" uv run --group docs sphinx-autobuild -b dirhtml --open-browser --port=8080 --watch $(PROJECT) -W $(DOCS) $(DOCS_OUTPUT)
