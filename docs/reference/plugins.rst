@@ -1,7 +1,7 @@
-.. _plugins:
+.. _reference-plugins:
 
-Sourcecraft plugins
-===================
+Plugins
+=======
 
 This section contains an in-depth description of the plugins available in
 Sourcecraft.

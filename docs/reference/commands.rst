@@ -1,5 +1,7 @@
-Sourcecraft commands
-====================
+.. _reference-commands:
+
+Commands
+========
 
 .. Use a hidden table of contents to ensure that documentation is read.
 
@@ -24,4 +26,3 @@ Other
 -----
 
 .. include:: commands/other-commands.rst
-
