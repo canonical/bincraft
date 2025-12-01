@@ -67,6 +67,20 @@ parts:
     organize:
       "usr/lib/python3/dist-packages/*": "lib/python3.12/site-packages/"
 
+  libgit2:
+    source: https://github.com/libgit2/libgit2/archive/refs/tags/v1.9.1.tar.gz
+    source-checksum: sha256/14cab3014b2b7ad75970ff4548e83615f74d719afe00aa479b4a889c1e13fc00
+    plugin: cmake
+    cmake-parameters:
+      - -DCMAKE_INSTALL_PREFIX=/usr
+      - -DBUILD_TESTS=OFF
+    build-packages:
+      - libssl-dev
+    build-attributes:
+      - enable-patchelf
+    prime:
+      - -usr/include
+
   sourcecraft:
     source: .
     plugin: uv
@@ -82,7 +96,6 @@ parts:
       - python3-minimal
       - python3.12-minimal
       - python3.12-venv
-      - libgit2-1.7
       - libxml2 # for lxml (craft-parts)
       - libxslt1.1
     build-packages:
@@ -92,7 +105,6 @@ parts:
       - cargo
       - pkg-config
       - git
-      - libgit2-dev
       - libxml2-dev # for lxml (craft-parts)
       - libxslt1-dev
     build-snaps:
@@ -117,7 +129,7 @@ parts:
       - -usr/share/man
       - -usr/share/lintian
       - -usr/share/doc
-    after: [sourcecraft-libs]
+    after: [sourcecraft-libs, libgit2]
 
   sourcecraft-bytecode:
     after: [sourcecraft, sourcecraft-scripts]
@@ -137,6 +149,9 @@ parts:
       - PYTHONPATH: $CRAFT_STAGE/lib/python3.12/site-packages
       # need to set it so commands will be populated during generation
       - STORE_PUBLISHER_GW: "bash-completion"
+      # so that sourcecraft can find libgit2.so.1.9
+      - LD_LIBRARY_PATH: $CRAFT_STAGE/usr/lib/$CRAFT_ARCH_TRIPLET_BUILD_FOR
+
     override-build: |
       python3 -m craft_cli.completion $CRAFT_PROJECT_NAME sourcecraft.cli:get_app_info \
         > $CRAFT_PART_INSTALL/completion.sh
