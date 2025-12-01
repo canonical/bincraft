@@ -11,5 +11,5 @@ Sourcecraft's components, commands and keywords.
 
     sourcecraft-yaml
     commands
-    init-profiles
+    init-profiles/index
     plugins

@@ -3,3 +3,8 @@
 # Paths must be represented as source files relative to the root of the `docs` dir.
 # The old path must be a file that _doesn't exist_ in the source. The current path
 # must be a file that _does exist_ in the source.
+
+"reference/profiles/go.rst" "reference/init-profiles/go.rst"
+"reference/profiles/maven.rst" "reference/init-profiles/maven.rst"
+"reference/profiles/python.rst" "reference/init-profiles/python.rst"
+"reference/profiles/rust.rst" "reference/init-profiles/rust.rst"
