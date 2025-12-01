@@ -803,7 +803,7 @@ name = "exceptiongroup"
 version = "1.3.1"
 source = { registry = "https://pypi.org/simple" }
 dependencies = [
-    { name = "typing-extensions", marker = "python_full_version < '3.13' or (extra == 'group-11-sourcecraft-dev-jammy' and extra == 'group-11-sourcecraft-dev-noble') or (extra == 'group-11-sourcecraft-dev-jammy' and extra == 'group-11-sourcecraft-dev-plucky') or (extra == 'group-11-sourcecraft-dev-jammy' and extra == 'group-11-sourcecraft-dev-questing') or (extra == 'group-11-sourcecraft-dev-noble' and extra == 'group-11-sourcecraft-dev-plucky') or (extra == 'group-11-sourcecraft-dev-noble' and extra == 'group-11-sourcecraft-dev-questing') or (extra == 'group-11-sourcecraft-dev-plucky' and extra == 'group-11-sourcecraft-dev-questing')" },
+    { name = "typing-extensions", marker = "python_full_version < '3.11' or (extra == 'group-11-sourcecraft-dev-jammy' and extra == 'group-11-sourcecraft-dev-noble') or (extra == 'group-11-sourcecraft-dev-jammy' and extra == 'group-11-sourcecraft-dev-plucky') or (extra == 'group-11-sourcecraft-dev-jammy' and extra == 'group-11-sourcecraft-dev-questing') or (extra == 'group-11-sourcecraft-dev-noble' and extra == 'group-11-sourcecraft-dev-plucky') or (extra == 'group-11-sourcecraft-dev-noble' and extra == 'group-11-sourcecraft-dev-questing') or (extra == 'group-11-sourcecraft-dev-plucky' and extra == 'group-11-sourcecraft-dev-questing')" },
 ]
 sdist = { url = "https://files.pythonhosted.org/packages/50/79/66800aadf48771f6b62f7eb014e352e5d06856655206165d775e675a02c9/exceptiongroup-1.3.1.tar.gz", hash = "sha256:8b412432c6055b0b7d14c310000ae93352ed6754f70fa8f7c34141f91c4e3219", size = 30371, upload-time = "2025-11-21T23:01:54.787Z" }
 wheels = [
@@ -944,7 +944,7 @@ name = "importlib-metadata"
 version = "8.7.0"
 source = { registry = "https://pypi.org/simple" }
 dependencies = [
-    { name = "zipp" },
+    { name = "zipp", marker = "python_full_version < '3.13' or (extra == 'group-11-sourcecraft-dev-jammy' and extra == 'group-11-sourcecraft-dev-noble') or (extra == 'group-11-sourcecraft-dev-jammy' and extra == 'group-11-sourcecraft-dev-plucky') or (extra == 'group-11-sourcecraft-dev-jammy' and extra == 'group-11-sourcecraft-dev-questing') or (extra == 'group-11-sourcecraft-dev-noble' and extra == 'group-11-sourcecraft-dev-plucky') or (extra == 'group-11-sourcecraft-dev-noble' and extra == 'group-11-sourcecraft-dev-questing') or (extra == 'group-11-sourcecraft-dev-plucky' and extra == 'group-11-sourcecraft-dev-questing')" },
 ]
 sdist = { url = "https://files.pythonhosted.org/packages/76/66/650a33bd90f786193e4de4b3ad86ea60b53c89b669a5c7be931fac31cdb0/importlib_metadata-8.7.0.tar.gz", hash = "sha256:d13b81ad223b890aa16c5471f2ac3056cf76c5f10f82d6f9292f0b415f389000", size = 56641, upload-time = "2025-04-27T15:29:01.736Z" }
 wheels = [
@@ -2629,12 +2629,12 @@ types = [
 
 [package.metadata]
 requires-dist = [
-    { name = "craft-application" },
-    { name = "craft-cli" },
-    { name = "craft-parts" },
+    { name = "craft-application", specifier = ">=6.0.1" },
+    { name = "craft-cli", specifier = ">=3.2.0" },
+    { name = "craft-parts", specifier = ">=2.27.0" },
     { name = "craft-platforms", specifier = ">=0.10" },
-    { name = "craft-providers" },
-    { name = "craft-store" },
+    { name = "craft-providers", specifier = ">=3.2.0" },
+    { name = "craft-store", specifier = ">=3.3.0" },
     { name = "overrides", specifier = ">=7.3.1" },
     { name = "pydantic", specifier = "~=2.8" },
     { name = "pyyaml", specifier = "~=6.0" },
@@ -2659,7 +2659,7 @@ docs = [
     { name = "canonical-sphinx", extras = ["full"], specifier = "~=0.5.1" },
     { name = "pydantic-kitbash", specifier = ">=0.0.8" },
     { name = "sphinx-autobuild", specifier = "~=2024.2" },
-    { name = "sphinx-lint", specifier = "==1.0.1" },
+    { name = "sphinx-lint", specifier = "==1.0.2" },
     { name = "sphinx-prompt", specifier = "~=1.8.0" },
     { name = "sphinx-pydantic", specifier = "==0.1.1" },
     { name = "sphinx-sitemap", specifier = "~=2.6.0" },
@@ -2797,15 +2797,15 @@ sdist = { url = "https://files.pythonhosted.org/packages/3c/03/15c1d632e6671ae07
 
 [[package]]
 name = "sphinx-lint"
-version = "1.0.1"
+version = "1.0.2"
 source = { registry = "https://pypi.org/simple" }
 dependencies = [
     { name = "polib" },
     { name = "regex" },
 ]
-sdist = { url = "https://files.pythonhosted.org/packages/51/b9/8f9bba27fd9c957570c4d4cb15e1bb99c97b69ffda2e15da8281afdf2a14/sphinx_lint-1.0.1.tar.gz", hash = "sha256:2b054ff3270fce56a8a18737665dd8ab04f45d8bfdf3a57a2313970b527ad612", size = 210115, upload-time = "2025-10-28T17:59:52.388Z" }
+sdist = { url = "https://files.pythonhosted.org/packages/8a/19/9258497fee6e2a0bdb93e8ecea6ef6864afb5d83e996a1606a853f96c658/sphinx_lint-1.0.2.tar.gz", hash = "sha256:4e7fc12f44f750b0006eaad237d7db9b1d8aba92adda9c838af891654b371d35", size = 36870, upload-time = "2025-11-19T08:28:12.269Z" }
 wheels = [
-    { url = "https://files.pythonhosted.org/packages/76/57/3fd77fc7db35e5b0187c3ef7c1f94fe92c647338189f9e038f9a42236f14/sphinx_lint-1.0.1-py3-none-any.whl", hash = "sha256:914648e4cc6e677df3a09a8d72a33c8dfa0c2618c857e415ec3ebdc219ff0af1", size = 28287, upload-time = "2025-10-28T17:59:50.974Z" },
+    { url = "https://files.pythonhosted.org/packages/c0/62/f29a2988ff706ac01d3c63d0b4cc4ed62d2c83b447916e0317790ca156cf/sphinx_lint-1.0.2-py3-none-any.whl", hash = "sha256:edcd0fa4d916386c5a3ef7ef0f5136f0bb4a15feefc83c1068ba15bc16eec652", size = 20670, upload-time = "2025-11-19T08:28:10.656Z" },
 ]
 
 [[package]]
