@@ -140,17 +140,17 @@ def test_build_planner_get_build_plan(
     [
         pytest.param(
             {"platform1": {"build-on": ["all"], "build-for": ["s390x"]}},
-            "- 'all' cannot be used for 'build-on' (in field 'platforms.platform1.build-on')",
+            "- 'all' cannot be used for 'build-on' (in field 'platforms.platform1.build-on', input: ['all'])",
             id="build-on-all-build-for-other",
         ),
         pytest.param(
             {"platform1": {"build-on": ["all"], "build-for": ["all"]}},
-            "- 'all' cannot be used for 'build-on' (in field 'platforms.platform1.build-on')",
+            "- 'all' cannot be used for 'build-on' (in field 'platforms.platform1.build-on', input: ['all'])",
             id="build-on-all-build-for-all",
         ),
         pytest.param(
             {"all": None},
-            "- input should be a valid dictionary or instance of Platform (in field 'platforms.all')",
+            "- input should be a valid dictionary or instance of Platform (in field 'platforms.all', input: None)",
             id="platform-all",
         ),
     ],
