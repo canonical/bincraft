@@ -18,7 +18,6 @@
 from typing import cast
 
 import pytest
-from craft_providers import bases
 from pydantic_core import ValidationError
 from sourcecraft import const
 from sourcecraft.models.project import SourceProject
@@ -46,7 +45,7 @@ def valid_sourcecraft_license(request: pytest.FixtureRequest) -> str | None:
         ("ubuntu@26.04", "devel"),
     ],
 )
-def test_source_base(base, build_base, valid_sourcecraft_license):
+def test_effective_base(base, build_base, valid_sourcecraft_license):
     project = SourceProject.unmarshal(
         {
             "name": "fake-project",
@@ -62,9 +61,9 @@ def test_source_base(base, build_base, valid_sourcecraft_license):
     )
 
     if build_base == "devel":
-        assert project.effective_base == bases.BaseName("ubuntu", base)
+        assert project.effective_base == "devel"
     else:
-        assert project.effective_base == bases.BaseName(*base.split("@"))
+        assert project.effective_base == base
 
 
 @pytest.mark.parametrize("build_base", [const.CURRENT_DEVEL_BASE, None])

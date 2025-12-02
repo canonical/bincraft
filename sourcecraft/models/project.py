@@ -24,11 +24,9 @@ from collections.abc import Iterable
 
 import craft_application.models
 import pydantic
-from craft_application.errors import CraftValidationError
 from craft_application.models import constraints
 from craft_application.models.project import DevelBaseInfo
 from craft_providers import bases
-from craft_providers.errors import BaseConfigurationError
 from typing_extensions import override
 
 from sourcecraft import const
@@ -98,21 +96,6 @@ class SourceProject(craft_application.models.Project):
         if isinstance(field_value, str):
             field_value = [field_value]
         return field_value
-
-    # can be removed after https://github.com/canonical/craft-application/issues/348
-    @property
-    def effective_base(self) -> bases.BaseName:
-        """Base name for craft-providers."""
-        base = self.build_base if self.build_base else self.base
-
-        try:
-            if base == "devel":
-                name, channel = "ubuntu", str(self.base)
-            else:
-                name, channel = base.split("@")
-            return bases.BaseName(name, channel)
-        except (ValueError, BaseConfigurationError) as err:
-            raise CraftValidationError(f"Unknown base {base!r}") from err
 
     @classmethod
     @override

@@ -21,9 +21,8 @@ import craft_application
 from craft_application.commands import TestCommand
 from craft_cli import Dispatcher
 
-from sourcecraft import Sourcecraft, SourcePackageService
+from sourcecraft import Sourcecraft
 from sourcecraft.application import APP_METADATA
-from sourcecraft.services import SourceInitService
 
 
 def register_commands(app: craft_application.Application) -> None:
@@ -31,10 +30,22 @@ def register_commands(app: craft_application.Application) -> None:
     app.add_command_group("Lifecycle", [TestCommand], ordered=True)
 
 
+def _register_services() -> None:
+    service_module = "sourcecraft.services"
+    craft_application.ServiceFactory.register(
+        "package", "SourcePackageService", module=service_module
+    )
+    craft_application.ServiceFactory.register(
+        "init", "SourceInitService", module=service_module
+    )
+    craft_application.ServiceFactory.register(
+        "lifecycle", "SourceLifecycleService", module=service_module
+    )
+
+
 def _create_app() -> Sourcecraft:
     """Create a Sourcecraft application instance."""
-    craft_application.ServiceFactory.register("package", SourcePackageService)
-    craft_application.ServiceFactory.register("init", SourceInitService)
+    _register_services()
     services = craft_application.ServiceFactory(
         app=APP_METADATA  # type: ignore[call-arg]
     )

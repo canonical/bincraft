@@ -21,9 +21,14 @@ from typing import Any, cast
 import pytest
 from craft_application import services
 from craft_application.services.buildplan import BuildPlanService
+from sourcecraft import cli
 from sourcecraft.application import APP_METADATA
 from sourcecraft.models import SourceProject
-from sourcecraft.services import SourceInitService, SourcePackageService
+from sourcecraft.services import (
+    SourceInitService,
+    SourceLifecycleService,
+    SourcePackageService,
+)
 from typing_extensions import override
 
 
@@ -83,13 +88,16 @@ def fake_project_service_class(
 def default_factory(
     default_project,
     fake_project_service_class,
-    project_path: pathlib.Path,
+    in_project_path: pathlib.Path,
 ) -> services.ServiceFactory:
-    services.ServiceFactory.register("package", SourcePackageService)
-    services.ServiceFactory.register("init", SourceInitService)
+    cli._register_services()
     services.ServiceFactory.register("project", fake_project_service_class)
     service_factory = services.ServiceFactory(app=APP_METADATA)
-    service_factory.update_kwargs("project", project_dir=project_path)
+    service_factory.update_kwargs("project", project_dir=in_project_path)
+    service_factory.update_kwargs(
+        "lifecycle", work_dir=in_project_path, cache_dir=in_project_path / "cache"
+    )
+
     return service_factory
 
 
@@ -111,3 +119,8 @@ def build_plan_service(default_factory) -> BuildPlanService:
 @pytest.fixture
 def project_service(default_factory) -> services.ProjectService:
     return cast(services.ProjectService, default_factory.get("project"))
+
+
+@pytest.fixture
+def lifecycle_service(default_factory) -> SourceLifecycleService:
+    return cast(SourceLifecycleService, default_factory.lifecycle)
