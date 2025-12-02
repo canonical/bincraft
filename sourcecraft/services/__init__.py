@@ -16,9 +16,11 @@
 """Sourcecraft services."""
 
 from .init import SourceInitService
+from .lifecycle import SourceLifecycleService
 from .package import SourcePackageService
 
 __all__ = [
     "SourceInitService",
+    "SourceLifecycleService",
     "SourcePackageService",
 ]
