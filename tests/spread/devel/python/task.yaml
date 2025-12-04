@@ -1,0 +1,17 @@
+summary: Python plugin v2 in 26.04+
+
+execute: |
+  sourcecraft pack
+
+  mkdir unpacked
+  cd unpacked/
+  tar -xf ../python-v2*tar.xz
+
+  # This will change to 3.14 in the near future, when 3.14 is the default for Resolute
+  test -f ./usr/lib/python3.13/sitecustomize.py
+  test -f ./usr/bin/black
+  test -f ./usr/bin/flask
+  test -f ./usr/bin/hello
+
+restore: |
+  rm -rf ./unpacked
