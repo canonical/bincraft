@@ -19,12 +19,27 @@ from __future__ import annotations
 
 from typing import TYPE_CHECKING
 
+from sourcecraft import const
+
 if TYPE_CHECKING:
     from craft_parts.plugins.plugins import PluginType
 
 
-def get_plugins() -> dict[str, PluginType]:
-    """Get a dict of Sourcecraft-specific plugins."""
+def get_plugins(base: str | None) -> dict[str, PluginType]:
+    """Get a dict of Sourcecraft-specific plugins for a given base."""
     from sourcecraft.plugins.maven_plugin import MavenPlugin
+    from craft_parts.plugins.python_plugin import PythonPlugin as PythonPluginV1
+    from craft_parts.plugins.python_v2.python_plugin import (
+        PythonPlugin as PythonPluginV2,
+    )
 
-    return {"maven": MavenPlugin}
+    plugins: dict[str, PluginType] = {"maven": MavenPlugin, "python": PythonPluginV2}
+
+    if base is None:
+        # if the base is missing, assume the latest stable base for now.
+        base = "ubuntu@24.04"
+
+    if base in const.PYTHON_V1_BASES:
+        plugins["python"] = PythonPluginV1
+
+    return plugins

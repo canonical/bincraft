@@ -16,6 +16,7 @@
 """Configuration for sourcecraft unit tests."""
 
 import pathlib
+from collections.abc import Generator
 from typing import Any, cast
 
 import pytest
@@ -89,7 +90,7 @@ def default_factory(
     default_project,
     fake_project_service_class,
     in_project_path: pathlib.Path,
-) -> services.ServiceFactory:
+) -> Generator[services.ServiceFactory, Any, Any]:
     cli._register_services()
     services.ServiceFactory.register("project", fake_project_service_class)
     service_factory = services.ServiceFactory(app=APP_METADATA)
@@ -98,7 +99,9 @@ def default_factory(
         "lifecycle", work_dir=in_project_path, cache_dir=in_project_path / "cache"
     )
 
-    return service_factory
+    yield service_factory
+    # Restore default services, as cleanup for tests that come after this one
+    services.ServiceFactory.reset()
 
 
 @pytest.fixture

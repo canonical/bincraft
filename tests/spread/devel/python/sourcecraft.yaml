@@ -1,0 +1,27 @@
+name: python-v2
+description: A package using version 2 of the Python plugin
+summary: A package using version 2 of the Python plugin
+base: "ubuntu@26.04"
+build-base: "devel"
+version: "0.1"
+license: GPL-3.0-or-later
+platforms:
+  amd64:
+
+parts:
+  python-interpreter:
+    plugin: nil
+    stage-packages:
+      - python3
+    prime:
+      - "-*"
+
+  hello:
+    after:
+      - python-interpreter
+    plugin: python
+    source: src/
+    python-packages:
+      - black
+    python-requirements:
+      - requirements.txt

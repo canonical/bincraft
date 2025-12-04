@@ -19,7 +19,7 @@ from __future__ import annotations
 
 from typing import TYPE_CHECKING
 
-from craft_application import Application, AppMetadata
+from craft_application import Application, AppMetadata, errors
 from overrides import override  # type: ignore[reportUnknownVariableType]
 
 from sourcecraft import models
@@ -57,4 +57,14 @@ class Sourcecraft(Application):
         """
         from sourcecraft.plugins import get_plugins
 
-        return get_plugins()
+        build_base = self._get_build_base()
+        return get_plugins(build_base)
+
+    def _get_build_base(self) -> str | None:
+        """Get the project's build-base, if the project file exists."""
+        try:
+            yaml_data = self.services.get("project").get_raw()
+        except errors.ProjectFileMissingError:
+            return None
+
+        return yaml_data.get("build-base") or yaml_data.get("base")
