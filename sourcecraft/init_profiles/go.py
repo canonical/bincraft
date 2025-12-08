@@ -171,8 +171,11 @@ def _create_parts(go_packages: list[dict[str, Any]], name: str) -> list[_GoPart]
             )
             continue
 
-        # mark top-level domains like 'go.starlark.net' as not parsed
-        unparsable_part = "/" not in url
+        # Mark top-level domains like 'go.starlark.net' as not parsed.
+        # The presence of a slash ("/") in the rewritten namespace indicates that the package
+        # is part of a deeper hierarchy and can be parsed. Top-level domains lack a slash
+        # and are considered unparsable.
+        unparsable_part = "/" not in rewrite_namespace(url)
         parts.append(
             _GoPart(
                 origin_url=url,
@@ -213,12 +216,15 @@ def _create_part(url: str, version: str) -> dict[str, Any]:
     :returns: A part definition for the Go package.
     """
     craft_cli.emit.debug(f"Processing package: {url} {version}")
-    part = {"plugin": "go-use"}
+    part = {"plugin": "go-use", "source-type": "git"}
+
+    part_name = _formulate_part_name(url)
+    url = rewrite_namespace(url)
 
     if url.startswith("golang.org/x"):
         # get '<package>' from 'golang.org/x/<package>'
         mod_name = url.rsplit("/", maxsplit=1)[-1]
-        part["source"] = f"https://go.googlesource.com/{mod_name}.git"
+        part["source"] = f"https://go.googlesource.com/{mod_name}"
     elif url.startswith("gopkg.in"):
         # get '<package>' from 'github.com'
         _, *package_details = url.split("/")
@@ -235,11 +241,9 @@ def _create_part(url: str, version: str) -> dict[str, Any]:
             else f"go-{pkg_name}"
         )
 
-        part["source"] = f"https://github.com/{domain}/{pkg_name}.git"
-    elif "/" not in url:
-        part["source"] = f"https://{url}"
+        part["source"] = f"https://github.com/{domain}/{pkg_name}"
     else:
-        part["source"] = f"https://{url}.git"
+        part["source"] = f"https://{url}"
 
     if m := COMMIT_RE.match(version):
         git_hash = m.group("hash")
@@ -247,9 +251,47 @@ def _create_part(url: str, version: str) -> dict[str, Any]:
     else:
         part["source-tag"] = version
 
-    part_name = _formulate_part_name(url)
+    rewrite_subdir(part)
 
     return {part_name: part}
+
+
+URL_MAPS = {
+    # General namespace rewrites
+    "rsc.io/": "github.com/rsc/",
+    "cloud.google.com/go/": "github.com/googleapis/google-cloud-go/",
+    "go.etcd.io/": "github.com/etcd-io/",
+    # Known single-package exceptions
+    "go.starlark.net": "github.com/google/starlark-go",
+    "cel.dev/expr": "github.com/google/cel-spec",
+}
+
+
+def rewrite_namespace(url: str) -> str:
+    """Rewrite known forwarding URLs to their canonical forms.
+
+    A lot of go packages are on their own namespaces that don't actually host the git
+    repositories. This rewrites the values for common ones.
+    """
+    for alias, source in URL_MAPS.items():
+        if url.startswith(alias):
+            return f"{source}{url.removeprefix(alias)}"
+    return url
+
+
+def rewrite_subdir(part: dict[str, str]) -> None:
+    """Rewrite a git repository if we're clearly in a subdirectory."""
+    source_url = parse.urlparse(part["source"])
+    match source_url.hostname:
+        case "github.com":
+            # The path will look like "/canonical/sourcecraft/some/other/dir"
+            if source_url.path.count("/") > 2:  # noqa: PLR2004
+                _, owner, repo, subdir = source_url.path.split("/", maxsplit=3)
+                source_url = source_url._replace(path=f"{owner}/{repo}")
+                part["source-subdir"] = subdir
+                part["source"] = source_url.geturl()
+        case _:
+            pass
 
 
 def _formulate_part_name(url: str) -> str:

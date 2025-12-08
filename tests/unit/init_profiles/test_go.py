@@ -31,6 +31,8 @@ from sourcecraft.init_profiles.go import (
     _get_packages,
     _GoPart,
     get_go_project_parts,
+    rewrite_namespace,
+    rewrite_subdir,
 )
 
 DATA_DIR = pathlib.Path(__file__).parent / "go_data"
@@ -69,7 +71,8 @@ def fake_parts() -> list[_GoPart]:
             part_definition={
                 "go-github-burntsushi-toml": {
                     "plugin": "go-use",
-                    "source": "https://github.com/BurntSushi/toml.git",
+                    "source": "https://github.com/BurntSushi/toml",
+                    "source-type": "git",
                     "source-tag": "v1.4.0",
                 }
             },
@@ -81,7 +84,8 @@ def fake_parts() -> list[_GoPart]:
             part_definition={
                 "go-golang-x-mod": {
                     "plugin": "go-use",
-                    "source": "https://go.googlesource.com/mod.git",
+                    "source": "https://go.googlesource.com/mod",
+                    "source-type": "git",
                     "source-tag": "v0.17.0",
                 }
             },
@@ -115,13 +119,15 @@ def fake_parts_yaml() -> str:
           # github.com/BurntSushi/toml
           go-github-burntsushi-toml:
             plugin: go-use
-            source: https://github.com/BurntSushi/toml.git
+            source: https://github.com/BurntSushi/toml
+            source-type: git
             source-tag: v1.4.0
 
           # golang.org/x/mod
           go-golang-x-mod:
             plugin: go-use
-            source: https://go.googlesource.com/mod.git
+            source: https://go.googlesource.com/mod
+            source-type: git
             source-tag: v0.17.0
 
           test-name:
@@ -389,11 +395,11 @@ def test_create_part_include_commented_out_parts(fake_packages, fake_parts, emit
                 "GoMod": "/home/test/go/pkg/mod/cache/download/gopkg.in/yaml.v3/@v/v3.0.1.mod",
             },
             {
-                "Path": "go.starlark.net",
+                "Path": "go.sterlerk.net",
                 "Version": "v0.0.0-20220328144851-d1966c6b9fcd",
                 "Time": "2022-03-28T14:48:51Z",
-                "Dir": "/home/test/go/pkg/mod/go.starlark.net@v0.0.0-20220328144851-d1966c6b9fcd",
-                "GoMod": "/home/test/go/pkg/mod/cache/download/go.starlark.net/@v/v0.0.0-20220328144851-d1966c6b9fcd.mod",
+                "Dir": "/home/test/go/pkg/mod/go.sterlerk.net@v0.0.0-20220328144851-d1966c6b9fcd",
+                "GoMod": "/home/test/go/pkg/mod/cache/download/go.sterlerk.net/@v/v0.0.0-20220328144851-d1966c6b9fcd.mod",
                 "GoVersion": "1.13",
             },
         ]
@@ -403,7 +409,7 @@ def test_create_part_include_commented_out_parts(fake_packages, fake_parts, emit
 
     expected_tomb_part_name = "go-gopkg-tomb-v2"
     expected_yaml_part_name = "go-gopkg-yaml-v3"
-    expected_starlark_part_name = "go-starlark"
+    expected_starlark_part_name = "go-sterlerk"
 
     main_part = fake_parts[-1]
     for part_definition in main_part.part_definition.values():
@@ -423,8 +429,9 @@ def test_create_part_include_commented_out_parts(fake_packages, fake_parts, emit
             part_definition={
                 expected_tomb_part_name: {
                     "plugin": "go-use",
-                    "source": "https://github.com/go-tomb/tomb.git",
+                    "source": "https://github.com/go-tomb/tomb",
                     "source-tag": "v2.0.0",
+                    "source-type": "git",
                 }
             },
             parsed=True,
@@ -435,20 +442,22 @@ def test_create_part_include_commented_out_parts(fake_packages, fake_parts, emit
             part_definition={
                 expected_yaml_part_name: {
                     "plugin": "go-use",
-                    "source": "https://github.com/go-yaml/yaml.git",
+                    "source": "https://github.com/go-yaml/yaml",
                     "source-tag": "v3.0.1",
+                    "source-type": "git",
                 }
             },
             parsed=True,
         ),
         _GoPart(
-            origin_url="go.starlark.net",
+            origin_url="go.sterlerk.net",
             origin_version="v0.0.0-20220328144851-d1966c6b9fcd",
             part_definition={
                 expected_starlark_part_name: {
                     "plugin": "go-use",
-                    "source": "https://go.starlark.net",
+                    "source": "https://go.sterlerk.net",
                     "source-commit": "d1966c6b9fcd",
+                    "source-type": "git",
                 }
             },
             parsed=False,
@@ -457,7 +466,7 @@ def test_create_part_include_commented_out_parts(fake_packages, fake_parts, emit
     ]
     emitter.assert_progress(
         "The following modules couldn't be parsed and were ignored:\n"
-        "- go.starlark.net v0.0.0-20220328144851-d1966c6b9fcd\n",
+        "- go.sterlerk.net v0.0.0-20220328144851-d1966c6b9fcd\n",
         permanent=True,
     )
 
@@ -485,8 +494,9 @@ def test_create_part_with_hash(fake_packages, version, package_hash):
         if part.origin_url == fake_package_url and part.origin_version == version:
             assert part.part_definition["go-github-blakesmith-ar"] == {
                 "plugin": "go-use",
-                "source": f"https://{fake_package_url}.git",
+                "source": f"https://{fake_package_url}",
                 "source-commit": package_hash,
+                "source-type": "git",
             }
             break
     else:
@@ -524,10 +534,11 @@ def test_create_golang_part(fake_packages):
             part.origin_url == additional_part_url
             and part.origin_version == additional_part_version
         ):
-            assert part.part_definition == {
+            assert part.part_definition["go-golang-x-net"] == {
                 "plugin": "go-use",
-                "source": "https://go.googlesource.com/net.git",
+                "source": "https://go.googlesource.com/net",
                 "source-tag": additional_part_version,
+                "source-type": "git",
             }
         break
     else:
@@ -535,3 +546,118 @@ def test_create_golang_part(fake_packages):
             f"Additional part {additional_part_url!r} "
             f"{additional_part_version!r} not found"
         )
+
+
+@pytest.mark.parametrize(
+    ("given", "expected"),
+    [
+        ("rsc.io/quote/v3", "github.com/rsc/quote/v3"),
+        (
+            "cloud.google.com/go/compute/metadata",
+            "github.com/googleapis/google-cloud-go/compute/metadata",
+        ),
+        ("go.starlark.net", "github.com/google/starlark-go"),
+    ],
+)
+def test_rewrite_namespace(given: str, expected: str):
+    assert rewrite_namespace(given) == expected
+
+
+@pytest.mark.parametrize(
+    "package",
+    [
+        # Test values taken from the lxd go.mod.
+        "github.com/NVIDIA/nvidia-container-toolkit",
+        "github.com/armon/go-proxyproto",
+        "github.com/canonical/go-dqlite/v3",
+        "github.com/checkpoint-restore/go-criu/v6",
+        "github.com/dell/goscaleio",
+        "github.com/digitalocean/go-qemu",
+        "github.com/digitalocean/go-smbios",
+        "github.com/dustinkirkland/golang-petname",
+        "github.com/flosch/pongo2",
+        "github.com/fvbommel/sortorder",
+        "github.com/go-acme/lego/v4",
+        "github.com/go-chi/chi/v5",
+        "github.com/go-jose/go-jose/v4",
+        "github.com/google/gopacket",
+        "github.com/google/uuid",
+        "github.com/gorilla/mux",
+        "github.com/gorilla/securecookie",
+        "github.com/gorilla/websocket",
+        "github.com/gosexy/gettext",
+        "github.com/j-keck/arping",
+        "github.com/jaypipes/pcidb",
+        "github.com/jochenvg/go-udev",
+        "github.com/juju/gomaasapi",
+        "github.com/kballard/go-shellquote",
+        "github.com/lxc/go-lxc",
+        "github.com/mattn/go-colorable",
+        "github.com/mattn/go-sqlite3",
+        "github.com/mdlayher/ndp",
+        "github.com/mdlayher/netx",
+        "github.com/mdlayher/vsock",
+        "github.com/miekg/dns",
+        "github.com/minio/minio-go/v7",
+        "github.com/mitchellh/mapstructure",
+        "github.com/moby/sys/capability",
+        "github.com/oklog/ulid/v2",
+        "github.com/olekukonko/tablewriter",
+        "github.com/openfga/api/proto",
+        "github.com/openfga/language/pkg/go",
+        "github.com/openfga/openfga",
+        "github.com/osrg/gobgp/v3",
+        "github.com/pkg/sftp",
+        "github.com/pkg/xattr",
+        "github.com/robfig/cron/v3",
+        "github.com/sirupsen/logrus",
+        "github.com/spf13/cobra",
+        "github.com/stretchr/testify",
+        "github.com/vishvananda/netlink",
+        "github.com/zitadel/oidc/v3",
+        "go.uber.org/zap",
+        "golang.org/x/crypto",
+        "golang.org/x/exp",
+        "golang.org/x/oauth2",
+        "golang.org/x/sync",
+        "golang.org/x/sys",
+        "golang.org/x/term",
+        "golang.org/x/text",
+        "golang.org/x/tools",
+        "google.golang.org/protobuf",
+        "gopkg.in/tomb.v2",
+        "gopkg.in/yaml.v2",
+        "k8s.io/utils",
+        "tags.cncf.io/container-device-interface",
+        "tags.cncf.io/container-device-interface/specs-go",
+    ],
+)
+def test_rewrite_namespace_unchanged(package: str):
+    assert rewrite_namespace(package) == package
+
+
+@pytest.mark.parametrize(
+    ("part", "expected_source", "expected_subdir"),
+    [
+        (
+            {"source": "https://randomurl.com/this/never/gets/rewritten"},
+            "https://randomurl.com/this/never/gets/rewritten",
+            None,
+        ),
+        (
+            {"source": "https://github.com/canonical/go-project/some/really/deep/path"},
+            "https://github.com/canonical/go-project",
+            "some/really/deep/path",
+        ),
+        (
+            {"source": "https://github.com/canonical/lxd"},
+            "https://github.com/canonical/lxd",
+            None,
+        ),
+    ],
+)
+def test_rewrite_subdir(part, expected_source, expected_subdir):
+    rewrite_subdir(part)
+
+    assert part["source"] == expected_source
+    assert part.get("source-subdir") == expected_subdir
