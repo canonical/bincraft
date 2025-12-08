@@ -6,7 +6,7 @@ toolchain go1.24.1
 
 require (
 	github.com/BurntSushi/toml v1.4.0
-	go.starlark.net v0.0.0-20250318223901-d9371fef63fe
+	some.unknown.project v0.0.0
 	golang.org/x/text v0.23.0
 	gopkg.in/tomb.v2 v2.0.0-20161208151619-d5d1b5820637
 )
