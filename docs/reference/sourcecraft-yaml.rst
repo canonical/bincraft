@@ -16,56 +16,66 @@ of how it builds.
 Top-level details include the source's name, version, and description, alongside
 operational values such as its supported architectures and build environment.
 
-.. py:currentmodule:: craft_application.models.project
+.. py:currentmodule:: sourcecraft.models
 
-.. kitbash-field:: Project name
+.. kitbash-field:: SourceProject name
 
-.. kitbash-field:: Project title
-
-.. kitbash-field:: Project version
-
-.. py:currentmodule:: sourcecraft.models.project
-
-.. kitbash-field:: SourceProject license
+.. kitbash-field:: SourceProject title
 
 .. kitbash-field:: SourceProject summary
 
 .. kitbash-field:: SourceProject description
 
-.. kitbash-field:: SourceProject contact
-
-.. py:currentmodule:: craft_application.models.project
-
-.. kitbash-field:: Project source_code
-    :override-type: str | list[str]
-
-.. kitbash-field:: Project issues
-    :override-type: str | list[str]
-
-.. py:currentmodule:: sourcecraft.models.project
+.. kitbash-field:: SourceProject version
 
 .. kitbash-field:: SourceProject base
-    :override-type: Literal['ubuntu@22.04', 'ubuntu@24.04']
 
 .. kitbash-field:: SourceProject build_base
-    :override-type: Literal['ubuntu@22.04', 'ubuntu@24.04', 'devel']
 
-.. py:currentmodule:: craft_application.models.project
+.. kitbash-field:: SourceProject source_code
+    :override-type: str
 
-.. kitbash-field:: Project platforms
+.. kitbash-field:: SourceProject license
+
+.. kitbash-field:: SourceProject contact
+    :override-type: str | list[str]
+
+.. kitbash-field:: SourceProject issues
+    :override-type: str | list[str]
+
+.. kitbash-field:: SourceProject adopt_info
+
+.. kitbash-field:: SourceProject package_repositories
+    :override-type: list[dict[str, Any]]
+
+
+Platform keys
+-------------
+
+.. kitbash-field:: SourceProject platforms
     :override-type: dict[str, Platform]
 
-.. kitbash-field:: Project parts
-    :override-type: dict[str, Part]
+.. py:currentmodule:: craft_application.models
 
-.. kitbash-field:: Project adopt_info
+.. kitbash-field:: Platform build_on
+    :prepend-name: platforms.<platform-name>
+    :override-type: str | list[str]
+
+.. kitbash-field:: Platform build_for
+    :prepend-name: platforms.<platform-name>
+    :override-type: str | list[str]
 
 
 Part keys
 ---------
 
-The ``parts`` key and its values declare the source's parts
-and detail how they're built.
+The ``parts`` key and its values declare the source's parts and detail how they're
+built.
+
+.. py:currentmodule:: sourcecraft.models
+
+.. kitbash-field:: SourceProject parts
+    :override-type: dict[str, Part]
 
 .. py:currentmodule:: craft_parts.parts
 
