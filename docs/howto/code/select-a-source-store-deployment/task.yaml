@@ -1,0 +1,33 @@
+###########################################
+# IMPORTANT
+# Comments matter!
+# The docs use the wrapping comments as
+# markers for including said instructions
+# as snippets in the docs.
+###########################################
+summary: test the "Select a Source Store deployment" guide
+
+execute: |
+  # [docs:prod-env]
+  . <(sourcecraft.prod-env)
+  # [docs:end:prod-env]
+  [[ "${CRAFT_SD_ENV}" == "PROD" ]]
+
+  # [docs:staging-env]
+  . <(sourcecraft.staging-env)
+  # [docs:end:staging-env]
+  [[ "${CRAFT_SD_ENV}" == "STAGING" ]]
+
+  # [docs:check-env]
+  printenv CRAFT_SD_ENV
+  # [docs:end:check-env]
+
+  # [docs:help]
+  sourcecraft --help
+  # [docs:end:help]
+  sourcecraft --help |& MATCH "Source Store management"
+
+  # [docs:deactivate]
+  deactivate
+  # [docs:end:deactivate]
+  ! printenv CRAFT_SD_ENV

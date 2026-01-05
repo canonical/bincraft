@@ -10,5 +10,6 @@ How-to guides
    onboard-go-project
    onboard-rust-project
    onboard-maven-project
+   select-a-source-store-deployment
    pull-dependencies-from-the-source-store
    validate-dependency-origins
