@@ -57,6 +57,12 @@ endif
 ifeq ($(shell which mvn),)
 APT_PACKAGES += maven
 endif
+ifeq ($(shell which ruby),)
+APT_PACKAGES += ruby
+endif
+ifeq ($(shell which bundler),)
+APT_PACKAGES += ruby-bundler
+endif
 
 # Used for installing build dependencies in CI.
 .PHONY: install-build-deps

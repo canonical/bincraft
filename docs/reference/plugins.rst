@@ -29,6 +29,7 @@ Sourcecraft.
    /common/craft-parts/reference/plugins/poetry_plugin
    /common/craft-parts/reference/plugins/python_plugin
    /common/craft-parts/reference/plugins/qmake_plugin
+   /common/craft-parts/reference/plugins/ruby_plugin
    /common/craft-parts/reference/plugins/rust_plugin
    /common/craft-parts/reference/plugins/scons_plugin
    /common/craft-parts/reference/plugins/jlink_plugin
