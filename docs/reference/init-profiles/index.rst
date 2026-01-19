@@ -13,3 +13,4 @@ projects.
    go
    rust
    maven
+   ruby

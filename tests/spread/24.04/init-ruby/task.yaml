@@ -1,0 +1,34 @@
+summary: Test 'sourcecraft init --profile=ruby'
+
+systems:
+  # The created package needs a 24.04 system to test.
+  - ubuntu-24.04*
+
+environment:
+  PROJECT_NAME: ruby-project
+  GEM_PATH: ./var/lib/gems/all/
+
+prepare: |
+  apt install --yes ruby ruby-bundler
+
+execute: |
+  pushd "${PROJECT_NAME}"
+
+  sourcecraft init --profile ruby
+  sourcecraft pack
+
+  mkdir unpacked
+  cd unpacked/
+  tar -xf ../${PROJECT_NAME}*tar.xz
+  ./var/lib/gems/all/bin/rackup --version | MATCH "Rack 3.2.4"
+
+  popd
+
+restore: |
+  pushd "${PROJECT_NAME}"
+
+  rm sourcecraft.yaml
+  rm -f ./${PROJECT_NAME}*tar.xz
+  rm -rf ./unpacked
+
+  popd
