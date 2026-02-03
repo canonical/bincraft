@@ -68,7 +68,7 @@ error.
   branches if it's already released to the same or a less stable channel. Right now, the
   rule is skipped if the target channel is ``beta`` or ``edge``.
 
-- **No risk mismatch**. The dependencies of a source must be least as stable as the
+- **No risk mismatch**. The dependencies of a source must be at least as stable as the
   target channel to which the source is being released. The rule blocks releases where
   a supposedly stable source would rely on components from less stable channels, which
   would bubble up risk. The rule is skipped if the source has no dependencies.
