@@ -94,6 +94,17 @@ prepare: |
     snap install --dangerous tests/spread/craft-sd*.snap
   fi
 
+restore-each: |
+  # Cleanup after each task.
+  if lxc project info sourcecraft > /dev/null 2>&1 ; then
+    for instance in $(lxc --project=sourcecraft list -c n --format csv); do
+      # Don't remove the base instance, we want to reuse it between tests
+      if ! [[ $instance =~ ^base-instance-* ]]; then
+        lxc --project=sourcecraft delete --force "$instance"
+      fi
+    done
+  fi
+
 suites:
   docs/tutorials/code/:
     summary: tests tutorial from the docs
