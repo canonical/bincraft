@@ -19,3 +19,4 @@ jobs:
       # 2. Docs contain requirements.txt files that don't specify versions.
       requirements-find-args: '! -path "./tests/spread*" ! -path "./docs/**"'
       trivy-extra-args: "--severity HIGH,CRITICAL --ignore-unfixed --skip-dirs tests/spread/"
+      osv-extra-args: "--config source/osv-scanner.toml"
