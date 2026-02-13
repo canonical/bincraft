@@ -38,7 +38,7 @@ dont-execute: |
   sourcecraft init --profile test
   sourcecraft test
   echo "*.tar.xz" >> .gitignore
-  git add sourcecraft.yaml .gitignore
+  git add sourcecraft.yaml .gitignore spread
   git commit -m "feat: onboard with sourcecraft"
   git push
   sourcecraft register $LP_ACCOUNT-curl
