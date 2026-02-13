@@ -35,6 +35,7 @@ jobs:
         spread-jobs:
           - google:ubuntu-22.04-64
           - google:ubuntu-24.04-64
+          - google:ubuntu-26.04-64
           - google:centos-9-64
 
     steps:
