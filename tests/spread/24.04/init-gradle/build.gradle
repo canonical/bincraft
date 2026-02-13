@@ -1,0 +1,24 @@
+plugins {
+    id 'java'
+    id 'application'
+}
+
+group = 'com.example'
+version = '1.0.0'
+
+repositories {
+    mavenCentral()
+    maven { url 'https://jitpack.io' }
+}
+
+dependencies {
+    implementation('io.github.backpaper0.hello:hello-maven-central:1.2.0')
+    implementation('com.github.jitpack:gradle-simple:2.0') {
+        // this dependency is declared in the lib but isn't used
+        exclude group: 'com.google.guava'
+    }
+}
+
+application {
+    mainClass = 'App'
+}
