@@ -20,6 +20,9 @@ backends:
       - ubuntu-24.04-64:
           workers: 4
           storage: 20G
+      - ubuntu-26.04-64:
+          workers: 4
+          storage: 20G
       - centos-9-64:
           workers: 2
           storage: preserve-size
@@ -131,6 +134,11 @@ suites:
     systems:
       - ubuntu-24.04*
       - centos-9-64
+
+  tests/spread/26.04/:
+    summary: "26.04 spread tests"
+    systems:
+      - ubuntu-26.04*
 
   tests/spread/devel/:
     summary: "Tests using the devel build base."
