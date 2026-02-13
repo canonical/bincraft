@@ -1,0 +1,81 @@
+gradle.rootProject {
+    tasks.register('dependencyGraph') {
+        def projectGroup = project.group
+        def projectName = project.name
+        def projectVersion = project.version
+
+        doLast {
+            def nodes = [] as Set
+            def edges = [] as Set
+
+            def rootId = "${projectGroup}:${projectName}:${projectVersion}"
+            nodes.add(rootId)
+
+            // collect subprojects, we want to capture their dependencies but not
+            // list them as parts since they should be built with the main project
+            def subprojectCoords = rootProject.allprojects.collect { p ->
+                "${p.group}:${p.name}"
+            } as Set
+
+            def traverseConfig = { config ->
+                def visited = [] as Set
+                def toProcess = []
+
+                def processDep = { from, dep ->
+                    // if this is a subproject, dont add it as as dependency (it will be
+                    // traversed separately)
+                    if ("${dep.moduleGroup}:${dep.moduleName}" in subprojectCoords) return
+                    def to = "${dep.moduleGroup}:${dep.moduleName}:${dep.moduleVersion}"
+                    edges.add([from, to])
+                    if (!(to in visited)) {
+                        visited.add(to)
+                        nodes.add(to)
+                        toProcess.push(dep)
+                    }
+                }
+
+                try {
+                    // get direct dependencies
+                    config.resolvedConfiguration.firstLevelModuleDependencies.each { dep ->
+                        processDep(rootId, dep)
+                    }
+                    // traverse children
+                    while (!toProcess.isEmpty()) {
+                        def current = toProcess.pop()
+                        def from = "${current.moduleGroup}:${current.moduleName}:${current.moduleVersion}"
+                        current.children.each { child ->
+                            processDep(from, child)
+                        }
+                    }
+                } catch (Exception e) { }
+            }
+
+            // traverse dependencies for root project and subprojects
+            rootProject.allprojects.each { proj ->
+                proj.configurations.findAll { it.canBeResolved }.each { config ->
+                    traverseConfig(config)
+                }
+                // traverse plugin dependencies
+                proj.buildscript.configurations.findAll { it.canBeResolved }.each { config ->
+                    traverseConfig(config)
+                }
+            }
+
+            // write to tgf
+            def tgf = new StringBuilder()
+            def nodeIds = [:]
+            nodes.eachWithIndex { nodeId, index ->
+                nodeIds[nodeId] = index + 1
+                tgf.append("${nodeIds[nodeId]} ${nodeId}\n")
+            }
+            tgf.append("#\n")
+            edges.each { edge ->
+                tgf.append("${nodeIds[edge[0]]} ${nodeIds[edge[1]]}\n")
+            }
+            def outputPath = System.getProperty('outputFile')
+            def outputFile = file(outputPath)
+            outputFile.parentFile.mkdirs()
+            outputFile.text = tgf.toString()
+        }
+    }
+}

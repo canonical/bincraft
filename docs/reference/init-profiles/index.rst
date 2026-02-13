@@ -12,5 +12,6 @@ projects.
    python
    go
    rust
+   gradle
    maven
    ruby

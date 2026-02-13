@@ -98,6 +98,7 @@ exclude_patterns = [
     "common/craft-parts/reference/*.rst",
     # The Python Plugin v2 docs will be added in SCRCRAFT-75
     "common/craft-parts/reference/plugins/python_v2_plugin.rst",
+    "common/craft-parts/reference/plugins/colcon_plugin.rst",
     # Extra non-craft-parts exclusions can be added after this comment
 ]
 
