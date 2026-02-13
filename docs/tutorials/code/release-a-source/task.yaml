@@ -23,7 +23,7 @@ dont-execute: |
   mkdir temp
   tar -xf *-curl_*.tar.xz -C temp
   ./temp/usr/bin/curl -I https://canonical.com
-  git add sourcecraft.yaml
+  git add sourcecraft.yaml .gitignore spread
   git commit -m "feat: onboard with sourcecraft"
   git push -u origin 8.14-24.04
   sourcecraft commit --channel 8.14-24.04/edge
