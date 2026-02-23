@@ -18,7 +18,7 @@
 from __future__ import annotations
 
 import pathlib
-import tarfile
+import subprocess
 from typing import cast
 
 from craft_application import services
@@ -42,8 +42,20 @@ class SourcePackageService(services.PackageService):
         binary_package_name = (
             f"{project.name}_{project.version}_{build_plan.platform}.tar.xz"
         )
-        with tarfile.open(dest / binary_package_name, mode="w:xz") as tar:
-            tar.add(prime_dir, arcname=".", recursive=True)
+        subprocess.run(
+            [
+                "tar",
+                "--directory",
+                prime_dir.resolve(),
+                "--create",
+                "--use-compress-program",
+                "xz --threads=0",
+                "--file",
+                (dest / binary_package_name).resolve(),
+                ".",
+            ],
+            check=True,
+        )
         return [dest / binary_package_name]
 
     @property
