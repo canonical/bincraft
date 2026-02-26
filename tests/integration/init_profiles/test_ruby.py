@@ -32,7 +32,7 @@ class Manifest(NamedTuple):
     content: str
 
 
-@pytest.fixture(params=["Gemfile", "Gemfile.lock"])
+@pytest.fixture(params=["Gemfile", "Gemfile.lock", "gems.rb", "gems.locked"])
 def dependency_manifest(request):
     """Automatically runs tests for both the Gemfile and Gemfile.lock."""
     filename = request.param
@@ -46,7 +46,7 @@ def test_get_gem_info_missing(tmp_path):
     """Need either Gemfile or Gemfile.lock."""
     with pytest.raises(CraftError) as exc:
         ruby.get_gem_info(tmp_path)
-    assert exc.value.args[0].startswith("Could not find a Gemfile or Gemfile.lock")
+    assert exc.value.args[0].startswith("Could not find a Gemfile or lockfile")
 
 
 def test_get_gem_info_malformed(tmp_path):
@@ -103,7 +103,7 @@ def test_get_gem_info_gemfile(tmp_path, dependency_manifest):
         "sinatra",
     ]
     # bundler is needed to interpret the Gemfile (but not Gemfile.lock)
-    if dependency_manifest.kind == "Gemfile":
+    if dependency_manifest.kind in ("Gemfile", "gems.rb"):
         expected_gems.insert(1, "bundler")
     assert gem_names == expected_gems
 

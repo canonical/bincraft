@@ -27,25 +27,25 @@ require "pathname"
 
 # Silence status messages polluting stdout
 Bundler.ui = Bundler::UI::Silent.new
+# Prefer Gemfile/gems.rb; fall back to lockfile-only mode
+gemfile_path = %w[Gemfile gems.rb].find { |file| File.exist?(file) }
+lockfile_path = %w[Gemfile.lock gems.locked].find { |file| File.exist?(file) }
 
-# Use different strategies depending on whether Gemfile exists, or only Gemfile.lock
-gemfile_path = "Gemfile"
-lockfile_path = "Gemfile.lock"
-if File.exist?(gemfile_path)
+if gemfile_path
   # Use Bundler's local gem resolution
-  definition = Bundler::Definition.build(gemfile_path, File.exist?(lockfile_path) ? lockfile_path : nil, nil)
+  definition = Bundler::Definition.build(gemfile_path, lockfile_path, nil)
   definition.resolve_remotely!
   sorted_specs = definition.specs.tsort
   direct_dep_names = definition.dependencies.map(&:name)
-elsif File.exist?(lockfile_path)
-  # Gemfile.lock only -- use Bundler's lockfile parser
+elsif lockfile_path
+  # Lockfile only -- use Bundler's lockfile parser
   # Pretend a Gemfile exists, to appease some versions of Bundler
   ENV["BUNDLE_GEMFILE"] = File.expand_path("Gemfile", Dir.pwd)
   lockfile = Bundler::LockfileParser.new(Bundler.read_file(lockfile_path))
   sorted_specs = Bundler::SpecSet.new(lockfile.specs).tsort
   direct_dep_names = lockfile.dependencies.keys
 else
-  $stderr.puts "Error: Neither Gemfile nor Gemfile.lock found."
+  $stderr.puts "Error: None of Gemfile, gems.rb, Gemfile.lock, or gems.locked found."
   exit 1
 end
 
