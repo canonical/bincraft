@@ -119,8 +119,8 @@ gem repository that may be used to build each gem.
 
 The profile has a few limitations:
 
-- Since this profile uses Bundler, only projects containing ``Gemfile`` or
-  ``Gemfile.lock`` files can be processed.
+- Since this profile uses Bundler, only projects containing ``Gemfile``,
+  ``gems.rb``, ``Gemfile.lock``, or ``gems.locked`` files can be processed.
 
 - There's no clear mapping between the gem version and the commit in the
   repository. It's very likely that the versioning in the repository differs from

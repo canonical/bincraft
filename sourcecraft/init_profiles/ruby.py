@@ -108,13 +108,13 @@ def get_gem_info(project_dir: pathlib.Path) -> list[dict[str, Any]]:
             ) from err
         craft_cli.emit.debug(f"Using {tool_version.strip()}")
 
-    # Either Gemfile or Gemfile.lock must exist to perform dependency resolution
-    if (
-        not (project_dir / "Gemfile.lock").exists()
-        and not (project_dir / "Gemfile").exists()
+    # Either Gemfile or lockfile must exist to perform dependency resolution
+    if not any(
+        (project_dir / project_file).exists()
+        for project_file in ("Gemfile", "gems.rb", "Gemfile.lock", "gems.locked")
     ):
         raise craft_cli.errors.CraftError(
-            message=f"Could not find a Gemfile or Gemfile.lock in the project directory {str(project_dir)!r}",
+            message=f"Could not find a Gemfile or lockfile in the project directory {str(project_dir)!r}",
             resolution="Change to the directory containing the Gemfile or use '--project-dir'",
         )
 
