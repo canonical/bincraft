@@ -116,6 +116,20 @@ built.
 .. kitbash-field:: PartSpec source_submodules
     :prepend-name: parts.<part-name>
 
+.. kitbash-field:: PartSpec source_channel
+    :prepend-name: parts.<part-name>
+
+    If the source is pulled from the Source Store, this key declares the target track
+    and channel, formatted as ``<track>/<channel>``.
+
+    This key is only compatible with ``sourcecraft`` and ``bld`` sources.
+
+    **Examples**
+
+    .. code-block:: yaml
+
+        source-channel: 0.24.0/edge
+
 .. kitbash-field:: PartSpec source_subdir
     :prepend-name: parts.<part-name>
 
