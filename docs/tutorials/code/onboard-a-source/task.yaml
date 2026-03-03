@@ -24,7 +24,7 @@ dont-execute: |
   # [Start forking]
   git clone git@github.com:curl/curl.git
   cd curl
-  git push --tags git+ssh://$LP_ACCOUNT@git.launchpad.net/~$LP_ACCOUNT/+git/$LP_ACCOUNT-curl
+  git push --all git+ssh://$LP_ACCOUNT@git.launchpad.net/~$LP_ACCOUNT/+git/$LP_ACCOUNT-curl
   # [End forking]
   cd ..
   git clone git+ssh://$LP_ACCOUNT@git.launchpad.net/~$LP_ACCOUNT/+git/$LP_ACCOUNT-curl
