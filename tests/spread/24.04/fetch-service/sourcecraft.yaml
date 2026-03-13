@@ -20,4 +20,4 @@ parts:
   bld-part:
     plugin: dump
     source: bld:starcraft-test
-    source-channel: latest/beta
+    source-channel: 2.0-24.04/edge

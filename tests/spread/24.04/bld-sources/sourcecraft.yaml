@@ -1,5 +1,5 @@
 name: bld-sources
-version: '0.1'
+version: "0.1"
 base: ubuntu@24.04
 
 license: GPL-3.0-Only
@@ -16,4 +16,4 @@ parts:
   fake-bld-part:
     plugin: dump
     source: bld:starcraft-test
-    source-channel: latest/edge
+    source-channel: 2.0-24.04/edge
