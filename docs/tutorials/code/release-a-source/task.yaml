@@ -12,20 +12,14 @@ environment:
   LP_ACCOUNT: $USER
 
 dont-execute: |
-  . <(sourcecraft.staging-env)
+  sudo snap install bld --channel latest/beta
+  . <(sourcecraft.prod-env)
   sourcecraft login
-  cd curl
-  git branch 8.14-24.04 curl-8_14_0
-  git switch 8.14-24.04
-  git log master --oneline
-  git cherry-pick <commit-SHA> --no-commit
-  sourcecraft pack
-  mkdir temp
-  tar -xf *-curl_*.tar.xz -C temp
-  ./temp/usr/bin/curl -I https://canonical.com
-  git add sourcecraft.yaml .gitignore spread
-  git commit -m "feat: onboard with sourcecraft"
-  git push -u origin 8.14-24.04
-  sourcecraft commit --channel 8.14-24.04/edge
-  sourcecraft buildsets --channel 8.14-24.04/edge
+  sourcecraft commit --channel 8.14-26.04/edge --plane ubuntu/sandbox
+  sourcecraft buildsets --buildset-id <buildset-id> --channel 8.14-26.04/edge --plane ubuntu/sandbox
+  bld find <account>-curl
+  bld info test-<account>-curl
+  cd ~/Downloads
+  bld download test-<account>-curl --channel 8.14-26.04/edge --plane ubuntu/sandbox
+  md5sum test-<account>-curl_8.14.0_amd64.tar.xz
   deactivate

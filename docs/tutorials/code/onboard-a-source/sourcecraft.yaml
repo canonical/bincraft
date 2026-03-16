@@ -1,8 +1,9 @@
 # Example sourcecraft.yaml for the "Onboard a source" tutorial.
 
 name: <username>-curl
-version: dev
-base: ubuntu@24.04
+version: 8.14.0
+base: ubuntu@26.04
+build-base: devel
 title: curl (<username>)
 summary: Curl is a command-line tool for transferring data using URL syntax
 description: |

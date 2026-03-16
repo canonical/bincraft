@@ -19,33 +19,41 @@ dont-execute: |
   groups $USER
   lxd init --minimal
   LP_ACCOUNT=<username>
-  . <(sourcecraft.staging-env)
+  . <(sourcecraft.prod-env)
   sourcecraft login
   # [Start forking]
   git clone git@github.com:curl/curl.git
   cd curl
-  git push --all git+ssh://$LP_ACCOUNT@git.launchpad.net/~$LP_ACCOUNT/+git/$LP_ACCOUNT-curl
-  # [End forking]
+  git switch --detach curl-8_14_0
+  git rev-parse HEAD
+  git push --all git+ssh://$LP_ACCOUNT@git.launchpad.net/~$LP_ACCOUNT/+git/test-$STORE_ACCOUNT-curl
   cd ..
-  git clone git+ssh://$LP_ACCOUNT@git.launchpad.net/~$LP_ACCOUNT/+git/$LP_ACCOUNT-curl
-  cd $LP_ACCOUNT-curl
+  git clone git+ssh://$LP_ACCOUNT@git.launchpad.net/~$LP_ACCOUNT/+git/test-$STORE_ACCOUNT-curl
+  cd test-$STORE_ACCOUNT-curl
   git remote add upstream git@github.com:curl/curl.git
+  git switch -c curl-8_14_0 8.14-26.04
+  # [End forking]
   sourcecraft init --profile simple
   sourcecraft pack
+  # [Start testing]
+  lxc launch ubuntu-daily:26.04 curl-test
   mkdir temp
-  tar -xf $LP_ACCOUNT-curl_*.tar.xz -C temp
-  ./temp/usr/bin/curl -V
+  tar -xf $STORE_ACCOUNT-curl_*.tar.xz -C temp
+  lxc file push ./temp/usr/bin/curl curl-test/
+  lxc exec curl-test -- ./curl -V
   sourcecraft init --profile test
   sourcecraft test
+  # [End testing]
   echo "*.tar.xz" >> .gitignore
-  git add sourcecraft.yaml .gitignore spread
+  git add sourcecraft.yaml .gitignore spread.yaml spread
   git commit -m "feat: onboard with sourcecraft"
   git push
-  sourcecraft register $LP_ACCOUNT-curl
+  sourcecraft register test-$STORE_ACCOUNT-curl
   sourcecraft setup-origin --external
   deactivate
   cd ..
   rm -rf curl
+  lxc delete --force curl-test
 
 # This is leftover from previous versions, when more of the code was testable
 legacy-execute: |
