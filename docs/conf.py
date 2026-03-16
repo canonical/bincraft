@@ -116,6 +116,10 @@ intersphinx_mapping = {
         "https://documentation.ubuntu.com/launchpad/en/latest/",
         None,
     ),
+    "snap": (
+        "https://snapcraft.io/docs/",
+        None,
+    )
 }
 
 # Reusable reST declarations

@@ -1,0 +1,11 @@
+###########################################
+# IMPORTANT
+# Comments matter!
+# The docs use the wrapping comments as
+# markers for including said instructions
+# as snippets in the docs.
+###########################################
+summary: Test "Register a project" tutorial
+
+execute: |
+  git ls-remote https://github.com/curl/curl *8_14_0^{}

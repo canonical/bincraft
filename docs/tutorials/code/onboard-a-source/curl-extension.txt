@@ -1,0 +1,3 @@
+if [[ "$system" =~ ^ubuntu- ]]; then
+    image="ubuntu-daily:${system#ubuntu-}"
+else

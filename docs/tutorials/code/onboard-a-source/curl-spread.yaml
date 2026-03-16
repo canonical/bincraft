@@ -1,0 +1,5 @@
+backends:
+  craft:
+    type: craft
+    systems:
+      - ubuntu-26.04
