@@ -57,6 +57,7 @@ lxd
 maintainer(s|'s)?
 Makefiles?
 mkdir
+mktemp
 MSBuild
 Multipass
 mvn
@@ -72,8 +73,10 @@ otf
 PDF
 plantuml
 PNG
+popd
 PR
 prepend(ed)?
+pushd
 Pygments
 pymarkdown
 QEMU
