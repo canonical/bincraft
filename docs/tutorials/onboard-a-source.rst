@@ -116,16 +116,16 @@ Clone the project
 The rest of the tutorial refers to your Source Store and Launchpad accounts, and we
 can't assume its they're the same. For simplicity, let's assign them to variables.
 
-.. tabs::
+.. tab-set::
 
-    .. tab:: Same Launchpad name and username
+    .. tab-item:: Same Launchpad name and username
 
         .. code:: bash
 
            LP_ACCOUNT=<username>
            STORE_ACCOUNT=<username>
 
-    .. tab:: Different Launchpad name and username
+    .. tab-item:: Different Launchpad name and username
 
         Replace ``<launchpad-account>`` with your Launchpad name, and
         ``<store-account>`` with your store name.
@@ -263,8 +263,8 @@ The keys at the beginning of the file define information about the source that t
 developers about the package in the storefront.
 
 The ``base`` key specifies which Ubuntu release this source targets. Since we're
-onboarding a source for the as-yet unreleased Ubuntu 26.04, we also need to specify the
-development ``build-base``:
+onboarding a source for the as-yet unreleased Ubuntu 26.04 LTS, we also need to specify
+the development ``build-base``:
 
 .. literalinclude:: code/onboard-a-source/sourcecraft.yaml
     :caption: sourcecraft.yaml

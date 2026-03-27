@@ -4,10 +4,10 @@ Rust init profile
 =================
 
 The Rust init profile bootstraps projects that have sources written in Rust. This
-bootstrapping is done by parsing the output of
-:literalref:`cargo metadata<https://doc.rust-lang.org/cargo/commands/cargo-metadata.html>`
-to create a :ref:`main part <rust-profile-main-part>` for each Rust source and
-additional :ref:`parts <rust-profile-deps-parts>` for each dependency.
+bootstrapping is done by parsing the output of :literalref:`cargo metadata
+<https://doc.rust-lang.org/cargo/commands/cargo-metadata.html>` to create a :ref:`main
+part <rust-profile-main-part>` for each Rust source and additional :ref:`parts
+<rust-profile-deps-parts>` for each dependency.
 
 Background
 ----------
@@ -131,7 +131,7 @@ The profile has a few limitations:
 
   - A package with the ``X.Y.Z`` version format is tagged as ``vX.Y.Z`` in its
     repository.
-  - Tags in the repository are dettached from the ``crate`` versioning.
+  - Tags in the repository are detached from the ``crate`` versioning.
   - The repository has no tags.
 
 - Multiple crates (also known as `Cargo workspaces`_) may originate from a single
