@@ -27,8 +27,8 @@ Perform test builds
 -------------------
 
 To manually test the origins of your project's dependencies, build your source package
-using the fetch service's permissive mode. This mode does not block any untrusted
-downloads, but will flag and log any dependencies that violate policies.
+using the fetch service's permissive mode. This mode doesn't block downloads from
+unverified sources, but will flag and log any dependencies that violate policies.
 
 .. code-block:: bash
 

@@ -44,7 +44,7 @@ Connect to the Source Store
 Like in the previous tutorial, we must enter the production environment before we can
 work with Sourcecraft and the Source Store.
 
-If you're not conected to the US server of the Canonical company VPN, reconnect
+If you're not connected to the US server of the Canonical company VPN, reconnect
 
 Activate the production environment, log back in if needed, and go to the curl fork on
 your host.

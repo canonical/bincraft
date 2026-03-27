@@ -26,7 +26,7 @@ Before you begin
 
 To follow these tutorials, you need a few items prepared and at hand:
 
-- A host running Ubuntu 24.04
+- A host running Ubuntu 24.04 LTS
 - Connection to the US server of the `Canonical company VPN
   <https://library.canonical.com/it/use-our-vpn>`__
 - A local super user

@@ -1,5 +1,0 @@
-.. References that were inherited from other doc sets but not declared in this
-   project's docs
-
-.. _Charmcraft: https://juju.is/docs/sdk/charmcraft
-.. _Snapcraft: https://snapcraft.io/docs/snapcraft-overview

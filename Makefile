@@ -85,12 +85,15 @@ endif
 # If additional build dependencies need installing in order to build the linting env.
 .PHONY: install-lint-build-deps
 install-lint-build-deps:
+ifeq ($(shell snap list | grep craft-sd),)
+	sudo snap install craft-sd --beta
+endif
 
 # This override is necessary to enable craft-sd
 .PHONY: docs
 docs:
-	CRAFT_SD_ENV="PROD" uv run $(UV_DOCS_GROUPS) sphinx-build -b dirhtml -W $(DOCS) $(DOCS_OUTPUT)
+	CRAFT_SD_ENV="PROD" make -C docs html --no-print-directory
 
 .PHONY: docs-auto
 docs-auto:
-	CRAFT_SD_ENV="PROD" uv run --group docs sphinx-autobuild -b dirhtml --open-browser --port=8080 --watch $(PROJECT) -W $(DOCS) $(DOCS_OUTPUT)
+	CRAFT_SD_ENV="PROD" make -C docs run --no-print-directory
