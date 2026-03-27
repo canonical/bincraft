@@ -7,42 +7,11 @@
 Register a project
 ==================
 
-The object of these tutorials is to onboard a test copy of `curl <https://curl.se>`__ as
-a source binary, and release versions 8.14.0 and 8.14.1. Curl is light enough to rapidly
-build and test, and doesn't require intricate dependency management. The test source
-will be named ``test-<username>-curl``, making it your personal copy, and the target
-platform will be Ubuntu 26.04 LTS. You don't need detailed knowledge of software
-packaging, but you should be comfortable with the Linux command line, Git, and
-Launchpad.
+In this first tutorial, we start the onboarding process by registering your project.
+Registration is complete when the Store team approves the project. **Approval can take
+up to 24 hours, so be prepared to complete the follow-up tutorials at a later date**.
 
-In this first tutorial, we start from the very beginning. We'll create your Source Store
-account and register your copy of curl. By the end, you'll be ready to onboard your
-project. The tutorial is complete when the Store team approves your project. **Approval
-can take up to 24 hours, so you should plan to approach the remaining tutorials later**.
-
-
-Before you begin
-----------------
-
-To follow these tutorials, you need a few items prepared and at hand:
-
-- A host running Ubuntu 24.04 LTS
-- Connection to the US server of the `Canonical company VPN
-  <https://library.canonical.com/it/use-our-vpn>`__
-- A local super user
-- Your `Launchpad <https://launchpad.net>`_ account `set up with your public SSH key
-  <https://help.launchpad.net/YourAccount/CreatingAnSSHKeyPair>`__
-- Your GitHub account
-
-Lesson plan
------------
-
-Excluding the project approval process, this tutorial will take about five minutes to
-complete. In that time, we'll:
-
-#. Sign up for the Source Store
-#. Find the Git commit tied to the project release
-#. Register the project
+Excluding project approval, this tutorial takes about **five minutes** to complete.
 
 
 Create a Source Store account
@@ -58,7 +27,7 @@ for example:
 
     ``<ubuntu-one-id>+sandbox@canonical.com``
 
-Then, with your new account, review and sign the `Developer Programme Agreement
+Then, with your new account, review and sign the `Developer Program Agreement
 <https://snapcraft.io/account/agreement>`__.
 
 
@@ -79,10 +48,10 @@ releases, so we can find the commit's SHA by searching for the 8.14.0 tag:
 Copy the SHA for the next step.
 
 
-Register the project
---------------------
+Submit your project
+-------------------
 
-All new sources must be reviewed and approved by the Store team. Register the project on
+All new sources must be reviewed and approved by the Store team. Submit your project on
 the `Production Superdistro Onboarding
 <https://docs.google.com/spreadsheets/d/1CpP9Epo_15gzw5sUhlHPYFKBNm83gujBqacH66CYMQY>`__
 sheet:
@@ -96,7 +65,7 @@ sheet:
     * - Package Type
       - **bin**
     * - Package Name
-      - **test-<source-store-account>-curl**
+      - **test-<store-account>-curl**
     * - Upstream repo url
       - **https\://github.com/curl/curl**
     * - Upstream name
@@ -123,4 +92,4 @@ Next steps
 ----------
 
 The Store team will process your request within 24 hours. When they notify you that your
-project is approved, start the next tutorial, :ref:`tutorial-onboard-a-source`.
+project is approved, continue with the next tutorial, :ref:`tutorial-onboard-a-source`.

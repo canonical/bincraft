@@ -5,7 +5,8 @@
 # markers for including said instructions
 # as snippets in the docs.
 ###########################################
-summary: Test "Register a project" tutorial
+
+summary: Test the "Register a project" tutorial
 
 execute: |
   git ls-remote https://github.com/curl/curl *8_14_0^{}

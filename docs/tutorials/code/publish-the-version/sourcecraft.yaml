@@ -1,4 +1,4 @@
-# Example sourcecraft.yaml for the "Release a source" tutorial.
+# Example sourcecraft.yaml for the "publish the version" tutorial.
 
 name: <username>-curl
 version: "8.14.0"

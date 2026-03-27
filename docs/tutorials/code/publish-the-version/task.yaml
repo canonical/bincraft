@@ -6,7 +6,7 @@
 # as snippets in the docs.
 ###########################################
 
-summary: Test "Release a source" tutorial
+summary: Test the "Publish the version" tutorial
 
 environment:
   LP_ACCOUNT: $USER
@@ -16,10 +16,11 @@ dont-execute: |
   . <(sourcecraft.prod-env)
   sourcecraft login
   sourcecraft commit --channel 8.14-26.04/edge --plane ubuntu/sandbox
-  sourcecraft buildsets --buildset-id <buildset-id> --channel 8.14-26.04/edge --plane ubuntu/sandbox
-  bld find <account>-curl
-  bld info test-<account>-curl
-  cd ~/Downloads
-  bld download test-<account>-curl --channel 8.14-26.04/edge --plane ubuntu/sandbox
-  md5sum test-<account>-curl_8.14.0_amd64.tar.xz
+  sourcecraft buildsets --buildset-id <buildset>
+  bld find test-<store-account>-curl
+  bld info test-<store-account>-curl
+  pushd $(mktemp -d)
+  bld download test-<store-account>-curl --channel 8.14-26.04/edge --plane ubuntu/sandbox
+  md5sum test-<store-account>-curl_8.14.0_amd64.tar.xz
+  popd
   deactivate

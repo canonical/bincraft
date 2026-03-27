@@ -5,7 +5,8 @@
 # markers for including said instructions
 # as snippets in the docs.
 ###########################################
-summary: Test "Onboard a source" tutorial
+
+summary: Test the "Prepare a version" tutorial
 
 # environment variables can't be set in the prepare section
 environment:
@@ -14,34 +15,31 @@ environment:
 # The user-friendly commands, in order, for docs but not run by spread
 dont-execute: |
   sudo snap install sourcecraft --classic --channel latest/beta
-  sudo snap install --channel 5.21/stable lxd
+  sudo snap install lxd --channel 5.21/stable
   sudo usermod -a -G lxd $USER
-  groups $USER
+  groups
   lxd init --minimal
   LP_ACCOUNT=<username>
   . <(sourcecraft.prod-env)
   sourcecraft login
   # [Start forking]
-  git clone git@github.com:curl/curl.git
-  cd curl
-  git switch --detach curl-8_14_0
-  git rev-parse HEAD
-  git push --all git+ssh://$LP_ACCOUNT@git.launchpad.net/~$LP_ACCOUNT/+git/test-$STORE_ACCOUNT-curl
-  cd ..
-  git clone git+ssh://$LP_ACCOUNT@git.launchpad.net/~$LP_ACCOUNT/+git/test-$STORE_ACCOUNT-curl
-  cd test-$STORE_ACCOUNT-curl
-  git remote add upstream git@github.com:curl/curl.git
+  git clone git@github.com:curl/curl.git test-<store-account>-curl
+  cd test-<store-account>-curl
+  git remote rename origin upstream
+  git remote add origin git+ssh://$LP_ACCOUNT@git.launchpad.net/~$LP_ACCOUNT/+git/test-$STORE_ACCOUNT-curl
+  git push --all origin
   git switch -c curl-8_14_0 8.14-26.04
   # [End forking]
   sourcecraft init --profile simple
   sourcecraft pack
   # [Start testing]
-  lxc launch ubuntu-daily:26.04 curl-test
-  mkdir temp
-  tar -xf $STORE_ACCOUNT-curl_*.tar.xz -C temp
-  lxc file push ./temp/usr/bin/curl curl-test/
-  lxc exec curl-test -- ./curl -V
   sourcecraft init --profile test
+  sourcecraft test --shell
+  mkdir temp
+  tar -xf <store-account>-curl_*.tar.xz -C temp
+  ./temp/usr/bin/curl -v
+  rm -r temp
+  exit
   sourcecraft test
   # [End testing]
   echo "*.tar.xz" >> .gitignore
