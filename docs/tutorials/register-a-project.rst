@@ -92,4 +92,4 @@ Next steps
 ----------
 
 The Store team will process your request within 24 hours. When they notify you that your
-project is approved, continue with the next tutorial, :ref:`tutorial-onboard-a-source`.
+project is approved, continue with the next tutorial, :ref:`tutorial-prepare-a-version`.
