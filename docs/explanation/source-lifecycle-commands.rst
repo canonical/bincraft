@@ -13,12 +13,13 @@ lifecycle, and what effect they have on a source and in the Source Store.
 Claims a source name for the maintainer's developer account. Source names are globally
 unique. Once a name is registered, it can't be transferred, revoked, or changed.
 
-Sources should follow the naming conventions in the `Packaging Policy`_.
+Production sources must follow the `Sourcecraft naming scheme
+<https://docs.google.com/document/d/1YPnmfA_q3Qg0kgW2orgXPs1Cj3K14jGblmALtSElkP0/edit?tab=t.0#heading=h.9bqjtgcwkse2>`__.
 
-Personal sources and sources created for practice should be prefixed with the developer
-account name, with the format:
+Test sources must be registered on the sandbox plane, and their names must follow this
+format:
 
-    <username>-<project>
+    test-<store-account>-<project>
 
 
 ``sourcecraft setup-origin``
@@ -149,5 +150,3 @@ Queries all the buildsets of the given channel.
     Buildset    Commit    When                  Base          Arch    Version    Revision  Channel         Status     Completed at
     a5bad1a     6a226a4   2025-08-29T20:54:20Z  ubuntu@24.04  amd64   -          3         1.5-24.04/edge  succeeded  2025-02-13T20:06:36Z
     a8967e7     384fcd1   2025-08-29T20:54:20Z  ubuntu@24.04  amd64   -          1         1.5-24.04/edge  succeeded  2025-02-13T19:28:21Z
-
-.. _Packaging Policy: https://docs.google.com/document/d/1YPnmfA_q3Qg0kgW2orgXPs1Cj3K14jGblmALtSElkP0/edit?tab=t.0#heading=h.9bqjtgcwkse2
