@@ -89,11 +89,33 @@ ifeq ($(shell snap list | grep craft-sd),)
 	sudo snap install craft-sd --beta
 endif
 
-# This override is necessary to enable craft-sd
+# These overrides are necessary to generate docs for the craft-sd commands
 .PHONY: docs
 docs:
-	CRAFT_SD_ENV="PROD" make -C docs html --no-print-directory
+	CRAFT_SD_ENV="PROD" $(MAKE) -C docs html --no-print-directory
 
 .PHONY: docs-auto
 docs-auto:
-	CRAFT_SD_ENV="PROD" make -C docs run --no-print-directory
+	CRAFT_SD_ENV="PROD" $(MAKE) -C docs run --no-print-directory
+
+.PHONY: docs-lint
+docs-lint: docs
+ifneq ($(CI),)
+	@echo ::group::$@
+endif
+	uv run $(UV_DOCS_GROUPS) sphinx-lint docs \
+	--ignore docs/.sphinx \
+	--ignore docs/_build \
+	--ignore docs/reference/commands \
+	--enable all \
+	-d line-too-long,missing-underscore-after-hyperlink,missing-space-in-hyperlink
+	$(MAKE) -C docs spelling --no-print-directory
+	$(MAKE) -C docs woke --no-print-directory
+	CRAFT_SD_ENV="PROD" $(MAKE) -C docs linkcheck --no-print-directory
+ifneq ($(CI),)
+	@echo ::endgroup::
+endif
+
+.PHONY: docs-%
+docs-%: docs-install
+	CRAFT_SD_ENV="PROD" $(MAKE) -C docs $(@:docs-%=%) --no-print-directory
