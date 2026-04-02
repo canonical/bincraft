@@ -26,6 +26,7 @@ Sourcecraft.
    /common/craft-parts/reference/plugins/meson_plugin
    /common/craft-parts/reference/plugins/nil_plugin
    /common/craft-parts/reference/plugins/npm_plugin
+   /common/craft-parts/reference/plugins/npm_use_plugin
    /common/craft-parts/reference/plugins/poetry_plugin
    /common/craft-parts/reference/plugins/python_plugin
    /common/craft-parts/reference/plugins/qmake_plugin
