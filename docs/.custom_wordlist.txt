@@ -52,6 +52,7 @@ LaTeX
 latexmk
 launchpad
 lcm
+libcurl
 logfiles?
 lxd
 maintainer(s|'s)?
@@ -81,12 +82,14 @@ Pygments
 pymarkdown
 QEMU
 qmake
+rackup
 Read the Docs
 readthedocs
 reStructuredText
 retrigger(ing)?
 Rockcraft
 rst
+rustc
 SCons
 scriptlets?
 SDKs?
@@ -110,7 +113,7 @@ texinfo
 texlive
 TOC
 toctree
-toolchain
+toolchains?
 txt
 unbuilt
 uncomment(ing)?

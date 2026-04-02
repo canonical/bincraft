@@ -454,7 +454,7 @@ toml = [
 
 [[package]]
 name = "craft-application"
-version = "6.0.1"
+version = "6.2.2"
 source = { registry = "https://pypi.org/simple" }
 dependencies = [
     { name = "annotated-types" },
@@ -473,11 +473,12 @@ dependencies = [
     { name = "pyyaml" },
     { name = "requests" },
     { name = "snap-helpers" },
+    { name = "snap-http" },
     { name = "typing-extensions" },
 ]
-sdist = { url = "https://files.pythonhosted.org/packages/f6/f8/53b68f2b70385d31b5d6f8e147d70bedeece67076d7b06bc91d908669ac0/craft_application-6.0.1.tar.gz", hash = "sha256:291249a0f24e811c37175bbc9a23c7f4a37b3dba9db01a5dcd35d21253ce8db9", size = 580889, upload-time = "2025-11-19T19:01:26.597Z" }
+sdist = { url = "https://files.pythonhosted.org/packages/be/df/e6634f737c5e0b5b911dd1536bd714b1a798ea0e3ef0539491fd9ecfbe67/craft_application-6.2.2.tar.gz", hash = "sha256:8dd002e03f8a7abe55b954f4e0a4a1deae4486e68170b0a5380b596769761219", size = 596001, upload-time = "2026-03-12T18:09:20.615Z" }
 wheels = [
-    { url = "https://files.pythonhosted.org/packages/98/73/788dfd1b94a11dc1c43a1a378ac76eefaa9225861dec8df3c656b1580f54/craft_application-6.0.1-py3-none-any.whl", hash = "sha256:26ae8e8c2cca1adf4f19e11b2efc2eb5bbcd32f7e7ba9fea83a5492c991a34c6", size = 193966, upload-time = "2025-11-19T19:01:24.835Z" },
+    { url = "https://files.pythonhosted.org/packages/a0/67/ddd780756e05571decb813622c9260445339d10aee9fabb45733b894821f/craft_application-6.2.2-py3-none-any.whl", hash = "sha256:0f1368e3551cfa2b3b0696d3358f77cdfce13cfbdb01a87548b70c190c422def", size = 197269, upload-time = "2026-03-12T18:09:18.478Z" },
 ]
 
 [[package]]
@@ -529,7 +530,7 @@ wheels = [
 
 [[package]]
 name = "craft-parts"
-version = "2.29.0"
+version = "2.30.1"
 source = { registry = "https://pypi.org/simple" }
 dependencies = [
     { name = "lxml" },
@@ -541,9 +542,9 @@ dependencies = [
     { name = "semver" },
     { name = "tomli", marker = "python_full_version < '3.11' or (extra == 'group-11-sourcecraft-dev-jammy' and extra == 'group-11-sourcecraft-dev-noble') or (extra == 'group-11-sourcecraft-dev-jammy' and extra == 'group-11-sourcecraft-dev-plucky') or (extra == 'group-11-sourcecraft-dev-jammy' and extra == 'group-11-sourcecraft-dev-questing') or (extra == 'group-11-sourcecraft-dev-noble' and extra == 'group-11-sourcecraft-dev-plucky') or (extra == 'group-11-sourcecraft-dev-noble' and extra == 'group-11-sourcecraft-dev-questing') or (extra == 'group-11-sourcecraft-dev-plucky' and extra == 'group-11-sourcecraft-dev-questing')" },
 ]
-sdist = { url = "https://files.pythonhosted.org/packages/5d/a0/3db062814d05d7af35386ea0d7c491a10673004298fc0519cc459e1cc6ad/craft_parts-2.29.0.tar.gz", hash = "sha256:dc90319e0080db8f6919bf10fcd63f000a26c1ce9e408847e2f0b223b911565b", size = 893311, upload-time = "2026-02-03T16:53:18.892Z" }
+sdist = { url = "https://files.pythonhosted.org/packages/50/f5/358ab4aeb2afa8525db77fb35fb31ad1f76b5447d59837c5e5145127e7c7/craft_parts-2.30.1.tar.gz", hash = "sha256:d01e2e9f010a1912c99cb4e117b44d72971eff8b6d984f21b5e4d003d9bd96d5", size = 941277, upload-time = "2026-04-01T12:25:42.884Z" }
 wheels = [
-    { url = "https://files.pythonhosted.org/packages/b2/90/ac0f7ba508d55fe1f84f35e853da804fde267282ee6869ba51f04df413a2/craft_parts-2.29.0-py3-none-any.whl", hash = "sha256:02e9680b06d55ade19ce4fc93c978b7852fec0573cceed714f0d1f2e03567faf", size = 535488, upload-time = "2026-02-03T16:53:17.024Z" },
+    { url = "https://files.pythonhosted.org/packages/32/e1/d0ec08413332b38683609fc529d512a1973744fe5e4130527917e78bd7ab/craft_parts-2.30.1-py3-none-any.whl", hash = "sha256:5158cbf9bdd55090b89bf497045a99715273beb77abd8d6e4313c1cf05079f1a", size = 541836, upload-time = "2026-04-01T12:25:40.534Z" },
 ]
 
 [[package]]
@@ -562,7 +563,7 @@ wheels = [
 
 [[package]]
 name = "craft-providers"
-version = "3.3.0"
+version = "3.5.0"
 source = { registry = "https://pypi.org/simple" }
 dependencies = [
     { name = "packaging" },
@@ -572,9 +573,9 @@ dependencies = [
     { name = "requests" },
     { name = "requests-unixsocket2" },
 ]
-sdist = { url = "https://files.pythonhosted.org/packages/63/7a/23dbbbe35ee65236fe982afdd3d3832d4e9d51b4d1cbca40ea44ca457f68/craft_providers-3.3.0.tar.gz", hash = "sha256:2ef9eeb4abe4163a556c1148ec84af47b1904791ac296c774114243931acd90c", size = 310923, upload-time = "2026-02-09T16:31:52.182Z" }
+sdist = { url = "https://files.pythonhosted.org/packages/67/aa/6b13820287028621529ba1786b771675105bedc8bcacdf9945bacd11e9ab/craft_providers-3.5.0.tar.gz", hash = "sha256:90c3a0eb2de6b7f803d7fc8cd58f2a665f3e0b9d4ef74aa8f6f0830e5cc26389", size = 324073, upload-time = "2026-03-12T13:39:15.355Z" }
 wheels = [
-    { url = "https://files.pythonhosted.org/packages/92/74/060db6c5920e7241a37518935f9ab79478dc0cb249fa05122a947f321b15/craft_providers-3.3.0-py3-none-any.whl", hash = "sha256:053d29436b1b60f969757ca3b81701966081e22f8e77659f7cecefac831c710a", size = 116262, upload-time = "2026-02-09T16:31:50.031Z" },
+    { url = "https://files.pythonhosted.org/packages/79/ce/6c8f25e9bd7adc2c1e6e7d30cbfca8b921535507c759d6f0c88a8aab7c8f/craft_providers-3.5.0-py3-none-any.whl", hash = "sha256:96654ab9a015fe1419b5f6e7873e4b6b5359f1270c773686702efb9f1ef28a5c", size = 121531, upload-time = "2026-03-12T13:39:12.982Z" },
 ]
 
 [[package]]
@@ -679,14 +680,14 @@ wheels = [
 
 [[package]]
 name = "distro-support"
-version = "2025.8.13"
+version = "2025.12.16"
 source = { registry = "https://pypi.org/simple" }
 dependencies = [
     { name = "typing-extensions" },
 ]
-sdist = { url = "https://files.pythonhosted.org/packages/90/c8/40cf2bdb5647c0ccad40a02edde6966d03a3258c550d92a2030427867029/distro_support-2025.8.13.tar.gz", hash = "sha256:12a73039db0a04e4b987789598f05c554adb3b2ec8e97bc28f40a125dc82d982", size = 36195, upload-time = "2025-08-13T03:15:53.792Z" }
+sdist = { url = "https://files.pythonhosted.org/packages/91/9f/530d03c3d7172f787949af55768d088a341e52974c03ce26142693375de1/distro_support-2025.12.16.tar.gz", hash = "sha256:95d93375983a68cd749e7ae9d434a22ab7d5b6f515fbed52541ecc9457296946", size = 37088, upload-time = "2025-12-16T15:54:34.721Z" }
 wheels = [
-    { url = "https://files.pythonhosted.org/packages/36/74/32abc08f3b003920ca57aadffe339339a4dab20dabdda78190fd819d3838/distro_support-2025.8.13-py3-none-any.whl", hash = "sha256:639672b5d51c587d9f18d515ef09733d322dba1cdfd0f9563def784556b25a48", size = 6590, upload-time = "2025-08-13T03:15:53.011Z" },
+    { url = "https://files.pythonhosted.org/packages/88/02/6cec6f872455e935f933d9eae08e581650b55eb96b096d2f4aa7a0d70c60/distro_support-2025.12.16-py3-none-any.whl", hash = "sha256:1e883f0b967a799a26f1329f7c527ba262d53385ad377bc1f7bee06671645684", size = 6634, upload-time = "2025-12-16T15:54:36.686Z" },
 ]
 
 [[package]]
@@ -2307,6 +2308,15 @@ wheels = [
 ]
 
 [[package]]
+name = "snap-http"
+version = "1.12.0"
+source = { registry = "https://pypi.org/simple" }
+sdist = { url = "https://files.pythonhosted.org/packages/4a/d3/0a177f3d30273650a4d4a12d43af71c3cce198f9f309ac7b3f4d3f18d661/snap_http-1.12.0.tar.gz", hash = "sha256:c04e498474162ff565729e0756a99a658e4f757cb9689a79fbee68716cb7d29d", size = 17655, upload-time = "2026-03-26T23:48:55.2Z" }
+wheels = [
+    { url = "https://files.pythonhosted.org/packages/e2/77/11548b9f2ccc1e96ba9e96a75787f64867ccfb18ed83aa3e4f1cda9ab9cb/snap_http-1.12.0-py3-none-any.whl", hash = "sha256:936de150ee829ae0aeb77e7c42b62b8abe1a9dadc9d1a46acc751a54014676ca", size = 22826, upload-time = "2026-03-26T23:48:54.032Z" },
+]
+
+[[package]]
 name = "snowballstemmer"
 version = "3.0.1"
 source = { registry = "https://pypi.org/simple" }
@@ -2417,11 +2427,11 @@ types = [
 
 [package.metadata]
 requires-dist = [
-    { name = "craft-application", specifier = ">=6.0.1" },
+    { name = "craft-application", specifier = ">=6.2.2" },
     { name = "craft-cli", specifier = ">=3.2.0" },
-    { name = "craft-parts", specifier = ">=2.29.0" },
+    { name = "craft-parts", specifier = ">=2.30.0" },
     { name = "craft-platforms", specifier = ">=0.10" },
-    { name = "craft-providers", specifier = ">=3.2.0" },
+    { name = "craft-providers", specifier = ">=3.5.0" },
     { name = "craft-store", specifier = ">=3.3.0" },
     { name = "lxml", specifier = ">=5.3.0" },
     { name = "overrides", specifier = ">=7.3.1" },
@@ -2459,7 +2469,7 @@ docs = [
     { name = "sphinx-reredirects", specifier = ">=0.1.6" },
     { name = "sphinx-roles", specifier = ">=0.1.0" },
     { name = "sphinx-sitemap", specifier = "==2.6.0" },
-    { name = "sphinx-terminal", specifier = "==0.1.1" },
+    { name = "sphinx-terminal", specifier = "==1.0.3" },
     { name = "sphinxcontrib-jquery", specifier = ">=4.1" },
     { name = "sphinxext-opengraph", specifier = ">=0.13.0" },
     { name = "sphinxext-rediraffe" },
@@ -2476,7 +2486,7 @@ docs-starter-pack = [
     { name = "sphinx-reredirects", specifier = ">=0.1.6" },
     { name = "sphinx-roles", specifier = ">=0.1.0" },
     { name = "sphinx-sitemap", specifier = "==2.6.0" },
-    { name = "sphinx-terminal", specifier = "==0.1.1" },
+    { name = "sphinx-terminal", specifier = "==1.0.3" },
     { name = "sphinxcontrib-jquery", specifier = ">=4.1" },
     { name = "sphinxext-opengraph", specifier = ">=0.13.0" },
     { name = "vale", specifier = ">=3.13.0.0" },
@@ -2546,6 +2556,18 @@ dependencies = [
 sdist = { url = "https://files.pythonhosted.org/packages/98/0b/a866924ded68efec7a1759587a4e478aec7559d8165fac8b2ad1c0e774d6/sphinx_basic_ng-1.0.0b2.tar.gz", hash = "sha256:9ec55a47c90c8c002b5960c57492ec3021f5193cb26cebc2dc4ea226848651c9", size = 20736, upload-time = "2023-07-08T18:40:54.166Z" }
 wheels = [
     { url = "https://files.pythonhosted.org/packages/3c/dd/018ce05c532a22007ac58d4f45232514cd9d6dd0ee1dc374e309db830983/sphinx_basic_ng-1.0.0b2-py3-none-any.whl", hash = "sha256:eb09aedbabfb650607e9b4b68c9d240b90b1e1be221d6ad71d61c52e29f7932b", size = 22496, upload-time = "2023-07-08T18:40:52.659Z" },
+]
+
+[[package]]
+name = "sphinx-copybutton"
+version = "0.5.2"
+source = { registry = "https://pypi.org/simple" }
+dependencies = [
+    { name = "sphinx" },
+]
+sdist = { url = "https://files.pythonhosted.org/packages/fc/2b/a964715e7f5295f77509e59309959f4125122d648f86b4fe7d70ca1d882c/sphinx-copybutton-0.5.2.tar.gz", hash = "sha256:4cf17c82fb9646d1bc9ca92ac280813a3b605d8c421225fd9913154103ee1fbd", size = 23039, upload-time = "2023-04-14T08:10:22.998Z" }
+wheels = [
+    { url = "https://files.pythonhosted.org/packages/9e/48/1ea60e74949eecb12cdd6ac43987f9fd331156388dcc2319b45e2ebb81bf/sphinx_copybutton-0.5.2-py3-none-any.whl", hash = "sha256:fb543fd386d917746c9a2c50360c7905b605726b9355cd26e9974857afeae06e", size = 13343, upload-time = "2023-04-14T08:10:20.844Z" },
 ]
 
 [[package]]
@@ -2682,15 +2704,16 @@ wheels = [
 
 [[package]]
 name = "sphinx-terminal"
-version = "0.1.1"
+version = "1.0.3"
 source = { registry = "https://pypi.org/simple" }
 dependencies = [
     { name = "docutils" },
     { name = "sphinx" },
+    { name = "sphinx-copybutton" },
 ]
-sdist = { url = "https://files.pythonhosted.org/packages/d2/14/3dedb40eabe81082ac4ae940530b8d05bbd191adde18bbe494d23e856461/sphinx_terminal-0.1.1.tar.gz", hash = "sha256:25f1bf84f73908cc73274c363077b54742abb87bae0633acbe267636f9d9944d", size = 93978, upload-time = "2025-10-15T00:08:42.061Z" }
+sdist = { url = "https://files.pythonhosted.org/packages/e6/f7/c48cfa302ba9e82687972334b1995e687cab79999a1805cb3d96d67b80dd/sphinx_terminal-1.0.3.tar.gz", hash = "sha256:7a5ae9d20f5e9fd96d7df753e62b5415e33816a4833b73fcd8d60afee4695cbb", size = 95465, upload-time = "2025-12-02T01:10:18.08Z" }
 wheels = [
-    { url = "https://files.pythonhosted.org/packages/b7/aa/19739053afdfbf335c4f5277623dda1adf5122a0f47c83033c032fcf1bb4/sphinx_terminal-0.1.1-py3-none-any.whl", hash = "sha256:6cfd0d7bdc8cedae6a5b8cd65c984a2ab5f6b0c80f3268714948e11701a6fd17", size = 19523, upload-time = "2025-10-15T00:08:40.292Z" },
+    { url = "https://files.pythonhosted.org/packages/4b/09/6afb984b5b58f6d522dea00f59b19ffa2405fb72b298803f51ac3df0f31d/sphinx_terminal-1.0.3-py3-none-any.whl", hash = "sha256:127ca5f21d4a4880bb5f8d18e7114f89d66f96df425478fb376376697e8315ac", size = 20096, upload-time = "2025-12-02T01:10:16.851Z" },
 ]
 
 [[package]]

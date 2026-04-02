@@ -365,7 +365,8 @@ Next is where LXD comes in. You'll see the pack command spinning up a container 
 build. Inside that container, Sourcecraft builds curl compresses into an archive. If
 successful, the terminal will print:
 
-.. code-block:: text
+.. terminal::
+    :output-only:
 
     Packed <username>-curl_8.14.0_amd64.tar.xz
 
@@ -472,7 +473,8 @@ Let's now call Sourcecraft to run the test:
 During testing, Sourcecraft first rebuilds the source to ensure that it never tests a
 modified artifact. After it finishes, you should see a simple success message:
 
-.. code-block:: text
+.. terminal::
+    :output-only:
 
     Testing successful.
 

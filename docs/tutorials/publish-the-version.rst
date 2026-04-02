@@ -93,13 +93,12 @@ publication information is correct.
 Bld comes with commands to help in source discovery. The first is ``find``, which
 searches for sources:
 
-.. literalinclude:: code/publish-the-version/task.yaml
-    :language: bash
-    :start-at: bld find test-<store-account>-curl
-    :end-at: bld find test-<store-account>-curl
-    :dedent: 2
+.. terminal::
+    :user:
+    :host:
+    :dir:
 
-.. code-block:: text
+    bld find test-<store-account>-curl
 
     Name                  Version    Publisher                       Summary
     test-<store-account>-curl  8.14.0     <Your name>  Curl is a command-line tool for transferring data using URL syntax
@@ -109,13 +108,12 @@ inspect it in more detail.
 
 Query info about the source:
 
-.. literalinclude:: code/publish-the-version/task.yaml
-    :language: bash
-    :start-at: bld info test-<store-account>-curl
-    :end-at: bld info test-<store-account>-curl
-    :dedent: 2
+.. terminal::
+    :user:
+    :host:
+    :dir:
 
-.. code-block:: text
+    bld info test-<store-account>-curl
 
     name:        test-<store-account>-curl
     summary:     Curl is a command-line tool for transferring data using URL syntax

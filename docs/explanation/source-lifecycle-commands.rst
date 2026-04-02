@@ -35,9 +35,9 @@ maintainer can query this.
 .. terminal::
     :user:
     :host:
-    :scroll:
     :dir: dev/project
-    :input: git remote -v
+
+    git remote -v
 
     origin    <Launchpad fork> (fetch)
     origin    <Launchpad fork> (push)
@@ -89,8 +89,8 @@ Maintainers can use this command to check if their local source registered succe
     :user:
     :host:
     :dir: dev/project
-    :scroll:
-    :input: sourcecraft status
+
+    sourcecraft status
 
     Inferring name from project file.
     Track      Arch    Channel    Version    Revision    Commit    Progress    Expires at
@@ -113,8 +113,8 @@ identifier. Each revision is tied to the commit SHA they were committed with.
     :user:
     :host:
     :dir: dev/project
-    :scroll:
-    :input: sourcecraft revisions
+
+    sourcecraft revisions
 
     Inferring name from project file.
     Rev.    Created               Arches    Version    Commit    Channels
@@ -144,8 +144,8 @@ Queries all the buildsets of the given channel.
     :user:
     :host:
     :dir: dev/project
-    :scroll:
-    :input: sourcecraft buildsets --channel 1.5/edge
+
+    sourcecraft buildsets --channel 1.5/edge
 
     Buildset    Commit    When                  Base          Arch    Version    Revision  Channel         Status     Completed at
     a5bad1a     6a226a4   2025-08-29T20:54:20Z  ubuntu@24.04  amd64   -          3         1.5-24.04/edge  succeeded  2025-02-13T20:06:36Z

@@ -133,6 +133,7 @@ linkcheck_ignore = [
     r"^https://ubuntu.com",
     r"^https://bundler.io",
     r"^https://crates.io",
+    r"^https://www.npmjs.com/",
 ]
 
 # Give linkcheck multiple tries on failure
