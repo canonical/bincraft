@@ -454,7 +454,7 @@ toml = [
 
 [[package]]
 name = "craft-application"
-version = "6.2.2"
+version = "6.3.0"
 source = { registry = "https://pypi.org/simple" }
 dependencies = [
     { name = "annotated-types" },
@@ -476,9 +476,9 @@ dependencies = [
     { name = "snap-http" },
     { name = "typing-extensions" },
 ]
-sdist = { url = "https://files.pythonhosted.org/packages/be/df/e6634f737c5e0b5b911dd1536bd714b1a798ea0e3ef0539491fd9ecfbe67/craft_application-6.2.2.tar.gz", hash = "sha256:8dd002e03f8a7abe55b954f4e0a4a1deae4486e68170b0a5380b596769761219", size = 596001, upload-time = "2026-03-12T18:09:20.615Z" }
+sdist = { url = "https://files.pythonhosted.org/packages/54/1e/bbc633c2c86ca93bcab925847fb40531883f374dde0cbf4b67a829021607/craft_application-6.3.0.tar.gz", hash = "sha256:4c26f30f2e36d9a592f7fe3e8979d8e31870bb56f75f610ca3ab7ba0388d9fc9", size = 622724, upload-time = "2026-03-27T13:39:28.875Z" }
 wheels = [
-    { url = "https://files.pythonhosted.org/packages/a0/67/ddd780756e05571decb813622c9260445339d10aee9fabb45733b894821f/craft_application-6.2.2-py3-none-any.whl", hash = "sha256:0f1368e3551cfa2b3b0696d3358f77cdfce13cfbdb01a87548b70c190c422def", size = 197269, upload-time = "2026-03-12T18:09:18.478Z" },
+    { url = "https://files.pythonhosted.org/packages/15/04/59a32ec099d21979380233e50010f5f606eb76310828bccc39be0f5a01c2/craft_application-6.3.0-py3-none-any.whl", hash = "sha256:1765ced6af28d1c49fee8fc6aa6101f4659c0e6c9b6b7eb98fbe4fa34d157bd5", size = 210448, upload-time = "2026-03-27T13:39:27.082Z" },
 ]
 
 [[package]]
@@ -2429,7 +2429,7 @@ types = [
 requires-dist = [
     { name = "craft-application", specifier = ">=6.2.2" },
     { name = "craft-cli", specifier = ">=3.2.0" },
-    { name = "craft-parts", specifier = ">=2.30.0" },
+    { name = "craft-parts", specifier = ">=2.30.1" },
     { name = "craft-platforms", specifier = ">=0.10" },
     { name = "craft-providers", specifier = ">=3.5.0" },
     { name = "craft-store", specifier = ">=3.3.0" },
