@@ -8,10 +8,6 @@
 
 summary: Test the "Prepare a version" tutorial
 
-# environment variables can't be set in the prepare section
-environment:
-  LP_ACCOUNT: $USER
-
 # The user-friendly commands, in order, for docs but not run by spread
 dont-execute: |
   sudo snap install sourcecraft --classic --channel latest/beta
@@ -19,16 +15,15 @@ dont-execute: |
   sudo usermod -a -G lxd $USER
   groups
   lxd init --minimal
-  LP_ACCOUNT=<username>
   . <(sourcecraft.prod-env)
   sourcecraft login
   # [Start forking]
   git clone git@github.com:curl/curl.git test-<store-account>-curl
   cd test-<store-account>-curl
   git remote rename origin upstream
-  git remote add origin git+ssh://$LP_ACCOUNT@git.launchpad.net/~$LP_ACCOUNT/+git/test-$STORE_ACCOUNT-curl
+  git remote add origin git+ssh://<launchpad-account>@git.launchpad.net/~sd-packages/+git/test-<store-account>-curl
   git push --all origin
-  git switch -c curl-8_14_0 8.14-26.04
+  git switch -c 8.14-26.04 curl-8_14_0
   # [End forking]
   sourcecraft init --profile simple
   sourcecraft pack
@@ -36,7 +31,7 @@ dont-execute: |
   sourcecraft init --profile test
   sourcecraft test --shell
   mkdir temp
-  tar -xf <store-account>-curl_*.tar.xz -C temp
+  tar -xf test-<store-account>-curl_*.tar.xz -C temp
   ./temp/usr/bin/curl -v
   rm -r temp
   exit
@@ -45,51 +40,5 @@ dont-execute: |
   echo "*.tar.xz" >> .gitignore
   git add sourcecraft.yaml .gitignore spread.yaml spread
   git commit -m "feat: onboard with sourcecraft"
-  git push
-  sourcecraft register test-$STORE_ACCOUNT-curl
-  sourcecraft setup-origin --external
+  git push -u origin 8.14-26.04
   deactivate
-  cd ..
-  rm -rf curl
-  lxc delete --force curl-test
-
-# This is leftover from previous versions, when more of the code was testable
-legacy-execute: |
-  # we clone via HTTPs in spread test, so we don't need to set up keys
-  git clone https://github.com/curl/curl $USER-curl
-  # the code below should be run after setting lxd
-  # in the placeholder that is marked in the 'dont-execute' section
-  cd $USER-curl
-  git remote rename origin upstream
-  git remote add origin git+ssh://$LP_ACCOUNT@git.launchpad.net/~$LP_ACCOUNT/+git/$USER-curl
-  git branch -m old-master
-  git checkout --orphan master
-  git commit -m "feat: initial commit"
-  sourcecraft init
-  # the next two instructions simulate editing 'sourcecraft.yaml'
-  # delete the 'nil' plugin
-  sed -i '/plugin: nil/d' sourcecraft.yaml
-  # set 'autotools' plugin (indentation is important)
-  cat >> sourcecraft.yaml << 'EOF'
-      plugin: autotools
-      build-environment:
-        - LDFLAGS: "-Wl,-rpath,'\\$\\$ORIGIN/../lib'"
-      build-packages:
-        - libpsl-dev
-        - libssl-dev
-      autotools-configure-parameters:
-        - --prefix=/usr
-        - --with-openssl
-      stage-packages:
-        - libpsl5t64
-  EOF
-
-  # pack and test curl
-  sourcecraft pack
-  mkdir temp
-  tar -xf $USER-curl_*.tar.xz -C temp
-  ./temp/usr/bin/curl -I https://canonical.com
-
-legacy-restore: |
-  # delete cloned repository
-  rm -rf $USER-curl
