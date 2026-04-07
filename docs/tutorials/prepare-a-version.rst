@@ -13,7 +13,7 @@ your test copy of curl. Your copy doesn't have any code yet to publish.
 In this tutorial, we'll prepare the code of curl 8.14.0. By the end, it will be ready
 for publication as a version of your source.
 
-This tutorial tales about **20 minutes** to complete.
+This tutorial takes about **20 minutes** to complete.
 
 
 Set up
@@ -101,28 +101,6 @@ authenticate with Sourcecraft:
 Clone the project
 -----------------
 
-The rest of the tutorial refers to your Source Store and Launchpad accounts, and we
-can't assume that they're the same. For simplicity, let's assign them to variables.
-
-.. tab-set::
-
-    .. tab-item:: Same Launchpad name and username
-
-        .. code:: bash
-
-           LP_ACCOUNT=<username>
-           STORE_ACCOUNT=<username>
-
-    .. tab-item:: Different Launchpad name and username
-
-        Replace ``<launchpad-account>`` with your Launchpad name, and
-        ``<store-account>`` with your store name.
-
-        .. code:: bash
-
-            LP_ACCOUNT=<launchpad-account>
-            STORE_ACCOUNT=<store-account>
-
 Next, clone the original curl project to your host:
 
 .. literalinclude:: code/prepare-a-version/task.yaml
@@ -136,8 +114,9 @@ Push to the fork
 ----------------
 
 When they added your project, the Store team created an empty Launchpad repository for
-it. This fork is where curl will be stored as a source. The infrastructure will build
-and distribute your copy from there.
+it in the `sd-packages <https://launchpad.net/~sd-packages>`__ space. This fork is where
+your project will be stored as a source, and the infrastructure will build from its
+code.
 
 Let's edit the Git remotes so your Launchpad fork is the origin, and the original curl
 project is the upstream:
@@ -145,7 +124,7 @@ project is the upstream:
 .. literalinclude:: code/prepare-a-version/task.yaml
     :language: bash
     :start-at: git remote rename origin upstream
-    :end-at: git remote add origin git+ssh://$LP_ACCOUNT@git.launchpad.net/~$LP_ACCOUNT/+git/test-$STORE_ACCOUNT-curl
+    :end-at: git remote add origin git+ssh://<launchpad-account>@git.launchpad.net/~sd-packages/+git/test-<store-account>-curl
     :dedent: 2
 
 Then, let's push everything to your fork:
@@ -180,8 +159,8 @@ The branch will start from tag ``curl-8_14_0`` in the upstream history:
 
 .. literalinclude:: code/prepare-a-version/task.yaml
     :language: bash
-    :start-at: git switch -c curl-8_14_0 8.14-26.04
-    :end-at: git switch -c curl-8_14_0 8.14-26.04
+    :start-at: git switch -c 8.14-26.04 curl-8_14_0
+    :end-at: git switch -c 8.14-26.04 curl-8_14_0
     :dedent: 2
 
 Crucially, the branch name is *identical* to the track name we registered with the
@@ -228,27 +207,19 @@ To start, initialize Sourcecraft as a simple project:
     :dedent: 2
 
 If you take a look inside the file, you'll find placeholder settings. We'll have to
-define everything about curl and its components by hand. For sources in languages other
+define everything about curl and its components manually. For sources in languages other
 than C, Sourcecraft provides special profiles that automatically populate the project's
 dependencies.
 
 
-Add project information
-~~~~~~~~~~~~~~~~~~~~~~~
+Define the project
+~~~~~~~~~~~~~~~~~~
 
-The keys at the beginning of the file define information about the source that tell
-developers about the package in the storefront.
+The keys at the beginning of the file define the essential settings and information
+about the source. The information is propagated to the source's profile in the Source
+Store.
 
-Change the ``base`` key to ``ubuntu@26.04``. Since Ubuntu 26.04 LTS hasn't been released
-yet, we must also specify the development ``build-base``:
-
-.. literalinclude:: code/prepare-a-version/sourcecraft.yaml
-    :caption: sourcecraft.yaml
-    :language: yaml
-    :start-at: base: ubuntu@26.04
-    :end-at: build-base: devel
-
-For ``version``, set:
+Let's set our ``version``:
 
 .. literalinclude:: code/prepare-a-version/sourcecraft.yaml
     :caption: sourcecraft.yaml
@@ -256,8 +227,17 @@ For ``version``, set:
     :start-at: version: 8.14.0
     :end-at: version: 8.14.0
 
+For ``base``, we must set ``ubuntu@26.04``. Since Ubuntu 26.04 LTS hasn't been released
+yet, specify the development ``build-base``, too:
+
+.. literalinclude:: code/prepare-a-version/sourcecraft.yaml
+    :caption: sourcecraft.yaml
+    :language: yaml
+    :start-at: base: ubuntu@26.04
+    :end-at: build-base: devel
+
 For ``title``, we need a name that appears in human-friendly contexts. Capitalization
-and punctuation matter here. Let's make sure it also contains your account name:
+and punctuation matter here. Make sure it contains your account name:
 
 .. literalinclude:: code/prepare-a-version/sourcecraft.yaml
     :caption: sourcecraft.yaml
@@ -265,9 +245,9 @@ and punctuation matter here. Let's make sure it also contains your account name:
     :start-at: title: curl (<store-account>)
     :end-at: title: curl (<store-account>)
 
-After that, let's set ``summary`` to a brief, one-line description to accompany the
-title. Its length limit is 79 characters. To save time, let's reuse the first sentence
-from the curl README.
+For ``summary``, let's set a brief, one-line synopsis to accompany the title. Its length
+limit is 79 characters. To save time, let's reuse the first sentence from the curl
+README.
 
 .. literalinclude:: code/prepare-a-version/sourcecraft.yaml
     :caption: sourcecraft.yaml
@@ -275,19 +255,23 @@ from the curl README.
     :start-after: title: curl (<store-account>)
     :end-at: summary: Curl is a command-line tool for transferring data using URL syntax
 
-The ``description``, ``license``, and ``source-code`` keys provide a fuller account of
-the software, and offer details about who made it, what it's for, how it works, how it's
-maintained, and its license. The ``description`` key accepts a subset of Markdown
-syntax, including lists and links.
-
 Since a source is in effect a copy of a project's source code, we don't want to stray
-from what the original authors intended, so let's reuse the first chunk of the curl
-README, but explain that this is a test package.
+from what the original authors intended. For ``description``, let's reuse the first
+chunk of the curl README, but explain that this is a test package:
 
 .. literalinclude:: code/prepare-a-version/sourcecraft.yaml
     :caption: sourcecraft.yaml
     :language: yaml
     :start-at: description: |
+    :end-before: license: curl
+
+It's essential to know the provenance of the original code. Let's declare the
+``license`` and ``source-code`` keys:
+
+.. literalinclude:: code/prepare-a-version/sourcecraft.yaml
+    :caption: sourcecraft.yaml
+    :language: yaml
+    :start-at: license: curl
     :end-at: source-code: https://github.com/curl/curl
 
 
@@ -438,20 +422,20 @@ need at least one test that runs automatically.
 Let's write a simple Spread test. By default, Sourcecraft runs any test it finds in the
 ``spread/`` directory, but for simplicity, we'll reuse the default test.
 
-In the Spread settings, add Ubuntu 26.04 LTS as a backend:
+In the main Spread settings in ``spread.yaml``, add Ubuntu 26.04 LTS as a backend:
 
 .. literalinclude:: code/prepare-a-version/curl-spread.yaml
     :caption: spread.yaml
     :emphasize-lines: 5
 
-In the extension file, edit the ``allocate_lxdvm()`` function to test with a 26.04
-container:
+In the Spread ``.extension`` file, edit the ``allocate_lxdvm()`` function to test with a
+26.04 container:
 
 .. literalinclude:: code/prepare-a-version/curl-extension.txt
     :caption: spread/.extension
     :emphasize-lines: 2
 
-And then add our curl test to the default test:
+Then, add our curl test to the default test in ``task.yaml``:
 
 .. literalinclude:: code/prepare-a-version/curl-task.yaml
     :caption: spread/general/test/task.yaml
@@ -466,7 +450,7 @@ Let's now call Sourcecraft to run the test:
 
 .. literalinclude:: code/prepare-a-version/task.yaml
     :language: bash
-    :start-at: sourcecraft test
+    :start-after: exit
     :end-at: sourcecraft test
     :dedent: 2
 
@@ -482,8 +466,8 @@ With a Spread test in the source, the Source Store will automatically test the s
 with every publication.
 
 
-Push the project file
----------------------
+Push the branch
+---------------
 
 Next, let's commit all our changes and push them to Launchpad. We should ensure that we
 don't accidentally commit our test archive, so let's also add it to the project's
@@ -492,22 +476,7 @@ don't accidentally commit our test archive, so let's also add it to the project'
 .. literalinclude:: code/prepare-a-version/task.yaml
     :language: bash
     :start-at: echo "*.tar.xz" >> .gitignore
-    :end-at: git push
-    :dedent: 2
-
-Now it's time to register the source with the Source Store.
-
-
-Register the version
---------------------
-
-As a last action, let's register the branch as a version on the store. You can only
-register once, so double-check the project name:
-
-.. literalinclude:: code/prepare-a-version/task.yaml
-    :language: bash
-    :start-at: sourcecraft register test-$STORE_ACCOUNT-curl
-    :end-at: sourcecraft setup-origin --external
+    :end-at: git push -u origin 8.14-26.04
     :dedent: 2
 
 
@@ -523,7 +492,7 @@ should also remove the LXD container, as we won't be using it again:
 .. literalinclude:: code/prepare-a-version/task.yaml
     :language: bash
     :start-at: deactivate
-    :end-at: lxc delete --force curl-test
+    :end-at: deactivate
     :dedent: 2
 
 
