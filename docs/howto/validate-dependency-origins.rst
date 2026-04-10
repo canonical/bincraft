@@ -1,4 +1,4 @@
-.. _validate-dependency-origins:
+.. _how-to-validate-dependency-origins:
 
 Validate dependency origins
 ===========================

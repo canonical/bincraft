@@ -155,8 +155,8 @@ Some other limitations include:
 See also
 --------
 
-The :ref:`onboard-a-maven-project` page describes the process of leveraging the Maven
-init profile to onboard a Maven project to the Source Store.
+:ref:`how-to-onboard-maven` describes the process of leveraging the Maven init profile
+to onboard a Maven project to the Source Store.
 
 .. _JaCoCo: https://github.com/jacoco/jacoco
 .. _joda-time: https://github.com/JodaOrg/joda-time/

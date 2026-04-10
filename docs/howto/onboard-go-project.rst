@@ -1,4 +1,4 @@
-.. _onboard-a-go-project:
+.. _how-to-onboard-go:
 
 Onboard a Go project
 ====================

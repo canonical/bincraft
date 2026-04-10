@@ -137,8 +137,8 @@ These limitations include:
 See also
 --------
 
-The :ref:`onboard-a-go-project` page describes the process of leveraging the Go init
-profile to onboard a Go project to the Source Store.
+:ref:`how-to-onboard-go` describes the process of leveraging the Go init profile to
+onboard a Go project to the Source Store.
 
 .. _Go workspaces: https://go.dev/doc/tutorial/workspaces
 .. _Chisel: https://github.com/canonical/chisel

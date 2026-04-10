@@ -22,6 +22,8 @@ Set up
 Before you can begin, you need Sourcecraft and LXD on your host.
 
 
+.. _tutorial-prepare-install:
+
 Install Sourcecraft and LXD
 ~~~~~~~~~~~~~~~~~~~~~~~~~~~
 

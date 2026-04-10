@@ -1,4 +1,4 @@
-.. _onboard-a-rust-project:
+.. _how-to-onboard-rust:
 
 Onboard a Rust project
 ======================
