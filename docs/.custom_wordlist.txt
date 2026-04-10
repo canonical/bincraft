@@ -9,6 +9,7 @@ backend
 backends
 Bld
 boolean
+buildable
 buildset(s|'s)?
 Bundler('s)?
 Canonical('s)?

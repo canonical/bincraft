@@ -1,4 +1,4 @@
-.. _onboard-a-python-project:
+.. _how-to-onboard-python:
 
 Onboard a Python project
 ========================
@@ -187,7 +187,7 @@ instead update the part definition to read:
     compatible with certain projects or packages.
 
 To see which approach is more appropriate for your project, refer to
-:ref:`how-to-pull-dependencies-from-the-source-store`.
+:ref:`how-to-pull-dependencies-store`.
 
 If the dependency doesn't exist on the Source Store, you must onboard it, following the
 process described on this page.

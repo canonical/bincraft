@@ -204,8 +204,8 @@ limitations include:
 See also
 --------
 
-The :ref:`onboard-a-python-project` page describes the process of leveraging the Python
-init profile to onboard a Python project to the Source Store.
+:ref:`how-to-onboard-python` describes the process of leveraging the Python init profile
+to onboard a Python project to the Source Store.
 
 .. _flit-core: https://flit.pypa.io/en/stable/
 .. _hatchling: https://hatch.pypa.io/latest/

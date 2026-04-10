@@ -1,4 +1,4 @@
-.. _onboard-a-maven-project:
+.. _how-to-onboard-maven:
 
 Onboard a Maven Project
 =======================
@@ -154,7 +154,7 @@ instead prefix the source name with ``bld:`` as follows:
     compatible with certain projects or packages.
 
 To see which approach is more appropriate for your project, refer to
-:ref:`how-to-pull-dependencies-from-the-source-store`.
+:ref:`how-to-pull-dependencies-store`.
 
 If the dependency does not exist on the Source Store, it needs to be onboarded,
 following the process described on this page.

@@ -1,4 +1,4 @@
-.. _how-to-pull-dependencies-from-the-source-store:
+.. _how-to-pull-dependencies-store:
 
 Pull dependencies from the Source Store
 =======================================
