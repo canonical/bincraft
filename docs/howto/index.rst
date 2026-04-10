@@ -13,3 +13,4 @@ How-to guides
    select-a-source-store-deployment
    pull-dependencies-from-the-source-store
    validate-dependency-origins
+   change-from-ubuntu2404-to-ubuntu2604
