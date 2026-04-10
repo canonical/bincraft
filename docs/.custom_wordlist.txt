@@ -119,6 +119,7 @@ unbuilt
 uncomment(ing)?
 URIs?
 URL
+usrmerge
 usermod
 utils
 uv
