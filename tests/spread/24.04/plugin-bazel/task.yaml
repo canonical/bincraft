@@ -1,0 +1,28 @@
+summary: Test 'sourcecraft pack' with the bazel plugin
+
+systems:
+  # The created package needs a 24.04 system to test.
+  - ubuntu-24.04*
+
+environment:
+  PROJECT_NAME: bazel-project
+
+execute: |
+  pushd "${PROJECT_NAME}"
+
+  sourcecraft pack
+
+  mkdir unpacked
+  cd unpacked/
+  tar -xf ../${PROJECT_NAME}*tar.xz
+  ./hello | MATCH "hello world"
+
+  popd
+
+restore: |
+  pushd "${PROJECT_NAME}"
+
+  rm -f ./${PROJECT_NAME}*tar.xz
+  rm -rf ./unpacked
+
+  popd
