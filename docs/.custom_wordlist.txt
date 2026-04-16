@@ -5,6 +5,7 @@ Autoconf
 Autogen
 Automake
 Autotools
+Bazel
 backend
 backends
 Bld
