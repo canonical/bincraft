@@ -102,7 +102,7 @@ parts:
       - python3.12-dev
       - python3-pip-whl
       - libffi-dev
-      - cargo
+      - cargo-1.91
       - pkg-config
       - git
       - libxml2-dev # for lxml (craft-parts)
@@ -115,6 +115,8 @@ parts:
       # Parallel make jobs for things like python-apt
       - MAKEOPTS: -j$(nproc --all)
       - UV_COMPILE_BYTECODE: "true"
+      - RUSTC: rustc-1.91
+      - CARGO: cargo-1.91
     override-build: |
       craftctl default
       sed -i -e '1 s|^#!/.*|#!/snap/sourcecraft/current/bin/python -E|' $CRAFT_PART_INSTALL/bin/craftctl
