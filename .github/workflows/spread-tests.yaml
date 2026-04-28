@@ -48,6 +48,8 @@ jobs:
           name: snap
           path: tests/spread
       - name: Run spread
+        env:
+          CRAFT_SOURCE_STORE_CREDENTIALS: ${{ secrets.CRAFT_SOURCE_STORE_CREDENTIALS }}
         run: spread ${{ matrix.spread-jobs }}
       - name: Discard spread workers
         if: always()
