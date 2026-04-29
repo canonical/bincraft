@@ -1,15 +1,17 @@
-name: platforms-all
+name: platforms
 description: A source project
-summary: package with all build-for
+summary: package with platforms
 base: "ubuntu@26.04"
-build-base: "devel"
 version: "0.1"
 license: GPL-3.0-Only
 
 platforms:
-  all:
+  platform1:
+    build-on: [amd64]
+    build-for: [amd64]
+  platform2:
     build-on: [amd64, arm64]
-    build-for: [all]
+    build-for: [arm64]
 
 parts:
   empty:

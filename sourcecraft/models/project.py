@@ -100,10 +100,4 @@ class SourceProject(craft_application.models.Project):
     @classmethod
     @override
     def _get_devel_bases(cls) -> Iterable[DevelBaseInfo]:
-        version = const.CURRENT_DEVEL_BASE.split("@")[1]
-        return [
-            DevelBaseInfo(
-                current_devel_base=bases.get_base_alias(("ubuntu", version)),
-                devel_base=bases.BuilddBaseAlias.DEVEL,
-            )
-        ]
+        return []

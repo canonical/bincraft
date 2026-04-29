@@ -4,7 +4,6 @@ description: |
 summary: binary package for hello application
 title: hello package
 base: "ubuntu@26.04"
-build-base: "devel"
 version: "2.10"
 license: GPL-3.0-or-later
 platforms:

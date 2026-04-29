@@ -5,7 +5,6 @@ description: A source with usrmerged parts
 license: Apache-2.0
 
 base: ubuntu@26.04
-build-base: devel
 
 platforms:
   amd64:
