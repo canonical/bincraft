@@ -66,6 +66,7 @@ def test_effective_base(base, build_base, valid_sourcecraft_license):
         assert project.effective_base == base
 
 
+@pytest.mark.xfail(reason="No devel base to test against currently", strict=True)
 @pytest.mark.parametrize("build_base", [const.CURRENT_DEVEL_BASE, None])
 def test_devel_base_validation(build_base):
     devel_base = const.CURRENT_DEVEL_BASE

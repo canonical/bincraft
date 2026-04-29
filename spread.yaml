@@ -139,8 +139,3 @@ suites:
     summary: "26.04 spread tests"
     systems:
       - ubuntu-26.04*
-
-  tests/spread/devel/:
-    summary: "Tests using the devel build base."
-    systems:
-      - ubuntu-24.04*

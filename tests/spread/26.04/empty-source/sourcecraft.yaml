@@ -6,7 +6,6 @@ description: |
   gets built on any platform for any platform. The output file contains
   nothing of value.
 base: "ubuntu@26.04"
-build-base: "devel"
 version: "0.0"
 license: GPL-3.0-Only
 platforms:

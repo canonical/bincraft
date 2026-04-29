@@ -3,7 +3,6 @@
 name: test-<store-account>-curl
 version: 8.14.0
 base: ubuntu@26.04
-build-base: devel
 title: curl (<store-account>)
 summary: Curl is a command-line tool for transferring data using URL syntax
 description: |

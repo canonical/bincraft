@@ -229,14 +229,13 @@ Let's set our ``version``:
     :start-at: version: 8.14.0
     :end-at: version: 8.14.0
 
-For ``base``, we must set ``ubuntu@26.04``. Since Ubuntu 26.04 LTS hasn't been released
-yet, specify the development ``build-base``, too:
+For ``base``, we must set ``ubuntu@26.04``:
 
 .. literalinclude:: code/prepare-a-version/sourcecraft.yaml
     :caption: sourcecraft.yaml
     :language: yaml
     :start-at: base: ubuntu@26.04
-    :end-at: build-base: devel
+    :end-at: base: ubuntu@26.04
 
 For ``title``, we need a name that appears in human-friendly contexts. Capitalization
 and punctuation matter here. Make sure it contains your account name:
