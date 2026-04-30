@@ -34,6 +34,24 @@ Start by updating the ``base`` key:
     - base: ubuntu@24.04
     + base: ubuntu@26.04
 
+Update part names
+-----------------
+
+If you update a project to use ``ubuntu@26.04``, then you must also verify its part names.
+Part names on ``ubuntu@26.04`` and higher bases can't contain any forward slashes (/).
+We recommend replacing them with a hyphen (-):
+
+.. code-block:: diff
+    :caption: sourcecraft.yaml
+
+     base: ubuntu@26.04
+
+     # ...
+
+     parts:
+    -  my/part:
+    +  my-part:
+
 Update parts to the new Python plugin
 -------------------------------------
 
