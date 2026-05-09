@@ -21,7 +21,7 @@ import craft_parts_docs
 #######################
 
 # Project name
-project = "Sourcecraft"
+project = "Bincraft"
 author = "Canonical"
 
 # Sidebar documentation title; best kept reasonably short
@@ -47,7 +47,7 @@ ogp_image = "https://assets.ubuntu.com/v1/253da317-image-document-ubuntudocs.svg
 # https://www.sphinx-doc.org/en/master/usage/configuration.html#confval-html_context
 html_context = {
     # Product page URL; can be different from product docs URL
-    "product_page": "github.com/canonical/sourcecraft",
+    "product_page": "github.com/canonical/bincraft",
     # Product tag image; the orange part of your logo, shown in the page header
     # 'product_tag': '_static/tag.png',
     "discourse": "",
@@ -56,7 +56,7 @@ html_context = {
     # Your Matrix channel URL
     "matrix": "https://matrix.to/#/#starcraft-development:ubuntu.com",
     # Your documentation GitHub repository URL
-    "github_url": "https://github.com/canonical/sourcecraft",
+    "github_url": "https://github.com/canonical/bincraft",
     # Docs branch in the repo; used in links for viewing the source files
     'repo_default_branch': 'main',
     # Docs location in the repo; used in links for viewing the source files
@@ -71,7 +71,7 @@ html_context = {
 
 # Enable the edit button on pages
 html_theme_options = {
-  'source_edit_link': "https://github.com/canonical/sourcecraft",
+  'source_edit_link': "https://github.com/canonical/bincraft",
 }
 
 # Project slug; see https://meta.discourse.org/t/what-is-category-slug/87897
@@ -122,7 +122,7 @@ linkcheck_anchors_ignore = [
     r"https://github\.com/.*",
 ]
 linkcheck_ignore = [
-    r"^https://github.com/canonical/sourcecraft",
+    r"^https://github.com/canonical/bincraft",
     # Ignore releases, since we'll include the next release before it exists.
     r"^https://github.com/canonical/[a-z]*craft[a-z-]*/releases/.*",
     # Entire domains to ignore due to flakiness or issues
@@ -272,7 +272,7 @@ def generate_cli_docs(nil):
 def setup(app):
     app.connect("builder-inited", generate_cli_docs)
 
-# Setup libraries documentation snippets for use in Sourcecraft docs.
+# Setup libraries documentation snippets for use in Bincraft docs.
 common_docs_path = pathlib.Path(__file__).parent / "common"
 craft_parts_docs_path = pathlib.Path(craft_parts_docs.__file__).parent / "craft-parts"
 (common_docs_path / "craft-parts").unlink(missing_ok=True)

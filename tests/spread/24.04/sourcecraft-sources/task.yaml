@@ -1,7 +1,0 @@
-summary: Pull sourcecraft sources using sourcecraft
-
-execute: |
-  sourcecraft pull --verbose
-
-restore: |
-  sourcecraft clean

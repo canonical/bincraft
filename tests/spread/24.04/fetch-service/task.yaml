@@ -1,11 +1,11 @@
-summary: Pack a sourcecraft project using the fetch-service
+summary: Pack a bincraft project using the fetch-service
 
 systems:
   # Currently the integration only supports Ubuntu (openssl dependency)
   - ubuntu-24.04*
 
 execute: |
-  sourcecraft pack --enable-fetch-service permissive
+  bincraft pack --enable-fetch-service permissive
 
   test -f fetch-service*.tar.xz
 
@@ -21,4 +21,4 @@ execute: |
 restore: |
   rm fetch-service*.json
   rm fetch-service*.tar.xz
-  sourcecraft clean
+  bincraft clean

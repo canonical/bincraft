@@ -9,7 +9,7 @@ The ability to automate, nest, and trace sources on a single company's infrastru
 what makes `Superdistro <https://canonical-superdistro.readthedocs-hosted.com/>`_
 possible.
 
-Packaged alongside the source is its project file, ``sourcecraft.yaml``, which declares
+Packaged alongside the source is its project file, ``bincraft.yaml``, which declares
 how the software is built. This artifact can be packed locally or, when the source is
 released to a store, built remotely.
 

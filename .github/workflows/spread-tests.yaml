@@ -19,7 +19,7 @@ jobs:
       - name: Verify snap
         run: |
           sudo snap install --dangerous --classic ${{ steps.build-snap.outputs.snap }}
-          sourcecraft --version
+          bincraft --version
 
   test:
     runs-on: [self-hosted, spread-installed]

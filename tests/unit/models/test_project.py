@@ -1,4 +1,4 @@
-#  This file is part of sourcecraft.
+#  This file is part of bincraft.
 #
 #  Copyright 2023-2025 Canonical Ltd.
 #
@@ -19,8 +19,8 @@ from typing import cast
 
 import pytest
 from pydantic_core import ValidationError
-from sourcecraft import const
-from sourcecraft.models.project import SourceProject
+from bincraft import const
+from bincraft.models.project import SourceProject
 
 
 @pytest.fixture(
@@ -31,7 +31,7 @@ from sourcecraft.models.project import SourceProject
         None,
     ],
 )
-def valid_sourcecraft_license(request: pytest.FixtureRequest) -> str | None:
+def valid_bincraft_license(request: pytest.FixtureRequest) -> str | None:
     return cast(str | None, request.param)
 
 
@@ -45,14 +45,14 @@ def valid_sourcecraft_license(request: pytest.FixtureRequest) -> str | None:
         ("ubuntu@26.04", "devel"),
     ],
 )
-def test_effective_base(base, build_base, valid_sourcecraft_license):
+def test_effective_base(base, build_base, valid_bincraft_license):
     project = SourceProject.unmarshal(
         {
             "name": "fake-project",
             "version": "0.0",
             "summary": "fake summary",
             "description": "fake description",
-            "license": valid_sourcecraft_license,
+            "license": valid_bincraft_license,
             "platforms": {"arm64": None},
             "parts": {"fake-project": {"plugin": "nil"}},
             "base": base,

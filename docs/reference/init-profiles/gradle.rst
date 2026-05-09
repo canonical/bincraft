@@ -7,7 +7,7 @@
 Gradle init profile
 ===================
 
-The Gradle init profile bootstraps Sourcecraft projects that build sources written in
+The Gradle init profile bootstraps Bincraft projects that build sources written in
 Java using the Gradle build system. This bootstrapping is done by processing the
 project's dependencies and creating :ref:`an individual part
 <gradle-profile-deps-parts>` for each dependency, plus
@@ -42,14 +42,14 @@ Parts for project dependencies
 
 For each dependency, the profile creates a part that uses the Gradle plugin with
 the ``self-contained`` build attribute and the ``gradle-task`` key set to "publish".
-If Sourcecraft can detect them, it configures the sources for the parts with their original
+If Bincraft can detect them, it configures the sources for the parts with their original
 repository URL and source control version.
 
-For example, running ``sourcecraft init --profile=gradle`` inside a Gradle project
+For example, running ``bincraft init --profile=gradle`` inside a Gradle project
 will generate a project file that includes parts like:
 
 .. code-block:: yaml
-    :caption: sourcecraft.yaml
+    :caption: bincraft.yaml
 
     parts:
       # (...)
@@ -62,7 +62,7 @@ will generate a project file that includes parts like:
         build-attributes:
           - self-contained
 
-If Sourcecraft can't find the original repository URLs, check whether the dependencies
+If Bincraft can't find the original repository URLs, check whether the dependencies
 fall under the :ref:`known limitations <gradle-profile-limitations>`.
 
 The profile generates dependency parts using the Gradle plugin by default. If a
@@ -78,7 +78,7 @@ Main project part
 The main project part is almost identical to the dependency parts:
 
 .. code-block:: yaml
-    :caption: sourcecraft.yaml main part
+    :caption: bincraft.yaml main part
 
     com-example-my-project-1-0-0:
         source: .

@@ -3,7 +3,7 @@
 Init profiles
 =============
 
-This section describes the profiles that are available to initialize Sourcecraft
+This section describes the profiles that are available to initialize Bincraft
 projects.
 
 .. toctree::

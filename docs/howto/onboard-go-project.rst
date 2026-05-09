@@ -10,15 +10,15 @@ help of the :ref:`go-profile`.
 Initialize the project
 ----------------------
 
-Start by cloning the Go sources and running ``sourcecraft init --profile=go``. The Go
+Start by cloning the Go sources and running ``bincraft init --profile=go``. The Go
 profile will process the existing ``go.mod`` file and create parts of each dependency,
 plus a part for the Go sources themselves.
 
-For example, running ``sourcecraft init --profile=go`` on a directory containing the
+For example, running ``bincraft init --profile=go`` on a directory containing the
 source code for `Chisel`_ will generate a project file that includes these parts:
 
 .. code-block:: yaml
-   :caption: sourcecraft.yaml of Chisel
+   :caption: bincraft.yaml of Chisel
 
    parts:
      # (...)
@@ -55,11 +55,11 @@ profile. For each of these dependencies:
 Repeat this process until all dependencies are accounted for.
 
 
-Build the Sourcecraft project
+Build the Bincraft project
 -----------------------------
 
 After all Go dependencies have a corresponding part in the project file, run
-``sourcecraft build`` to verify that the project is able to build the Go sources with
+``bincraft build`` to verify that the project is able to build the Go sources with
 the declared parts. If this step fails, examine the error and update the corresponding
 part.
 
@@ -67,7 +67,7 @@ part.
 Onboard the dependencies
 ------------------------
 
-Once the Sourcecraft project has been successfully built, it's time to update each
+Once the Bincraft project has been successfully built, it's time to update each
 part that maps to a dependency so that its source comes from the Source Store
 instead of its original remote source control repository. For each dependency, determine
 whether it has previously been onboarded.
@@ -79,14 +79,14 @@ already been previously onboarded to the Source Store. All we have to do is upda
 corresponding part to read:
 
 .. code-block:: yaml
-   :caption: sourcecraft.yaml of Chisel
+   :caption: bincraft.yaml of Chisel
    :emphasize-lines: 5,6
 
    parts:
      # (...)
      go-github-klauspost-compress:
        plugin: go-use
-       source: sourcecraft:go-github-klauspost-compress # new
+       source: bincraft:go-github-klauspost-compress # new
        source-channel: latest/edge                      # new
 
 If the dependency does not exist on the Source Store, it needs to be onboarded,

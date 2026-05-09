@@ -1,6 +1,6 @@
 settings:
   components:
-    - Sourcecraft
+    - Bincraft
   labels:
     - "Status: Triaged"
   # Adds a comment with the JIRA ID

@@ -7,13 +7,13 @@ This page describes the commands source maintainers call at each stage of the so
 lifecycle, and what effect they have on a source and in the Source Store.
 
 
-``sourcecraft register``
+``bincraft register``
 ------------------------
 
 Claims a source name for the maintainer's developer account. Source names are globally
 unique. Once a name is registered, it can't be transferred, revoked, or changed.
 
-Production sources must follow the `Sourcecraft naming scheme
+Production sources must follow the `Bincraft naming scheme
 <https://docs.google.com/document/d/1YPnmfA_q3Qg0kgW2orgXPs1Cj3K14jGblmALtSElkP0/edit?tab=t.0#heading=h.9bqjtgcwkse2>`__.
 
 Test sources must be registered on the sandbox plane, and their names must follow this
@@ -22,7 +22,7 @@ format:
     test-<store-account>-<project>
 
 
-``sourcecraft setup-origin``
+``bincraft setup-origin``
 ----------------------------
 
 Points the Source Store to the source's repository that the maintainer forked, which
@@ -47,7 +47,7 @@ maintainer can query this.
     upstream  <original project> (push)
 
 
-``sourcecraft commit``
+``bincraft commit``
 ----------------------
 
 Records a revision in the Source Store. The *commit* in this sense is a message
@@ -56,7 +56,7 @@ the channel exists, the store creates the revision on the channel and triggers a
 build based on the state of the project at that Git commit.
 
 Commits have three rules to ensure release integrity and avoid unexpected changes in
-release history. If a commit is submitted and violates a rule, Sourcecraft returns an
+release history. If a commit is submitted and violates a rule, Bincraft returns an
 error.
 
 - **Fast-forwards only**. Every new revision released to a channel builds on the
@@ -78,7 +78,7 @@ Once a revision is committed, the maintainer can query the status of the source,
 revisions, and builds, as well as trigger builds.
 
 
-``sourcecraft status``
+``bincraft status``
 ----------------------
 
 Queries the overall status of the source, mainly comprising its channel map.
@@ -90,7 +90,7 @@ Maintainers can use this command to check if their local source registered succe
     :host:
     :dir: dev/project
 
-    sourcecraft status
+    bincraft status
 
     Inferring name from project file.
     Track      Arch    Channel    Version    Revision    Commit    Progress    Expires at
@@ -100,7 +100,7 @@ Maintainers can use this command to check if their local source registered succe
                        edge       1.5.3      3           6a226a4   -           -
 
 
-``sourcecraft revisions``
+``bincraft revisions``
 -------------------------
 
 Queries the Source Store for all revisions of a source. Only the source maintainer can
@@ -114,7 +114,7 @@ identifier. Each revision is tied to the commit SHA they were committed with.
     :host:
     :dir: dev/project
 
-    sourcecraft revisions
+    bincraft revisions
 
     Inferring name from project file.
     Rev.    Created               Arches    Version    Commit    Channels
@@ -123,7 +123,7 @@ identifier. Each revision is tied to the commit SHA they were committed with.
     1       2025-02-13T19:28:21Z  amd64     1.5.2      384fcd1   -
 
 
-``sourcecraft create-buildset``
+``bincraft create-buildset``
 -------------------------------
 
 Initiates a buildset for a revision.
@@ -135,7 +135,7 @@ Each buildset is attestable by its globally-unique identifier and log in the Sou
 Store.
 
 
-``sourcecraft buildsets``
+``bincraft buildsets``
 -------------------------
 
 Queries all the buildsets of the given channel.
@@ -145,7 +145,7 @@ Queries all the buildsets of the given channel.
     :host:
     :dir: dev/project
 
-    sourcecraft buildsets --channel 1.5/edge
+    bincraft buildsets --channel 1.5/edge
 
     Buildset    Commit    When                  Base          Arch    Version    Revision  Channel         Status     Completed at
     a5bad1a     6a226a4   2025-08-29T20:54:20Z  ubuntu@24.04  amd64   -          3         1.5-24.04/edge  succeeded  2025-02-13T20:06:36Z

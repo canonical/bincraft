@@ -1,12 +1,12 @@
 .. _how-to-select-a-source-store-deployment:
 
 .. meta::
-    :description: Switch between the staging and production deployments of the Source Store in Sourcecraft.
+    :description: Switch between the staging and production deployments of the Source Store in Bincraft.
 
 Select a Source Store deployment
 ================================
 
-Sourcecraft and the store infrastructure are still in development, so the Source Store has a staging and a production deployment. Many Sourcecraft commands interact with the Source Store endpoints and resources, but there is no default available for all. This page describes how to reconfigure Sourcecraft locally to select between the deployments.
+Bincraft and the store infrastructure are still in development, so the Source Store has a staging and a production deployment. Many Bincraft commands interact with the Source Store endpoints and resources, but there is no default available for all. This page describes how to reconfigure Bincraft locally to select between the deployments.
 
 A machine's environment variables determine which deployment is active, so we call them the staging and production *environments*.
 
@@ -24,7 +24,7 @@ The production environment is where the final, production-grade versions of proj
 Activate the staging environment
 --------------------------------
 
-The staging environment is for experimentation, both on the projects and for Sourcecraft and Source Store infrastructure. To activate the staging environment, run:
+The staging environment is for experimentation, both on the projects and for Bincraft and Source Store infrastructure. To activate the staging environment, run:
 
 .. literalinclude:: code/select-a-source-store-deployment/task.yaml
     :language: bash

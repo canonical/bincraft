@@ -38,14 +38,14 @@ Parts for project dependencies
 
 For each dependency, the profile creates a part that uses the
 :ref:`craft_parts_cargo_use_plugin`. Use of the plugin indicates that the part is
-required to build the main part. If Sourcecraft can detect them, it configures the
+required to build the main part. If Bincraft can detect them, it configures the
 sources for the parts with their original repository URL and source control version.
 
-For example, running ``sourcecraft init --profile=rust`` on a directory containing the
+For example, running ``bincraft init --profile=rust`` on a directory containing the
 source code for `oxidizr`_ will generate a project file that includes these parts:
 
 .. code-block:: yaml
-   :caption: sourcecraft.yaml of oxidizr
+   :caption: bincraft.yaml of oxidizr
 
    parts:
      # ...
@@ -75,7 +75,7 @@ source code for `oxidizr`_ will generate a project file that includes these part
        plugin: cargo-use
      # ...
 
-If Sourcecraft can't find the original repository URLs, check whether the
+If Bincraft can't find the original repository URLs, check whether the
 dependencies fall under the known :ref:`rust-profile-limitations`.
 
 .. _rust-profile-main-part:
@@ -88,7 +88,7 @@ local registry that is automatically created for the dependencies' parts.
 Continuing with the oxidizr example, the main ``oxidizr`` part is:
 
 .. code-block:: yaml
-   :caption: sourcecraft.yaml of oxidizr
+   :caption: bincraft.yaml of oxidizr
 
    oxidizr:
     source: .

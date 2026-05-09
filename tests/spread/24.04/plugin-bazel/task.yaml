@@ -1,4 +1,4 @@
-summary: Test 'sourcecraft pack' with the bazel plugin
+summary: Test 'bincraft pack' with the bazel plugin
 
 systems:
   # The created package needs a 24.04 system to test.
@@ -10,7 +10,7 @@ environment:
 execute: |
   pushd "${PROJECT_NAME}"
 
-  sourcecraft pack
+  bincraft pack
 
   mkdir unpacked
   cd unpacked/

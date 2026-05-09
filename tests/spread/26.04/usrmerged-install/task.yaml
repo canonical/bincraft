@@ -1,7 +1,7 @@
 summary: Usrmerged install dirs in 26.04+
 
 execute: |
-  sourcecraft pack
+  bincraft pack
 
   mkdir unpacked
   cd unpacked/

@@ -5,9 +5,9 @@ Pull dependencies from the Source Store
 
 When onboarding a new project, you may encounter dependencies that have already been
 onboarded. These dependencies can be pulled into your project as either binaries, using
-the ``bld:`` prefix, or sources, using the ``sourcecraft:`` prefix.
+the ``bld:`` prefix, or sources, using the ``bincraft:`` prefix.
 
-This page lists common use cases for ``bld`` and ``sourcecraft`` sources and provides
+This page lists common use cases for ``bld`` and ``bincraft`` sources and provides
 guidance on incorporating them into your project.
 
 
@@ -61,7 +61,7 @@ Pull the dependency's binary
 To pull the dependency's binary, update its corresponding part as follows:
 
 .. code-block:: yaml
-    :caption: sourcecraft.yaml
+    :caption: bincraft.yaml
 
     parts:
       # (...)
@@ -83,7 +83,7 @@ artifact's structure. For example, if your project depends on Python's ``setupto
 module, you would update your project file to include:
 
 .. code-block:: yaml
-    :caption: sourcecraft:yaml
+    :caption: bincraft:yaml
 
     parts:
       # (...)
@@ -109,13 +109,13 @@ Pull the dependency's source
 To pull the dependency's source, update its corresponding part as follows:
 
 .. code-block:: yaml
-    :caption: sourcecraft.yaml
+    :caption: bincraft.yaml
 
     parts:
       # (...)
       <part-name>:
         plugin: <plugin>
-        source: sourcecraft:<package-name>
+        source: bincraft:<package-name>
         source-channel: <channel>
         # (...)
 
@@ -133,13 +133,13 @@ For example, if your project depends on version 0.24.0 of Go's ``crypto`` module
 would update your project file to include:
 
 .. code-block:: yaml
-    :caption: sourcecraft.yaml
+    :caption: bincraft.yaml
 
     parts:
       # (...)
       go-golang-x-crypto:
         plugin: go-use
-        source: sourcecraft:go-golang-x-crypto
+        source: bincraft:go-golang-x-crypto
         source-channel: 0.24.0/edge
       # (...)
 
@@ -151,4 +151,4 @@ To verify that the dependency was successfully incorporated into your project, r
 
 .. code-block:: bash
 
-    sourcecraft build
+    bincraft build

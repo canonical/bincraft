@@ -1,4 +1,4 @@
-#  This file is part of sourcecraft.
+#  This file is part of bincraft.
 #
 #  Copyright 2025 Canonical Ltd.
 #
@@ -13,7 +13,7 @@
 #
 #  You should have received a copy of the GNU General Public License along
 #  with this program.  If not, see <http://www.gnu.org/licenses/>.
-"""Tests for sourcecraft's lifecycle service."""
+"""Tests for bincraft's lifecycle service."""
 
 import pytest
 from craft_parts import LifecycleManager

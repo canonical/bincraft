@@ -24,12 +24,12 @@ execute: |
   # Restore the original Cargo.lock, in case another variant of this test removed it
   cp Cargo.lock.orig Cargo.lock
 
-  sourcecraft init --profile rust --verbosity=trace
+  bincraft init --profile rust --verbosity=trace
 
   # Cargo.lock has to be removed before build is triggered
   rm -v "Cargo.lock"
 
-  sourcecraft pack --verbosity=trace
+  bincraft pack --verbosity=trace
 
   mkdir -p output
   tar -xvf "${PROJECT_NAME}"*.tar.xz -C output
@@ -43,7 +43,7 @@ execute: |
 restore: |
   pushd "${PROJECT_NAME}"
 
-  rm sourcecraft.yaml "${PROJECT_NAME}"*.tar.xz
+  rm bincraft.yaml "${PROJECT_NAME}"*.tar.xz
   rm -r output
 
   popd

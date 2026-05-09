@@ -1,4 +1,4 @@
-#  This file is part of sourcecraft.
+#  This file is part of bincraft.
 #
 #  Copyright 2026 Canonical Ltd.
 #
@@ -19,7 +19,7 @@ import shutil
 from pathlib import Path
 
 import pytest
-from sourcecraft.init_profiles import gradle
+from bincraft.init_profiles import gradle
 
 
 @pytest.fixture

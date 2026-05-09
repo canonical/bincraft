@@ -10,15 +10,15 @@ with the help of the :ref:`python-profile`.
 Initialize the project
 ----------------------
 
-Start by cloning the Python sources and running ``sourcecraft init --profile=python``.
+Start by cloning the Python sources and running ``bincraft init --profile=python``.
 The Python profile will process the existing Python project and create parts for the
 build dependencies, the runtime dependencies, and for the Python sources themselves.
 
-For example, running ``sourcecraft init --profile=python`` on a directory containing the
+For example, running ``bincraft init --profile=python`` on a directory containing the
 source code for `Craft CLI`_ will generate a project file that includes these parts:
 
 .. code-block:: yaml
-   :caption: sourcecraft.yaml of Craft CLI
+   :caption: bincraft.yaml of Craft CLI
 
    parts:
      # (...)
@@ -98,10 +98,10 @@ The ``build-deps`` part acts as a "signpost": the parts that are needed during t
 build come before it, and the parts that are needed at runtime come after it.
 
 
-Build the Sourcecraft project
+Build the Bincraft project
 -----------------------------
 
-Run ``sourcecraft build`` to verify that Sourcecraft is able to build the Python sources
+Run ``bincraft build`` to verify that Bincraft is able to build the Python sources
 with the declared parts. If this step fails, examine the error and update the
 corresponding part. Keep in mind the existing
 :ref:`limitations <python-profile-limitations>` of the profile.
@@ -113,7 +113,7 @@ Remove unnecessary build-time dependencies
 Since the profile adds parts for
 :ref:`common build-time dependencies <python-profile-build-parts>`, it's likely that
 some of them aren't needed. One-by-one, remove the unnecessary parts from the project
-file and then verify that ``sourcecraft build`` still works. You can use the
+file and then verify that ``bincraft build`` still works. You can use the
 :ref:`build-deps <python-all-parts>` part to identify the parts that are build-time
 only.
 
@@ -121,7 +121,7 @@ only.
 Onboard the dependencies
 ------------------------
 
-Once the Sourcecraft project has been successfully built, it's time to update each
+Once the Bincraft project has been successfully built, it's time to update each
 part that maps to a dependency so that its source comes from the Source Store
 instead of its original remote source control repository.
 
@@ -138,7 +138,7 @@ let's say that the `Jinja2`_ dependency is onboarded under the name jinja2. In t
 case, you would update the corresponding part to read:
 
 .. code-block:: yaml
-   :caption: sourcecraft.yaml of Craft CLI
+   :caption: bincraft.yaml of Craft CLI
    :emphasize-lines: 8,9
 
    parts:
@@ -148,7 +148,7 @@ case, you would update the corresponding part to read:
         - markupsafe
       plugin: python
       python-packages: []
-      source: sourcecraft:jinja2
+      source: bincraft:jinja2
       source-channel: latest/edge
       build-environment:
         - PIP_NO_INDEX: "1"
@@ -169,7 +169,7 @@ To pull the binary of the `Jinja2`_ dependency from the previous example, you wo
 instead update the part definition to read:
 
 .. code-block:: yaml
-    :caption: sourcecraft.yaml of Craft CLI
+    :caption: bincraft.yaml of Craft CLI
 
     jinja2:
       after:

@@ -18,14 +18,14 @@ from itertools import chain
 
 import craft_application
 import pytest
-import sourcecraft.application
+import bincraft.application
 from craft_parts import errors
 from craft_parts.utils import os_utils
 
 
 @pytest.fixture
 def app_metadata():
-    return sourcecraft.application.APP_METADATA
+    return bincraft.application.APP_METADATA
 
 
 def is_ubuntu_series(series: str) -> bool:
@@ -85,14 +85,14 @@ def service_factory(
     app_metadata: craft_application.AppMetadata,
 ) -> craft_application.ServiceFactory:
     craft_application.ServiceFactory.register(
-        "package", sourcecraft.SourcePackageService
+        "package", bincraft.SourcePackageService
     )
     return craft_application.ServiceFactory(app=app_metadata)
 
 
 @pytest.fixture
-def sourcecraft_app(
+def bincraft_app(
     app_metadata: craft_application.AppMetadata,
     service_factory: craft_application.ServiceFactory,
-) -> sourcecraft.Sourcecraft:
-    return sourcecraft.Sourcecraft(app_metadata, service_factory)
+) -> bincraft.Bincraft:
+    return bincraft.Bincraft(app_metadata, service_factory)

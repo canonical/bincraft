@@ -2,7 +2,7 @@ Dependencies
 ------------
 
 Since none of the bases that are available for sources contain a default Python
-installation, including a Python interpreter in Sourcecraft projects is mandatory.
+installation, including a Python interpreter in Bincraft projects is mandatory.
 Both the ``python`` and the ``poetry`` plugins also require the ``venv`` module
 to create the virtual environment where Python packages are installed at build
 time.

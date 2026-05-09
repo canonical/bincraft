@@ -32,7 +32,7 @@ unverified sources, but will flag and log any dependencies that violate policies
 
 .. code-block:: bash
 
-    sourcecraft pack --enable-fetch-service permissive
+    bincraft pack --enable-fetch-service permissive
 
 If the fetch service produces warnings, you likely still need to onboard some of your
 source's dependencies.
@@ -43,6 +43,6 @@ will cause the build to error out.
 
 .. code-block:: bash
 
-    sourcecraft pack --enable-fetch-service strict
+    bincraft pack --enable-fetch-service strict
 
 If your source builds successfully, then it's ready for the Source Store.

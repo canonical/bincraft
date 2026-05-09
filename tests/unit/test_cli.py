@@ -1,4 +1,4 @@
-#  This file is part of sourcecraft.
+#  This file is part of bincraft.
 #
 #  Copyright 2025 Canonical Ltd.
 #
@@ -15,8 +15,8 @@
 #  with this program.  If not, see <http://www.gnu.org/licenses/>.
 """Unit tests for the command line."""
 
-from sourcecraft import cli
-from sourcecraft import services as source_services
+from bincraft import cli
+from bincraft import services as source_services
 
 
 def test_services():

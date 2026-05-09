@@ -1,4 +1,4 @@
-summary: Check if *craft has sourcecraft commands
+summary: Check if *craft has bincraft commands
 environment:
   TESTED_CRAFT/snapcraft: snapcraft
   TESTED_CRAFT/rockcraft: rockcraft
@@ -12,7 +12,7 @@ execute: |
   "${TESTED_CRAFT}" help 2>&1 | NOMATCH "Source Store management"
 
   # Commands should appear once we enable staging environment
-  . <(sourcecraft.staging-env)
+  . <(bincraft.staging-env)
   "${TESTED_CRAFT}" help 2>&1 | MATCH "Source Store management"
 
   # Check help of craft-sd provided command

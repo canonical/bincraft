@@ -10,7 +10,7 @@ this_dir = pathlib.Path(os.path.split(__file__)[0])
 sys.path.insert(0, "/snap/craft-sd/current/craft-plugins/")
 sys.path.insert(0, str((this_dir / ".." / "..").absolute()))
 
-from sourcecraft import cli
+from bincraft import cli
 
 
 def command_page_header(cmd, options_str, required_str):
@@ -25,7 +25,7 @@ def command_page_header(cmd, options_str, required_str):
 Usage
 -----
 
-:command:`sourcecraft {cmd.name}{options_str}{required_str}`
+:command:`bincraft {cmd.name}{options_str}{required_str}`
 
 """
 
@@ -81,13 +81,13 @@ def main(docs_dir):
     if not commands_ref_dir.exists():
         commands_ref_dir.mkdir()
 
-    # Create a dispatcher like Sourcecraft does to get access to the same options.
+    # Create a dispatcher like Bincraft does to get access to the same options.
     app = cli._create_app()
     app._setup_logging()
     app._load_plugins()
     command_groups = app.command_groups
 
-    # Create a dispatcher like Sourcecraft does to get access to the same options.
+    # Create a dispatcher like Bincraft does to get access to the same options.
     dispatcher = app._create_dispatcher()
 
     help_builder = dispatcher._help_builder

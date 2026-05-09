@@ -1,7 +1,7 @@
 summary: Build an empty source in managed mode to ensure the program runs
 
 execute: |
-  sourcecraft --verbosity=trace pack
+  bincraft --verbosity=trace pack
 
   tar -f test-empty*.tar.xz -x ./metadata.yaml
   MATCH 'name: test-empty' metadata.yaml
@@ -9,4 +9,4 @@ execute: |
 
 restore: |
   rm test-empty*
-  sourcecraft clean
+  bincraft clean

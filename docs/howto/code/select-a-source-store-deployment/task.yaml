@@ -9,12 +9,12 @@ summary: test the "Select a Source Store deployment" guide
 
 execute: |
   # [docs:prod-env]
-  . <(sourcecraft.prod-env)
+  . <(bincraft.prod-env)
   # [docs:end:prod-env]
   [[ "${CRAFT_SD_ENV}" == "PROD" ]]
 
   # [docs:staging-env]
-  . <(sourcecraft.staging-env)
+  . <(bincraft.staging-env)
   # [docs:end:staging-env]
   [[ "${CRAFT_SD_ENV}" == "STAGING" ]]
 
@@ -23,9 +23,9 @@ execute: |
   # [docs:end:check-env]
 
   # [docs:help]
-  sourcecraft --help
+  bincraft --help
   # [docs:end:help]
-  sourcecraft --help |& MATCH "Source Store management"
+  bincraft --help |& MATCH "Source Store management"
 
   # [docs:deactivate]
   deactivate

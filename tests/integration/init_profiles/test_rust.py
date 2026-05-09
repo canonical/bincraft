@@ -1,4 +1,4 @@
-#  This file is part of sourcecraft.
+#  This file is part of bincraft.
 #
 #  Copyright 2025 Canonical Ltd.
 #
@@ -20,7 +20,7 @@ from pathlib import Path
 from unittest.mock import ANY
 
 import yaml
-from sourcecraft.init_profiles import rust
+from bincraft.init_profiles import rust
 
 
 def test_get_parts():

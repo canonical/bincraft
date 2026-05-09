@@ -1,4 +1,4 @@
-#  This file is part of sourcecraft.
+#  This file is part of bincraft.
 #
 #  Copyright 2026 Canonical Ltd.
 #
@@ -21,7 +21,7 @@ from pathlib import Path
 import craft_cli
 import pytest
 from craft_application.util import yaml
-from sourcecraft.init_profiles import gradle
+from bincraft.init_profiles import gradle
 
 pytestmark = pytest.mark.slow
 

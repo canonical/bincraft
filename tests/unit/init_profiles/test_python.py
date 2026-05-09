@@ -1,4 +1,4 @@
-#  This file is part of sourcecraft.
+#  This file is part of bincraft.
 #
 #  Copyright 2025 Canonical Ltd.
 #
@@ -20,7 +20,7 @@ from pathlib import Path
 from typing import Any
 
 import pytest
-from sourcecraft.init_profiles import python
+from bincraft.init_profiles import python
 
 
 def _get_report() -> dict[str, Any]:

@@ -1,0 +1,22 @@
+name: snapcraft-bincraft-sources
+base: core24
+version: '0.1'
+summary: snap that pulls bincraft sources
+description: |
+  snapcraft should pull bincraft sources with enabled integration.
+
+grade: devel
+confinement: devmode
+
+platforms:
+  amd64:
+
+parts:
+  fake-bincraft-part:
+    plugin: nil
+    source: bincraft:fake-package
+    source-channel: latest/edge
+    override-pull: |
+      echo "Mimic pull behavior"
+      # this may be enabled once we're no longer behind VPN
+      # craftctl default

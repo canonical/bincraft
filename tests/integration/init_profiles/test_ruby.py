@@ -1,4 +1,4 @@
-#  This file is part of sourcecraft.
+#  This file is part of bincraft.
 #
 #  Copyright 2025 Canonical Ltd.
 #
@@ -22,7 +22,7 @@ from typing import NamedTuple
 import pytest
 import yaml
 from craft_cli.errors import CraftError
-from sourcecraft.init_profiles import ruby
+from bincraft.init_profiles import ruby
 
 
 # For testing transparent handling of projects with either a Gemfile or Gemfile.lock

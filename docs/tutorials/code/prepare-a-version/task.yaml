@@ -10,13 +10,13 @@ summary: Test the "Prepare a version" tutorial
 
 # The user-friendly commands, in order, for docs but not run by spread
 dont-execute: |
-  sudo snap install sourcecraft --classic --channel latest/beta
+  sudo snap install bincraft --classic --channel latest/beta
   sudo snap install lxd --channel 5.21/stable
   sudo usermod -a -G lxd $USER
   groups
   lxd init --minimal
-  . <(sourcecraft.prod-env)
-  sourcecraft login
+  . <(bincraft.prod-env)
+  bincraft login
   # [Start forking]
   git clone git@github.com:curl/curl.git test-<store-account>-curl
   cd test-<store-account>-curl
@@ -25,20 +25,20 @@ dont-execute: |
   git push --all origin
   git switch -c 8.14-26.04 curl-8_14_0
   # [End forking]
-  sourcecraft init --profile simple
-  sourcecraft pack
+  bincraft init --profile simple
+  bincraft pack
   # [Start testing]
-  sourcecraft init --profile test
-  sourcecraft test --shell
+  bincraft init --profile test
+  bincraft test --shell
   mkdir temp
   tar -xf test-<store-account>-curl_*.tar.xz -C temp
   ./temp/usr/bin/curl -v
   rm -r temp
   exit
-  sourcecraft test
+  bincraft test
   # [End testing]
   echo "*.tar.xz" >> .gitignore
-  git add sourcecraft.yaml .gitignore spread.yaml spread
-  git commit -m "feat: onboard with sourcecraft"
+  git add bincraft.yaml .gitignore spread.yaml spread
+  git commit -m "feat: onboard with bincraft"
   git push -u origin 8.14-26.04
   deactivate
