@@ -10,7 +10,7 @@ with the help of the :ref:`maven-profile`.
 Initialize the project
 ----------------------
 
-Start by cloning the Maven sources and running ``sourcecraft init --profile=maven``.
+Start by cloning the Maven sources and running ``bincraft init --profile=maven``.
 The Maven profile will process the existing :file:`pom.xml` file and create parts for
 each dependency, plus a part for the Maven source itself.
 
@@ -21,12 +21,12 @@ up a project for `maven-hello`_:
 
     git clone -b src/java/maven-hello --single-branch git@github.com:canonical/craft-examples.git
     cd craft-examples
-    sourcecraft init --profile=maven
+    bincraft init --profile=maven
 
 This generates a project file that includes these parts:
 
 .. code-block:: yaml
-    :caption: sourcecraft.yaml of maven-hello
+    :caption: bincraft.yaml of maven-hello
 
     parts:
       java-hello-world:
@@ -73,11 +73,11 @@ packages available for common plugins (such as `libmaven-jar-plugin-java`_) whic
 be added as a build package instead.
 
 
-Build the Sourcecraft project
+Build the Bincraft project
 -----------------------------
 
 After all Maven dependencies have a corresponding part in the project file, run
-``sourcecraft build`` to verify that the project is able to build the Maven sources
+``bincraft build`` to verify that the project is able to build the Maven sources
 with the declared parts. If this step fails, examine the error and update the
 corresponding part.
 
@@ -104,7 +104,7 @@ init profile is nonsensical. A commit hash can be used as an alternative with th
 Onboard the dependencies
 ------------------------
 
-Once the Sourcecraft project has been successfully built, it's time to update each
+Once the Bincraft project has been successfully built, it's time to update each
 part that maps to a dependency so that its source comes from the Source Store
 instead of its original remote source control repository.
 
@@ -121,11 +121,11 @@ example, let's say that ``java-hello-maven-central`` part has already been onboa
 under the same name. In that case, you would update the corresponding part to read:
 
 .. code-block:: yaml
-    :caption: sourcecraft.yaml of maven-hello
+    :caption: bincraft.yaml of maven-hello
     :emphasize-lines: 2,3
 
     java-hello-maven-central:
-      source: sourcecraft:java-hello-maven-central
+      source: bincraft:java-hello-maven-central
       source-channel: latest/edge
       plugin: maven-use
       build-attributes:
@@ -137,7 +137,7 @@ To pull the binary of ``java-hello-maven-central`` from the previous example, yo
 instead prefix the source name with ``bld:`` as follows:
 
 .. code-block:: yaml
-    :caption: sourcecraft.yaml of maven-hello
+    :caption: bincraft.yaml of maven-hello
     :emphasize-lines: 2
 
     java-hello-maven-central:

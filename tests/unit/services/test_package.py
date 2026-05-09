@@ -1,4 +1,4 @@
-#  This file is part of sourcecraft.
+#  This file is part of bincraft.
 #
 #  Copyright 2023-2025 Canonical Ltd.
 #
@@ -13,12 +13,12 @@
 #
 #  You should have received a copy of the GNU General Public License along
 #  with this program.  If not, see <http://www.gnu.org/licenses/>.
-"""Tests for sourcecraft's package service."""
+"""Tests for bincraft's package service."""
 
 from typing import cast
 
 import pytest
-from sourcecraft import SourcePackageService, models
+from bincraft import SourcePackageService, models
 
 
 @pytest.fixture(

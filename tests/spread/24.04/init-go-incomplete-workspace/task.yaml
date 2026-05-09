@@ -9,24 +9,24 @@ prepare: |
 execute: |
   pushd "${PROJECT_NAME}"
 
-  sourcecraft init --profile go --verbosity=trace
+  bincraft init --profile go --verbosity=trace
 
   # Remove a part so it does not get setup in the workspace
-  cat sourcecraft.yaml | \
+  cat bincraft.yaml | \
     yq '(del .parts.go-github-burntsushi-toml) | (del .parts.go-project.after[0])' > \
-    sourcecraft.yaml.new
+    bincraft.yaml.new
 
   # Exit means no diff
-  diff -u sourcecraft.yaml sourcecraft.yaml.new && exit 1
-  mv sourcecraft.yaml.new sourcecraft.yaml
+  diff -u bincraft.yaml bincraft.yaml.new && exit 1
+  mv bincraft.yaml.new bincraft.yaml
 
-  sourcecraft pack --verbose 2>&1 | MATCH '{"ImportPath":"github.com/BurntSushi/toml","Action":"build-fail"}'
+  bincraft pack --verbose 2>&1 | MATCH '{"ImportPath":"github.com/BurntSushi/toml","Action":"build-fail"}'
 
   popd
 
 restore: |
   pushd "${PROJECT_NAME}"
 
-  rm sourcecraft.yaml
+  rm bincraft.yaml
 
   popd

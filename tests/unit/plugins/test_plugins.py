@@ -1,4 +1,4 @@
-#  This file is part of sourcecraft.
+#  This file is part of bincraft.
 #
 #  Copyright 2025 Canonical Ltd.
 #
@@ -20,7 +20,7 @@ import typing
 import pytest
 from craft_parts.plugins.python_plugin import PythonPlugin as PythonPluginV1
 from craft_parts.plugins.python_v2.python_plugin import PythonPlugin as PythonPluginV2
-from sourcecraft import const, plugins
+from bincraft import const, plugins
 
 ALL_BASES = set(typing.get_args(const.CommonBaseStr))
 V1_BASES = set(const.PYTHON_V1_BASES)

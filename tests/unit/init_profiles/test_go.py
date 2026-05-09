@@ -1,4 +1,4 @@
-#  This file is part of sourcecraft.
+#  This file is part of bincraft.
 #
 #  Copyright 2025 Canonical Ltd.
 #
@@ -23,10 +23,10 @@ from typing import Any
 import craft_cli
 import pytest
 import pytest_mock
-import sourcecraft
+import bincraft
 import yaml
-from sourcecraft.application import APP_METADATA
-from sourcecraft.init_profiles.go import (
+from bincraft.application import APP_METADATA
+from bincraft.init_profiles.go import (
     _create_parts,
     _get_packages,
     _GoPart,
@@ -149,10 +149,10 @@ def test_profile_docs_url(init_service, mocker, fake_parts, tmp_path, emitter):
     """Test that the URL to the init profile docs is shown."""
     go_mod = tmp_path / "go.mod"
     go_mod.write_text("module example.com/hello")
-    mocker.patch("sourcecraft.init_profiles.go._get_packages")
-    mocker.patch("sourcecraft.init_profiles.go._create_parts", return_value=fake_parts)
+    mocker.patch("bincraft.init_profiles.go._get_packages")
+    mocker.patch("bincraft.init_profiles.go._create_parts", return_value=fake_parts)
 
-    go_template = pathlib.Path(sourcecraft.__file__).parent / "templates/go"
+    go_template = pathlib.Path(bincraft.__file__).parent / "templates/go"
 
     init_service.initialise_project(
         project_dir=tmp_path, project_name="test-name", template_dir=go_template
@@ -181,8 +181,8 @@ def test_get_context(init_service, tmp_path, mocker):
 
 def test_get_go_project_parts(tmp_path, mocker, fake_parts, fake_parts_yaml):
     """Create a yaml string from the parts dict."""
-    mocker.patch("sourcecraft.init_profiles.go._get_packages")
-    mocker.patch("sourcecraft.init_profiles.go._create_parts", return_value=fake_parts)
+    mocker.patch("bincraft.init_profiles.go._get_packages")
+    mocker.patch("bincraft.init_profiles.go._create_parts", return_value=fake_parts)
 
     parts_yaml = get_go_project_parts("test-name", tmp_path)
 
@@ -192,7 +192,7 @@ def test_get_go_project_parts(tmp_path, mocker, fake_parts, fake_parts_yaml):
 def test_get_packages(tmp_path, mocker, fake_packages, emitter):
     """Parse the packages reported by 'go mod edit'."""
     mocker.patch(
-        "sourcecraft.init_profiles.go._run",
+        "bincraft.init_profiles.go._run",
         side_effect=[
             "go version go1.22.2 linux/amd64",
             (DATA_DIR / "go-mod-edit-json.txt").read_text(),
@@ -209,7 +209,7 @@ def test_get_packages(tmp_path, mocker, fake_packages, emitter):
 def test_get_packages_empty(tmp_path, mocker, fake_packages, emitter):
     """Get no packages if the project has no dependencies."""
     mocker.patch(
-        "sourcecraft.init_profiles.go._run",
+        "bincraft.init_profiles.go._run",
         side_effect=[
             "go version go1.22.2 linux/amd64",
             (DATA_DIR / "go-mod-edit-json-empty.txt").read_text(),
@@ -235,7 +235,7 @@ def test_get_packages_missing_go(tmp_path, mocker, error):
     """Error if 'go version' fails."""
     """Test that an error is raised when go is not found."""
     mocker.patch(
-        "sourcecraft.init_profiles.go._run",
+        "bincraft.init_profiles.go._run",
         side_effect=error,
     )
 
@@ -252,7 +252,7 @@ def test_get_packages_missing_go(tmp_path, mocker, error):
 def test_get_packages_missing_go_mod(tmp_path, mocker):
     """Error if go.mod isn't found."""
     mocker.patch(
-        "sourcecraft.init_profiles.go._run",
+        "bincraft.init_profiles.go._run",
         side_effect="go version go1.22.2 linux/amd64",
     )
 
@@ -272,7 +272,7 @@ def test_get_packages_missing_go_mod(tmp_path, mocker):
 def test_get_packages_go_mod_edit_error(tmp_path, mocker):
     """Error if 'go mod edit' fails."""
     mocker.patch(
-        "sourcecraft.init_profiles.go._run",
+        "bincraft.init_profiles.go._run",
         side_effect=[
             "go version go1.22.2 linux/amd64",
             subprocess.CalledProcessError(100, ["test", "cmd"], stderr="error output"),
@@ -506,9 +506,9 @@ def test_create_part_with_hash(fake_packages, version, package_hash):
 def test_create_parts_wraps_yaml_decode_error_correctly(
     tmp_path, fake_parts, mocker: pytest_mock.MockerFixture
 ) -> None:
-    mocker.patch("sourcecraft.init_profiles.go.dump_yaml", side_effect=yaml.YAMLError)
-    mocker.patch("sourcecraft.init_profiles.go._get_packages")
-    mocker.patch("sourcecraft.init_profiles.go._create_parts", return_value=fake_parts)
+    mocker.patch("bincraft.init_profiles.go.dump_yaml", side_effect=yaml.YAMLError)
+    mocker.patch("bincraft.init_profiles.go._get_packages")
+    mocker.patch("bincraft.init_profiles.go._create_parts", return_value=fake_parts)
     with pytest.raises(craft_cli.CraftError, match="Failed to parse 'go.mod' file."):
         _ = get_go_project_parts("test-name", tmp_path)
 

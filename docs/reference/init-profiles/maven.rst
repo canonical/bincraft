@@ -3,7 +3,7 @@
 Maven init profile
 ==================
 
-The Maven init profile bootstraps Sourcecraft projects that build sources written in
+The Maven init profile bootstraps Bincraft projects that build sources written in
 Java using the Maven build system. This bootstrapping is done by processing the
 sources' :file:`pom.xml` file and creating :ref:`an individual part
 <maven-profile-deps-parts>` for each dependency that the Maven project has, plus
@@ -38,15 +38,15 @@ Parts for project dependencies
 
 For each dependency, the profile creates a part that selects the Maven Use plugin with
 the ``self-contained`` build attribute. By picking the Maven Use plugin, the part
-indicates that it's a requirement of the project's main part. If Sourcecraft can
+indicates that it's a requirement of the project's main part. If Bincraft can
 detect them, it configures the sources for the parts with their original repository URL
 and source control version.
 
-For example, running ``sourcecraft init --profile=maven`` on a directory including the
+For example, running ``bincraft init --profile=maven`` on a directory including the
 source code for `joda-time`_ will generate a project file that includes these parts:
 
 .. code-block:: yaml
-    :caption: sourcecraft.yaml of joda-time
+    :caption: bincraft.yaml of joda-time
 
     parts:
       # (...)
@@ -65,7 +65,7 @@ source code for `joda-time`_ will generate a project file that includes these pa
         build-attributes:
           - self-contained
 
-If Sourcecraft can't find the original repository URLs, check whether the dependencies
+If Bincraft can't find the original repository URLs, check whether the dependencies
 fall under the known :ref:`maven-profile-limitations`.
 
 .. _maven-profile-main-part:
@@ -79,7 +79,7 @@ Continuing with the joda-time example, the last part, ``java-joda-time``, looks 
 this:
 
 .. code-block:: yaml
-    :caption: sourcecraft.yaml of joda-time
+    :caption: bincraft.yaml of joda-time
 
     java-joda-time:
         source: .
@@ -141,7 +141,7 @@ Some other limitations include:
     be built and included as well.
 
 - Dependencies marked as optional aren't filtered out, and are unconditionally
-  pulled in as Sourcecraft is unable to compute if they are necessary.
+  pulled in as Bincraft is unable to compute if they are necessary.
 
 - Since this profile uses Maven, only projects containing a :file:`pom.xml` file can be
   processed.

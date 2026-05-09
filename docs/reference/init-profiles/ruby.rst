@@ -25,14 +25,14 @@ Parts for project dependencies
 ------------------------------
 
 For each dependency, the profile creates a part that uses the
-:ref:`craft_parts_ruby_plugin`. If Sourcecraft can detect them, it configures the
+:ref:`craft_parts_ruby_plugin`. If Bincraft can detect them, it configures the
 sources for the parts with their original repository URL and source control version.
 
-For example, running ``sourcecraft init --profile=ruby`` on a directory containing the
+For example, running ``bincraft init --profile=ruby`` on a directory containing the
 source code for `Sinatra`_ will generate a project file that includes these parts:
 
 .. code-block:: yaml
-   :caption: sourcecraft.yaml of Sinatra
+   :caption: bincraft.yaml of Sinatra
 
    parts:
      # ...
@@ -68,7 +68,7 @@ source code for `Sinatra`_ will generate a project file that includes these part
          - json
      # ...
 
-If Sourcecraft can't find the original repository URLs, check whether the
+If Bincraft can't find the original repository URLs, check whether the
 dependencies fall under the known :ref:`reference-ruby-init-profile-limitations`.
 
 .. _reference-ruby-init-profile-main-part:
@@ -82,7 +82,7 @@ the gems built in the earlier parts.
 Continuing with the Sinatra example, the main ``sinatra`` part is:
 
 .. code-block:: yaml
-   :caption: sourcecraft.yaml of sinatra
+   :caption: bincraft.yaml of sinatra
 
    sinatra:
     plugin: ruby

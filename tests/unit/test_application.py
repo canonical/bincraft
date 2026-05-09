@@ -1,4 +1,4 @@
-#  This file is part of sourcecraft.
+#  This file is part of bincraft.
 #
 #  Copyright 2025 Canonical Ltd.
 #
@@ -13,18 +13,18 @@
 #
 #  You should have received a copy of the GNU General Public License along
 #  with this program.  If not, see <http://www.gnu.org/licenses/>.
-"""Unit tests for the Sourcecraft application class."""
+"""Unit tests for the Bincraft application class."""
 
 from textwrap import dedent
 
 import pytest
-from sourcecraft import cli, plugins
+from bincraft import cli, plugins
 
 
 @pytest.mark.parametrize("build_base", ["ubuntu@22.04", "ubuntu@24.04", "ubuntu@26.04"])
 def test_get_app_plugins_build_base(tmp_path, monkeypatch, mocker, build_base):
     monkeypatch.chdir(tmp_path)
-    project = tmp_path / "sourcecraft.yaml"
+    project = tmp_path / "bincraft.yaml"
     project.write_text(
         dedent(f"""\
             name: my-project
@@ -42,7 +42,7 @@ def test_get_app_plugins_build_base(tmp_path, monkeypatch, mocker, build_base):
 @pytest.mark.parametrize("base", ["ubuntu@22.04", "ubuntu@24.04", "ubuntu@26.04"])
 def test_get_app_plugins_base(tmp_path, monkeypatch, mocker, base):
     monkeypatch.chdir(tmp_path)
-    project = tmp_path / "sourcecraft.yaml"
+    project = tmp_path / "bincraft.yaml"
     project.write_text(
         dedent(f"""\
             name: my-project
@@ -59,7 +59,7 @@ def test_get_app_plugins_base(tmp_path, monkeypatch, mocker, base):
 
 def test_get_app_plugins_missing_base(tmp_path, monkeypatch, mocker):
     monkeypatch.chdir(tmp_path)
-    project = tmp_path / "sourcecraft.yaml"
+    project = tmp_path / "bincraft.yaml"
     project.write_text("name: my-project")
 
     app = cli._create_app()

@@ -1,4 +1,4 @@
-summary: Test 'sourcecraft init --profile=gradle'
+summary: Test 'bincraft init --profile=gradle'
 
 systems:
   # The created package needs a 24.04 system to test.
@@ -9,10 +9,10 @@ prepare: |
   snap install gradle --classic
 
 execute: |
-  sourcecraft init --profile=gradle
+  bincraft init --profile=gradle
 
   # fix malformed url
-  sed -i 's|source: //github.com|source: https://github.com|' sourcecraft.yaml
+  sed -i 's|source: //github.com|source: https://github.com|' bincraft.yaml
 
   # the dependency 'gradle-simple' doesn't have a settings.gradle
   sed -i "/com-github-jitpack-gradle-simple-2-0:/,/self-contained/{
@@ -21,17 +21,17 @@ execute: |
         craftctl default\\
         echo \"rootProject.name = 'gradle-simple'\" > settings.gradle\\
         sed -i \"/guava/d\" build.gradle
-  }" sourcecraft.yaml
+  }" bincraft.yaml
 
   # use maven-use for maven project
-  sed -i 's/source-tag: 1.2.0/source-commit: 76de65e166c05de043b1244f4cc7f65fb6919a47/' sourcecraft.yaml
+  sed -i 's/source-tag: 1.2.0/source-commit: 76de65e166c05de043b1244f4cc7f65fb6919a47/' bincraft.yaml
   sed -i '/io-github-backpaper0-hello-hello-maven-central/,/self-contained/{
         s/plugin: gradle/plugin: maven-use/
         /gradle-task:/d
-  }' sourcecraft.yaml
+  }' bincraft.yaml
 
   # use https
-  sed -i 's|source: git@github.com:|source: https://github.com/|' sourcecraft.yaml
+  sed -i 's|source: git@github.com:|source: https://github.com/|' bincraft.yaml
 
   # add build-packages for maven-use plugin
   sed -i '/io-github-backpaper0-hello-hello-maven-central/,/plugin: maven-use/{
@@ -47,15 +47,15 @@ execute: |
         - libmaven-source-plugin-java\
         - libmaven-javadoc-plugin-java\
         - libsurefire-java
-  }' sourcecraft.yaml
+  }' bincraft.yaml
 
   # set gradle task to installDist to include maven dependency jars
   sed -i '/com-example-hello-gradle-1-0-0:/,/self-contained/{
     /self-contained/a\
       gradle-task: installDist
-  }' sourcecraft.yaml
+  }' bincraft.yaml
 
-  sourcecraft pack
+  bincraft pack
 
   mkdir unpacked
   cd unpacked/
@@ -65,4 +65,4 @@ execute: |
 restore: |
   rm -f ./init-gradle*tar.xz
   rm -rf ./unpacked
-  rm -f ./sourcecraft.yaml
+  rm -f ./bincraft.yaml

@@ -1,4 +1,4 @@
-#  This file is part of sourcecraft.
+#  This file is part of bincraft.
 #
 #  Copyright 2024 Canonical Ltd.
 #
@@ -18,21 +18,21 @@
 from pathlib import Path
 
 import pytest
-from sourcecraft import application
+from bincraft import application
 
 
-def test_sourcecraft_yaml_creation(
+def test_bincraft_yaml_creation(
     empty_project_dir: Path,
-    sourcecraft_app: application.Sourcecraft,
+    bincraft_app: application.Bincraft,
     monkeypatch: pytest.MonkeyPatch,
 ) -> None:
     monkeypatch.setenv("CRAFT_DEBUG", "1")
-    monkeypatch.setattr("sys.argv", ["sourcecraft", "init"])
+    monkeypatch.setattr("sys.argv", ["bincraft", "init"])
 
-    result = sourcecraft_app.run()
+    result = bincraft_app.run()
 
     assert result == 0
 
-    assert (empty_project_dir / "sourcecraft.yaml").exists(), (
-        "Sourcecraft yaml should be created"
+    assert (empty_project_dir / "bincraft.yaml").exists(), (
+        "Bincraft yaml should be created"
     )

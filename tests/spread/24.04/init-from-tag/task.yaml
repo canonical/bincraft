@@ -9,9 +9,9 @@ execute: |
   git clone --depth 1 --branch "${REF}" "${REPO_URL}" "${PROJECT_NAME}"
   pushd "${PROJECT_NAME}"
 
-  sourcecraft init
-  MATCH "name: ${PROJECT_NAME}" sourcecraft.yaml
-  MATCH "version: ${REF}" sourcecraft.yaml
+  bincraft init
+  MATCH "name: ${PROJECT_NAME}" bincraft.yaml
+  MATCH "version: ${REF}" bincraft.yaml
 
   popd
 

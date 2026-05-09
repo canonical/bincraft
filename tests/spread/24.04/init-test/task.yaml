@@ -11,9 +11,9 @@ execute: |
   mkdir "${PROJECT_NAME}"
   pushd "${PROJECT_NAME}"
 
-  sourcecraft init
-  sourcecraft init --profile=test
-  sourcecraft test
+  bincraft init
+  bincraft init --profile=test
+  bincraft test
 
   popd
 

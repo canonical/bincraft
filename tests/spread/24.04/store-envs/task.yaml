@@ -8,7 +8,7 @@ execute: |
   env_str=${STORE_ENV^^}
   printenv CRAFT_SD_ENV | NOMATCH "$env_str"
 
-  . <(sourcecraft.$STORE_ENV-env)
+  . <(bincraft.$STORE_ENV-env)
   printenv CRAFT_SD_ENV | MATCH "$env_str"
 
   deactivate

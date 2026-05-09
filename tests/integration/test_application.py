@@ -1,4 +1,4 @@
-#  This file is part of sourcecraft.
+#  This file is part of bincraft.
 #
 #  Copyright 2023-2025 Canonical Ltd.
 #
@@ -26,7 +26,7 @@ import craft_application
 import pytest
 import yaml
 from craft_platforms import DebianArchitecture
-from sourcecraft import SourcePackageService, application, models
+from bincraft import SourcePackageService, application, models
 
 from tests.integration.conftest import noble_only, source_directories
 
@@ -70,18 +70,18 @@ def check_metadata(
 
 
 @pytest.mark.usefixtures("isolated_state_dir")
-def test_sourcecraft_pack_clean(
+def test_bincraft_pack_clean(
     app_metadata, directory, monkeypatch, tmp_path, check, host_architecture: str
 ):
     project_dir = tmp_path / "project"
     monkeypatch.setenv("CRAFT_DEBUG", "1")
-    monkeypatch.setattr("sys.argv", ["sourcecraft", "pack", "--destructive-mode"])
+    monkeypatch.setattr("sys.argv", ["bincraft", "pack", "--destructive-mode"])
     shutil.copytree(directory, project_dir)
     monkeypatch.chdir(project_dir)
     craft_application.ServiceFactory.register("package", SourcePackageService)
     services = craft_application.ServiceFactory(app=app_metadata)
 
-    app = application.Sourcecraft(app_metadata, services)
+    app = application.Bincraft(app_metadata, services)
 
     result = app.run()
 
@@ -112,7 +112,7 @@ def test_sourcecraft_pack_clean(
         tar_metadata = models.SourceMetadata.unmarshal(yaml.safe_load(raw_tar_metadata))
     check.equal(tar_metadata, metadata)
 
-    monkeypatch.setattr("sys.argv", ["sourcecraft", "clean", "--destructive-mode"])
+    monkeypatch.setattr("sys.argv", ["bincraft", "clean", "--destructive-mode"])
     result = app.run()
 
     assert result == 0
@@ -122,20 +122,20 @@ def test_sourcecraft_pack_clean(
 
 
 @pytest.mark.usefixtures("isolated_state_dir")
-def test_sourcecraft_metadata_is_packed_only_once(
+def test_bincraft_metadata_is_packed_only_once(
     app_metadata, directory, monkeypatch, tmp_path, check
 ):
     arch = DebianArchitecture.from_host()
     project_dir = tmp_path / "project"
     monkeypatch.setenv("CRAFT_DEBUG", "1")
-    monkeypatch.setattr("sys.argv", ["sourcecraft", "pack", "--destructive-mode"])
+    monkeypatch.setattr("sys.argv", ["bincraft", "pack", "--destructive-mode"])
     shutil.copytree(directory, project_dir)
     monkeypatch.chdir(project_dir)
 
     craft_application.ServiceFactory.register("package", SourcePackageService)
     services = craft_application.ServiceFactory(app=app_metadata)
 
-    app = application.Sourcecraft(app_metadata, services)
+    app = application.Bincraft(app_metadata, services)
 
     result = app.run()
 
@@ -161,7 +161,7 @@ def test_sourcecraft_metadata_is_packed_only_once(
         tar_metadata = models.SourceMetadata.unmarshal(yaml.safe_load(raw_tar_metadata))
     check.equal(tar_metadata, metadata)
 
-    monkeypatch.setattr("sys.argv", ["sourcecraft", "clean", "--destructive-mode"])
+    monkeypatch.setattr("sys.argv", ["bincraft", "clean", "--destructive-mode"])
     result = app.run()
 
     assert result == os.EX_OK
@@ -174,9 +174,9 @@ def test_sourcecraft_metadata_is_packed_only_once(
 
 
 @noble_only
-def test_sourcecraft_init_and_pack(
+def test_bincraft_init_and_pack(
     empty_project_dir: Path,
-    sourcecraft_app: application.Sourcecraft,
+    bincraft_app: application.Bincraft,
     monkeypatch: pytest.MonkeyPatch,
     host_architecture: str,
     check,
@@ -184,12 +184,12 @@ def test_sourcecraft_init_and_pack(
     """Test if created file is ready to use."""
     monkeypatch.setenv("CRAFT_DEBUG", "1")
 
-    monkeypatch.setattr("sys.argv", ["sourcecraft", "init"])
-    init_result = sourcecraft_app.run()
+    monkeypatch.setattr("sys.argv", ["bincraft", "init"])
+    init_result = bincraft_app.run()
     assert init_result == 0
 
-    monkeypatch.setattr("sys.argv", ["sourcecraft", "pack", "--destructive-mode"])
-    result = sourcecraft_app.run()
+    monkeypatch.setattr("sys.argv", ["bincraft", "pack", "--destructive-mode"])
+    result = bincraft_app.run()
 
     assert result == 0
     check.is_true((empty_project_dir / "prime").exists())
@@ -198,7 +198,7 @@ def test_sourcecraft_init_and_pack(
     metadata_file = empty_project_dir / "prime/metadata.yaml"
     check.is_true(metadata_file.exists())
     metadata = models.SourceMetadata.from_yaml_file(metadata_file)
-    project = cast(models.SourceProject, sourcecraft_app.services.get("project").get())
+    project = cast(models.SourceProject, bincraft_app.services.get("project").get())
     check_metadata(
         check,
         metadata=metadata,
@@ -216,8 +216,8 @@ def test_sourcecraft_init_and_pack(
         tar_metadata = models.SourceMetadata.unmarshal(yaml.safe_load(raw_tar_metadata))
     check.equal(tar_metadata, metadata)
 
-    monkeypatch.setattr("sys.argv", ["sourcecraft", "clean", "--destructive-mode"])
-    result = sourcecraft_app.run()
+    monkeypatch.setattr("sys.argv", ["bincraft", "clean", "--destructive-mode"])
+    result = bincraft_app.run()
 
     assert result == 0
     check.is_false((empty_project_dir / "prime").exists())
@@ -226,18 +226,18 @@ def test_sourcecraft_init_and_pack(
 
 
 @pytest.mark.usefixtures("inject_craft_sd")
-def test_sourcecraft_buildsets_help(
+def test_bincraft_buildsets_help(
     empty_project_dir: Path,
-    sourcecraft_app: application.Sourcecraft,
+    bincraft_app: application.Bincraft,
     monkeypatch: pytest.MonkeyPatch,
     check,
 ):
     """Test if created file is ready to use."""
     monkeypatch.setenv("CRAFT_DEBUG", "1")
 
-    monkeypatch.setattr("sys.argv", ["sourcecraft", "help", "buildsets"])
+    monkeypatch.setattr("sys.argv", ["bincraft", "help", "buildsets"])
 
     with pytest.raises(SystemExit) as exit_err:
-        sourcecraft_app.run()
+        bincraft_app.run()
 
     assert exit_err.value.code == 0, "Application exit with success"

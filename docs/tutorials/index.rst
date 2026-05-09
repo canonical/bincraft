@@ -1,5 +1,5 @@
 .. meta::
-    :description: Learn about Sourcecraft through its tutorials, which walk through onboarding from start to finish.
+    :description: Learn about Bincraft through its tutorials, which walk through onboarding from start to finish.
 
 
 .. _tutorials:
@@ -8,8 +8,8 @@
 Tutorials
 =========
 
-Tutorials offer a series of lessons that walk through Sourcecraft from end to end. By
-completing them, you'll practice the fundamentals of Sourcecraft and acquire knowledge
+Tutorials offer a series of lessons that walk through Bincraft from end to end. By
+completing them, you'll practice the fundamentals of Bincraft and acquire knowledge
 through hands-on instruction.
 
 The goal of these tutorials is to onboard a test copy of `curl <https://curl.se>`__ as a

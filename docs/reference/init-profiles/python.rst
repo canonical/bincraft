@@ -3,7 +3,7 @@
 Python init profile
 ===================
 
-The Python init profile bootstraps Sourcecraft projects that build sources written in
+The Python init profile bootstraps Bincraft projects that build sources written in
 the Python programming language. This bootstrapping is done by processing the sources'
 runtime dependencies and creating
 :ref:`an individual part <python-profile-deps-parts>` for each dependency the project
@@ -172,7 +172,7 @@ The final part is almost identical to the parts for the runtime dependencies:
 Remarks:
 
 - Instead of pointing to remote sources, the ``source`` key points to the local
-  directory containing the ``sourcecraft.yaml`` project file.
+  directory containing the ``bincraft.yaml`` project file.
 - The init profile ensures that this part is the last one built through the ``after``
   key: everything else needs to be built before this part can be processed.
 - Since this is the final part being built, all of its contents are staged to be
@@ -187,7 +187,7 @@ The Python init profile gives a starting point for building a Python project, bu
 not meant to be "bulletproof" in its description of the sources. The profile's
 limitations include:
 
-- The environment where ``sourcecraft init --profile=python`` is executed must have a
+- The environment where ``bincraft init --profile=python`` is executed must have a
   Python interpreter capable of creating virtual environments.
 - Only projects where ``pip install .`` succeeds are supported.
 - Requirements files and extras are not supported.

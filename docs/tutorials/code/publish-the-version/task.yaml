@@ -13,10 +13,10 @@ environment:
 
 dont-execute: |
   sudo snap install bld --channel latest/beta
-  . <(sourcecraft.prod-env)
-  sourcecraft login
-  sourcecraft commit --channel 8.14-26.04/edge --plane ubuntu/sandbox
-  sourcecraft buildsets --buildset-id <buildset>
+  . <(bincraft.prod-env)
+  bincraft login
+  bincraft commit --channel 8.14-26.04/edge --plane ubuntu/sandbox
+  bincraft buildsets --buildset-id <buildset>
   bld find test-<store-account>-curl
   bld info test-<store-account>-curl
   pushd $(mktemp -d)

@@ -21,7 +21,7 @@ unstable for a time.
 This is to be expected with complex software. A short-term fix or workaround in your source's parts,
 packages, and scriptlets might be needed. But sometimes a workaround lives longer than originally
 planned, so it's a good practice to explain your workarounds with comments in your project's
-``sourcecraft.yaml``.
+``bincraft.yaml``.
 
 Update the base
 ---------------
@@ -29,7 +29,7 @@ Update the base
 Start by updating the ``base`` key:
 
 .. code-block:: diff
-    :caption: sourcecraft.yaml
+    :caption: bincraft.yaml
 
     - base: ubuntu@24.04
     + base: ubuntu@26.04
@@ -42,7 +42,7 @@ Part names on ``ubuntu@26.04`` and higher bases can't contain any forward slashe
 We recommend replacing them with a hyphen (-):
 
 .. code-block:: diff
-    :caption: sourcecraft.yaml
+    :caption: bincraft.yaml
 
      base: ubuntu@26.04
 
@@ -67,7 +67,7 @@ corresponding tool to generate a requirements specification file that the Python
 For example, the following part using the uv plugin in ``ubuntu@24.04``:
 
 .. code-block:: yaml
-    :caption: sourcecraft.yaml
+    :caption: bincraft.yaml
 
     base: ubuntu@24.04
 
@@ -79,7 +79,7 @@ For example, the following part using the uv plugin in ``ubuntu@24.04``:
 can be  updated to:
 
 .. code-block:: yaml
-    :caption: sourcecraft.yaml
+    :caption: bincraft.yaml
 
     base: ubuntu@26.04
 
@@ -110,7 +110,7 @@ A package may have been split, merged, or renamed. When you make a non-obvious s
 it's good practice to leave a comment so that future maintainers understand the change:
 
 .. code-block:: yaml
-    :caption: sourcecraft.yaml
+    :caption: bincraft.yaml
 
     stage-packages:
       - libexample3t64  # renamed from libexample3 in Ubuntu 26.04

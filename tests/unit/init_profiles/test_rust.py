@@ -1,4 +1,4 @@
-#  This file is part of sourcecraft.
+#  This file is part of bincraft.
 #
 #  Copyright 2025 Canonical Ltd.
 #
@@ -21,7 +21,7 @@ import textwrap
 
 import pytest
 from craft_cli import CraftError
-from sourcecraft.init_profiles import rust
+from bincraft.init_profiles import rust
 
 _RUST_METADATA = {
     "packages": [
@@ -74,7 +74,7 @@ _RUST_PARTS = textwrap.dedent(
 
 def test_get_rust_project_parts(tmp_path, mocker):
     mocker.patch(
-        "sourcecraft.init_profiles.rust._get_metadata", return_value=_RUST_METADATA
+        "bincraft.init_profiles.rust._get_metadata", return_value=_RUST_METADATA
     )
     res = rust.get_rust_project_parts("rust-project", tmp_path)
     assert res == _RUST_PARTS
@@ -82,7 +82,7 @@ def test_get_rust_project_parts(tmp_path, mocker):
 
 def test_get_rust_project_parts_no_packages(tmp_path, mocker):
     mocker.patch(
-        "sourcecraft.init_profiles.rust._get_metadata", return_value={"packages": []}
+        "bincraft.init_profiles.rust._get_metadata", return_value={"packages": []}
     )
     res = rust.get_rust_project_parts("rust-project", tmp_path)
     assert res == textwrap.dedent(
@@ -102,7 +102,7 @@ def test_get_rust_project_parts_no_packages(tmp_path, mocker):
 
 
 def test_get_rust_project_parts_missing_cargo(tmp_path, mocker):
-    mocker.patch("sourcecraft.init_profiles.rust._run", side_effect=OSError)
+    mocker.patch("bincraft.init_profiles.rust._run", side_effect=OSError)
     with pytest.raises(CraftError) as error:
         rust.get_rust_project_parts("rust-project", tmp_path)
     assert str(error.value) == "cargo is not installed"
@@ -110,7 +110,7 @@ def test_get_rust_project_parts_missing_cargo(tmp_path, mocker):
 
 def test_get_rust_project_parts_missing_cargo_toml(tmp_path, mocker):
     mocker.patch(
-        "sourcecraft.init_profiles.rust._run",
+        "bincraft.init_profiles.rust._run",
         side_effect=subprocess.CalledProcessError(101, "command"),
     )
     with pytest.raises(CraftError) as error:
@@ -121,7 +121,7 @@ def test_get_rust_project_parts_missing_cargo_toml(tmp_path, mocker):
 def test_get_rust_project_parts_bad_metadata(tmp_path, mocker):
     fake_doc = mocker.MagicMock()
     mocker.patch(
-        "sourcecraft.init_profiles.rust._run",
+        "bincraft.init_profiles.rust._run",
         side_effect=json.JSONDecodeError("cannot decode", fake_doc, 42),
     )
     with pytest.raises(json.JSONDecodeError) as error:

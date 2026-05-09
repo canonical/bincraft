@@ -11,15 +11,15 @@ prepare: |
 
 execute: |
   # It should default to production
-  # No credentials found for 'sourcecraft' on 'dashboard.snapcraft.io'.
-  sourcecraft logout 2>&1 | NOMATCH "staging"
+  # No credentials found for 'bincraft' on 'dashboard.snapcraft.io'.
+  bincraft logout 2>&1 | NOMATCH "staging"
 
 
   export LAUNCHPAD_INSTANCE="${TEST_INSTANCE}"
 
   # It should default to staging now and print to stderr
-  # No credentials found for 'sourcecraft' on 'dashboard.staging.snapcraft.io'.
-  sourcecraft logout 2>&1 | MATCH "staging"
+  # No credentials found for 'bincraft' on 'dashboard.staging.snapcraft.io'.
+  bincraft logout 2>&1 | MATCH "staging"
 
 restore: |
   if grep -q centos /etc/os-release; then

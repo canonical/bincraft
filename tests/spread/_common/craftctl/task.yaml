@@ -8,7 +8,7 @@ prepare: |
 execute: |
   ARTIFACT_NAME="craftctl-test_0.1_craftctl.tar.xz"
 
-  sourcecraft pack
+  bincraft pack
 
   # test if archive was created
   test -f ${ARTIFACT_NAME}
@@ -24,4 +24,4 @@ restore: |
   rm -f ./*.tar.xz
 
   # remove lifecycle directories
-  sourcecraft clean
+  bincraft clean

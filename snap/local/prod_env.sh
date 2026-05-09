@@ -18,9 +18,9 @@
 # the environment to production.
 #
 # It is intended to be used directly via the snap package by simply typing
-# $ . <(sourcecraft.prod-env)
+# $ . <(bincraft.prod-env)
 # or
-# $ source <(sourcecraft.prod-env)
+# $ source <(bincraft.prod-env)
 #
 # It can be also sourced directly for the development purposes:
 # $ . ./prod_env.sh

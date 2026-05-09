@@ -1,5 +1,5 @@
 [project]
-name = "sourcecraft"
+name = "bincraft"
 version = "0.0.0"
 readme = "README.rst"
 dependencies = [
@@ -133,7 +133,7 @@ explicit = true
 python-apt = { index = "python-apt-wheels" }
 
 [project.scripts]
-sourcecraft = "sourcecraft.cli:main"
+bincraft = "bincraft.cli:main"
 
 [build-system]
 requires = [
@@ -144,7 +144,7 @@ requires = [
 build-backend = "setuptools.build_meta"
 
 [tool.setuptools.packages.find]
-include = ["sourcecraft"]
+include = ["bincraft"]
 namespaces = false
 
 
@@ -179,9 +179,9 @@ exclude_also = [
 ]
 
 [tool.pyright]
-include = ["sourcecraft", "tests"]
+include = ["bincraft", "tests"]
 exclude = ["tests/spread"]
-strict = ["sourcecraft"]
+strict = ["bincraft"]
 pythonVersion = "3.10"
 pythonPlatform = "Linux"
 
@@ -204,7 +204,7 @@ disallow_untyped_decorators = true
 disallow_any_generics = true
 
 [[tool.mypy.overrides]]
-module = ["sourcecraft.*"]
+module = ["bincraft.*"]
 disallow_untyped_defs = true
 no_implicit_optional = true
 
@@ -215,7 +215,7 @@ strict = false
 [tool.ruff]
 line-length = 88
 target-version = "py310"
-src = ["sourcecraft", "tests"]
+src = ["bincraft", "tests"]
 extend-exclude = [
     "docs",
     "__pycache__",

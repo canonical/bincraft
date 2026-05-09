@@ -18,7 +18,7 @@ This tutorial takes about **ten minutes** to complete.
 Install Bld
 -----------
 
-The consumer counterpart of Sourcecraft is Bld, which finds, inspects, and downloads
+The consumer counterpart of Bincraft is Bld, which finds, inspects, and downloads
 built sources. We'll use it later in this tutorial to monitor the status of your source.
 
 Bld is available as a snap:
@@ -34,11 +34,11 @@ Connect to the Source Store
 ---------------------------
 
 Like in the previous tutorial, we must enter the production environment before we can
-work with Sourcecraft and the Source Store.
+work with Bincraft and the Source Store.
 
 If needed, reconnect to the US server of the Canonical company VPN.
 
-Activate the Sourcecraft production environment, log back in if needed, and go to the
+Activate the Bincraft production environment, log back in if needed, and go to the
 local curl fork on your host.
 
 
@@ -51,16 +51,16 @@ first tutorial:
 
 .. literalinclude:: code/publish-the-version/task.yaml
     :language: bash
-    :start-at: sourcecraft commit --channel 8.14-26.04/edge --plane ubuntu/sandbox
-    :end-at: sourcecraft commit --channel 8.14-26.04/edge --plane ubuntu/sandbox
+    :start-at: bincraft commit --channel 8.14-26.04/edge --plane ubuntu/sandbox
+    :end-at: bincraft commit --channel 8.14-26.04/edge --plane ubuntu/sandbox
     :dedent: 2
 
 Committing being assembling the artifacts in the store, one for each platform we defined
-in ``sourcecraft.yaml``. The bundle of artifacts is called a *buildset*. This version
+in ``bincraft.yaml``. The bundle of artifacts is called a *buildset*. This version
 only has one platform, so the buildset will only contain an AMD64 artifact. When all the
 artifacts are built, the version is published.
 
-When we committed, Sourcecraft returned the unique ID of the buildset. Copy it for the
+When we committed, Bincraft returned the unique ID of the buildset. Copy it for the
 next step.
 
 
@@ -70,13 +70,13 @@ Monitor the build
 After we commit the version, we ought to verify that the Source Store was able to build
 it correctly and that it's available.
 
-We'll use Sourcecraft to query the status of each artifact in the buildset. Let's query
+We'll use Bincraft to query the status of each artifact in the buildset. Let's query
 the status of the buildset with the buildset ID we saved:
 
 .. literalinclude:: code/publish-the-version/task.yaml
     :language: bash
-    :start-at: sourcecraft buildsets --buildset-id <buildset>
-    :end-at: sourcecraft buildsets --buildset-id <buildset>
+    :start-at: bincraft buildsets --buildset-id <buildset>
+    :end-at: bincraft buildsets --buildset-id <buildset>
     :dedent: 2
 
 The output shows whether the build is queued, running, completed, or failed.

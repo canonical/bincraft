@@ -1,4 +1,4 @@
 include README.md
 include LICENSE
-recursive-include sourcecraft/templates *.j2
+recursive-include bincraft/templates *.j2
 

@@ -7,8 +7,8 @@ execute: |
   pushd "${PROJECT_NAME}"
 
 
-  sourcecraft init --profile go --verbosity=trace
-  sourcecraft pack --verbosity=trace
+  bincraft init --profile go --verbosity=trace
+  bincraft pack --verbosity=trace
 
   mkdir -p output
   tar -xvf go-project*.tar.xz -C output
@@ -22,7 +22,7 @@ execute: |
 restore: |
   pushd "${PROJECT_NAME}"
 
-  rm sourcecraft.yaml go-project*.tar.xz
+  rm bincraft.yaml go-project*.tar.xz
   rm -r output
 
   popd

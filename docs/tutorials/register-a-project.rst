@@ -1,5 +1,5 @@
 .. meta::
-    :description: Learn the first steps of using Sourcecraft by setting up your store account and registering your first project.
+    :description: Learn the first steps of using Bincraft by setting up your store account and registering your first project.
 
 
 .. _tutorial-register-a-project:

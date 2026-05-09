@@ -1,4 +1,4 @@
-summary: Test 'sourcecraft init --profile=python'
+summary: Test 'bincraft init --profile=python'
 
 systems:
   # The created package needs a 24.04 system to test.
@@ -11,8 +11,8 @@ prepare: |
 execute: |
   cd craft-cli
 
-  sourcecraft init --profile=python
-  sourcecraft pack
+  bincraft init --profile=python
+  bincraft pack
 
   mkdir unpacked
   cd unpacked/

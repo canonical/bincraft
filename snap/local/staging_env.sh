@@ -18,9 +18,9 @@
 # environment from default (production) to staging.
 #
 # It is intended to be used directly via the snap package by simply typing
-# $ . <(sourcecraft.staging-env)
+# $ . <(bincraft.staging-env)
 # or
-# $ source <(sourcecraft.staging-env)
+# $ source <(bincraft.staging-env)
 #
 # It can be also sourced directly for the development purposes:
 # $ . ./staging_env.sh

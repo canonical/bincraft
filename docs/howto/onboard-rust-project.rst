@@ -10,15 +10,15 @@ with the help of the :ref:`rust-profile`.
 Initialize the project
 ----------------------
 
-Start by cloning the Rust sources and running ``sourcecraft init --profile=rust``. The
+Start by cloning the Rust sources and running ``bincraft init --profile=rust``. The
 Rust profile will process the existing project using Cargo and create parts of each
 dependency, plus a part for the project Rust sources themselves.
 
-For example, running ``sourcecraft init --profile=rust`` on a directory containing the
+For example, running ``bincraft init --profile=rust`` on a directory containing the
 source code for `oxidizr`_ will generate a project file that includes these parts:
 
 .. code-block:: yaml
-   :caption: sourcecraft.yaml of oxidizr
+   :caption: bincraft.yaml of oxidizr
 
    parts:
      # (...)
@@ -61,7 +61,7 @@ Due to this, it will require manual interaction from the user.
 
 For each of these dependencies:
 
-#. Try pulling the sources using ``sourcecraft pull``.
+#. Try pulling the sources using ``bincraft pull``.
 #. Remove parts that are irrelevant for your target platform (e.g. Windows
    dependencies).
 #. Check which part is failing to be pulled.
@@ -140,11 +140,11 @@ Some of the most common adjustments that might be required include:
 Repeat this process until all dependencies can be correctly pulled.
 
 
-Build the Sourcecraft project
+Build the Bincraft project
 -----------------------------
 
 After all Rust dependencies have a corresponding part in the project file, run
-``sourcecraft build`` to verify that the project is able to build the Rust sources with
+``bincraft build`` to verify that the project is able to build the Rust sources with
 the declared parts. If this step fails, examine the error and update the corresponding
 part.
 
@@ -152,7 +152,7 @@ part.
 Onboard the dependencies
 ------------------------
 
-Once the Sourcecraft project has been successfully built, it's time to update each
+Once the Bincraft project has been successfully built, it's time to update each
 part that maps to a dependency so that its source comes from the Source Store
 instead of its original remote source control repository.
 
@@ -169,13 +169,13 @@ let's say that the `cfg-if`_ Rust crate is onboarded under the name
 librust-cfg-if. In that case, you would update the corresponding part to read:
 
 .. code-block:: yaml
-   :caption: sourcecraft.yaml of oxidizr
+   :caption: bincraft.yaml of oxidizr
    :emphasize-lines: 4,5
 
    parts:
      # (...)
      cfg-if:
-       source: sourcecraft:librust-cfg-if
+       source: bincraft:librust-cfg-if
        source-channel: latest/edge
        plugin: cargo-use
 

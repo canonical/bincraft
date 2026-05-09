@@ -1,16 +1,16 @@
-summary: Test 'sourcecraft test'
+summary: Test 'bincraft test'
 
 environment:
   CI: "1"
 
 execute: |
   unset SPREAD_SYSTEM
-  sourcecraft test -v 2>&1 | MATCH "Successful tasks: 1"
+  bincraft test -v 2>&1 | MATCH "Successful tasks: 1"
 
 restore: |
   if grep -q centos /etc/os-release; then
     exit 0;
   fi
 
-  sourcecraft clean
+  bincraft clean
   rm -fv craft-test*.tar.xz

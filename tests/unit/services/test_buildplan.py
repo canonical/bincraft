@@ -1,4 +1,4 @@
-#  This file is part of sourcecraft.
+#  This file is part of bincraft.
 #
 #  Copyright 2023-2025 Canonical Ltd.
 #
@@ -23,7 +23,7 @@ import pytest
 import pytest_mock
 from craft_application import errors, services
 from craft_application.services import buildplan
-from sourcecraft import models
+from bincraft import models
 
 
 @pytest.mark.parametrize(
@@ -169,7 +169,7 @@ def test_build_on_all_invalid(
     mocker.patch.object(project_service, "_load_raw_project", return_value=project_dict)
     with pytest.raises(
         errors.CraftValidationError,
-        match=re.escape(f"Bad sourcecraft.yaml content:\n{error}"),
+        match=re.escape(f"Bad bincraft.yaml content:\n{error}"),
     ):
         _ = build_plan_service.plan()
 

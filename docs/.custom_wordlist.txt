@@ -99,7 +99,7 @@ sequenceDiagram
 Setuptools
 sitecustomize
 sitemapindex
-Sourcecraft
+Bincraft
 Sphinx
 Spread
 spread_test_example

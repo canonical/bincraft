@@ -1,4 +1,4 @@
-#  This file is part of sourcecraft.
+#  This file is part of bincraft.
 #
 #  Copyright 2023-2025 Canonical Ltd.
 #
@@ -13,7 +13,7 @@
 #
 #  You should have received a copy of the GNU General Public License along
 #  with this program.  If not, see <http://www.gnu.org/licenses/>.
-"""Configuration for sourcecraft unit tests."""
+"""Configuration for bincraft unit tests."""
 
 import pathlib
 from collections.abc import Generator
@@ -22,10 +22,10 @@ from typing import Any, cast
 import pytest
 from craft_application import services
 from craft_application.services.buildplan import BuildPlanService
-from sourcecraft import cli
-from sourcecraft.application import APP_METADATA
-from sourcecraft.models import SourceProject
-from sourcecraft.services import (
+from bincraft import cli
+from bincraft.application import APP_METADATA
+from bincraft.models import SourceProject
+from bincraft.services import (
     SourceInitService,
     SourceLifecycleService,
     SourcePackageService,

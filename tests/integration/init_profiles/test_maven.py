@@ -1,4 +1,4 @@
-#  This file is part of sourcecraft.
+#  This file is part of bincraft.
 #
 #  Copyright 2025 Canonical Ltd.
 #
@@ -22,7 +22,7 @@ from textwrap import dedent
 import craft_cli
 import pytest
 from craft_application.util import yaml
-from sourcecraft.init_profiles import maven
+from bincraft.init_profiles import maven
 
 pytestmark = pytest.mark.slow
 

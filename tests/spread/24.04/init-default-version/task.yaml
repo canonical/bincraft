@@ -7,9 +7,9 @@ execute: |
   mkdir "${PROJECT_NAME}"
   pushd "${PROJECT_NAME}"
 
-  sourcecraft init
-  MATCH "name: ${PROJECT_NAME}" sourcecraft.yaml
-  MATCH "version: 0.1" sourcecraft.yaml
+  bincraft init
+  MATCH "name: ${PROJECT_NAME}" bincraft.yaml
+  MATCH "version: 0.1" bincraft.yaml
 
   popd
 

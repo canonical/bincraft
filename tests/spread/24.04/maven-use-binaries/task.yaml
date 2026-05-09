@@ -6,11 +6,11 @@ systems:
 execute: |
   # Build the dependency project and bring its artifact here, to be used as a source
   pushd dependency/
-  sourcecraft pack
+  bincraft pack
   cp java-dep-add*.tar.xz ../java-dep-add.tar.xz
   popd
 
-  sourcecraft pack
+  bincraft pack
 
 restore: |
   rm -f ./dependency/java-dep-add*tar.xz

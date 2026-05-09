@@ -1,4 +1,4 @@
-summary: Test 'sourcecraft init --profile=ruby'
+summary: Test 'bincraft init --profile=ruby'
 
 systems:
   # The created package needs a 24.04 system to test.
@@ -14,8 +14,8 @@ prepare: |
 execute: |
   pushd "${PROJECT_NAME}"
 
-  sourcecraft init --profile ruby
-  sourcecraft pack
+  bincraft init --profile ruby
+  bincraft pack
 
   mkdir unpacked
   cd unpacked/
@@ -27,7 +27,7 @@ execute: |
 restore: |
   pushd "${PROJECT_NAME}"
 
-  rm sourcecraft.yaml
+  rm bincraft.yaml
   rm -f ./${PROJECT_NAME}*tar.xz
   rm -rf ./unpacked
 

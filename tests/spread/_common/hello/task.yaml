@@ -1,7 +1,7 @@
 summary: Build a simple hello-world C program
 
 execute: |
-  sourcecraft --verbosity=trace pack
+  bincraft --verbosity=trace pack
 
   tar -f hello_2.10_*.tar.xz -x ./metadata.yaml
   MATCH 'name: hello' metadata.yaml
@@ -15,4 +15,4 @@ execute: |
 
 restore: |
   rm -f hello*.tar.xz
-  sourcecraft clean
+  bincraft clean

@@ -3,7 +3,7 @@
 Go init profile
 ===============
 
-The Go init profile bootstraps Sourcecraft projects that build sources written in the Go
+The Go init profile bootstraps Bincraft projects that build sources written in the Go
 language. This bootstrapping is done by processing the sources' ``go.mod`` file and
 creating :ref:`an individual part <go-profile-deps-parts>` for each dependency that the
 Go project has, plus :ref:`an additional part <go-profile-main-part>` for the Go sources
@@ -39,14 +39,14 @@ Parts for project dependencies
 
 The profile will create a part that uses the :ref:`craft_parts_go_use_plugin` for each
 dependency, to indicate that the dependency belongs to a Go Workspace.
-If Sourcecraft can detect them, it configures the sources for the parts with their
+If Bincraft can detect them, it configures the sources for the parts with their
 original repository URL and source control version.
 
-For example, running ``sourcecraft init --profile=go`` on a directory containing the
+For example, running ``bincraft init --profile=go`` on a directory containing the
 source code for `Chisel`_ will generate a project file that includes these parts:
 
 .. code-block:: yaml
-   :caption: sourcecraft.yaml of Chisel
+   :caption: bincraft.yaml of Chisel
 
    parts:
      # (...)
@@ -68,7 +68,7 @@ source code for `Chisel`_ will generate a project file that includes these parts
        source-tag: v0.28.0
      # (...)
 
-If Sourcecraft can't find the original repository URLs, check whether the
+If Bincraft can't find the original repository URLs, check whether the
 dependencies fall under the known :ref:`go-profile-limitations`.
 
 .. _go-profile-main-part:
@@ -81,7 +81,7 @@ workspace that is automatically created for the dependencies parts. Continuing w
 the Chisel example, the final ``chisel`` part includes this:
 
 .. code-block:: yaml
-   :caption: sourcecraft.yaml of Chisel
+   :caption: bincraft.yaml of Chisel
 
    chisel:
      plugin: go

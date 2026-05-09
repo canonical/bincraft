@@ -1,8 +1,8 @@
 summary: Build using debs
 
 execute: |
-  sourcecraft pack -v
+  bincraft pack -v
 
 restore: |
   rm -f debs*.tar.xz
-  sourcecraft clean
+  bincraft clean

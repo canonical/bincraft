@@ -1,0 +1,7 @@
+summary: Pull bincraft sources using bincraft
+
+execute: |
+  bincraft pull --verbose
+
+restore: |
+  bincraft clean

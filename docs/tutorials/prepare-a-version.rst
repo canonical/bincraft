@@ -19,20 +19,20 @@ This tutorial takes about **20 minutes** to complete.
 Set up
 ------
 
-Before you can begin, you need Sourcecraft and LXD on your host.
+Before you can begin, you need Bincraft and LXD on your host.
 
 
 .. _tutorial-prepare-install:
 
-Install Sourcecraft and LXD
+Install Bincraft and LXD
 ~~~~~~~~~~~~~~~~~~~~~~~~~~~
 
-Let's begin by installing the Sourcecraft snap. In a bash terminal, run:
+Let's begin by installing the Bincraft snap. In a bash terminal, run:
 
 .. literalinclude:: code/prepare-a-version/task.yaml
     :language: bash
-    :start-at: sudo snap install sourcecraft --classic --channel latest/beta
-    :end-at: sudo snap install sourcecraft --classic --channel latest/beta
+    :start-at: sudo snap install bincraft --classic --channel latest/beta
+    :end-at: sudo snap install bincraft --classic --channel latest/beta
     :dedent: 2
 
 Next, let's add LXD to your host:
@@ -86,17 +86,17 @@ session to use the production endpoints:
 
 .. literalinclude:: code/prepare-a-version/task.yaml
     :language: bash
-    :start-at: . <(sourcecraft.prod-env)
-    :end-at: . <(sourcecraft.prod-env)
+    :start-at: . <(bincraft.prod-env)
+    :end-at: . <(bincraft.prod-env)
     :dedent: 2
 
 With your store credentials and host's environment sorted, you're ready to
-authenticate with Sourcecraft:
+authenticate with Bincraft:
 
 .. literalinclude:: code/prepare-a-version/task.yaml
     :language: bash
-    :start-at: sourcecraft login
-    :end-at: sourcecraft login
+    :start-at: bincraft login
+    :end-at: bincraft login
     :dedent: 2
 
 
@@ -193,24 +193,24 @@ feeling confused. Here's what we've encountered so far:
       - Source onboarding
 
 
-Configure ``sourcecraft.yaml``
+Configure ``bincraft.yaml``
 ------------------------------
 
-Now we can prepare the code itself, starting with the ``sourcecraft.yaml`` file. This
+Now we can prepare the code itself, starting with the ``bincraft.yaml`` file. This
 file defines everything about curl as a source. The Source Store reads it to register,
 distribute, and build your project.
 
-To start, initialize Sourcecraft as a simple project:
+To start, initialize Bincraft as a simple project:
 
 .. literalinclude:: code/prepare-a-version/task.yaml
     :language: bash
-    :start-at: sourcecraft init --profile simple
-    :end-at: sourcecraft init --profile simple
+    :start-at: bincraft init --profile simple
+    :end-at: bincraft init --profile simple
     :dedent: 2
 
 If you take a look inside the file, you'll find placeholder settings. We'll have to
 define everything about curl and its components manually. For sources in languages other
-than C, Sourcecraft provides special profiles that automatically populate the project's
+than C, Bincraft provides special profiles that automatically populate the project's
 dependencies.
 
 
@@ -223,16 +223,16 @@ Store.
 
 Let's set our ``version``:
 
-.. literalinclude:: code/prepare-a-version/sourcecraft.yaml
-    :caption: sourcecraft.yaml
+.. literalinclude:: code/prepare-a-version/bincraft.yaml
+    :caption: bincraft.yaml
     :language: yaml
     :start-at: version: 8.14.0
     :end-at: version: 8.14.0
 
 For ``base``, we must set ``ubuntu@26.04``:
 
-.. literalinclude:: code/prepare-a-version/sourcecraft.yaml
-    :caption: sourcecraft.yaml
+.. literalinclude:: code/prepare-a-version/bincraft.yaml
+    :caption: bincraft.yaml
     :language: yaml
     :start-at: base: ubuntu@26.04
     :end-at: base: ubuntu@26.04
@@ -240,8 +240,8 @@ For ``base``, we must set ``ubuntu@26.04``:
 For ``title``, we need a name that appears in human-friendly contexts. Capitalization
 and punctuation matter here. Make sure it contains your account name:
 
-.. literalinclude:: code/prepare-a-version/sourcecraft.yaml
-    :caption: sourcecraft.yaml
+.. literalinclude:: code/prepare-a-version/bincraft.yaml
+    :caption: bincraft.yaml
     :language: yaml
     :start-at: title: curl (<store-account>)
     :end-at: title: curl (<store-account>)
@@ -250,8 +250,8 @@ For ``summary``, let's set a brief, one-line synopsis to accompany the title. It
 limit is 79 characters. To save time, let's reuse the first sentence from the curl
 README.
 
-.. literalinclude:: code/prepare-a-version/sourcecraft.yaml
-    :caption: sourcecraft.yaml
+.. literalinclude:: code/prepare-a-version/bincraft.yaml
+    :caption: bincraft.yaml
     :language: yaml
     :start-after: title: curl (<store-account>)
     :end-at: summary: Curl is a command-line tool for transferring data using URL syntax
@@ -260,8 +260,8 @@ Since a source is in effect a copy of a project's source code, we don't want to 
 from what the original authors intended. For ``description``, let's reuse the first
 chunk of the curl README, but explain that this is a test package:
 
-.. literalinclude:: code/prepare-a-version/sourcecraft.yaml
-    :caption: sourcecraft.yaml
+.. literalinclude:: code/prepare-a-version/bincraft.yaml
+    :caption: bincraft.yaml
     :language: yaml
     :start-at: description: |
     :end-before: license: curl
@@ -269,8 +269,8 @@ chunk of the curl README, but explain that this is a test package:
 It's essential to know the provenance of the original code. Let's declare the
 ``license`` and ``source-code`` keys:
 
-.. literalinclude:: code/prepare-a-version/sourcecraft.yaml
-    :caption: sourcecraft.yaml
+.. literalinclude:: code/prepare-a-version/bincraft.yaml
+    :caption: bincraft.yaml
     :language: yaml
     :start-at: license: curl
     :end-at: source-code: https://github.com/curl/curl
@@ -283,8 +283,8 @@ The default project file specifies multiple architectures. However, for this tut
 want to focus on the largest platform -- AMD64. Let's therefore remove everything under
 ``platforms`` except ``amd64:``, taking care to keep the final colon (:).
 
-.. literalinclude:: code/prepare-a-version/sourcecraft.yaml
-    :caption: sourcecraft.yaml
+.. literalinclude:: code/prepare-a-version/bincraft.yaml
+    :caption: bincraft.yaml
     :language: yaml
     :start-at: platforms:
     :end-at: amd64:
@@ -298,8 +298,8 @@ If not, don't fret. You don't need a complete understanding for this tutorial.
 Curl builds with Autotools, so we need to declare a part with it and its necessary
 upstream libraries:
 
-.. literalinclude:: code/prepare-a-version/sourcecraft.yaml
-    :caption: sourcecraft.yaml
+.. literalinclude:: code/prepare-a-version/bincraft.yaml
+    :caption: bincraft.yaml
     :language: yaml
     :start-at: parts:
     :end-at: - libpsl5t64
@@ -325,8 +325,8 @@ Here's the complete code for our project file with the comments removed:
 
 .. dropdown:: Project file
 
-    .. literalinclude:: code/prepare-a-version/sourcecraft.yaml
-        :caption: sourcecraft.yaml
+    .. literalinclude:: code/prepare-a-version/bincraft.yaml
+        :caption: bincraft.yaml
         :language: yaml
         :start-at: name: test-<store-account>-curl
         :end-at: - libpsl5t64
@@ -342,12 +342,12 @@ That's what the pack command is for. Let's try it now:
 
 .. literalinclude:: code/prepare-a-version/task.yaml
     :language: bash
-    :start-at: sourcecraft pack
-    :end-at: sourcecraft pack
+    :start-at: bincraft pack
+    :end-at: bincraft pack
     :dedent: 2
 
 Next is where LXD comes in. You'll see the pack command spinning up a container for the
-build. Inside that container, Sourcecraft builds curl compresses into an archive. If
+build. Inside that container, Bincraft builds curl compresses into an archive. If
 successful, the terminal will print:
 
 .. terminal::
@@ -369,11 +369,11 @@ First, initialize the project again using the test init profile:
 
 .. literalinclude:: code/prepare-a-version/task.yaml
     :language: bash
-    :start-at: sourcecraft init --profile test
-    :end-at: sourcecraft init --profile test
+    :start-at: bincraft init --profile test
+    :end-at: bincraft init --profile test
     :dedent: 2
 
-Sourcecraft added ``spread.yaml`` and a ``spread/`` directory to the project.
+Bincraft added ``spread.yaml`` and a ``spread/`` directory to the project.
 
 
 Manual test
@@ -386,8 +386,8 @@ container:
 
 .. literalinclude:: code/prepare-a-version/task.yaml
     :language: bash
-    :start-at: sourcecraft test --shell
-    :end-at: sourcecraft test --shell
+    :start-at: bincraft test --shell
+    :end-at: bincraft test --shell
     :dedent: 2
 
 We're now inside the build container. The ``--shell`` argument builds the source up to
@@ -420,7 +420,7 @@ Integration test
 We want the source publishing and building correctly on cloud infrastructure, so it will
 need at least one test that runs automatically.
 
-Let's write a simple Spread test. By default, Sourcecraft runs any test it finds in the
+Let's write a simple Spread test. By default, Bincraft runs any test it finds in the
 ``spread/`` directory, but for simplicity, we'll reuse the default test.
 
 In the main Spread settings in ``spread.yaml``, add Ubuntu 26.04 LTS as a backend:
@@ -444,18 +444,18 @@ Then, add our curl test to the default test in ``task.yaml``:
     :emphasize-lines: 1, 8
 
 This is a very simple test. It passes the result of our earlier query to ``MATCH``,
-which is a value assertion function in Spread. If the result isn't correct, Sourcecraft
+which is a value assertion function in Spread. If the result isn't correct, Bincraft
 exits with an error.
 
-Let's now call Sourcecraft to run the test:
+Let's now call Bincraft to run the test:
 
 .. literalinclude:: code/prepare-a-version/task.yaml
     :language: bash
     :start-after: exit
-    :end-at: sourcecraft test
+    :end-at: bincraft test
     :dedent: 2
 
-During testing, Sourcecraft first rebuilds the source to ensure that it never tests a
+During testing, Bincraft first rebuilds the source to ensure that it never tests a
 modified artifact. After it finishes, you should see a simple success message:
 
 .. terminal::

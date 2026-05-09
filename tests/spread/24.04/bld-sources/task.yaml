@@ -1,7 +1,7 @@
-summary: Pack bld sources using sourcecraft
+summary: Pack bld sources using bincraft
 
 execute: |
-  sourcecraft pack
+  bincraft pack
 
   tar -xf bld-sources_0.1_amd64.tar.xz
 
@@ -10,5 +10,5 @@ execute: |
   MATCH 'name: bld-sources' metadata.yaml
 
 restore: |
-  sourcecraft clean
+  bincraft clean
   rm -rf bin metadata.yaml

@@ -4,7 +4,7 @@ Plugins
 =======
 
 This section contains an in-depth description of the plugins available in
-Sourcecraft.
+Bincraft.
 
 .. toctree::
    :maxdepth: 1
