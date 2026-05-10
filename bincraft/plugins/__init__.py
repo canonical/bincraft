@@ -27,13 +27,18 @@ if TYPE_CHECKING:
 
 def get_plugins(base: str | None) -> dict[str, PluginType]:
     """Get a dict of Bincraft-specific plugins for a given base."""
+    from bincraft.plugins.go_plugin import GoPlugin
     from bincraft.plugins.maven_plugin import MavenPlugin
     from craft_parts.plugins.python_plugin import PythonPlugin as PythonPluginV1
     from craft_parts.plugins.python_v2.python_plugin import (
         PythonPlugin as PythonPluginV2,
     )
 
-    plugins: dict[str, PluginType] = {"maven": MavenPlugin, "python": PythonPluginV2}
+    plugins: dict[str, PluginType] = {
+        "go": GoPlugin,
+        "maven": MavenPlugin,
+        "python": PythonPluginV2,
+    }
 
     if base is None:
         # if the base is missing, assume the latest stable base for now.
