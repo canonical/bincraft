@@ -16,10 +16,9 @@ snap install bincraft --classic --edge
 ## Documentation
 
 Bincraft documentation is built from reStructuredText (`.rst`) files,
-most of them under the `docs/` folder in the source tree. [Build and
+most of them under the `docs/` folder in the source tree.
 The [product
-website](https://canonical-sourcecraft.readthedocs-hosted.com/latest/) is
-recommended still refers to the project under its prior name,
+website](https://canonical-sourcecraft.readthedocs-hosted.com/latest/) still refers to the project under its prior name,
 Sourcecraft.
 
 ## Community and support
