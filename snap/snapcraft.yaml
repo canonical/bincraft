@@ -129,7 +129,7 @@ parts:
     build-snaps:
       - astral-uv
     build-environment:
-      - UV_NO_BINARY: "true"
+      #- UV_NO_BINARY: "true"
       - UV_FROZEN: "true"
       # Parallel make jobs for things like python-apt
       - MAKEOPTS: -j$(nproc --all)
@@ -189,3 +189,12 @@ parts:
       bin/spread: libexec/bincraft/craft.spread
     stage:
       - libexec/bincraft/
+
+  chisel:
+    plugin: go
+    source: https://github.com/upils/chisel.git
+    source-branch: support-bins
+    organize:
+      bin/chisel: libexec/bincraft/chisel
+    stage:
+      - libexec/bincraft/chisel

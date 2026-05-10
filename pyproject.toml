@@ -3,9 +3,11 @@ name = "bincraft"
 version = "0.0.0"
 readme = "README.rst"
 dependencies = [
-    "craft-application>=6.4.0",
+    #"craft-application>=6.4.0",
+    "craft-application @ git+https://github.com/canonical/craft-application@feature/bincraft",
     "craft-cli>=3.4.0",
-    "craft-parts>=2.33.0",
+    #"craft-parts>=2.33.0",
+    "craft-parts @ git+https://github.com/canonical/craft-parts@feature/bincraft",
     "craft-providers>=3.6.0",
     "craft-platforms>=0.11.1",
     "craft-store>=3.3.0",
