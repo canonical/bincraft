@@ -2,7 +2,7 @@
 Bincraft
 ***********
 
-Safely build sources
+Safely build sources as bins
 
 Description
 -----------
