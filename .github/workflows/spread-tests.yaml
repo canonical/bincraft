@@ -1,22 +1,40 @@
-name: Spread Tests
+name: Spread tests for source
 
 on:
   - pull_request
 
+permissions:
+  contents: read
+  pull-requests: read
+
 jobs:
   spread-build:
     runs-on: ubuntu-latest
+    outputs:
+      source-files: ${{ steps.filter.outputs.source-files }}
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@v6
+      - name: Check which files changed
+        id: filter
+        uses: dorny/paths-filter@fbd0ab8f3e69293af611ebaee6363fc25e6d187d # v4.0.1
+        with:
+          # Combine multiple negation checks into a union (¬A ∧ ¬B ∧ ¬C), because individual entries are checked independently (A ∨ B ∨ C).
+          # If we ever need to filter only for docs, glob 'docs/**/*' and '**/*.md'
+          filters: |
+            source-files:
+              - '!({docs/**,*.md,**/*.md,.readthedocs.yaml})'
       - name: Build snap
         id: build-snap
         uses: canonical/action-build@v1
+        if: ${{ steps.filter.outputs.source-files == 'true' }}
       - name: Upload snap
         uses: actions/upload-artifact@v4
+        if: ${{ steps.filter.outputs.source-files == 'true' }}
         with:
           name: snap
           path: ${{ steps.build-snap.outputs.snap }}
       - name: Verify snap
+        if: ${{ steps.filter.outputs.source-files == 'true' }}
         run: |
           sudo snap install --dangerous --classic ${{ steps.build-snap.outputs.snap }}
           bincraft --version
@@ -24,6 +42,7 @@ jobs:
   spread-test:
     runs-on: [self-hosted, spread-enabled]
     needs: spread-build
+    if: ${{ needs.spread-build.outputs.source-files == 'true' }}
     steps:
       - uses: actions/checkout@v4
         with:
