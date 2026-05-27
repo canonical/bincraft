@@ -25,8 +25,8 @@ from typing import cast
 import craft_application
 import pytest
 import yaml
-from craft_platforms import DebianArchitecture
 from bincraft import SourcePackageService, application, models
+from craft_platforms import DebianArchitecture
 
 from tests.integration.conftest import noble_only, source_directories
 

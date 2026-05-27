@@ -18,9 +18,9 @@
 import typing
 
 import pytest
+from bincraft import const, plugins
 from craft_parts.plugins.python_plugin import PythonPlugin as PythonPluginV1
 from craft_parts.plugins.python_v2.python_plugin import PythonPlugin as PythonPluginV2
-from bincraft import const, plugins
 
 ALL_BASES = set(typing.get_args(const.CommonBaseStr))
 V1_BASES = set(const.PYTHON_V1_BASES)

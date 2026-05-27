@@ -147,7 +147,6 @@ build-backend = "setuptools.build_meta"
 include = ["bincraft"]
 namespaces = false
 
-
 [tool.codespell]
 ignore-words-list = "buildd,crate,keyserver,comandos,ro,dedent,dedented"
 skip = ".tox,.git,build,.*_cache,__pycache__,*.tar,*.snap,*.png,./node_modules,./docs/_build,.direnv,.venv,venv,.vscode,tests/**.json"

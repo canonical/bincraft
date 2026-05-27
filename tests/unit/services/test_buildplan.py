@@ -21,9 +21,9 @@ from typing import Any
 import craft_platforms
 import pytest
 import pytest_mock
+from bincraft import models
 from craft_application import errors, services
 from craft_application.services import buildplan
-from bincraft import models
 
 
 @pytest.mark.parametrize(

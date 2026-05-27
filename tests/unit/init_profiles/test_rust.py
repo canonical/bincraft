@@ -20,8 +20,8 @@ import subprocess
 import textwrap
 
 import pytest
-from craft_cli import CraftError
 from bincraft.init_profiles import rust
+from craft_cli import CraftError
 
 _RUST_METADATA = {
     "packages": [
