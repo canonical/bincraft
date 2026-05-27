@@ -20,8 +20,6 @@ from collections.abc import Generator
 from typing import Any, cast
 
 import pytest
-from craft_application import services
-from craft_application.services.buildplan import BuildPlanService
 from bincraft import cli
 from bincraft.application import APP_METADATA
 from bincraft.models import SourceProject
@@ -30,6 +28,8 @@ from bincraft.services import (
     SourceLifecycleService,
     SourcePackageService,
 )
+from craft_application import services
+from craft_application.services.buildplan import BuildPlanService
 from typing_extensions import override
 
 
