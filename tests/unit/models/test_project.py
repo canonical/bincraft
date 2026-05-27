@@ -18,9 +18,9 @@
 from typing import cast
 
 import pytest
-from pydantic_core import ValidationError
 from bincraft import const
 from bincraft.models.project import SourceProject
+from pydantic_core import ValidationError
 
 
 @pytest.fixture(

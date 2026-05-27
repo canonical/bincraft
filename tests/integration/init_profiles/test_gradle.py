@@ -20,8 +20,8 @@ from pathlib import Path
 
 import craft_cli
 import pytest
-from craft_application.util import yaml
 from bincraft.init_profiles import gradle
+from craft_application.util import yaml
 
 pytestmark = pytest.mark.slow
 

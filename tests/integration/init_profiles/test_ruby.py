@@ -21,8 +21,8 @@ from typing import NamedTuple
 
 import pytest
 import yaml
-from craft_cli.errors import CraftError
 from bincraft.init_profiles import ruby
+from craft_cli.errors import CraftError
 
 
 # For testing transparent handling of projects with either a Gemfile or Gemfile.lock

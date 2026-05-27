@@ -20,10 +20,10 @@ import subprocess
 import textwrap
 from typing import Any
 
+import bincraft
 import craft_cli
 import pytest
 import pytest_mock
-import bincraft
 import yaml
 from bincraft.application import APP_METADATA
 from bincraft.init_profiles.go import (

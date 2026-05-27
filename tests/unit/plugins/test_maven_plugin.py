@@ -1,5 +1,5 @@
-from craft_parts import Part, PartInfo, ProjectInfo
 from bincraft.plugins.maven_plugin import MavenPlugin
+from craft_parts import Part, PartInfo, ProjectInfo
 
 
 def test_get_build_commands(tmp_path, monkeypatch):
