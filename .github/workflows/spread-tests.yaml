@@ -22,7 +22,7 @@ jobs:
           bincraft --version
 
   test:
-    runs-on: [self-hosted, spread-installed]
+    runs-on: [self-hosted, spread-enabled]
     needs: build
     strategy:
       # FIXME: enable fail-fast mode once spread can cancel an executing job.
