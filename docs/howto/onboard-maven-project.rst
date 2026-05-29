@@ -125,7 +125,7 @@ under the same name. In that case, you would update the corresponding part to re
     :emphasize-lines: 2,3
 
     java-hello-maven-central:
-      source: bincraft:java-hello-maven-central
+      source: sourcecraft:java-hello-maven-central
       source-channel: latest/edge
       plugin: maven-use
       build-attributes:
