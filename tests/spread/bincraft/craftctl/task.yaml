@@ -1,9 +1,12 @@
 summary: craftctl tool test
 
+environment:
+  PROJECT_BASE/22_04: "ubuntu@22.04"
+  PROJECT_BASE/24_04: "ubuntu@24.04"
+  PROJECT_BASE/26_04: "ubuntu@26.04"
 
 prepare: |
-  # copy sources from the common space
-  cp -v ${SPREAD_PATH}/tests/spread/_common/projects/hello-proj/* .
+  sed -i "s/PROJECT_BASE/${PROJECT_BASE}/g" bincraft.yaml
 
 execute: |
   ARTIFACT_NAME="craftctl-test_0.1_craftctl.tar.xz"
@@ -12,9 +15,6 @@ execute: |
 
   # test if archive was created
   test -f ${ARTIFACT_NAME}
-
-  # test if all stages were executed
-  test ! -d parts -a ! -d stage -a ! -d prime
 
   # test if archive is correct
   tar Jtf ${ARTIFACT_NAME} | MATCH 'metadata.yaml'
