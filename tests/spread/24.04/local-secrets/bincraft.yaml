@@ -11,7 +11,7 @@ platforms:
 parts:
   bincraft-part:
     plugin: dump
-    source: bincraft:starcraft-test
+    source: sourcecraft:starcraft-test
     source-channel: 2.0-on-plane-24.04/edge
 
   bld-part:

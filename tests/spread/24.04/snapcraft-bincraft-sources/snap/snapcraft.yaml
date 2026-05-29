@@ -14,7 +14,7 @@ platforms:
 parts:
   fake-bincraft-part:
     plugin: nil
-    source: bincraft:fake-package
+    source: sourcecraft:fake-package
     source-channel: latest/edge
     override-pull: |
       echo "Mimic pull behavior"

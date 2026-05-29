@@ -175,7 +175,7 @@ librust-cfg-if. In that case, you would update the corresponding part to read:
    parts:
      # (...)
      cfg-if:
-       source: bincraft:librust-cfg-if
+       source: sourcecraft:librust-cfg-if
        source-channel: latest/edge
        plugin: cargo-use
 
