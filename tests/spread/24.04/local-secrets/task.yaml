@@ -20,7 +20,7 @@ execute: |
 
   bincraft pack --enable-fetch-service=permissive
 
-  # A file from bincraft:starcraft-test
+  # A file from sourcecraft:starcraft-test
   tar -tf local-secrets_0.1_amd64.tar.xz | MATCH "starcraft-test.cpp"
   # A file from bld:starcraft-test
   tar -tf local-secrets_0.1_amd64.tar.xz | MATCH "bin/starcraft-test"

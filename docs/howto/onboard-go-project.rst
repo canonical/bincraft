@@ -86,7 +86,7 @@ corresponding part to read:
      # (...)
      go-github-klauspost-compress:
        plugin: go-use
-       source: bincraft:go-github-klauspost-compress # new
+       source: sourcecraft:go-github-klauspost-compress # new
        source-channel: latest/edge                      # new
 
 If the dependency does not exist on the Source Store, it needs to be onboarded,

@@ -148,7 +148,7 @@ case, you would update the corresponding part to read:
         - markupsafe
       plugin: python
       python-packages: []
-      source: bincraft:jinja2
+      source: sourcecraft:jinja2
       source-channel: latest/edge
       build-environment:
         - PIP_NO_INDEX: "1"

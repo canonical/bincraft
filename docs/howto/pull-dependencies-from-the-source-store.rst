@@ -5,7 +5,7 @@ Pull dependencies from the Source Store
 
 When onboarding a new project, you may encounter dependencies that have already been
 onboarded. These dependencies can be pulled into your project as either binaries, using
-the ``bld:`` prefix, or sources, using the ``bincraft:`` prefix.
+the ``bld:`` prefix, or sources, using the ``sourcecraft:`` prefix.
 
 This page lists common use cases for ``bld`` and ``bincraft`` sources and provides
 guidance on incorporating them into your project.
@@ -83,7 +83,7 @@ artifact's structure. For example, if your project depends on Python's ``setupto
 module, you would update your project file to include:
 
 .. code-block:: yaml
-    :caption: bincraft:yaml
+    :caption: bincraft.yaml
 
     parts:
       # (...)
@@ -115,7 +115,7 @@ To pull the dependency's source, update its corresponding part as follows:
       # (...)
       <part-name>:
         plugin: <plugin>
-        source: bincraft:<package-name>
+        source: sourcecraft:<package-name>
         source-channel: <channel>
         # (...)
 
@@ -139,7 +139,7 @@ would update your project file to include:
       # (...)
       go-golang-x-crypto:
         plugin: go-use
-        source: bincraft:go-golang-x-crypto
+        source: sourcecraft:go-golang-x-crypto
         source-channel: 0.24.0/edge
       # (...)
 
