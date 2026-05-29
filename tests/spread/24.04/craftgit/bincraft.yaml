@@ -13,7 +13,7 @@ parts:
     override-pull: |
       echo "checking if craft.git from snap is available during pull"
       which craft.git | grep "$SNAP/libexec/bincraft/craft.git"
-      craft.git clone --depth 1 https://git.launchpad.net/ubuntu/+source/hello
+      craft.git clone --depth 1 https://github.com/canonical/craft-cli.git
     override-build: |
       echo "checking if craft.git from snap is available during build"
       which craft.git | grep "$SNAP/libexec/bincraft/craft.git"
