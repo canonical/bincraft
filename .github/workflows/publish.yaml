@@ -25,4 +25,4 @@ jobs:
           PAT: ${{ secrets.LP_PUSH }}
         run: |
           echo ${GITHUB_REF} → "${GITHUB_REF#refs/heads/}"
-          git push "https://$PAT@git.launchpad.net/~canonical-starcraft/saucestore/+git/bincraft" "${GITHUB_REF#refs/heads/}"
+          git push "https://$PAT@git.launchpad.net/~canonical-starcraft/bincraft/+git/bincraft" "${GITHUB_REF#refs/heads/}"
