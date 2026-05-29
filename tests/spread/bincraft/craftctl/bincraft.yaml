@@ -1,6 +1,6 @@
 name: craftctl-test
 version: 0.1
-base: "ubuntu@26.04"
+base: PROJECT_BASE
 summary: Echo
 description: Just a dummy build to demonstrate the different build steps
 license: Apache-2.0
