@@ -129,5 +129,10 @@ suites:
     systems:
       - ubuntu-24.04*
 
+  tests/spread/sourcecraft/:
+    summary: tests for "legacy" sourcecraft behavior
+    systems:
+      - ubuntu-24.04*
+
   tests/spread/foreign/:
     summary: smoke tests for multiple systems
