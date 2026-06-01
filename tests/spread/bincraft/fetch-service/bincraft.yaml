@@ -12,11 +12,6 @@ parts:
     plugin: nil
     stage-packages: [hello]
 
-  python:
-    plugin: python
-    python-packages: [black]
-    source: .
-
   bld-part:
     plugin: dump
     source: bld:starcraft-test

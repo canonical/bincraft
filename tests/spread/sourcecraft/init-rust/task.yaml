@@ -43,7 +43,7 @@ execute: |
 restore: |
   pushd "${PROJECT_NAME}"
 
-  rm bincraft.yaml "${PROJECT_NAME}"*.tar.xz
+  rm sourcecraft.yaml "${PROJECT_NAME}"*.tar.xz
   rm -r output
 
   popd

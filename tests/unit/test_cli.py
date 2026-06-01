@@ -15,8 +15,12 @@
 #  with this program.  If not, see <http://www.gnu.org/licenses/>.
 """Unit tests for the command line."""
 
+import craft_platforms
+import pytest
 from bincraft import cli
 from bincraft import services as source_services
+from bincraft.const import ProjectType
+from bincraft.plugins import get_plugin_group
 
 
 def test_services():
@@ -24,5 +28,30 @@ def test_services():
     services = app.services
 
     assert services.get_class("init") is source_services.SourceInitService
-    assert services.get_class("lifecycle") is source_services.SourceLifecycleService
+    assert services.get_class("lifecycle") is source_services.BinLifecycleService
     assert services.get_class("package") is source_services.SourcePackageService
+
+
+@pytest.mark.parametrize(
+    ("file_to_create", "expected_mode"),
+    [
+        ("bincraft.yaml", ProjectType.BINCRAFT),
+        ("sourcecraft.yaml", ProjectType.SOURCECRAFT),
+        (None, ProjectType.BINCRAFT),
+    ],
+    ids=["bincraft project", "sourcecraft project", "no project"],
+)
+def test_application_mode(tmp_path, monkeypatch, file_to_create, expected_mode):
+    monkeypatch.chdir(tmp_path)
+    if file_to_create:
+        (tmp_path / file_to_create).touch()
+
+    app = cli._create_app()
+
+    arch = craft_platforms.DebianArchitecture.from_host()
+    base_name = craft_platforms.DistroBase("ubuntu", "26.04")
+    build_info = craft_platforms.BuildInfo("foo", arch, arch, base_name)
+
+    # Check that the app's plugins are the correct ones for the mode
+    plugins = app.services.get_class("lifecycle").get_plugin_group(build_info)
+    assert plugins == get_plugin_group(str(base_name), expected_mode)

@@ -17,15 +17,10 @@
 
 from __future__ import annotations
 
-from typing import TYPE_CHECKING
-
 from craft_application import Application, AppMetadata, errors
 from overrides import override  # type: ignore[reportUnknownVariableType]
 
 from bincraft import models
-
-if TYPE_CHECKING:
-    from craft_parts.plugins.plugins import PluginType
 
 APP_METADATA = AppMetadata(
     name="bincraft",
@@ -48,17 +43,6 @@ class Bincraft(Application):
         )
 
         super()._configure_services(provider_name)
-
-    @override
-    def _get_app_plugins(self) -> dict[str, PluginType]:
-        """Get the plugins for this application.
-
-        Should be overridden by applications that need to register plugins at startup.
-        """
-        from bincraft.plugins import get_plugins
-
-        build_base = self._get_build_base()
-        return get_plugins(build_base)
 
     def _get_build_base(self) -> str | None:
         """Get the project's build-base, if the project file exists."""

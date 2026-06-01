@@ -16,10 +16,13 @@
 """Bincraft services."""
 
 from .init import SourceInitService
-from .lifecycle import SourceLifecycleService
+from .lifecycle import BinLifecycleService, SourceLifecycleService
 from .package import SourcePackageService
+from .project import SourceProjectService
 
 __all__ = [
+    "BinLifecycleService",
+    "SourceProjectService",
     "SourceInitService",
     "SourceLifecycleService",
     "SourcePackageService",

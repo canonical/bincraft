@@ -17,63 +17,53 @@
 
 from textwrap import dedent
 
+import craft_platforms
 import pytest
 from bincraft import cli, plugins
+from bincraft.const import ProjectType
+
+ARCH = craft_platforms.DebianArchitecture.from_host()
 
 
 @pytest.mark.parametrize("build_base", ["ubuntu@22.04", "ubuntu@24.04", "ubuntu@26.04"])
 def test_get_app_plugins_build_base(tmp_path, monkeypatch, mocker, build_base):
+    monkeypatch.setattr("sys.argv", ["--help"])
     monkeypatch.chdir(tmp_path)
     project = tmp_path / "bincraft.yaml"
     project.write_text(
         dedent(f"""\
             name: my-project
             build-base: {build_base}
+            platforms:
+              {ARCH}:
         """)
     )
+    spied_get_plugins = mocker.spy(plugins, "get_plugin_group")
 
     app = cli._create_app()
-    spied_get_plugins = mocker.spy(plugins, "get_plugins")
-    app._configure_early_services()
-    _ = app._get_app_plugins()
-    spied_get_plugins.assert_called_once_with(build_base)
+    with pytest.raises(SystemExit):
+        app.run()
+
+    spied_get_plugins.assert_called_once_with(build_base, mode=ProjectType.BINCRAFT)
 
 
 @pytest.mark.parametrize("base", ["ubuntu@22.04", "ubuntu@24.04", "ubuntu@26.04"])
 def test_get_app_plugins_base(tmp_path, monkeypatch, mocker, base):
+    monkeypatch.setattr("sys.argv", ["--help"])
     monkeypatch.chdir(tmp_path)
     project = tmp_path / "bincraft.yaml"
     project.write_text(
         dedent(f"""\
             name: my-project
             base: {base}
+            platforms:
+              {ARCH}:
         """)
     )
+    spied_get_plugins = mocker.spy(plugins, "get_plugin_group")
 
     app = cli._create_app()
-    spied_get_plugins = mocker.spy(plugins, "get_plugins")
-    app._configure_early_services()
-    _ = app._get_app_plugins()
-    spied_get_plugins.assert_called_once_with(base)
+    with pytest.raises(SystemExit):
+        app.run()
 
-
-def test_get_app_plugins_missing_base(tmp_path, monkeypatch, mocker):
-    monkeypatch.chdir(tmp_path)
-    project = tmp_path / "bincraft.yaml"
-    project.write_text("name: my-project")
-
-    app = cli._create_app()
-    spied_get_plugins = mocker.spy(plugins, "get_plugins")
-    app._configure_early_services()
-    _ = app._get_app_plugins()
-    spied_get_plugins.assert_called_once_with(None)
-
-
-def test_get_app_plugins_missing_project(tmp_path, monkeypatch, mocker):
-    monkeypatch.chdir(tmp_path)
-
-    app = cli._create_app()
-    spied_get_plugins = mocker.spy(plugins, "get_plugins")
-    app._configure_early_services()
-    _ = app._get_app_plugins()
-    spied_get_plugins.assert_called_once_with(None)
+    spied_get_plugins.assert_called_once_with(base, mode=ProjectType.BINCRAFT)

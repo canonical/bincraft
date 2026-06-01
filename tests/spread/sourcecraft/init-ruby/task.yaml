@@ -27,7 +27,7 @@ execute: |
 restore: |
   pushd "${PROJECT_NAME}"
 
-  rm bincraft.yaml
+  rm sourcecraft.yaml
   rm -f ./${PROJECT_NAME}*tar.xz
   rm -rf ./unpacked
 
