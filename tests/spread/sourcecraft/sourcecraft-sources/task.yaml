@@ -1,4 +1,4 @@
-summary: Pull bincraft sources using bincraft
+summary: Pull sourcecraft sources using bincraft
 
 execute: |
   bincraft pull --verbose

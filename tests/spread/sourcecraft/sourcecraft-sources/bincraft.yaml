@@ -1,4 +1,4 @@
-name: bincraft-sources
+name: sourcecraft-sources
 version: '0.1'
 base: ubuntu@24.04
 
