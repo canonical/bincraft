@@ -67,26 +67,6 @@ parts:
     organize:
       "usr/lib/python3/dist-packages/*": "lib/python3.12/site-packages/"
 
-  rust-deps:
-    plugin: nil
-    build-packages:
-      # We suspect that rust 1.90+ new linker uses too much memory,
-      # which hangs armhf on launchpad
-      # ref: https://blog.rust-lang.org/2025/09/01/rust-lld-on-1.90.0-stable/
-      - cargo-1.89
-      - rustc-1.89
-    override-build: |
-      # We need newer versions of cargo and rustc than the default 'cargo'
-      # and 'rustc' packages provide, but they don't set the `cargo`
-      # and `rustc` commands needed by maturin.
-      # These commands specifically allow pydantic-core to build using the
-      # non-default rust.
-      mkdir -p "${CRAFT_PART_INSTALL}/bin"
-      ln -s $(which cargo-1.89) "${CRAFT_PART_INSTALL}/bin/cargo"
-      ln -s $(which rustc-1.89) "${CRAFT_PART_INSTALL}/bin/rustc"
-    prime:
-      - -*
-
   libgit2:
     source: https://github.com/libgit2/libgit2/archive/refs/tags/v1.9.1.tar.gz
     source-checksum: sha256/14cab3014b2b7ad75970ff4548e83615f74d719afe00aa479b4a889c1e13fc00
@@ -128,14 +108,27 @@ parts:
       - libxslt1-dev
     build-snaps:
       - astral-uv
+      - craft-sdk/latest/edge
     build-environment:
+      # List of packages to install from prebuilt wheels found in craft-sdk snap.
+      - UV_ONLY_BINARY: "pydantic"
       - UV_NO_BINARY: "true"
       - UV_FROZEN: "true"
       # Parallel make jobs for things like python-apt
       - MAKEOPTS: -j$(nproc --all)
       - UV_COMPILE_BYTECODE: "true"
     override-build: |
-      craftctl default
+      # Create a relocatable virtual environment.
+      uv venv --relocatable --allow-existing --python $UV_PYTHON "$VIRTUAL_ENV"
+
+      # Install pydantic from local wheels only.
+      UV_NO_BINARY=false UV_ONLY_BINARY=:all: UV_NO_INDEX=true \
+        UV_FIND_LINKS=/snap/craft-sdk/current/wheels \
+        uv pip install $UV_ONLY_BINARY
+
+      # Install unsatisfied third-party dependencies from source.
+      uv sync --no-dev --no-editable
+
       sed -i -e '1 s|^#!/.*|#!/snap/bincraft/current/bin/python -E|' $CRAFT_PART_INSTALL/bin/craftctl
 
       # Fix the Python executable from uv, which had bad symlinks
@@ -148,7 +141,7 @@ parts:
       - -usr/share/man
       - -usr/share/lintian
       - -usr/share/doc
-    after: [bincraft-libs, libgit2, rust-deps]
+    after: [bincraft-libs, libgit2]
 
   bincraft-bytecode:
     after: [bincraft, bincraft-scripts]
