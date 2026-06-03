@@ -122,9 +122,8 @@ parts:
       uv venv --relocatable --allow-existing --python $UV_PYTHON "$VIRTUAL_ENV"
 
       # Install pydantic from local wheels only.
-      UV_NO_BINARY=false UV_ONLY_BINARY=:all: UV_NO_INDEX=true \
-        UV_FIND_LINKS=/snap/craft-sdk/current/wheels \
-        uv pip install $UV_ONLY_BINARY
+      UV_NO_BINARY=false UV_ONLY_BINARY=:all: \
+        uv pip install --no-index --find-links=/snap/craft-sdk/current/wheels $UV_ONLY_BINARY
 
       # Install unsatisfied third-party dependencies from source.
       uv sync --no-dev --no-editable
