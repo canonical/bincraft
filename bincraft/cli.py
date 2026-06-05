@@ -15,13 +15,14 @@
 #  with this program.  If not, see <http://www.gnu.org/licenses/>.
 """Command-line interface entrypoint."""
 
+from pathlib import Path
 from typing import Any
 
 import craft_application
 from craft_application.commands import TestCommand
 from craft_cli import Dispatcher
 
-from bincraft import Bincraft
+from bincraft import Bincraft, const
 from bincraft.application import APP_METADATA
 
 
@@ -30,22 +31,34 @@ def register_commands(app: craft_application.Application) -> None:
     app.add_command_group("Lifecycle", [TestCommand], ordered=True)
 
 
-def _register_services() -> None:
+def _register_services(mode: const.ProjectType) -> None:
+    """Register services depending on application mode."""
     service_module = "bincraft.services"
+
     craft_application.ServiceFactory.register(
         "package", "SourcePackageService", module=service_module
     )
     craft_application.ServiceFactory.register(
         "init", "SourceInitService", module=service_module
     )
-    craft_application.ServiceFactory.register(
-        "lifecycle", "SourceLifecycleService", module=service_module
-    )
+
+    if mode == const.ProjectType.BINCRAFT:
+        craft_application.ServiceFactory.register(
+            "lifecycle", "BinLifecycleService", module=service_module
+        )
+    else:
+        craft_application.ServiceFactory.register(
+            "lifecycle", "SourceLifecycleService", module=service_module
+        )
+        craft_application.ServiceFactory.register(
+            "project", "SourceProjectService", module=service_module
+        )
 
 
 def _create_app() -> Bincraft:
     """Create a Bincraft application instance."""
-    _register_services()
+    mode = const.ProjectType.from_path(Path.cwd())
+    _register_services(mode)
     services = craft_application.ServiceFactory(
         app=APP_METADATA  # type: ignore[call-arg]
     )

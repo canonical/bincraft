@@ -11,13 +11,3 @@ parts:
   debs:
     plugin: nil
     stage-packages: [hello]
-
-  python:
-    plugin: python
-    python-packages: [black]
-    source: .
-
-  bld-part:
-    plugin: dump
-    source: bld:starcraft-test
-    source-channel: 2.0-24.04/edge

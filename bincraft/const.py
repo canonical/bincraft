@@ -16,6 +16,8 @@
 
 """Constants used in bincraft."""
 
+import pathlib
+from enum import Enum
 from typing import Literal
 
 CommonBaseStr = Literal["ubuntu@22.04", "ubuntu@24.04", "ubuntu@26.04"]
@@ -27,3 +29,38 @@ CURRENT_DEVEL_BASE = None
 
 PYTHON_V1_BASES = ("ubuntu@22.04", "ubuntu@24.04")
 """Bases where we use version 1 of the Python plugin."""
+
+
+class ProjectType(Enum):
+    """The type of project for a given run.
+
+    Should be either 'bincraft' (the default in most cases), or 'sourcecraft' (the
+    legacy behavior enabled by the presence of a sourcecraft.yaml project file).
+    """
+
+    BINCRAFT = 1
+    SOURCECRAFT = 2
+
+    @staticmethod
+    def from_path(path: pathlib.Path) -> "ProjectType":
+        """Determine the application's 'mode' based on the project file.
+
+        The 'mode' defines the application's overall behavior. "Bincraft" mode is the default
+        and means the bin-centric approach to plugins. "Sourcecraft" mode is the "legacy"
+        behavior with dependencies represented via separate parts.
+
+        This follows these rules:
+        - If there is a 'bincraft.yaml' file, the mode is Bincraft
+        - Otherwise, if there is a 'sourcecraft.yaml' file, the mode is Sourcecraft
+        - Otherwise, the mode is Bincraft (the default mode).
+        """
+        bincraft = path / "bincraft.yaml"
+        sourcecraft = path / "sourcecraft.yaml"
+
+        if bincraft.is_file():
+            return ProjectType.BINCRAFT
+        if sourcecraft.is_file():
+            return ProjectType.SOURCECRAFT
+
+        # If no project file exists, default to bincraft
+        return ProjectType.BINCRAFT

@@ -19,6 +19,7 @@ import typing
 
 import pytest
 from bincraft import const, plugins
+from bincraft.const import ProjectType
 from craft_parts.plugins.python_plugin import PythonPlugin as PythonPluginV1
 from craft_parts.plugins.python_v2.python_plugin import PythonPlugin as PythonPluginV2
 
@@ -29,9 +30,13 @@ V2_BASES = ALL_BASES - V1_BASES
 
 @pytest.mark.parametrize("v1_base", sorted(V1_BASES))
 def test_get_plugins_python_v1(v1_base):
-    assert plugins.get_plugins(v1_base)["python"] is PythonPluginV1
+    group = plugins.get_plugin_group(v1_base, mode=ProjectType.SOURCECRAFT)
+    assert group is not None
+    assert group["python"] is PythonPluginV1
 
 
 @pytest.mark.parametrize("v2_base", sorted(V2_BASES))
 def test_get_plugins_python_v2(v2_base):
-    assert plugins.get_plugins(v2_base)["python"] is PythonPluginV2
+    group = plugins.get_plugin_group(v2_base, mode=ProjectType.SOURCECRAFT)
+    assert group is not None
+    assert group["python"] is PythonPluginV2

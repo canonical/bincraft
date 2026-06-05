@@ -16,7 +16,7 @@ platforms:
 parts:
   java-dep-add:
     plugin: maven-use
-    # This is built by dependencies/bincraft.yaml
+    # This is built by dependencies/sourcecraft.yaml
     source: java-dep-add.tar.xz
     build-attributes:
       - self-contained
