@@ -11,7 +11,7 @@ execute: |
   bincraft init --profile=maven
 
   # Version 1.2.0 of the "hello-maven-central" doesn't have a corresponding tag.
-  sed -i 's/source-tag: 1.2.0/source-commit: 157957dbbebd363c7ced2e4d3c48d982c08bcc6f/' bincraft.yaml
+  sed -i 's/source-tag: 1.2.0/source-commit: 157957dbbebd363c7ced2e4d3c48d982c08bcc6f/' sourcecraft.yaml
 
   bincraft pack
 

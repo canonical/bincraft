@@ -1,0 +1,24 @@
+summary: Pack a bincraft project using the fetch-service
+
+systems:
+  # Currently the integration only supports Ubuntu (openssl dependency)
+  - ubuntu-24.04*
+
+execute: |
+  bincraft pack --enable-fetch-service permissive
+
+  test -f fetch-service*.tar.xz
+
+  # Check that the session-report was generated
+  test -f fetch-service*.json
+
+  # Smoke-checks to verify that the 'hello' deb, 'black' wheel, and 'starcraft-hello'
+  # binary went through the fetch-service
+  MATCH '"component-name": "hello"' fetch-service*.json
+  MATCH '"component-name": "starcraft-test"' fetch-service*.json
+  MATCH '"component-name": "black"' fetch-service*.json
+
+restore: |
+  rm fetch-service*.json
+  rm fetch-service*.tar.xz
+  bincraft clean

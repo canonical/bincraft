@@ -9,7 +9,7 @@ execute: |
   bincraft init --profile go --verbosity=trace
   bincraft pack --verbosity=trace 2>&1 | MATCH "A part named 'go-some-unknown' is not defined in the parts list"
 
-  MATCH "# some.unknown.project" bincraft.yaml
+  MATCH "# some.unknown.project" sourcecraft.yaml
 
   if [[ -f go-project*.tar.xz ]]; then
     echo "Project should fail to pack"
@@ -21,6 +21,6 @@ execute: |
 restore: |
   pushd "${PROJECT_NAME}"
 
-  rm bincraft.yaml
+  rm sourcecraft.yaml
 
   popd

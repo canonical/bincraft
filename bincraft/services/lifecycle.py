@@ -17,11 +17,16 @@
 
 from __future__ import annotations
 
+import craft_platforms
 from craft_application import services
+from craft_parts.plugins import Plugin
 from typing_extensions import override
 
+from bincraft import plugins
+from bincraft.const import ProjectType
 
-class SourceLifecycleService(services.LifecycleService):
+
+class BaseLifecycleService(services.LifecycleService):
     """Lifecycle service subclass for Bincraft."""
 
     @override
@@ -41,3 +46,31 @@ class SourceLifecycleService(services.LifecycleService):
         )
 
         super().setup()
+
+
+class SourceLifecycleService(BaseLifecycleService):
+    """Lifecycle service for Bincraft operating in "sourcecraft" mode."""
+
+    @override
+    @staticmethod
+    def get_plugin_group(
+        build_info: craft_platforms.BuildInfo,
+    ) -> dict[str, type[Plugin]] | None:
+        """Get the plugin group for a given base."""
+        return plugins.get_plugin_group(
+            str(build_info.build_base), mode=ProjectType.SOURCECRAFT
+        )
+
+
+class BinLifecycleService(BaseLifecycleService):
+    """Lifecycle service for Bincraft operating in "bincraft" mode."""
+
+    @override
+    @staticmethod
+    def get_plugin_group(
+        build_info: craft_platforms.BuildInfo,
+    ) -> dict[str, type[Plugin]] | None:
+        """Get the plugin group for a given base."""
+        return plugins.get_plugin_group(
+            str(build_info.build_base), mode=ProjectType.BINCRAFT
+        )

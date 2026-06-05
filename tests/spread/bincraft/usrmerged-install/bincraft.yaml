@@ -15,12 +15,6 @@ parts:
     stage-packages:
       - base-files
 
-  go-hello:
-    plugin: go
-    source: source-go/
-    build-snaps:
-      - go
-
   dump-files:
     plugin: dump
     source: source-dump/

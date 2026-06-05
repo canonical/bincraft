@@ -1,4 +1,4 @@
-from bincraft.plugins.maven_plugin import MavenPlugin
+from bincraft.plugins.sourcecraft.maven_plugin import MavenPlugin
 from craft_parts import Part, PartInfo, ProjectInfo
 
 
