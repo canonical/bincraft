@@ -34,14 +34,14 @@ from bincraft.utils import StrEnum
 _SYMLINK_BASE_DIRS = {"/bin", "/lib", "/lib*", "/sbin"}
 
 
-class _ArtLintCodes(StrEnum):
-    ART101 = enum.auto()
+class _UniversalLintCodes(StrEnum):
+    UNI101 = enum.auto()
 
 
-class ArtifactLinter(AbstractLinter):
-    """The artifact linter enforces the filesystem hierarchy policy."""
+class UniversalPolicyLinter(AbstractLinter):
+    """The universal linter enforces the universal hierarchy policies."""
 
-    name = "artifact"
+    name = "universal"
     stage = Stage.POST
 
     @override
@@ -55,7 +55,7 @@ class ArtifactLinter(AbstractLinter):
         for base_dir_pat in _SYMLINK_BASE_DIRS:
             for file in artifact_dir.glob(base_dir_pat):
                 yield LinterIssue(
-                    id=_ArtLintCodes.ART101,
+                    id=_UniversalLintCodes.UNI101,
                     message=f"Packages must not install files directly into {base_dir_pat!r}. This file should be installed to '/usr{base_dir_pat}' instead.",
                     severity=Severity.ERROR,
                     filename=str(file),

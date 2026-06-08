@@ -16,8 +16,8 @@
 
 """Linters for bincraft."""
 
-from .artifact import ArtifactLinter
+from .universal import UniversalPolicyLinter
 
 __all__ = [
-    "ArtifactLinter",
+    "UniversalPolicyLinter",
 ]
