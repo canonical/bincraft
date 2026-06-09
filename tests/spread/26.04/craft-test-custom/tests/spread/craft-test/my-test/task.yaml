@@ -1,8 +1,0 @@
-summary: test the 'craft-test' project
-
-systems:
-  - ubuntu-26.04*
-
-execute: |
-  tar -xf "$CRAFT_ARTIFACT"
-  ./usr/bin/hello | MATCH "Hello, world!"

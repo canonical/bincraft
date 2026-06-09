@@ -22,6 +22,7 @@ from typing import Any, cast
 import pytest
 from bincraft import cli
 from bincraft.application import APP_METADATA
+from bincraft.const import ProjectType
 from bincraft.models import SourceProject
 from bincraft.services import (
     SourceInitService,
@@ -91,7 +92,7 @@ def default_factory(
     fake_project_service_class,
     in_project_path: pathlib.Path,
 ) -> Generator[services.ServiceFactory, Any, Any]:
-    cli._register_services()
+    cli._register_services(mode=ProjectType.BINCRAFT)
     services.ServiceFactory.register("project", fake_project_service_class)
     service_factory = services.ServiceFactory(app=APP_METADATA)
     service_factory.update_kwargs("project", project_dir=in_project_path)

@@ -1,0 +1,27 @@
+summary: craftctl tool test
+
+environment:
+  PROJECT_BASE/22_04: "ubuntu@22.04"
+  PROJECT_BASE/24_04: "ubuntu@24.04"
+  PROJECT_BASE/26_04: "ubuntu@26.04"
+
+prepare: |
+  sed -i "s/PROJECT_BASE/${PROJECT_BASE}/g" bincraft.yaml
+
+execute: |
+  ARTIFACT_NAME="craftctl-test_0.1_craftctl.tar.xz"
+
+  bincraft pack
+
+  # test if archive was created
+  test -f ${ARTIFACT_NAME}
+
+  # test if archive is correct
+  tar Jtf ${ARTIFACT_NAME} | MATCH 'metadata.yaml'
+
+restore: |
+  # cleanup after pack
+  rm -f ./*.tar.xz
+
+  # remove lifecycle directories
+  bincraft clean

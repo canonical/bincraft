@@ -15,16 +15,16 @@ backends:
     halt-timeout: 2h
     systems:
       - ubuntu-22.04-64:
-          workers: 2
+          workers: 1
           storage: 20G
       - ubuntu-24.04-64:
-          workers: 4
+          workers: 8
           storage: 20G
       - ubuntu-26.04-64:
-          workers: 4
+          workers: 1
           storage: 20G
       - centos-9-64:
-          workers: 2
+          workers: 1
           storage: preserve-size
 
   multipass:
@@ -124,18 +124,15 @@ suites:
     systems:
       - ubuntu-24.04-64
 
-  tests/spread/22.04/:
-    summary: "22.04 spread tests"
-    systems:
-      - ubuntu-22.04*
-
-  tests/spread/24.04/:
-    summary: "24.04 spread tests."
+  tests/spread/bincraft/:
+    summary: general bincraft tests
     systems:
       - ubuntu-24.04*
-      - centos-9-64
 
-  tests/spread/26.04/:
-    summary: "26.04 spread tests"
+  tests/spread/sourcecraft/:
+    summary: tests for "legacy" sourcecraft behavior
     systems:
-      - ubuntu-26.04*
+      - ubuntu-24.04*
+
+  tests/spread/foreign/:
+    summary: smoke tests for multiple systems
