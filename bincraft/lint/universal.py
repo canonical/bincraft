@@ -16,10 +16,13 @@
 
 """The artifact linter."""
 
+from __future__ import annotations
+
 import enum
 from collections.abc import Iterable
 from pathlib import Path
 
+import craft_cli.utils
 from craft_application.lint import (
     AbstractLinter,
     LintContext,
@@ -31,11 +34,36 @@ from typing_extensions import override
 
 from bincraft.utils import StrEnum
 
-_SYMLINK_BASE_DIRS = {"/bin", "/lib", "/lib*", "/sbin"}
+_SYMLINK_BASE_DIRS = {"bin", "lib", "lib*", "sbin"}
+_PERMITTED_BIN_DIRS = {"usr/bin", "usr/sbin", "usr/libexec"}
 
 
 class _UniversalLintCodes(StrEnum):
+    ##########
+    # UNI1-- #
+    ##########
+    # Universal policies for all base files with no particular pattern or relationship.
     UNI101 = enum.auto()
+    """The globs "/bin", "/lib", "/lib*", and "/sbin" must not be installed to by packages"""
+
+    ##########
+    # UNI2-- #
+    ##########
+    # Universal policies for bin directories.
+    UNI201 = enum.auto()
+    """Executable files may only exist under "/usr/bin", "/usr/sbin", or "/usr/libexec"."""
+
+    UNI202 = enum.auto()
+    """Executable files may not be duplicated between "/usr/bin/", "/usr/sbin", or "/usr/libexec"."""
+
+    UNI203 = enum.auto()
+    """Files under "/usr/bin", "/usr/sbin", or "/usr/libexec" must be executable."""
+
+    UNI204 = enum.auto()
+    """"/usr/bin" and "/usr/sbin" must not contain subdirectories."""
+
+    UNI205 = enum.auto()
+    """Among the bin dirs, only "/usr/bin" and "/usr/sbin" may contain symlinks."""
 
 
 class UniversalPolicyLinter(AbstractLinter):
@@ -48,15 +76,142 @@ class UniversalPolicyLinter(AbstractLinter):
     def run(self, ctx: LintContext) -> Iterable[LinterIssue]:
         """Run the linter."""
         for artifact_dir in ctx.artifact_dirs:
-            yield from self._lint_symlink_base_dirs(artifact_dir)
+            yield from self._lint_base_dir_symlinks(artifact_dir)
+            yield from self._lint_bin_dir_has_all_executables(artifact_dir)
+            yield from self._lint_bin_dir_duplicates(artifact_dir)
+            yield from self._lint_bin_dir_only_executables(artifact_dir)
+            yield from self._lint_bin_dir_no_subdirs(artifact_dir)
+            yield from self._lint_bin_dir_no_symlinks_allowed(artifact_dir)
 
     @classmethod
-    def _lint_symlink_base_dirs(cls, artifact_dir: Path) -> Iterable[LinterIssue]:
+    def _lint_base_dir_symlinks(cls, artifact_dir: Path) -> Iterable[LinterIssue]:
+        """Artifacts that create these directories should be rejected."""
         for base_dir_pat in _SYMLINK_BASE_DIRS:
             for file in artifact_dir.glob(base_dir_pat):
+                bad_file = cls._build_bad_file(file, artifact_dir)
+                error_msg = (
+                    f"Packages must not create files matching '/{base_dir_pat}'. "
+                    f"Install packages to '/usr/{base_dir_pat}' instead, or delete '{bad_file}'."
+                )
                 yield LinterIssue(
                     id=_UniversalLintCodes.UNI101,
-                    message=f"Packages must not install files directly into {base_dir_pat!r}. This file should be installed to '/usr{base_dir_pat}' instead.",
-                    severity=Severity.ERROR,
-                    filename=str(file),
+                    message=error_msg,
+                    severity=Severity.WARNING,
+                    filename=str(bad_file),
                 )
+
+    @classmethod
+    def _lint_bin_dir_has_all_executables(
+        cls, artifact_dir: Path
+    ) -> Iterable[LinterIssue]:
+        """Artifacts that put executables outside of the allowed paths should be rejected."""
+        # Sorted for consistent messaging & tests
+        allowed_locs = craft_cli.utils.humanize_list(
+            [f"'{Path('/') / bin_dir}'" for bin_dir in sorted(_PERMITTED_BIN_DIRS)],
+            conjunction="or",
+        )
+        error_msg = (
+            f"Packages must not create executable files outside of {allowed_locs}."
+        )
+
+        for file in artifact_dir.rglob("*"):
+            if (
+                file.is_file()
+                and (file.lstat().st_mode & 0o111)
+                and not any(
+                    file.is_relative_to(artifact_dir / bin_dir)
+                    for bin_dir in _PERMITTED_BIN_DIRS
+                )
+            ):
+                bad_file = cls._build_bad_file(file, artifact_dir)
+                yield LinterIssue(
+                    id=_UniversalLintCodes.UNI201,
+                    message=error_msg,
+                    severity=Severity.WARNING,
+                    filename=bad_file,
+                )
+
+    @classmethod
+    def _lint_bin_dir_duplicates(cls, artifact_dir: Path) -> Iterable[LinterIssue]:
+        """Artifacts cannot install an executable with the same name into multiple bin directories."""
+        # Mapping of each executable to the dirs that contain it
+        executables_in_dir: dict[str, set[Path]] = {}
+        for bin_dir in _PERMITTED_BIN_DIRS:
+            for file in (artifact_dir / bin_dir).rglob("*"):
+                # No need to check other properties, other linters ensure things like
+                # the exec bit
+                if not file.is_dir():
+                    executables_in_dir.setdefault(file.name, set()).add(
+                        file.parent.relative_to(artifact_dir)
+                    )
+
+        for executable, dirs in executables_in_dir.items():
+            if len(dirs) == 1:
+                continue
+
+            dirs_str = craft_cli.utils.humanize_list(
+                [f"'{Path('/') / d}'" for d in sorted(dirs)]
+            )
+            yield LinterIssue(
+                id=_UniversalLintCodes.UNI202,
+                message=f"Duplicate executable {executable!r} found in: {dirs_str}.",
+                severity=Severity.WARNING,
+                filename=executable,
+            )
+
+    @classmethod
+    def _lint_bin_dir_only_executables(
+        cls, artifact_dir: Path
+    ) -> Iterable[LinterIssue]:
+        """No non-executables permitted inside of the bin dirs."""
+        for bin_dir in _PERMITTED_BIN_DIRS:
+            for file in (artifact_dir / bin_dir).rglob("*"):
+                if file.is_file() and not (file.lstat().st_mode & 0o111):
+                    bad_file = cls._build_bad_file(file, artifact_dir)
+                    yield LinterIssue(
+                        id=_UniversalLintCodes.UNI203,
+                        message=f"Files under '/{bin_dir}' must be executables.",
+                        severity=Severity.WARNING,
+                        filename=bad_file,
+                    )
+
+    @classmethod
+    def _lint_bin_dir_no_subdirs(cls, artifact_dir: Path) -> Iterable[LinterIssue]:
+        """No subdirectories in bin dirs, other than "/usr/libexec"."""
+        for bin_dir in _PERMITTED_BIN_DIRS:
+            if bin_dir == "usr/libexec":
+                continue
+
+            for file in (artifact_dir / bin_dir).rglob("*"):
+                if file.is_dir():
+                    bad_file = cls._build_bad_file(file, artifact_dir)
+                    yield LinterIssue(
+                        id=_UniversalLintCodes.UNI204,
+                        message=f"Subdirectories within '/{bin_dir}' are forbidden.",
+                        severity=Severity.WARNING,
+                        filename=bad_file,
+                    )
+
+    @classmethod
+    def _lint_bin_dir_no_symlinks_allowed(
+        cls, artifact_dir: Path
+    ) -> Iterable[LinterIssue]:
+        """Symlinks are only allowed within "/usr/bin" and "/usr/sbin"."""
+        for bin_dir in _PERMITTED_BIN_DIRS:
+            if bin_dir in ("usr/bin", "usr/sbin"):
+                continue
+
+            for file in (artifact_dir / bin_dir).rglob("*"):
+                if file.is_symlink():
+                    bad_file = cls._build_bad_file(file, artifact_dir)
+                    yield LinterIssue(
+                        id=_UniversalLintCodes.UNI205,
+                        message=f"Symlinks within '/{bin_dir}' are forbidden.",
+                        severity=Severity.WARNING,
+                        filename=bad_file,
+                    )
+
+    @staticmethod
+    def _build_bad_file(offending_file: Path, artifact_dir: Path) -> str:
+        bad_file = Path("/") / offending_file.relative_to(artifact_dir)
+        return str(bad_file)

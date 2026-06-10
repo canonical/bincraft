@@ -16,8 +16,24 @@
 
 """Linters for bincraft."""
 
+from __future__ import annotations
+
+from craft_application.services import LinterService
+from craft_application.lint import AbstractLinter
+
 from .universal import UniversalPolicyLinter
 
+_ALL_LINTERS: set[type[AbstractLinter]] = {
+    UniversalPolicyLinter,
+}
+
+
+def register_linters(svc: LinterService) -> None:
+    """Register bincraft's linters."""
+    for linter in _ALL_LINTERS:
+        svc.register(linter)
+
+
 __all__ = [
-    "UniversalPolicyLinter",
+    "register_linters",
 ]
