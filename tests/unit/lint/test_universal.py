@@ -212,9 +212,15 @@ def test_lint_bin_dir_has_all_executables(
             {
                 LinterIssue(
                     id=_UniversalLintCodes.UNI202,
-                    message="Duplicate executable 'foo' found in: '/usr/bin' and '/usr/sbin'.",
+                    message="Duplicate executable 'foo' also found in: '/usr/sbin'.",
                     severity=Severity.WARNING,
-                    filename="foo",
+                    filename="/usr/bin/foo",
+                ),
+                LinterIssue(
+                    id=_UniversalLintCodes.UNI202,
+                    message="Duplicate executable 'foo' also found in: '/usr/bin'.",
+                    severity=Severity.WARNING,
+                    filename="/usr/sbin/foo",
                 ),
             },
             id="one",
@@ -224,9 +230,21 @@ def test_lint_bin_dir_has_all_executables(
             {
                 LinterIssue(
                     id=_UniversalLintCodes.UNI202,
-                    message="Duplicate executable 'foo' found in: '/usr/bin', '/usr/libexec/foobar', and '/usr/sbin'.",
+                    message="Duplicate executable 'foo' also found in: '/usr/libexec/foobar' and '/usr/sbin'.",
                     severity=Severity.WARNING,
-                    filename="foo",
+                    filename="/usr/bin/foo",
+                ),
+                LinterIssue(
+                    id=_UniversalLintCodes.UNI202,
+                    message="Duplicate executable 'foo' also found in: '/usr/bin' and '/usr/libexec/foobar'.",
+                    severity=Severity.WARNING,
+                    filename="/usr/sbin/foo",
+                ),
+                LinterIssue(
+                    id=_UniversalLintCodes.UNI202,
+                    message="Duplicate executable 'foo' also found in: '/usr/bin' and '/usr/sbin'.",
+                    severity=Severity.WARNING,
+                    filename="/usr/libexec/foobar/foo",
                 ),
             },
             id="two",
@@ -242,15 +260,33 @@ def test_lint_bin_dir_has_all_executables(
             {
                 LinterIssue(
                     id=_UniversalLintCodes.UNI202,
-                    message="Duplicate executable 'foo' found in: '/usr/bin', '/usr/libexec/foobar', and '/usr/sbin'.",
+                    message="Duplicate executable 'foo' also found in: '/usr/libexec/foobar' and '/usr/sbin'.",
                     severity=Severity.WARNING,
-                    filename="foo",
+                    filename="/usr/bin/foo",
                 ),
                 LinterIssue(
                     id=_UniversalLintCodes.UNI202,
-                    message="Duplicate executable 'bar' found in: '/usr/bin' and '/usr/sbin'.",
+                    message="Duplicate executable 'foo' also found in: '/usr/bin' and '/usr/libexec/foobar'.",
                     severity=Severity.WARNING,
-                    filename="bar",
+                    filename="/usr/sbin/foo",
+                ),
+                LinterIssue(
+                    id=_UniversalLintCodes.UNI202,
+                    message="Duplicate executable 'foo' also found in: '/usr/bin' and '/usr/sbin'.",
+                    severity=Severity.WARNING,
+                    filename="/usr/libexec/foobar/foo",
+                ),
+                LinterIssue(
+                    id=_UniversalLintCodes.UNI202,
+                    message="Duplicate executable 'bar' also found in: '/usr/sbin'.",
+                    severity=Severity.WARNING,
+                    filename="/usr/bin/bar",
+                ),
+                LinterIssue(
+                    id=_UniversalLintCodes.UNI202,
+                    message="Duplicate executable 'bar' also found in: '/usr/bin'.",
+                    severity=Severity.WARNING,
+                    filename="/usr/sbin/bar",
                 ),
             },
             id="complex",

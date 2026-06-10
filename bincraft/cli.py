@@ -24,11 +24,13 @@ from craft_cli import Dispatcher
 
 from bincraft import Bincraft, const
 from bincraft.application import APP_METADATA
+from bincraft.commands import LintCommand
 
 
 def register_commands(app: craft_application.Application) -> None:
     """Register extra commands for testcraft."""
     app.add_command_group("Lifecycle", [TestCommand], ordered=True)
+    app.add_command_group("Lint", [LintCommand], ordered=True)
 
 
 def _register_services(mode: const.ProjectType) -> None:

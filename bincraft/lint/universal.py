@@ -141,23 +141,27 @@ class UniversalPolicyLinter(AbstractLinter):
                 # No need to check other properties, other linters ensure things like
                 # the exec bit
                 if not file.is_dir():
-                    executables_in_dir.setdefault(file.name, set()).add(
-                        file.parent.relative_to(artifact_dir)
-                    )
+                    executables_in_dir.setdefault(file.name, set()).add(file.parent)
 
         for executable, dirs in executables_in_dir.items():
             if len(dirs) == 1:
                 continue
 
-            dirs_str = craft_cli.utils.humanize_list(
-                [f"'{Path('/') / d}'" for d in sorted(dirs)]
-            )
-            yield LinterIssue(
-                id=_UniversalLintCodes.UNI202,
-                message=f"Duplicate executable {executable!r} found in: {dirs_str}.",
-                severity=Severity.WARNING,
-                filename=executable,
-            )
+            for d in sorted(dirs):
+                others = dirs - {d}
+                others_str = craft_cli.utils.humanize_list(
+                    [
+                        f"{cls._build_bad_file(d, artifact_dir)!r}"
+                        for d in sorted(others)
+                    ]
+                )
+                bad_file = cls._build_bad_file(d / executable, artifact_dir)
+                yield LinterIssue(
+                    id=_UniversalLintCodes.UNI202,
+                    message=f"Duplicate executable {executable!r} also found in: {others_str}.",
+                    severity=Severity.WARNING,
+                    filename=bad_file,
+                )
 
     @classmethod
     def _lint_bin_dir_only_executables(
