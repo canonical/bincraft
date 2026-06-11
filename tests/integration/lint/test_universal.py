@@ -52,7 +52,6 @@ def test_lint_base_dir_symlinks(case: str, expected: set[LinterIssue]) -> None:
         pytest.param(case, expected, id=case)
         for case, expected in {
             "proper-relative-symlink": set(),
-            "proper-absolute-symlink": set(),
             "wrong-target": {
                 LinterIssue(
                     id=_UniversalLintCodes.UNI102,

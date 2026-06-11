@@ -120,9 +120,7 @@ class UniversalPolicyLinter(AbstractLinter):
                 if not file.is_symlink():
                     continue
                 expected = Path("usr") / file.name
-                target = file.readlink()
-                # Accept both relative ("usr/bin") and absolute ("/usr/bin") symlink targets.
-                if target not in (expected, Path("/") / expected):
+                if file.readlink() != expected:
                     bad_file = cls._build_bad_file(file, artifact_dir)
                     yield LinterIssue(
                         id=_UniversalLintCodes.UNI102,
