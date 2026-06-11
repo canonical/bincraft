@@ -1,3 +1,4 @@
+Warning: The lint command is experimental and subject to change.
 Lint results:
    /bin: [UNI101] Packages must not create files matching '/bin'. Install packages to '/usr/bin' instead, or delete '/bin'. (Warning)
    /opt/foo: [UNI201] Packages must not create executable files outside of '/usr/bin', '/usr/libexec', or '/usr/sbin'. (Warning)

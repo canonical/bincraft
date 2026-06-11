@@ -30,6 +30,7 @@ from craft_application.lint import (
     Severity,
     Stage,
 )
+from craft_cli import emit
 from typing_extensions import override
 
 from bincraft.utils import StrEnum
@@ -75,6 +76,7 @@ class UniversalPolicyLinter(AbstractLinter):
     @override
     def run(self, ctx: LintContext) -> Iterable[LinterIssue]:
         """Run the linter."""
+        emit.debug(f"Running {self.name} linter")
         for artifact_dir in ctx.artifact_dirs:
             yield from self._lint_base_dir_symlinks(artifact_dir)
             yield from self._lint_bin_dir_has_all_executables(artifact_dir)
@@ -86,6 +88,7 @@ class UniversalPolicyLinter(AbstractLinter):
     @classmethod
     def _lint_base_dir_symlinks(cls, artifact_dir: Path) -> Iterable[LinterIssue]:
         """Artifacts that create these directories should be rejected."""
+        emit.trace("Linting base directory symlinks")
         for base_dir_pat in _SYMLINK_BASE_DIRS:
             for file in artifact_dir.glob(base_dir_pat):
                 bad_file = cls._build_bad_file(file, artifact_dir)
@@ -105,6 +108,9 @@ class UniversalPolicyLinter(AbstractLinter):
         cls, artifact_dir: Path
     ) -> Iterable[LinterIssue]:
         """Artifacts that put executables outside of the allowed paths should be rejected."""
+        emit.trace(
+            "Linting presence of executables outside of designated base directories"
+        )
         # Sorted for consistent messaging & tests
         allowed_locs = craft_cli.utils.humanize_list(
             [f"'{Path('/') / bin_dir}'" for bin_dir in sorted(_PERMITTED_BIN_DIRS)],
@@ -134,6 +140,7 @@ class UniversalPolicyLinter(AbstractLinter):
     @classmethod
     def _lint_bin_dir_duplicates(cls, artifact_dir: Path) -> Iterable[LinterIssue]:
         """Artifacts cannot install an executable with the same name into multiple bin directories."""
+        emit.trace("Linting uniqueness of executable names")
         # Mapping of each executable to the dirs that contain it
         executables_in_dir: dict[str, set[Path]] = {}
         for bin_dir in _PERMITTED_BIN_DIRS:
@@ -168,6 +175,9 @@ class UniversalPolicyLinter(AbstractLinter):
         cls, artifact_dir: Path
     ) -> Iterable[LinterIssue]:
         """No non-executables permitted inside of the bin dirs."""
+        emit.trace(
+            "Linting presence of executables outside of designated base directories"
+        )
         for bin_dir in _PERMITTED_BIN_DIRS:
             for file in (artifact_dir / bin_dir).rglob("*"):
                 if file.is_file() and not (file.lstat().st_mode & 0o111):
@@ -182,6 +192,7 @@ class UniversalPolicyLinter(AbstractLinter):
     @classmethod
     def _lint_bin_dir_no_subdirs(cls, artifact_dir: Path) -> Iterable[LinterIssue]:
         """No subdirectories in bin dirs, other than "/usr/libexec"."""
+        emit.trace("Linting presence of subdirectories in designated base directories")
         for bin_dir in _PERMITTED_BIN_DIRS:
             if bin_dir == "usr/libexec":
                 continue
@@ -201,6 +212,7 @@ class UniversalPolicyLinter(AbstractLinter):
         cls, artifact_dir: Path
     ) -> Iterable[LinterIssue]:
         """Symlinks are only allowed within "/usr/bin" and "/usr/sbin"."""
+        emit.trace("Linting presence of symlinks in designated base directories")
         for bin_dir in _PERMITTED_BIN_DIRS:
             if bin_dir in ("usr/bin", "usr/sbin"):
                 continue
@@ -217,5 +229,15 @@ class UniversalPolicyLinter(AbstractLinter):
 
     @staticmethod
     def _build_bad_file(offending_file: Path, artifact_dir: Path) -> str:
+        """Create a string for printing clearer error messages about bad files found by the linter.
+
+        For example, passing the file "/path/to/artifact/dir/usr/bin/foo" and the artifact directory
+        "/path/to/artifact/dir" returns the string "/usr/bin/foo".
+
+        :param offending_file: Absolute path to the offending file on-disk.
+        :param artifact_dir: Absolute path to the artifact directory on-disk.
+
+        :returns: A string path to the offending file, relative to the `artifact_dir`, prefixed with a `/`.
+        """
         bad_file = Path("/") / offending_file.relative_to(artifact_dir)
         return str(bad_file)

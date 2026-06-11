@@ -97,6 +97,7 @@ class LintCommand(AppCommand):
 
     @override
     def run(self, parsed_args: argparse.Namespace) -> int:
+        emit.warning(f"The {self.name} command is experimental and subject to change.")
         ignore_config = self._parse_ignore_config(parsed_args.ignores)
         project_dir = self._services.get("project").resolve_project_file_path().parent
 
