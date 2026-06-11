@@ -47,6 +47,9 @@ class _UniversalLintCodes(StrEnum):
     UNI101 = enum.auto()
     """The globs "/bin", "/lib", "/lib*", and "/sbin" must not be installed to by packages"""
 
+    UNI102 = enum.auto()
+    """Symlinks matching the globs "/bin", "/lib", "/lib*", and "/sbin" must point to their /usr equivalent."""
+
     ##########
     # UNI2-- #
     ##########
@@ -79,6 +82,7 @@ class UniversalPolicyLinter(AbstractLinter):
         emit.debug(f"Running {self.name} linter")
         for artifact_dir in ctx.artifact_dirs:
             yield from self._lint_base_dir_symlinks(artifact_dir)
+            yield from self._lint_base_dir_improper_symlinks(artifact_dir)
             yield from self._lint_bin_dir_has_all_executables(artifact_dir)
             yield from self._lint_bin_dir_duplicates(artifact_dir)
             yield from self._lint_bin_dir_only_executables(artifact_dir)
@@ -91,6 +95,8 @@ class UniversalPolicyLinter(AbstractLinter):
         emit.trace("Linting base directory symlinks")
         for base_dir_pat in _SYMLINK_BASE_DIRS:
             for file in artifact_dir.glob(base_dir_pat):
+                if file.is_symlink():
+                    continue
                 bad_file = cls._build_bad_file(file, artifact_dir)
                 error_msg = (
                     f"Packages must not create files matching '/{base_dir_pat}'. "
@@ -102,6 +108,28 @@ class UniversalPolicyLinter(AbstractLinter):
                     severity=Severity.WARNING,
                     filename=str(bad_file),
                 )
+
+    @classmethod
+    def _lint_base_dir_improper_symlinks(
+        cls, artifact_dir: Path
+    ) -> Iterable[LinterIssue]:
+        """Artifacts that create base dir symlinks must point to their /usr equivalent."""
+        emit.trace("Linting base directory symlink targets")
+        for base_dir_pat in _SYMLINK_BASE_DIRS:
+            for file in artifact_dir.glob(base_dir_pat):
+                if not file.is_symlink():
+                    continue
+                expected = Path("usr") / file.name
+                target = file.readlink()
+                # Accept both relative ("usr/bin") and absolute ("/usr/bin") symlink targets.
+                if target not in (expected, Path("/") / expected):
+                    bad_file = cls._build_bad_file(file, artifact_dir)
+                    yield LinterIssue(
+                        id=_UniversalLintCodes.UNI102,
+                        message=f"'/{file.name}' must either be absent or a symlink to '/usr/{file.name}'.",
+                        severity=Severity.WARNING,
+                        filename=bad_file,
+                    )
 
     @classmethod
     def _lint_bin_dir_has_all_executables(

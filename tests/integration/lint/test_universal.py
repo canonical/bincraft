@@ -36,20 +36,37 @@ CASE_DIR = Path(__file__).parent / "data" / "universal"
                     filename="/bin",
                 )
             },
-            "symlink-bin": {
-                LinterIssue(
-                    id=_UniversalLintCodes.UNI101,
-                    message="Packages must not create files matching '/bin'. Install packages to '/usr/bin' instead, or delete '/bin'.",
-                    severity=Severity.WARNING,
-                    filename="/bin",
-                )
-            },
+            "symlink-bin": set(),
         }.items()
     ],
 )
 def test_lint_base_dir_symlinks(case: str, expected: set[LinterIssue]) -> None:
     art_dir = CASE_DIR / "base_dir_symlinks" / case
     lints = UniversalPolicyLinter._lint_base_dir_symlinks(art_dir)
+    assert set(lints) == expected
+
+
+@pytest.mark.parametrize(
+    ("case", "expected"),
+    [
+        pytest.param(case, expected, id=case)
+        for case, expected in {
+            "proper-relative-symlink": set(),
+            "proper-absolute-symlink": set(),
+            "wrong-target": {
+                LinterIssue(
+                    id=_UniversalLintCodes.UNI102,
+                    message="'/bin' must either be absent or a symlink to '/usr/bin'.",
+                    severity=Severity.WARNING,
+                    filename="/bin",
+                ),
+            },
+        }.items()
+    ],
+)
+def test_lint_base_dir_improper_symlinks(case: str, expected: set[LinterIssue]) -> None:
+    art_dir = CASE_DIR / "base_dir_improper_symlinks" / case
+    lints = UniversalPolicyLinter._lint_base_dir_improper_symlinks(art_dir)
     assert set(lints) == expected
 
 
@@ -300,6 +317,12 @@ def test_lint_bin_dir_no_symlinks_allowed(
                     message="Packages must not create files matching '/sbin'. Install packages to '/usr/sbin' instead, or delete '/sbin'.",
                     severity=Severity.WARNING,
                     filename="/sbin",
+                ),
+                LinterIssue(
+                    id=_UniversalLintCodes.UNI102,
+                    message="'/bin' must either be absent or a symlink to '/usr/bin'.",
+                    severity=Severity.WARNING,
+                    filename="/bin",
                 ),
                 LinterIssue(
                     id=_UniversalLintCodes.UNI201,
