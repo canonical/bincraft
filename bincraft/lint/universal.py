@@ -154,21 +154,17 @@ class UniversalPolicyLinter(AbstractLinter):
             if len(dirs) == 1:
                 continue
 
-            for d in sorted(dirs):
-                others = dirs - {d}
-                others_str = craft_cli.utils.humanize_list(
-                    [
-                        f"{cls._build_bad_file(d, artifact_dir)!r}"
-                        for d in sorted(others)
-                    ]
-                )
-                bad_file = cls._build_bad_file(d / executable, artifact_dir)
-                yield LinterIssue(
-                    id=_UniversalLintCodes.UNI202,
-                    message=f"Duplicate executable {executable!r} also found in: {others_str}.",
-                    severity=Severity.WARNING,
-                    filename=bad_file,
-                )
+            blamed_dir, *other_dirs = sorted(dirs)
+            others_str = craft_cli.utils.humanize_list(
+                [f"{cls._build_bad_file(d, artifact_dir)!r}" for d in other_dirs]
+            )
+            bad_file = cls._build_bad_file(blamed_dir / executable, artifact_dir)
+            yield LinterIssue(
+                id=_UniversalLintCodes.UNI202,
+                message=f"Duplicate executable {executable!r} also found in: {others_str}.",
+                severity=Severity.WARNING,
+                filename=bad_file,
+            )
 
     @classmethod
     def _lint_bin_dir_only_executables(

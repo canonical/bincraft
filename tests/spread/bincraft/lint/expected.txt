@@ -5,6 +5,5 @@ Lint results:
    /sbin: [UNI101] Packages must not create files matching '/sbin'. Install packages to '/usr/sbin' instead, or delete '/sbin'. (Warning)
    /usr/bin/foo: [UNI202] Duplicate executable 'foo' also found in: '/usr/sbin'. (Warning)
    /usr/bin/foo: [UNI203] Files under '/usr/bin' must be executables. (Warning)
-   /usr/sbin/foo: [UNI202] Duplicate executable 'foo' also found in: '/usr/bin'. (Warning)
    /usr/sbin/foo: [UNI203] Files under '/usr/sbin' must be executables. (Warning)
 Possible issues found while linting.
