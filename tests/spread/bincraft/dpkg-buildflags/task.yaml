@@ -1,0 +1,8 @@
+summary: test autoconf install directories
+
+execute: |
+  dpkg-buildflags | sed 's/^/EXPECTED_/' > flags.mk
+  bincraft build --verbose
+
+restore: |
+  bincraft clean
