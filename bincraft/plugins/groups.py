@@ -17,7 +17,6 @@
 """Base-specific plugin groups for Bincraft (in bincraft mode)."""
 
 from craft_parts.plugins import PluginGroup
-from craft_parts.plugins.autotools_plugin import AutotoolsPlugin
 from craft_parts.plugins.base import Plugin
 from craft_parts.plugins.dump_plugin import DumpPlugin
 from craft_parts.plugins.make_plugin import MakePlugin
@@ -35,6 +34,7 @@ def get_app_plugins(base: str | None, mode: const.ProjectType) -> dict[str, Plug
     )
 
     from bincraft.plugins.sourcecraft.maven_plugin import MavenPlugin
+    from bincraft.plugins.autotools_plugin import AutotoolsPlugin
 
     plugins: dict[str, PluginType] = {}
 
@@ -50,6 +50,10 @@ def get_app_plugins(base: str | None, mode: const.ProjectType) -> dict[str, Plug
 
         if base in const.PYTHON_V1_BASES:
             plugins["python"] = PythonPluginV1
+    else:
+        plugins = {
+            "autotools": AutotoolsPlugin,
+        }
 
     return plugins
 
@@ -75,7 +79,6 @@ def get_plugin_group(
 # At the moment this list is tiny - only a handful of plugins have any chance of working,
 # and even then it's mostly for tests.
 _BINCRAFT_DEFAULT: dict[str, type[Plugin]] = {
-    "autotools": AutotoolsPlugin,
     "dump": DumpPlugin,
     "make": MakePlugin,
     "nil": NilPlugin,
