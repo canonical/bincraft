@@ -24,7 +24,7 @@ import tarfile
 import tempfile
 from dataclasses import dataclass
 from pathlib import Path
-from typing import Self, cast
+from typing import cast
 
 from craft_application.commands import AppCommand
 from craft_application.lint import (
@@ -35,7 +35,7 @@ from craft_application.lint import (
     Stage,
 )
 from craft_cli import emit
-from typing_extensions import override
+from typing_extensions import Self, override
 
 
 @dataclass
