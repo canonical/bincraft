@@ -1,0 +1,9 @@
+Makefile
+configure
+config.status
+*.cache
+*.log
+parts
+stage
+prime
+actual-output.txt
