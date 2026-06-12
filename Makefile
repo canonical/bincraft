@@ -77,6 +77,7 @@ else
 endif
 ifeq ($(shell snap list | grep craft-sd),)
 	sudo snap install craft-sd --beta
+	sudo snap install craft-sdk --edge
 endif
 ifeq ($(shell which gradle),)
 	sudo snap install gradle --classic
@@ -87,6 +88,7 @@ endif
 install-lint-build-deps:
 ifeq ($(shell snap list | grep craft-sd),)
 	sudo snap install craft-sd --beta
+	sudo snap install craft-sdk --edge
 endif
 
 # These overrides are necessary to generate docs for the craft-sd commands
