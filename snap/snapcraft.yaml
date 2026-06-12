@@ -110,7 +110,6 @@ parts:
       - astral-uv
       - craft-sdk/latest/edge
     build-environment:
-      # List of packages to install from prebuilt wheels found in craft-sdk snap.
       - UV_NO_BINARY: "true"
       - UV_FROZEN: "true"
       # Parallel make jobs for things like python-apt
