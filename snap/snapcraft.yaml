@@ -125,7 +125,7 @@ parts:
         uv pip install --no-index --find-links=/snap/craft-sdk/current/wheels pydantic
 
       # Install unsatisfied third-party dependencies from source.
-      uv sync --no-dev --no-editable
+      uv sync --no-dev --no-editable --no-build-package=pydantic --no-build-package=pydantic-core
 
       sed -i -e '1 s|^#!/.*|#!/snap/bincraft/current/bin/python -E|' $CRAFT_PART_INSTALL/bin/craftctl
 
