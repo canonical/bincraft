@@ -196,7 +196,7 @@ requires-dist = [
     { name = "craft-store", specifier = ">=3.3.0" },
     { name = "lxml", specifier = ">=5.3.0" },
     { name = "overrides", specifier = ">=7.3.1" },
-    { name = "pydantic", specifier = "~=2.8" },
+    { name = "pydantic", specifier = "~=2.8", index = "file:///snap/craft-sdk/current/wheels" },
     { name = "pyyaml", specifier = "~=6.0" },
     { name = "setuptools", specifier = "~=80.8.0" },
     { name = "tabulate", specifier = "~=0.9" },
@@ -1675,16 +1675,15 @@ wheels = [
 [[package]]
 name = "pydantic"
 version = "2.13.3"
-source = { registry = "https://pypi.org/simple" }
+source = { registry = "/snap/craft-sdk/current/wheels" }
 dependencies = [
     { name = "annotated-types" },
     { name = "pydantic-core" },
     { name = "typing-extensions" },
     { name = "typing-inspection" },
 ]
-sdist = { url = "https://files.pythonhosted.org/packages/d9/e4/40d09941a2cebcb20609b86a559817d5b9291c49dd6f8c87e5feffbe703a/pydantic-2.13.3.tar.gz", hash = "sha256:af09e9d1d09f4e7fe37145c1f577e1d61ceb9a41924bf0094a36506285d0a84d", size = 844068, upload-time = "2026-04-20T14:46:43.632Z" }
 wheels = [
-    { url = "https://files.pythonhosted.org/packages/f3/0a/fd7d723f8f8153418fb40cf9c940e82004fce7e987026b08a68a36dd3fe7/pydantic-2.13.3-py3-none-any.whl", hash = "sha256:6db14ac8dfc9a1e57f87ea2c0de670c251240f43cb0c30a5130e9720dc612927", size = 471981, upload-time = "2026-04-20T14:46:41.402Z" },
+    { path = "/snap/craft-sdk/current/wheels/pydantic-2.13.3-py3-none-any.whl" },
 ]
 
 [[package]]
