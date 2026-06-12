@@ -117,16 +117,7 @@ parts:
       - MAKEOPTS: -j$(nproc --all)
       - UV_COMPILE_BYTECODE: "true"
     override-build: |
-      # Create a relocatable virtual environment.
-      uv venv --relocatable --allow-existing --python $UV_PYTHON "$VIRTUAL_ENV"
-
-      # Install pydantic from local wheels only.
-      UV_NO_BINARY=false UV_ONLY_BINARY=:all: \
-        uv pip install --no-index --find-links=/snap/craft-sdk/current/wheels pydantic
-
-      # Install unsatisfied third-party dependencies from source.
-      uv sync --no-dev --no-editable --no-build-package=pydantic --no-build-package=pydantic-core
-
+      craftctl default
       sed -i -e '1 s|^#!/.*|#!/snap/bincraft/current/bin/python -E|' $CRAFT_PART_INSTALL/bin/craftctl
 
       # Fix the Python executable from uv, which had bad symlinks

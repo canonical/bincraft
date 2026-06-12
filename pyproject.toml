@@ -123,6 +123,11 @@ constraint-dependencies = [
     # this issue might be the cause: https://github.com/protocolbuffers/protobuf/issues/24103
     "protobuf==6.32.*",
 ]
+# Provided as prebuilt wheels via craft-sdk
+no-build-package = [
+    "pydantic",
+    "pydantic-core",
+]
 
 [[tool.uv.index]]
 name = "python-apt-wheels"
