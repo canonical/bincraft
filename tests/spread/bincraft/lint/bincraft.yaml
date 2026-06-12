@@ -20,10 +20,8 @@ parts:
     plugin: nil
     source: .
     override-prime: |
-      # UNI101 - /bin and /sbin should not exist, not even as symlinks
+      # UNI101 - /bin should not exist as a regular directory
       mkdir -p ${CRAFT_PRIME}/bin
-      mkdir -p ${CRAFT_PRIME}/usr/sbin
-      ln -s usr/sbin ${CRAFT_PRIME}/sbin
 
       # UNI201 - Executable files cannot exist outside of bin, sbin, or libexec
       mkdir -p ${CRAFT_PRIME}/opt
