@@ -39,4 +39,3 @@ class AutotoolsPlugin(autotools_plugin.AutotoolsPlugin):
             "--sysconfdir=/etc",
             "--localstatedir=/var",
         ]
-
