@@ -139,6 +139,9 @@ linkcheck_ignore = [
 # Give linkcheck multiple tries on failure
 linkcheck_retries = 20
 
+# Report timeouts as 'timeout' instead of 'broken'
+linkcheck_report_timeouts_as_broken = False
+
 
 ########################
 # Configuration extras #
@@ -238,18 +241,9 @@ if "discourse_prefix" not in html_context and "discourse" in html_context:
 
 intersphinx_mapping = {
     "python": ("https://docs.python.org/3", None),
-    "craft-parts": (
-        "https://canonical-craft-parts.readthedocs-hosted.com/en/latest/",
-        None,
-    ),
-    "launchpad": (
-        "https://documentation.ubuntu.com/launchpad/en/latest/",
-        None,
-    ),
-    "snap": (
-        "https://snapcraft.io/docs/",
-        None,
-    )
+    "craft-parts": ("https://documentation.ubuntu.com/craft-parts/latest/", None),
+    "launchpad": ("https://documentation.ubuntu.com/launchpad/", None),
+    "snap": ("https://snapcraft.io/docs/", None),
 }
 
 
