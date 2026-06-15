@@ -1,7 +1,7 @@
-PROJECT=starcraft
+PROJECT=bincraft
 # Define when more than the main package tree requires coverage
 # like is the case for snapcraft (snapcraft and snapcraft_legacy):
-# COVERAGE_SOURCE="starcraft"
+# COVERAGE_SOURCE="bincraft"
 UV_TEST_GROUPS := "--group=dev"
 UV_DOCS_GROUPS := "--group=docs"
 UV_LINT_GROUPS := "--group=lint" "--group=types" $(UV_DOCS_GROUPS)
@@ -101,19 +101,22 @@ endif
 # These overrides are necessary to generate docs for the craft-sd commands
 .PHONY: docs
 docs:
+	$(MAKE) docs-install
 	CRAFT_SD_ENV="PROD" $(MAKE) -C docs html --no-print-directory
 
 .PHONY: docs-auto
 docs-auto:
+	$(MAKE) docs-install
 	CRAFT_SD_ENV="PROD" $(MAKE) -C docs run --no-print-directory
 
 .PHONY: docs-lint
-docs-lint: docs
+docs-lint:
 ifneq ($(CI),)
 	@echo ::group::$@
 endif
+	$(MAKE) docs-install
 	uv run $(UV_DOCS_GROUPS) sphinx-lint docs \
-	--ignore docs/.sphinx \
+	--ignore docs/.venv \
 	--ignore docs/_build \
 	--ignore docs/reference/commands \
 	--enable all \
@@ -126,5 +129,6 @@ ifneq ($(CI),)
 endif
 
 .PHONY: docs-%
-docs-%: docs-install
+docs-%:
+	$(MAKE) docs-install
 	CRAFT_SD_ENV="PROD" $(MAKE) -C docs $(@:docs-%=%) --no-print-directory
