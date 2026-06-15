@@ -23,7 +23,9 @@ def test_get_build_commands(tmp_path):
         project_info=ProjectInfo(application_name="test", cache_dir=tmp_path),
         part=Part("my-part", {}),
     )
-    part_info.arch_triplet_build_for = "my-arch-triplet"
+    part_info.arch_triplet_build_for = (  # pyright: ignore[reportAttributeAccessIssue]
+        "my-arch-triplet"
+    )
 
     properties = AutotoolsPlugin.properties_class.unmarshal({"source": "."})
     plugin = AutotoolsPlugin(properties=properties, part_info=part_info)
