@@ -19,13 +19,13 @@ import json
 import os
 import pathlib
 import subprocess
-from collections.abc import Iterator
 from dataclasses import dataclass
-from typing import Any, cast
+from typing import Any, Literal
 
 import craft_cli
 import yaml
 from craft_application.util import dump_yaml
+from pydantic import BaseModel
 
 
 def get_rust_project_parts(name: str, project_dir: pathlib.Path) -> str:
@@ -34,26 +34,15 @@ def get_rust_project_parts(name: str, project_dir: pathlib.Path) -> str:
     # First, use cargo to collect package metadata
     metadata = _get_metadata(project_dir)
 
-    # Next, strip down this metadata into a lightweight model with the data we need.
-    packages = _get_packages(metadata)
+    # Prepare the list of parts
+    parts = _get_parts(metadata)
 
-    # Convert this model into a set of parts.
-    parts = _get_parts(packages)
-
-    dependencies = list(parts.keys())
-
-    # add main part
-    parts[name] = {
-        "source": ".",
-        "plugin": "rust",
-        "build-packages": ["cargo", "rustc"],
-        "build-environment": [{"CARGO_NET_OFFLINE": "true"}],
-        "after": dependencies,
-    }
+    # Prepare the list of slices
+    slices = _get_slices(metadata)
 
     # Finally, dump the parts to yaml.
     try:
-        part_str = dump_yaml({"parts": parts})
+        part_str = dump_yaml({"parts": parts, "slices": slices})
     except yaml.YAMLError as err:
         raise craft_cli.errors.CraftError(
             message=f"Failed to generate parts definition for {name!r}.",
@@ -62,13 +51,62 @@ def get_rust_project_parts(name: str, project_dir: pathlib.Path) -> str:
     return part_str
 
 
+# https://doc.rust-lang.org/cargo/reference/cargo-targets.html#the-crate-type-field
+RustCrateKind = Literal[
+    "bin", "lib", "rlib", "dylib", "cdylib", "staticlib", "proc-macro"
+]
+
+
 @dataclass
-class RustPackage:
-    """Data about a Rust package."""
+class CargoWorkspacePackageDependency(BaseModel):
+    """https://doc.rust-lang.org/cargo/commands/cargo-metadata.html `.packages.*.dependencies.*`."""
+
+    name: str
+    req: str
+    kind: Literal["dev", "build"] | None = None
+    optional: bool
+    uses_default_features: bool
+    features: list[str]
+    target: str | None = None
+    path: str | None = None
+
+
+@dataclass
+class CargoWorkspacePackageTargets(BaseModel):
+    """https://doc.rust-lang.org/cargo/commands/cargo-metadata.html `.packages.*.targets.*`."""
+
+    kind: list[
+        RustCrateKind | Literal["bin", "example", "test", "bench", "custom-build"]
+    ]
+    crate_types: list[RustCrateKind]
+    name: str
+    required_features: list[str] | None = None
+
+
+@dataclass
+class CargoWorkspacePackage(BaseModel):
+    """https://doc.rust-lang.org/cargo/commands/cargo-metadata.html `.packages.*`."""
 
     name: str
     version: str
-    source_url: str
+    id: str
+    license: str | None
+    license_file: str | None = None
+    dependencies: list[CargoWorkspacePackageDependency]
+    targets: list[CargoWorkspacePackageTargets]
+    features: dict[str, list[str]]
+    manifest_path: str
+    links: str | None = None
+
+
+@dataclass
+class CargoMetadata(BaseModel):
+    """https://doc.rust-lang.org/cargo/commands/cargo-metadata.html."""
+
+    packages: list[CargoWorkspacePackage]
+    workspace_members: list[str]
+    workspace_default_members: list[str]
+    target_directory: str
 
 
 def _run(cmd: list[str], cwd: pathlib.Path) -> str:
@@ -97,14 +135,21 @@ def _run(cmd: list[str], cwd: pathlib.Path) -> str:
     return result.stdout
 
 
-def _get_metadata(target: pathlib.Path) -> dict[str, Any]:
-    """Get the metadata for the packages that are required to build ``target``."""
-    craft_cli.emit.progress("Retrieving dependencies data from crates.io")
+def _get_metadata(target: pathlib.Path) -> CargoMetadata:
+    """Get the metadata for the Cargo packages at ``target``."""
+    craft_cli.emit.progress("Reading Cargo metadata for the workspace")
     try:
-        command = ["cargo", "metadata", "--format-version", "1"]
-        if (target / "Cargo.lock").is_file():
-            # Ensure the lockfile is used
-            command.append("--locked")
+        manifest_path = target / "Cargo.toml"
+        command = [
+            "cargo",
+            "metadata",
+            "--manifest-path",
+            str(manifest_path),
+            "--format-version",
+            "1",
+            "--no-deps",
+            "--frozen",
+        ]
         metadata = _run(command, target)
     except OSError as err:
         raise craft_cli.CraftError(
@@ -116,46 +161,117 @@ def _get_metadata(target: pathlib.Path) -> dict[str, Any]:
         craft_cli.emit.debug(f"Metadata collect failure stderr: {err.stderr}")
         raise craft_cli.CraftError("Cannot collect metadata for the project") from err
     try:
-        return cast(dict[str, Any], json.loads(metadata))
+        return CargoMetadata.model_validate_json(metadata)
     except json.JSONDecodeError as err:
         raise craft_cli.CraftError("Cannot parse metadata for the project") from err
 
 
-def _get_packages(metadata: dict[str, Any]) -> Iterator[RustPackage]:
-    """Create iterator over all dependencies."""
-    unparsed_packages = metadata.get("packages", [])
+def _packages_to_package(metadata: CargoMetadata) -> list[CargoWorkspacePackage]:
+    """Package workspace default members and their workspace member dependencies."""
+    craft_cli.emit.progress("Selecting which packages to package as bins")
 
-    craft_cli.emit.progress("Parsing Rust package dependencies")
+    to_package: list[CargoWorkspacePackage] = []
+    scanned: list[str] = []
+    needs_scan = metadata.workspace_default_members.copy()
+    while needs_scan:
+        package_id = needs_scan.pop()
+        scanned.append(package_id)
 
-    # parse cargo metadata output according to
-    # https://doc.rust-lang.org/cargo/commands/cargo-metadata.html
-    for package in unparsed_packages:
-        pkg_name = package["name"]
-        source = package.get("source")
+        try:
+            package = next(pkg for pkg in metadata.packages if pkg.id == package_id)
+            to_package.append(package)
+            for dep in package.dependencies:
+                # A path dependency means that it's local.
+                if dep.path is None:
+                    continue
+                package_id = dep.name
+                package = next(
+                    pkg for pkg in metadata.packages if pkg.name == package_id
+                )
+                package_id = package.id
+                if package_id not in scanned and package_id not in needs_scan:
+                    needs_scan.append(package_id)
+        except StopIteration:
+            raise craft_cli.CraftError(f"Package {package_id!r} unexpectedly not found")
 
-        # skip local packages - the one with `source` set to null
-        if source is None:
-            craft_cli.emit.debug(f"Skipping {pkg_name!r} as this is local dependency.")
-            continue
+    return to_package
 
-        yield RustPackage(
-            name=pkg_name,
-            source_url=package.get("repository") or source,
-            version=package.get("version", "0.0.0"),
+
+def _get_parts(metadata: CargoMetadata) -> dict[str, Any]:
+    """Create the parts spec for all packages."""
+    craft_cli.emit.progress("Generating parts for Cargo packages")
+
+    parts: dict[str, Any] = {}
+    for package in _packages_to_package(metadata):
+        sd_name = _map_cargo_package_to_sd(package.name, None)
+        parts[sd_name] = _build_part(package)
+
+    return parts
+
+
+MAX_NAME_LENGTH = 35
+
+
+def _map_cargo_package_to_sd(name: str, chisel: str | None = None) -> str:
+    """Map a Cargo package name to its corresponding bincraft package name."""
+    name = name.replace("_", "-")
+
+    if len(name) > MAX_NAME_LENGTH:
+        raise craft_cli.CraftError(
+            f"`rust-{name}` exceeds the SuperDistro package name length limit of 40 characters and will need a shortname mapping assigned."
         )
 
+    # FUTURE: This mapping is incorrect if we package multiple crates in one SD package
+    if chisel is not None:
+        return f"bin-rust-{name}_{chisel}"
+    return f"rust-{name}"
 
-def _get_parts(packages: Iterator[RustPackage]) -> dict[str, Any]:
-    """Create the parts spec for all dependencies."""
-    return {rust_package.name: _build_part(rust_package) for rust_package in packages}
 
+def _build_part(package: CargoWorkspacePackage) -> dict[str, Any]:
+    """Create a part spec for a single Cargo package."""
+    build_slices: list[str] = []
+    for dep in package.dependencies:
+        if dep.path is not None:
+            continue
+        chisel = _map_cargo_package_to_sd(dep.name, "dev")
+        build_slices.append(chisel)
+        build_slices.extend(f"{chisel}-{feature}" for feature in dep.features)
 
-def _build_part(package: RustPackage) -> dict[str, Any]:
-    """Create a part spec for a single rust dependency."""
     return {
-        "source": package.source_url,
-        "source-type": "git",
-        "source-tag": package.version,
-        "source-depth": 1,
-        "plugin": "cargo-use",
+        "source": ".",
+        "plugin": "rust",
+        "rust-path": package.manifest_path,
+        "build-slices": build_slices,
     }
+
+
+def _get_slices(metadata: CargoMetadata) -> dict[str, Any]:
+    """Create the slices spec for all packages."""
+    craft_cli.emit.progress("Generating slices for Cargo packages")
+
+    primary = None
+    if len(metadata.workspace_default_members) == 1:
+        primary = metadata.workspace_default_members[0]
+
+    slices: dict[str, Any] = {}
+    for package in _packages_to_package(metadata):
+        slices.update(_build_slice(package, is_primary=(package.id == primary)))
+
+    return slices
+
+
+def _build_slice(package: CargoWorkspacePackage, *, is_primary: bool) -> dict[str, Any]:
+    """Create a slice spec for a single rust dependency."""
+    sd_name = _map_cargo_package_to_sd(package.name)
+    prefix = f"{sd_name}-" if not is_primary else ""
+
+    slices: dict[str, Any] = {
+        f"{prefix}dev": {"stub": {}},
+        f"{prefix}lib": {"stub": {}},
+        f"{prefix}bin": {"stub": {}},
+    }
+
+    for feature in package.features:
+        slices[f"{prefix}lib-{feature}"] = {"stub": {}}
+
+    return slices
