@@ -90,12 +90,13 @@ class CargoWorkspacePackage(BaseModel):
     name: str
     version: str
     id: str
-    license: str | None
+    license: str | None = None
     license_file: str | None = None
     dependencies: list[CargoWorkspacePackageDependency]
     targets: list[CargoWorkspacePackageTargets]
     features: dict[str, list[str]]
     manifest_path: str
+    readme: str | None = None
     links: str | None = None
 
 
@@ -143,10 +144,8 @@ def _get_metadata(target: pathlib.Path) -> CargoMetadata:
         command = [
             "cargo",
             "metadata",
-            "--manifest-path",
-            str(manifest_path),
-            "--format-version",
-            "1",
+            f"--manifest-path={manifest_path}",
+            "--format-version=1",
             "--no-deps",
             "--frozen",
         ]
@@ -237,6 +236,9 @@ def _build_part(package: CargoWorkspacePackage) -> dict[str, Any]:
         build_slices.append(chisel)
         build_slices.extend(f"{chisel}-{feature}" for feature in dep.features)
 
+    if package.links is not None:
+        build_slices.append(f"bin-{package.links}_lib")
+
     return {
         "source": ".",
         "plugin": "rust",
@@ -261,17 +263,70 @@ def _get_slices(metadata: CargoMetadata) -> dict[str, Any]:
 
 
 def _build_slice(package: CargoWorkspacePackage, *, is_primary: bool) -> dict[str, Any]:
-    """Create a slice spec for a single rust dependency."""
+    """Create a slice spec for a Cargo package."""
     sd_name = _map_cargo_package_to_sd(package.name)
     prefix = f"{sd_name}-" if not is_primary else ""
 
     slices: dict[str, Any] = {
-        f"{prefix}dev": {"stub": {}},
-        f"{prefix}lib": {"stub": {}},
-        f"{prefix}bin": {"stub": {}},
+        f"{prefix}dev": _build_dev_slice(package),
+        f"{prefix}lib": _build_lib_slice(package),
     }
 
     for feature in package.features:
-        slices[f"{prefix}lib-{feature}"] = {"stub": {}}
+        # should add feature-enabled optional dependencies
+        slices[f"{prefix}lib-{feature}"] = {"essential": [f"bin-{sd_name}_{prefix}lib"]}
+
+    for target in [tgt for tgt in package.targets if "bin" in tgt.kind]:
+        slices[f"bin-{prefix}"].kind = {"essential": f"bin-{sd_name}_{prefix}lib"}
+        if target.required_features is not None:
+            slices[f"bin-{prefix}"]["essential"].extend(
+                [
+                    f"bin-{sd_name}_{prefix}lib-{feature}"
+                    for feature in target.required_features
+                ]
+            )
 
     return slices
+
+
+def _build_dev_slice(package: CargoWorkspacePackage) -> dict[str, Any]:
+    """Create the _dev slice spec for a Cargo package."""
+    crate_dir = f"/usr/share/cargo/registry/{package.name}-*"
+    # assume conventional paths
+    chisel = {
+        "contents": [
+            f"{crate_dir}/Cargo.toml",
+            f"{crate_dir}/README*",
+            f"{crate_dir}/build.rs",
+            f"{crate_dir}/src",
+            f"{crate_dir}/bin",
+        ]
+    }
+
+    if package.dependencies:
+        chisel.update(
+            {
+                "essential": [
+                    _map_cargo_package_to_sd(pkg.name, "dev")
+                    for pkg in package.dependencies
+                ]
+            }
+        )
+
+    return chisel
+
+
+def _build_lib_slice(package: CargoWorkspacePackage) -> dict[str, Any]:
+    """Create the _lib slice spec for a Cargo package."""
+    chisel = {
+        "essential": [
+            _map_cargo_package_to_sd(pkg.name, "lib")
+            for pkg in package.dependencies
+            if pkg.kind != "dev"
+        ]
+    }
+    if package.links is not None:
+        # should only add if default feature set includes the dependency
+        chisel["essential"].append(f"bin-{package.links}_lib")
+
+    return chisel
