@@ -15,6 +15,8 @@
 #  with this program.  If not, see <http://www.gnu.org/licenses/>.
 """Unit tests for the command line."""
 
+from pathlib import Path
+
 import craft_platforms
 import pytest
 from bincraft import cli
@@ -55,3 +57,31 @@ def test_application_mode(tmp_path, monkeypatch, file_to_create, expected_mode):
     # Check that the app's plugins are the correct ones for the mode
     plugins = app.services.get_class("lifecycle").get_plugin_group(build_info)
     assert plugins == get_plugin_group(str(base_name), expected_mode)
+
+
+@pytest.mark.parametrize(
+    ("file_to_create", "expected_registered"),
+    [
+        ("bincraft.yaml", True),
+        ("sourcecraft.yaml", False),
+        (None, True),
+    ],
+    ids=["bincraft project", "sourcecraft project", "no project"],
+)
+def test_command_groups_by_app_mode(
+    tmp_path: Path,
+    monkeypatch: pytest.MonkeyPatch,
+    file_to_create: str,
+    expected_registered: bool,
+) -> None:
+    """Check that the detected project mode properly sets the app command groups."""
+    monkeypatch.chdir(tmp_path)
+    if file_to_create:
+        (tmp_path / file_to_create).touch()
+
+    app = cli._create_app()
+    groups = app.command_groups
+    registered = any(
+        command.name == "lint" for group in groups for command in group.commands
+    )
+    assert registered == expected_registered

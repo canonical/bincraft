@@ -22,6 +22,11 @@ Source store management
 
 .. include:: commands/source-store-management-commands.rst
 
+Linting
+-------
+
+.. include:: commands/lint-commands.rst
+
 Other
 -----
 
