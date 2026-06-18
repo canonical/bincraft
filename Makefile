@@ -8,15 +8,15 @@ UV_LINT_GROUPS := "--group=lint" "--group=types" $(UV_DOCS_GROUPS)
 UV_TICS_GROUPS := "--group=tics"
 
 # If you have dev dependencies that depend on your distro version, uncomment these:
-# ifneq ($(wildcard /etc/os-release),)
-# include /etc/os-release
-# endif
-# ifdef VERSION_CODENAME
-# UV_TEST_GROUPS += "--group=dev-$(VERSION_CODENAME)"
-# UV_DOCS_GROUPS += "--group=dev-$(VERSION_CODENAME)"
-# UV_LINT_GROUPS += "--group=dev-$(VERSION_CODENAME)"
-# UV_TICS_GROUPS += "--group=dev-$(VERSION_CODENAME)"
-# endif
+ifneq ($(wildcard /etc/os-release),)
+include /etc/os-release
+endif
+ifdef VERSION_CODENAME
+UV_TEST_GROUPS += "--group=dev-$(VERSION_CODENAME)"
+UV_DOCS_GROUPS += "--group=dev-$(VERSION_CODENAME)"
+UV_LINT_GROUPS += "--group=dev-$(VERSION_CODENAME)"
+UV_TICS_GROUPS += "--group=dev-$(VERSION_CODENAME)"
+endif
 
 include common.mk
 
@@ -107,13 +107,13 @@ docs-auto:
 	CRAFT_SD_ENV="PROD" $(MAKE) -C docs run --no-print-directory
 
 .PHONY: docs-lint
-docs-lint:
+docs-lint:  ##- Lint the documentation
 ifneq ($(CI),)
 	@echo ::group::$@
 endif
 	$(MAKE) docs-install
 	uv run $(UV_DOCS_GROUPS) sphinx-lint docs \
-	--ignore docs/.venv \
+	--ignore docs/_dev \
 	--ignore docs/_build \
 	--ignore docs/reference/commands \
 	--enable all \
