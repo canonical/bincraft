@@ -20,7 +20,7 @@ from __future__ import annotations
 from craft_application import Application, AppMetadata, errors
 from overrides import override  # type: ignore[reportUnknownVariableType]
 
-from bincraft import models
+from bincraft import lint, models
 
 APP_METADATA = AppMetadata(
     name="bincraft",
@@ -41,6 +41,8 @@ class Bincraft(Application):
             "source_store",
             namespace="bin",
         )
+
+        lint.register_linters(self.services.get("linter"))
 
         super()._configure_services(provider_name)
 
