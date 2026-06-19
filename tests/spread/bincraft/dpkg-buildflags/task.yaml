@@ -1,4 +1,4 @@
-summary: test autoconf install directories
+summary: test dpkg-buildflags
 
 execute: |
   rm -f .test_complete
