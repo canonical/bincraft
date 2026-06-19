@@ -33,4 +33,4 @@ compare:
 	)
 
 install:
-	touch -f /bincraft/.test_complete
+	touch -f $(DESTDIR)/.test_complete
