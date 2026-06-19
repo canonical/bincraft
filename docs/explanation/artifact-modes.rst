@@ -15,7 +15,8 @@ and it was less rigid about the structure of the resulting package.
 The transition from Sourcecraft to Bincraft is a significant redesign and breaking change.
 In order to facilitate this transition, Bincraft supports Sourcecraft-style operation and
 results, called Sourcecraft mode. This mode is temporary, and will be removed once existing
-projects have been migrated.
+projects have been migrated. This documentation includes sections that only apply to
+Sourcecraft mode.
 
 There are significant differences between the two modes that require careful attention.
 
@@ -36,5 +37,3 @@ There are significant differences between the two modes that require careful att
      - Supports the ``sourcecraft:`` and ``bld:`` types for the ``source`` key.
    * - Has at the moment fewer supported plugins.
      - Supports a wider range of plugins.
-
-This documentation includes sections that only apply to  Sourcecraft mode.
