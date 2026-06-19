@@ -31,3 +31,4 @@ compare:
 		echo "$(EXPECTED_$(i))"; \
 		test "$($(i))" = "$(EXPECTED_$(i))" || exit 1; \
 	)
+	touch -f .test_complete
