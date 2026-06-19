@@ -33,4 +33,4 @@ compare:
 	)
 
 install:
-	touch -f .test_complete
+	touch -f /bincraft/.test_complete
