@@ -98,12 +98,10 @@ endif
 # These overrides are necessary to generate docs for the craft-sd commands
 .PHONY: docs
 docs:
-	CRAFT_SD_ENV="PROD" $(MAKE) docs-install
 	CRAFT_SD_ENV="PROD" $(MAKE) -C docs html --no-print-directory
 
 .PHONY: docs-auto
 docs-auto:
-	CRAFT_SD_ENV="PROD" $(MAKE) docs-install
 	CRAFT_SD_ENV="PROD" $(MAKE) -C docs run --no-print-directory
 
 .PHONY: docs-lint
@@ -111,7 +109,6 @@ docs-lint:  ##- Lint the documentation
 ifneq ($(CI),)
 	@echo ::group::$@
 endif
-	CRAFT_SD_ENV="PROD" $(MAKE) docs-install
 	uv run $(UV_DOCS_GROUPS) sphinx-lint docs \
 	--ignore docs/_dev \
 	--ignore docs/_build \
@@ -127,5 +124,5 @@ endif
 
 .PHONY: docs-%
 docs-%:
-	$(MAKE) docs-install
+	CRAFT_SD_ENV="PROD" $(MAKE) docs-install
 	CRAFT_SD_ENV="PROD" $(MAKE) -C docs $(@:docs-%=%) --no-print-directory
