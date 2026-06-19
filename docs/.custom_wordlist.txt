@@ -5,9 +5,10 @@ Autoconf
 Autogen
 Automake
 Autotools
-Bazel
 backend
 backends
+Bazel
+Bincraft
 Bld
 boolean
 buildable
@@ -99,11 +100,11 @@ sequenceDiagram
 Setuptools
 sitecustomize
 sitemapindex
-Bincraft
 Sourcecraft
 Sphinx
 Spread
 spread_test_example
+Starbase
 Starcraft
 subaddress
 subkeys?
@@ -122,8 +123,8 @@ unbuilt
 uncomment(ing)?
 URIs?
 URL
-usrmerge
 usermod
+usrmerge
 utils
 uv
 venv

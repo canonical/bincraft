@@ -32,6 +32,8 @@ backends:
     systems:
       - ubuntu-22.04:
           workers: 2
+      - ubuntu-24.04:
+          workers: 2
     allocate: |
       sleep 0.$RANDOM
       if [[ ! -f $HOME/.spread/multipass-count ]]; then
@@ -112,17 +114,17 @@ suites:
   docs/tutorials/code/:
     summary: tests tutorial from the docs
     systems:
-      - ubuntu-24.04-64
+      - ubuntu-24.04*
 
-  docs/howto/code/:
+  docs/how-to/code/:
     summary: tests how-to guides from the docs
     systems:
-      - ubuntu-24.04-64
+      - ubuntu-24.04*
 
   docs/reference/code/:
     summary: tests reference code from the docs
     systems:
-      - ubuntu-24.04-64
+      - ubuntu-24.04*
 
   tests/spread/bincraft/:
     summary: general bincraft tests

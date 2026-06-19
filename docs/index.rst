@@ -4,7 +4,7 @@
 
 
 Bincraft
-===========
+========
 
 **Bincraft** is the command-line tool for adapting software sources and their
 dependencies to be buildable from scratch.
@@ -94,7 +94,7 @@ Governance and policies
     :hidden:
 
     tutorials/index
-    howto/index
+    how-to/index
     reference/index
     explanation/index
 

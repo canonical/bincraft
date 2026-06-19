@@ -8,6 +8,17 @@
 "tutorials/release-a-source" "tutorials/publish-the-version"
 "tutorials/onboard-a-source" "tutorials/prepare-a-version"
 
+# How-to
+"howto" "how-to"
+"howto/change-from-ubuntu2404-to-ubuntu2604" "how-to/change-from-ubuntu2404-to-ubuntu2604"
+"howto/onboard-go-project" "how-to/onboard-go-project"
+"howto/onboard-maven-project" "how-to/onboard-maven-project"
+"howto/onboard-python-project" "how-to/onboard-python-project"
+"howto/onboard-rust-project" "how-to/onboard-rust-project"
+"howto/pull-dependencies-from-the-source-store" "how-to/pull-dependencies-from-the-source-store"
+"howto/select-a-source-store-deployment" "how-to/select-a-source-store-deployment"
+"howto/validate-dependency-origins" "how-to/validate-dependency-origins"
+
 # Reference
 "reference/profiles/go" "reference/init-profiles/go"
 "reference/profiles/maven" "reference/init-profiles/maven"

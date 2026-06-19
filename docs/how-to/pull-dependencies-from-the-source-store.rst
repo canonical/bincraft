@@ -126,8 +126,8 @@ project. To check which versions of the package are available, list its channels
 
     bld info <package-name>
 
-Lastly, ensure that the part is built with the appropriate :ref:`plugin <plugins>` for
-the declared package.
+Lastly, ensure that the part is built with the appropriate :ref:`plugin
+<reference-plugins>` for the declared package.
 
 For example, if your project depends on version 0.24.0 of Go's ``crypto`` module, you
 would update your project file to include:
