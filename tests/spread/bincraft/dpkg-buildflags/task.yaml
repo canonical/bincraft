@@ -2,7 +2,7 @@ summary: test autoconf install directories
 
 execute: |
   rm -f .test_complete
-  dpkg-buildflags | sed 's/^/EXPECTED_/' > flags.mk
+  dpkg-buildflags | sed 's/^/EXPECTED_/' | sed 's!file-prefix-map=[^=]*=!file-prefix-map=/root/parts/buildflags/build=!'> flags.mk
   bincraft build --verbose
   test -f .test_complete
 
