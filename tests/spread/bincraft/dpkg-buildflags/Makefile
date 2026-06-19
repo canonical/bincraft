@@ -31,4 +31,6 @@ compare:
 		echo "$(EXPECTED_$(i))"; \
 		test "$($(i))" = "$(EXPECTED_$(i))" || exit 1; \
 	)
+
+install:
 	touch -f .test_complete
