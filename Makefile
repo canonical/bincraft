@@ -127,5 +127,5 @@ endif
 
 .PHONY: docs-%
 docs-%:
-	$(MAKE) docs-install
+	CRAFT_SD_ENV="PROD" $(MAKE) docs-install
 	CRAFT_SD_ENV="PROD" $(MAKE) -C docs $(@:docs-%=%) --no-print-directory
