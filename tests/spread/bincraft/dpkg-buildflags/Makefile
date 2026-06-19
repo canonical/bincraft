@@ -33,4 +33,4 @@ compare:
 	)
 
 install:
-	touch -f $(DESTDIR)/.test_complete
+	touch -f /root/project/.test_complete
