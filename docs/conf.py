@@ -129,8 +129,7 @@ rediraffe_dir_only = True
 # <first sentence of home page>".
 llms_txt_description = textwrap.dedent(
     """\
-    This is the documentation for Starbase, a template repository for setting up
-    and maintaining Starcraft projects.
+    This is the documentation for Bincraft, the command-line tool for making bins.
     """
 )
 
