@@ -74,7 +74,8 @@ docs-sphinx-stack = [
     # "sphinx-reredirects==0.1.6",
     "sphinx-rerediraffe>=0.0.3,<1.0.0",
     "sphinx-roles~=0.1",
-    "sphinx-sitemap~=2.9",
+    # Lock to 2.6.0 to prevent sphinx-last-edited-by-git transitive depencny
+    "sphinx-sitemap~=2.6.0",
     # "sphinx-tabs~=3.5",
     "sphinx-terminal~=1.0",
     # "sphinx-ubuntu-images~=0.1",
