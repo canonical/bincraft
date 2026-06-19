@@ -100,6 +100,7 @@ Setuptools
 sitecustomize
 sitemapindex
 Bincraft
+Sourcecraft
 Sphinx
 Spread
 spread_test_example
