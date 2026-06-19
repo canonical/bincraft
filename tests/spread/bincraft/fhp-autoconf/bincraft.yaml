@@ -1,0 +1,20 @@
+name: fhp-autoconf
+version: 0.1
+base: ubuntu@24.04
+title: Bincraft Template Package
+summary: Some summary
+description: Some description.
+
+platforms:
+  amd64:
+  arm64:
+  armhf:
+  i386:
+  ppc64el:
+  riscv64:
+  s390x:
+
+parts:
+  fhp-autoconf:
+    plugin: autotools
+    source: .
