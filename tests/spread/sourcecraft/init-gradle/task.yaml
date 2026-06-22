@@ -26,8 +26,7 @@ execute: |
   # use maven-use for maven project
   sed -i 's/source-tag: 1.2.0/source-commit: 76de65e166c05de043b1244f4cc7f65fb6919a47/' sourcecraft.yaml
   sed -i '/io-github-backpaper0-hello-hello-maven-central/,/self-contained/{
-        s/plugin: gradle/plugin: maven-use/
-        /gradle-task:/d
+        s/plugin: gradle-use/plugin: maven-use/
   }' sourcecraft.yaml
 
   # use https
