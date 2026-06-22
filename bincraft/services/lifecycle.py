@@ -1,6 +1,6 @@
 #  This file is part of bincraft.
 #
-#  Copyright 2025 Canonical Ltd.
+#  Copyright 2025-2026 Canonical Ltd.
 #
 #  This program is free software: you can redistribute it and/or modify it
 #  under the terms of the GNU General Public License version 3, as
@@ -17,8 +17,12 @@
 
 from __future__ import annotations
 
+import subprocess
+from collections.abc import Generator
+
 import craft_platforms
 from craft_application import services
+from craft_cli import errors
 from craft_parts.plugins import Plugin
 from typing_extensions import override
 
@@ -43,6 +47,7 @@ class BaseLifecycleService(services.LifecycleService):
 
         self._manager_kwargs.update(
             usrmerged_by_default=usrmerged_by_default,
+            build_environment=_get_dpkg_buildflags(),
         )
 
         super().setup()
@@ -74,3 +79,22 @@ class BinLifecycleService(BaseLifecycleService):
         return plugins.get_plugin_group(
             str(build_info.build_base), mode=ProjectType.BINCRAFT
         )
+
+
+def _get_dpkg_buildflags() -> Generator[str]:
+    try:
+        res = subprocess.run(
+            ["dpkg-buildflags", "--export=sh"],
+            capture_output=True,
+            text=True,
+            check=True,
+        )
+    except subprocess.CalledProcessError as err:
+        raise errors.CraftError(f"error obtaining build flags: {err.stderr}")
+    except FileNotFoundError:
+        raise errors.CraftError(
+            "required tool 'dpkg-buildflags' not found on PATH; install the 'dpkg-dev' package"
+        )
+
+    for line in res.stdout.splitlines():
+        yield line.removeprefix("export ")
