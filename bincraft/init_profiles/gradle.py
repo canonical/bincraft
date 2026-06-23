@@ -198,12 +198,12 @@ def _create_parts(artifacts: ArtifactDict, edges: list[str]) -> dict[str, PartTy
     parts: dict[str, PartType] = {}
     for artifact in artifacts.values():
         part: PartType = {"source": artifact.url}
-        part["plugin"] = "gradle"
         if artifact.main_project:
+            part["plugin"] = "gradle"
             part["build-packages"] = DEFAULT_BUILD_PACKAGES[:]
             part["build-snaps"] = DEFAULT_BUILD_SNAPS[:]
         else:
-            part["gradle-task"] = "publish"
+            part["plugin"] = "gradle-use"
             part["source-type"] = "git"
             part["source-tag"] = artifact.version
         part["build-attributes"] = ["self-contained"]
