@@ -3,6 +3,12 @@
 Python init profile
 ===================
 
+.. admonition:: Sourcecraft mode only
+
+    This page describes features that are only available when using Bincraft in
+    :ref:`Sourcecraft mode <explanation-artifact-modes>`, and when working with a
+    ``sourcecraft.yaml`` project file.
+
 The Python init profile bootstraps Bincraft projects that build sources written in
 the Python programming language. This bootstrapping is done by processing the sources'
 runtime dependencies and creating
