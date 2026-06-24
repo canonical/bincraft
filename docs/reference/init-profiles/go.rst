@@ -3,6 +3,12 @@
 Go init profile
 ===============
 
+.. admonition:: Sourcecraft mode only
+
+    This page describes features that are only available when using Bincraft in
+    :ref:`Sourcecraft mode <explanation-artifact-modes>`, and when working with a
+    ``sourcecraft.yaml`` project file.
+
 The Go init profile bootstraps Bincraft projects that build sources written in the Go
 language. This bootstrapping is done by processing the sources' ``go.mod`` file and
 creating :ref:`an individual part <go-profile-deps-parts>` for each dependency that the
