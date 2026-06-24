@@ -6,6 +6,12 @@
 Python plugin (ubuntu\@25.10)
 =============================
 
+.. admonition:: Sourcecraft mode only
+
+    This page describes features that are only available when using Bincraft in
+    :ref:`Sourcecraft mode <explanation-artifact-modes>`, and when working with a
+    ``sourcecraft.yaml`` project file.
+
 The Python plugin (ubuntu\@25.10) is the successor to the
 :ref:`craft_parts_python_plugin`. It can be used for Python projects where you would
 want to do any of the following things:

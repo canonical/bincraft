@@ -1,4 +1,3 @@
-import datetime
 import os
 import pathlib
 import sys
@@ -72,7 +71,7 @@ html_context = {
 }
 
 html_theme_options = {
-  "source_edit_link": "https://github.com/canonical/bincraft",
+    "source_edit_link": "https://github.com/canonical/bincraft",
 }
 
 # TODO: If your documentation is hosted on https://documentation.ubuntu.com/,
@@ -218,9 +217,31 @@ exclude_patterns = [
     "common/craft-parts/explanation/*",
     "common/craft-parts/how-to/*",
     "common/craft-parts/reference/*.rst",
+    "common/craft-parts/reference/plugins/ant_plugin.rst",
+    "common/craft-parts/reference/plugins/bazel_plugin.rst",
+    "common/craft-parts/reference/plugins/cargo_use_plugin.rst",
+    "common/craft-parts/reference/plugins/cmake_plugin.rst",
+    "common/craft-parts/reference/plugins/colcon_plugin.rst",
+    "common/craft-parts/reference/plugins/dotnet_plugin.rst",
+    "common/craft-parts/reference/plugins/dotnet_v2_plugin.rst",
+    "common/craft-parts/reference/plugins/go_plugin.rst",
+    "common/craft-parts/reference/plugins/go_use_plugin.rst",
+    "common/craft-parts/reference/plugins/gradle_plugin.rst",
+    "common/craft-parts/reference/plugins/gradle_use_plugin.rst",
+    "common/craft-parts/reference/plugins/jlink_plugin.rst",
+    "common/craft-parts/reference/plugins/maven_plugin.rst",
+    "common/craft-parts/reference/plugins/maven_use_plugin.rst",
+    "common/craft-parts/reference/plugins/meson_plugin.rst",
+    "common/craft-parts/reference/plugins/npm_plugin.rst",
+    "common/craft-parts/reference/plugins/npm_use_plugin.rst",
+    "common/craft-parts/reference/plugins/poetry_plugin.rst",
     "common/craft-parts/reference/plugins/python_plugin.rst",
     "common/craft-parts/reference/plugins/python_v2_plugin.rst",
-    "common/craft-parts/reference/plugins/colcon_plugin.rst",
+    "common/craft-parts/reference/plugins/qmake_plugin.rst",
+    "common/craft-parts/reference/plugins/ruby_plugin.rst",
+    "common/craft-parts/reference/plugins/rust_plugin.rst",
+    "common/craft-parts/reference/plugins/scons_plugin.rst",
+    "common/craft-parts/reference/plugins/uv_plugin.rst",
     # Extra non-craft-parts exclusions can be added after this comment
 ]
 
@@ -287,12 +308,15 @@ always_document_param_types = True
 project_dir = pathlib.Path(__file__).parents[1].resolve()
 sys.path.insert(0, str(project_dir.absolute()))
 
+
 def generate_cli_docs(nil):
     gen_cli_docs_path = (project_dir / "tools/docs/gen_cli_docs.py").resolve()
     os.system("%s %s" % (gen_cli_docs_path, project_dir / "docs"))
 
+
 def setup(app):
     app.connect("builder-inited", generate_cli_docs)
+
 
 # Setup libraries documentation snippets for use in Bincraft docs.
 common_docs_path = pathlib.Path(__file__).parent / "common"
