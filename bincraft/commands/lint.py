@@ -19,23 +19,21 @@
 from __future__ import annotations
 
 import argparse
-import sys
 import tarfile
-import tempfile
 from dataclasses import dataclass
 from pathlib import Path
-from typing import cast
+from typing import TYPE_CHECKING, cast
 
 from craft_application.commands import AppCommand
 from craft_application.lint import (
     IgnoreConfig,
     IgnoreSpec,
-    LintContext,
-    Severity,
-    Stage,
 )
 from craft_cli import emit
 from typing_extensions import Self, override
+
+if TYPE_CHECKING:
+    import bincraft.services
 
 
 @dataclass
@@ -99,11 +97,13 @@ class LintCommand(AppCommand):
     def run(self, parsed_args: argparse.Namespace) -> int:
         emit.warning(f"The {self.name} command is experimental and subject to change.")
         ignore_config = self._parse_ignore_config(parsed_args.ignores)
-        project_dir = self._services.get("project").resolve_project_file_path().parent
+        linter_svc = cast("bincraft.services.LintService", self._services.get("linter"))
+
+        pre_result = linter_svc.pre(ignores=ignore_config)
 
         # Only optional for "PRE" lints, but we only have "POST" lints right now.
         if parsed_args.artifact is None:
-            return 0
+            return pre_result
 
         artifact = cast("Path", parsed_args.artifact)
         if not artifact.exists() or not artifact.is_file():
@@ -112,22 +112,7 @@ class LintCommand(AppCommand):
         if not tarfile.is_tarfile(artifact):
             raise ValueError(f"'{artifact}' is not a valid artifact file.")
 
-        with tempfile.TemporaryDirectory(prefix=f"{self._app.name}-lint-") as tmp_dir:
-            tmp_path = Path(tmp_dir)
-
-            with tarfile.open(artifact) as tar:
-                if sys.version_info >= (3, 12):
-                    tar.extractall(tmp_path, filter="data")
-                else:
-                    tar.extractall(tmp_path)
-
-            artifact_dirs = [tmp_path]
-            return self._run_stage(
-                stage=Stage.POST,
-                project_dir=project_dir,
-                artifact_dirs=artifact_dirs,
-                ignores=ignore_config,
-            )
+        return linter_svc.post(artifact, ignores=ignore_config)
 
     @staticmethod
     def _parse_ignore_config(ignores: list[_CliIgnore]) -> IgnoreConfig:
@@ -149,36 +134,3 @@ class LintCommand(AppCommand):
                 spec.by_filename.setdefault(ignore.code, set()).add(ignore.glob)
 
         return config
-
-    def _run_stage(
-        self,
-        stage: Stage,
-        project_dir: Path,
-        artifact_dirs: list[Path],
-        ignores: IgnoreConfig,
-    ) -> int:
-        ctx = LintContext(project_dir=project_dir, artifact_dirs=artifact_dirs)
-        linter_svc = self._services.get("linter")
-        linter_svc.load_ignore_config(project_dir, ignores)
-
-        issues = list(linter_svc.run(stage, ctx))
-
-        if not issues:
-            return 0
-
-        emit.progress("Lint results:", permanent=True)
-        # Sort issues by origin, then ID, then message
-        sorted_issues = sorted(issues, key=lambda i: i.filename + i.id + i.message)
-        for issue in sorted_issues:
-            location = f" {issue.filename}: " if issue.filename else ""
-            emit.progress(
-                f"  {location}[{issue.id.upper()}] {issue.message} ({issue.severity.name.capitalize()})",
-                permanent=True,
-            )
-
-        if linter_svc.get_highest_severity() == Severity.ERROR:
-            emit.message("Errors found while linting.")
-            return 2
-
-        emit.message("Possible issues found while linting.")
-        return 0

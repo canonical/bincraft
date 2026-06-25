@@ -50,6 +50,9 @@ def _register_services(mode: const.ProjectType) -> None:
         craft_application.ServiceFactory.register(
             "lifecycle", "BinLifecycleService", module=service_module
         )
+        craft_application.ServiceFactory.register(
+            "lint", "LintService", module=service_module
+        )
     else:
         craft_application.ServiceFactory.register(
             "lifecycle", "SourceLifecycleService", module=service_module
