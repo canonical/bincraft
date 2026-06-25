@@ -8,5 +8,5 @@ execute: |
   MATCH "version: '0.0'" metadata.yaml
 
 restore: |
-  rm test-empty*
+  rm -f test-empty*
   bincraft clean

@@ -22,7 +22,7 @@ execute: |
 restore: |
   pushd "${PROJECT_NAME}"
 
-  rm sourcecraft.yaml go-project*.tar.xz
-  rm -r output
+  rm -f sourcecraft.yaml go-project*.tar.xz
+  rm -rf output
 
   popd
