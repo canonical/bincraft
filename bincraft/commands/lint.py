@@ -19,7 +19,9 @@
 from __future__ import annotations
 
 import argparse
+import sys
 import tarfile
+import tempfile
 from dataclasses import dataclass
 from pathlib import Path
 from typing import TYPE_CHECKING, cast
@@ -99,11 +101,9 @@ class LintCommand(AppCommand):
         ignore_config = self._parse_ignore_config(parsed_args.ignores)
         linter_svc = cast("bincraft.services.LintService", self._services.get("linter"))
 
-        pre_result = linter_svc.pre(ignores=ignore_config)
-
         # Only optional for "PRE" lints, but we only have "POST" lints right now.
         if parsed_args.artifact is None:
-            return pre_result
+            return 0
 
         artifact = cast("Path", parsed_args.artifact)
         if not artifact.exists() or not artifact.is_file():
@@ -112,7 +112,18 @@ class LintCommand(AppCommand):
         if not tarfile.is_tarfile(artifact):
             raise ValueError(f"'{artifact}' is not a valid artifact file.")
 
-        return linter_svc.post(artifact, ignores=ignore_config)
+        with tempfile.TemporaryDirectory(prefix=f"{self._app.name}-lint-") as tmp_dir:
+            tmp_path = Path(tmp_dir)
+
+            with tarfile.open(artifact) as tar:
+                if sys.version_info >= (3, 12):
+                    tar.extractall(tmp_path, filter="data")
+                else:
+                    tar.extractall(tmp_path)
+
+            artifact_dirs = [tmp_path]
+
+            return linter_svc.post(artifact_dirs, ignores=ignore_config)
 
     @staticmethod
     def _parse_ignore_config(ignores: list[_CliIgnore]) -> IgnoreConfig:

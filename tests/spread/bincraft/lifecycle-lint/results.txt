@@ -1,0 +1,29 @@
+Starting bincraft, version 0.0.0
+Logging execution to '/home/imani/.local/state/bincraft/log/bincraft-20260626-150116.991199.log'
+Launching managed ubuntu 24.04 instance...
+Starting instance
+Starting bincraft, version 0.0.0
+Logging execution to '/tmp/bincraft.log'
+Initializing lifecycle
+Installing build-packages
+Updating sources for lint (source changed)
+Updating build for lint ('PULL' step changed)
+Restaging lint ('BUILD' step changed)
+Priming lint
+:: + mkdir -p /root/prime/bin
+:: + mkdir -p /root/prime/opt
+:: + touch /root/prime/opt/foo
+:: + chmod +x /root/prime/opt/foo
+:: + mkdir -p /root/prime/usr/bin
+:: + mkdir -p /root/prime/usr/sbin
+:: + touch /root/prime/usr/bin/foo
+:: + touch /root/prime/usr/sbin/foo
+Packing...
+Lint results:
+   /bin: [UNI101] Packages must not create files matching '/bin'. Install packages to '/usr/bin' instead, or delete '/bin'. (Warning)
+   /opt/foo: [UNI201] Packages must not create executable files outside of '/usr/bin', '/usr/libexec', or '/usr/sbin'. (Warning)
+   /usr/bin/foo: [UNI202] Duplicate executable 'foo' also found in: '/usr/sbin'. (Warning)
+   /usr/bin/foo: [UNI203] Files under '/usr/bin' must be executables. (Warning)
+   /usr/sbin/foo: [UNI203] Files under '/usr/sbin' must be executables. (Warning)
+Packed lint_0.1_amd64.tar.xz
+Possible issues found while linting.

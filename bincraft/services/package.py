@@ -19,11 +19,15 @@ from __future__ import annotations
 
 import pathlib
 import subprocess
-from typing import cast
+from typing import TYPE_CHECKING, cast
 
 from craft_application import services
 
 from bincraft import models
+from bincraft.const import ProjectType
+
+if TYPE_CHECKING:
+    import bincraft.services
 
 
 class SourcePackageService(services.PackageService):
@@ -35,6 +39,18 @@ class SourcePackageService(services.PackageService):
         :param dest: Directory into which to write the package(s).
         :returns: A list of paths to created packages.
         """
+        # If not in Sourcecraft mode, run the post linters
+        if (
+            ProjectType.from_path(
+                self._services.get("lifecycle").project_info.dirs.project_dir
+            )
+            != ProjectType.SOURCECRAFT
+        ):
+            linter_svc = cast(
+                "bincraft.services.LintService", self._services.get("lint")
+            )
+            linter_svc.post([prime_dir])
+
         self.write_metadata(prime_dir)
         project = self._services.get("project").get()
         build_plan = self._services.get("build_plan").plan()[0]

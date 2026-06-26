@@ -18,9 +18,6 @@
 
 from __future__ import annotations
 
-import sys
-import tarfile
-import tempfile
 from pathlib import Path
 
 import craft_application.services
@@ -31,35 +28,17 @@ from craft_cli import emit
 class LintService(craft_application.services.LinterService):
     """Bincraft linter service."""
 
-    def pre(self, *, ignores: IgnoreConfig | None = None) -> int:
-        """Run pre linters."""
-        project_dir = self._services.get("project").resolve_project_file_path().parent
+    def post(
+        self, artifact_dirs: list[Path], *, ignores: IgnoreConfig | None = None
+    ) -> int:
+        """Run post linters."""
+        project_dir = self._services.get("lifecycle").project_info.dirs.project_dir
         return self._run_stage(
-            stage=Stage.PRE,
+            stage=Stage.POST,
             project_dir=project_dir,
-            artifact_dirs=[],
+            artifact_dirs=artifact_dirs,
             ignores=ignores or {},
         )
-
-    def post(self, artifact: Path, *, ignores: IgnoreConfig | None = None) -> int:
-        """Run post linters."""
-        project_dir = self._services.get("project").resolve_project_file_path().parent
-        with tempfile.TemporaryDirectory(prefix=f"{self._app.name}-lint-") as tmp_dir:
-            tmp_path = Path(tmp_dir)
-
-            with tarfile.open(artifact) as tar:
-                if sys.version_info >= (3, 12):
-                    tar.extractall(tmp_path, filter="data")
-                else:
-                    tar.extractall(tmp_path)
-
-            artifact_dirs = [tmp_path]
-            return self._run_stage(
-                stage=Stage.POST,
-                project_dir=project_dir,
-                artifact_dirs=artifact_dirs,
-                ignores=ignores or {},
-            )
 
     def _run_stage(
         self,
