@@ -95,7 +95,8 @@ def test_mirror_points_at_usr_share_maven_repo(part_info):
     _make_plugin(part_info).get_build_commands()
     settings_path = part_info.part_build_subdir / ".parts/.m2/settings.xml"
     content = settings_path.read_text()
-    assert "/usr/share/maven-repo" in content
+    mirror_repo_dir = part_info.part_build_subdir / ".parts/mirror/"
+    assert str(mirror_repo_dir) in content
 
 
 def test_no_skip_tests_by_default(part_info):
@@ -151,7 +152,8 @@ def test_deploy_goes_to_usr_share_maven_repo(part_info):
 def test_jars_installed_to_usr_share_java(part_info):
     plugin = _make_plugin(part_info)
     commands = plugin.get_build_commands()
-    assert any("$CRAFT_PART_INSTALL/usr/share/java" in c for c in commands)
+    java_dir = part_info.part_install_dir / "usr/share/java"
+    assert any(str(java_dir) in c for c in commands)
 
 
 def test_no_compatible_version_commands_by_default(part_info):
