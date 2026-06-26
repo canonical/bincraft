@@ -66,8 +66,9 @@ endif
 ifeq ($(shell which bundler),)
 APT_PACKAGES += ruby-bundler
 endif
+
 # Java
-ifeq ($(shell which javac),)
+ifeq ($(wildcard /usr/share/doc/default-jdk),)
 APT_PACKAGES += default-jdk
 endif
 # Maven
