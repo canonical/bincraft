@@ -168,6 +168,8 @@ line_length = 88
 [tool.pytest.ini_options]
 minversion = "7.0"
 testpaths = "tests"
+# tests/spread might contain python tests use in spread tests
+norecursedirs = "tests/spread"
 xfail_strict = true
 markers = ["slow: slow tests"]
 

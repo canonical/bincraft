@@ -1,0 +1,7 @@
+summary: Build a Python project
+
+execute: |
+  bincraft pack
+
+restore: |
+  rm -f ./plugin-python*.tar.xz

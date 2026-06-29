@@ -1,0 +1,60 @@
+name: plugin-python
+description: Build a Python project
+summary: Build a Python project
+base: ubuntu@26.04
+version: 1.0
+
+platforms:
+  amd64:
+
+parts:
+  python-project:
+    plugin: nil
+    source: .
+    build-attributes:
+      - enable-usrmerge
+    build-packages:
+      # Dependencies for building
+      - build-essential
+      - python3-dev
+      - python3-build
+      - python3-setuptools-whl
+      # Dependencies for testing
+      - python3-pytest
+      - python3-pytest-golden
+    build-environment:
+      - PIP_NO_INDEX: "1"
+      - PIP_FIND_LINKS: "/usr/share/python-wheels"
+      - PYTHONPATH: "${CRAFT_PART_INSTALL}/usr/lib/python3/dist-packages"
+    override-build: |
+      # 1) Build the project's sdist, then the wheel from the sdist
+      python3 -m build --outdir=${CRAFT_PART_INSTALL}/usr/share/python-wheels
+
+      # 2) Install the wheel into the Debian path for Python packages
+
+      # This ugliness is because "pip install --prefix" creates a structure that isn't
+      # compatible with debian's
+      mkdir -p ${CRAFT_PART_INSTALL}/usr/lib/python3
+      mkdir -p .fake-root/usr/lib
+
+      py_ver=$(python3 -c "import sys; print(f'{sys.version_info.major}.{sys.version_info.minor}')")
+
+      ln -s ${CRAFT_PART_INSTALL}/usr/lib/python3/ .fake-root/usr/lib/python${py_ver}
+      ln -s ${CRAFT_PART_INSTALL}/usr/bin .fake-root/usr/bin
+      ln -s usr .fake-root/local
+
+      pip install ${CRAFT_PART_INSTALL}/usr/share/python-wheels/*.whl \
+        --prefix=.fake-root/ \
+        --root-user-action=ignore
+
+      # 3) Run the tests using only the installed artifacts
+      pytest --rootdir=. 1>&2
+
+#  # This is what the part with a real Python plugin might look like:
+#  real-python-part:
+#    plugin: python
+#    source: .
+#    build-packages:
+#      # Dependencies for testing
+#      - python3-pytest
+#      - python3-pytest-golden
