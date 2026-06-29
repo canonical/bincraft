@@ -16,7 +16,7 @@ backends:
     halt-timeout: 2h
     wait-timeout: 10m
     proxy: ingress-haproxy.ps7.canonical.com
-    cidr-port-rel: [10.151.96.0/21:5000]
+    cidr-port-rel: ["10.151.96.0/21:5000"]
     volume-auto-delete: true
     environment: &openstack-env
       SNAPD_USE_PROXY: "true"
@@ -53,7 +53,7 @@ backends:
     wait-timeout: 10m
     groups: [default]
     proxy: ingress-haproxy.ps7.canonical.com
-    cidr-port-rel: [10.151.54.0/24:4000]
+    cidr-port-rel: ["10.151.54.0/24:4000"]
     volume-auto-delete: true
     environment: *openstack-env
     systems: *openstack-systems

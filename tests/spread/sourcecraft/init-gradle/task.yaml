@@ -9,26 +9,22 @@ prepare: |
   snap install gradle --classic
 
   if [ -n "$HTTP_PROXY" ] && [ -n "$HTTPS_PROXY" ] && [ -n "$NO_PROXY" ]; then
-    # set http proxy
-    http_proxy_url="${HTTP_PROXY#http://}"       # strip scheme
-    http_proxy_host="${http_proxy_url%:*}"       # strip :port
-    http_proxy_port="${http_proxy_url##*:}"      # strip host:
-    sed -i "s/HTTP_PROXY_HOST/$http_proxy_host/" gradle.properties.template
-    sed -i "s/HTTP_PROXY_PORT/$http_proxy_port/" gradle.properties.template
+    cp gradle.properties.template gradle.properties
 
-    # set https proxy
-    https_proxy_url="${HTTPS_PROXY#http://}"     # strip scheme
-    https_proxy_host="${https_proxy_url%:*}"     # strip :port
-    https_proxy_port="${https_proxy_url##*:}"    # strip host:
-    sed -i "s/HTTPS_PROXY_HOST/$https_proxy_host/" gradle.properties.template
-    sed -i "s/HTTPS_PROXY_PORT/$https_proxy_port/" gradle.properties.template
+    # set http proxy by splitting '<scheme>://<host>:<port>' into the host and port
+    http_proxy_url="${HTTP_PROXY#*://}"                                   # strip '<scheme>://'
+    sed -i "s/HTTP_PROXY_HOST/${http_proxy_url%:*}/"  gradle.properties   # strip ':<port>'
+    sed -i "s/HTTP_PROXY_PORT/${http_proxy_url##*:}/" gradle.properties   # strip '<host>:'
+
+    # set https proxy by splitting '<scheme>://<host>:<port>' into the host and port
+    https_proxy_url="${HTTPS_PROXY#*://}"                                 # strip '<scheme>://'
+    sed -i "s/HTTPS_PROXY_HOST/${https_proxy_url%:*}/"  gradle.properties # strip ':<port>'
+    sed -i "s/HTTPS_PROXY_PORT/${https_proxy_url##*:}/" gradle.properties # strip '<host>:'
 
     # set no proxy
     # Gradle's nonProxyHosts uses "|" as separator instead of ","
-    no_proxy_gradle="${NO_PROXY//,/|}"
-    sed -i "s/NO_PROXY/$no_proxy_gradle/" gradle.properties.template
-
-    cp gradle.properties.template gradle.properties
+    no_proxy_urls="${NO_PROXY//,/|}"
+    sed -i "s/NO_PROXY/$no_proxy_urls/" gradle.properties
   fi
 
 execute: |

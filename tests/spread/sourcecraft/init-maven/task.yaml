@@ -11,24 +11,20 @@ prepare: |
     mkdir -p ~/.m2
     cp settings.xml ~/.m2/settings.xml
 
-    # set http proxy
-    http_proxy_url="${HTTP_PROXY#http://}"       # strip scheme
-    http_proxy_host="${http_proxy_url%:*}"       # strip :port
-    http_proxy_port="${http_proxy_url##*:}"      # strip host:
-    sed -i "s/HTTP_PROXY_HOST/$http_proxy_host/" ~/.m2/settings.xml
-    sed -i "s/HTTP_PROXY_PORT/$http_proxy_port/" ~/.m2/settings.xml
+    # set http proxy by splitting '<scheme>://<host>:<port>' into the host and port
+    http_proxy_url="${HTTP_PROXY#*://}"                                    # strip '<scheme>://'
+    sed -i "s/HTTP_PROXY_HOST/${http_proxy_url%:*}/"  ~/.m2/settings.xml   # strip ':<port>'
+    sed -i "s/HTTP_PROXY_PORT/${http_proxy_url##*:}/" ~/.m2/settings.xml   # strip '<host>:'
 
-    # set https proxy
-    https_proxy_url="${HTTPS_PROXY#http://}"       # strip scheme
-    https_proxy_host="${https_proxy_url%:*}"       # strip :port
-    https_proxy_port="${https_proxy_url##*:}"      # strip host:
-    sed -i "s/HTTPS_PROXY_HOST/$https_proxy_host/" ~/.m2/settings.xml
-    sed -i "s/HTTPS_PROXY_PORT/$https_proxy_port/" ~/.m2/settings.xml
+    # set https proxy by splitting '<scheme>://<host>:<port>' into the host and port
+    https_proxy_url="${HTTPS_PROXY#*://}"                                  # strip '<scheme>://'
+    sed -i "s/HTTPS_PROXY_HOST/${https_proxy_url%:*}/"  ~/.m2/settings.xml # strip ':<port>'
+    sed -i "s/HTTPS_PROXY_PORT/${https_proxy_url##*:}/" ~/.m2/settings.xml # strip '<host>:'
 
     # set no proxy
     # Maven's nonProxyHosts uses "|" as separator instead of ","
-    no_proxy_maven="${NO_PROXY//,/|}"
-    sed -i "s/NO_PROXY/$no_proxy_maven/" ~/.m2/settings.xml
+    no_proxy_urls="${NO_PROXY//,/|}"
+    sed -i "s/NO_PROXY/$no_proxy_urls/" ~/.m2/settings.xml
   fi
 
 execute: |
