@@ -17,13 +17,13 @@
 
 from .init import SourceInitService
 from .lifecycle import BinLifecycleService, SourceLifecycleService
-from .lint import LintService
+from .lint import LinterService
 from .package import SourcePackageService
 from .project import SourceProjectService
 
 __all__ = [
     "BinLifecycleService",
-    "LintService",
+    "LinterService",
     "SourceProjectService",
     "SourceInitService",
     "SourceLifecycleService",

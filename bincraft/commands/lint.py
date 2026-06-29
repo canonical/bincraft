@@ -99,7 +99,9 @@ class LintCommand(AppCommand):
     def run(self, parsed_args: argparse.Namespace) -> int:
         emit.warning(f"The {self.name} command is experimental and subject to change.")
         ignore_config = self._parse_ignore_config(parsed_args.ignores)
-        linter_svc = cast("bincraft.services.LintService", self._services.get("linter"))
+        linter_svc = cast(
+            "bincraft.services.LinterService", self._services.get("linter")
+        )
 
         # Only optional for "PRE" lints, but we only have "POST" lints right now.
         if parsed_args.artifact is None:

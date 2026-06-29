@@ -47,7 +47,7 @@ class SourcePackageService(services.PackageService):
             != ProjectType.SOURCECRAFT
         ):
             linter_svc = cast(
-                "bincraft.services.LintService", self._services.get("lint")
+                "bincraft.services.LinterService", self._services.get("linter")
             )
             linter_svc.post([prime_dir])
 

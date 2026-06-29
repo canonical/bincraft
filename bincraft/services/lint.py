@@ -25,14 +25,14 @@ from craft_application.lint import IgnoreConfig, LintContext, Severity, Stage
 from craft_cli import emit
 
 
-class LintService(craft_application.services.LinterService):
+class LinterService(craft_application.services.LinterService):
     """Bincraft linter service."""
 
     def post(
         self, artifact_dirs: list[Path], *, ignores: IgnoreConfig | None = None
     ) -> int:
         """Run post linters."""
-        project_dir = self._services.get("lifecycle").project_info.dirs.project_dir
+        project_dir = self._services.get("project").resolve_project_file_path().parent
         return self._run_stage(
             stage=Stage.POST,
             project_dir=project_dir,
