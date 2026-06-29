@@ -9,11 +9,15 @@ environment:
   GEM_PATH: ./var/lib/gems/all/
 
 prepare: |
+  pushd "${PROJECT_NAME}"
+
   apt install --yes ruby ruby-bundler
 
   if [ -n "$HTTP_PROXY" ]; then
     bundle config set --global proxy "$HTTP_PROXY"
   fi
+
+  popd
 
 execute: |
   pushd "${PROJECT_NAME}"
@@ -33,8 +37,8 @@ restore: |
 
   rm -f sourcecraft.yaml
   rm -f ./${PROJECT_NAME}*tar.xz
-  rm -rf ./unpacked
-
-  popd
+  rm -rf ./unpacked ./bundle
 
   bundle config unset --global proxy 2>/dev/null || true
+
+  popd
