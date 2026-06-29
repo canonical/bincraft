@@ -3,6 +3,12 @@
 Rust init profile
 =================
 
+.. admonition:: Sourcecraft mode only
+
+    This page describes features that are only available when using Bincraft in
+    :ref:`Sourcecraft mode <explanation-artifact-modes>`, and when working with a
+    ``sourcecraft.yaml`` project file.
+
 The Rust init profile bootstraps projects that have sources written in Rust. This
 bootstrapping is done by parsing the output of :literalref:`cargo metadata
 <https://doc.rust-lang.org/cargo/commands/cargo-metadata.html>` to create a :ref:`main

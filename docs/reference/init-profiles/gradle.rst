@@ -7,6 +7,12 @@
 Gradle init profile
 ===================
 
+.. admonition:: Sourcecraft mode only
+
+    This page describes features that are only available when using Bincraft in
+    :ref:`Sourcecraft mode <explanation-artifact-modes>`, and when working with a
+    ``sourcecraft.yaml`` project file.
+
 The Gradle init profile bootstraps Bincraft projects that build sources written in
 Java using the Gradle build system. This bootstrapping is done by processing the
 project's dependencies and creating :ref:`an individual part
@@ -143,4 +149,3 @@ The profile has limitations:
 
 - Dependencies that are Maven projects won't build with the Gradle plugin. These must be
   changed to use the ``maven-use`` plugin as described in :ref:`gradle-profile-deps-parts`.
-

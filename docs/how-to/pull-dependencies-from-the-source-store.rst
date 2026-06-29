@@ -3,6 +3,12 @@
 Pull dependencies from the Source Store
 =======================================
 
+.. admonition:: Sourcecraft mode only
+
+    This page describes features that are only available when using Bincraft in
+    :ref:`Sourcecraft mode <explanation-artifact-modes>`, and when working with a
+    ``sourcecraft.yaml`` project file.
+
 When onboarding a new project, you may encounter dependencies that have already been
 onboarded. These dependencies can be pulled into your project as either binaries, using
 the ``bld:`` prefix, or sources, using the ``sourcecraft:`` prefix.

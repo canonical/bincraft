@@ -70,6 +70,8 @@ backends:
 prepare: |
   set -e
   if grep -q debian /etc/os-release; then
+    # Some tests install packages on the host, so let's update the package lists
+    apt update
     apt install --yes snapd
   elif grep -q centos /etc/os-release; then
     # Enable EPEL see https://docs.fedoraproject.org/en-US/epel/
