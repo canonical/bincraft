@@ -15,6 +15,8 @@
 #  with this program.  If not, see <http://www.gnu.org/licenses/>.
 """Tests for bincraft's package service."""
 
+from pathlib import Path
+from types import SimpleNamespace
 from typing import cast
 
 import pytest
@@ -46,8 +48,18 @@ def extra_project_params(request: pytest.FixtureRequest) -> dict[str, str]:
 def package_service_with_configured_project(
     project_service,
     package_service: BinPackageService,
+    tmp_path: Path,
+    mocker,
 ) -> BinPackageService:
     project_service.configure(platform=None, build_for=None)
+    prime_dir = tmp_path / "prime"
+    prime_dir.mkdir()
+    package_service._services._services["lifecycle"] = SimpleNamespace(
+        prime_dir=prime_dir,
+        requires_repack=False,
+    )
+    linter = package_service._services.get("linter")
+    mocker.patch.object(linter, "post")
     return package_service
 
 
@@ -57,15 +69,57 @@ def test_pack(
     default_project: models.SourceProject,
     host_architecture: str,
 ):
-    package_service_with_configured_project.pack(
-        prime_dir=tmp_path / "prime", dest=tmp_path
-    )
+    package_service_with_configured_project.set_output_dir(tmp_path)
+    packed = package_service_with_configured_project.pack_artifacts()
 
     source_tarball = (
         tmp_path
         / f"{default_project.name}_{default_project.version}_{host_architecture}.tar.xz"
     )
+    assert packed == {None: True}
     assert source_tarball.exists()
+
+
+def test_bin_pack_runs_post_lint(
+    package_service_with_configured_project: BinPackageService,
+    tmp_path: Path,
+):
+    package_service_with_configured_project.set_output_dir(tmp_path)
+    lifecycle = package_service_with_configured_project._services.get("lifecycle")
+    linter = package_service_with_configured_project._services.get("linter")
+
+    packed = package_service_with_configured_project.pack_artifacts()
+
+    assert packed == {None: True}
+    linter.post.assert_called_once_with([lifecycle.prime_dir])
+
+
+def test_pack_skips_when_metadata_unchanged(
+    package_service_with_configured_project: BinPackageService,
+    tmp_path: Path,
+):
+    package_service_with_configured_project.set_output_dir(tmp_path)
+    first_pack = package_service_with_configured_project.pack_artifacts()
+    second_pack = package_service_with_configured_project.pack_artifacts()
+
+    assert first_pack == {None: True}
+    assert second_pack == {None: False}
+
+
+def test_metadata_file_in_package_file(
+    package_service_with_configured_project: BinPackageService,
+    tmp_path: Path,
+):
+    package_service_with_configured_project.set_output_dir(tmp_path)
+    prime_dir = package_service_with_configured_project._services.get(
+        "lifecycle"
+    ).prime_dir
+
+    assert not (prime_dir / "metadata.yaml").exists()
+
+    package_service_with_configured_project.pack_artifacts()
+
+    assert (prime_dir / "metadata.yaml").exists()
 
 
 def test_generate_metadata(

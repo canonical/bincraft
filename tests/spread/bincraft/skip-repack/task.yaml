@@ -1,0 +1,19 @@
+summary: Check if repacking is skipped
+
+environment:
+  PROJECT_NAME: "test-proj"
+
+execute: |
+  mkdir "${PROJECT_NAME}"
+  pushd "${PROJECT_NAME}"
+
+  bincraft init
+  bincraft pack 2>&1 | MATCH "Packing"
+  bincraft pack 2>&1 | MATCH "Skipping pack"
+  sed -i '/^summary:/s/$/ - tamper/' bincraft.yaml
+  bincraft pack 2>&1 | MATCH "Packing"
+
+  popd
+
+restore: |
+  rm -rf ./"${PROJECT_NAME}"
