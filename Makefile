@@ -75,8 +75,10 @@ else
 	sudo $(APT) update
 	sudo $(APT) install $(APT_PACKAGES)
 endif
-ifeq ($(shell snap list | grep craft-sd),)
+ifeq ($(shell snap list craft-sd 2>/dev/null),)
 	sudo snap install craft-sd --beta
+endif
+ifeq ($(shell snap list craft-sdk 2>/dev/null),)
 	sudo snap install craft-sdk --edge
 endif
 ifeq ($(shell which gradle),)
