@@ -125,6 +125,8 @@ constraint-dependencies = [
 ]
 # Provided as prebuilt wheels via craft-sdk
 no-build-package = [
+    "cryptography",
+    "lxml",
     "pydantic",
     "pydantic-core",
 ]
@@ -135,15 +137,17 @@ url = "https://people.canonical.com/~lengau/python-apt-ubuntu-wheels/"  # workar
 explicit = true
 
 [[tool.uv.index]]
-name = "pydantic-wheels"
+name = "craft-sdk"
 url = "/snap/craft-sdk/current/wheels"
 format = "flat"
 explicit = true
 
 [tool.uv.sources]
 python-apt = { index = "python-apt-wheels" }
-pydantic = { index = "pydantic-wheels" }
-pydantic-core = { index = "pydantic-wheels" }
+cryptography = { index = "craft-sdk" }
+lxml = { index = "craft-sdk" }
+pydantic = { index = "craft-sdk" }
+pydantic-core = { index = "craft-sdk" }
 
 [project.scripts]
 bincraft = "bincraft.cli:main"

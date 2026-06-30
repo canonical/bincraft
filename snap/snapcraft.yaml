@@ -104,8 +104,6 @@ parts:
       - libffi-dev
       - pkg-config
       - git
-      - libxml2-dev # for lxml (craft-parts)
-      - libxslt1-dev
     build-snaps:
       - astral-uv
       - craft-sdk/latest/edge
