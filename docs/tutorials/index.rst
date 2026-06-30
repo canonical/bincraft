@@ -9,10 +9,11 @@ Tutorials
 
 Tutorials offer a series of lessons that walk through Bincraft from end to end. By completing them, you'll practice the fundamentals of Bincraft and acquire knowledge through hands-on instruction.
 
-The goal of these tutorials is to build a bin of `curl <https://curl.se>`__ as a bin, and publish version 8.14.0. The bin name will contain your account name as a prefix, and its target platform will be Ubuntu 26.04 LTS.
+The goal of these tutorials is to build a bin of `curl <https://curl.se>`__ 8.14.0. The bin name will contain your account name as a prefix, and its target platform will be Ubuntu 26.04 LTS.
 
 **Your bin will be onboarded to the sandbox plane, and will only be available for testing.** It won't be available in production. Production onboarding is a more controlled process, and is subject to a security and fitness review.
 
+- :ref:`tutorial-register-bin`
 - :ref:`tutorial-prepare-bin-version`
 - :ref:`tutorial-publish-bin-version`
 

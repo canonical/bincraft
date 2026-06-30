@@ -12,15 +12,15 @@ environment:
   LP_ACCOUNT: $USER
 
 dont-execute: |
-  sudo snap install bld --channel latest/beta
+  sudo snap install bin --channel latest/edge
   . <(bincraft.prod-env)
   bincraft login
   bincraft commit --channel 8.14-26.04/edge --plane ubuntu/sandbox
   bincraft buildsets --buildset-id <buildset>
-  bld find test-<store-account>-curl
-  bld info test-<store-account>-curl
+  bin find test-<store-account>-curl
+  bin info test-<store-account>-curl
   pushd $(mktemp -d)
-  bld download test-<store-account>-curl --channel 8.14-26.04/edge --plane ubuntu/sandbox
+  bin download test-<store-account>-curl --channel 8.14-26.04/edge --plane ubuntu/sandbox
   md5sum test-<store-account>-curl_8.14.0_amd64.tar.xz
   popd
   deactivate

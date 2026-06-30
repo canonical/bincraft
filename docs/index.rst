@@ -23,7 +23,7 @@ In this documentation
     :header-rows: 0
 
     * - **Tutorial**
-      - :ref:`tutorial-prepare-bin-version` • :ref:`tutorial-publish-bin-version`
+      - :ref:`tutorial-register-bin` • :ref:`tutorial-prepare-bin-version` • :ref:`tutorial-publish-bin-version`
     * - **Installation and setup**
       - :ref:`tutorial-prepare-install` • :ref:`how-to-work-different-infrastructures`
     * - **Software integration**

@@ -49,7 +49,7 @@ To check which environment is active on a host, run:
 
 The terminal returns ``PROD`` for the production environment and ``STAGING`` for staging.
 
-If you're uncertain which commands are infrasturcture-aware, run:
+If you're uncertain which commands are infrastructure-aware, run:
 
 .. literalinclude:: code/work-different-infrastructures/task.yaml
     :language: bash

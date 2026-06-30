@@ -9,7 +9,7 @@ Validate dependency origins
     :ref:`Sourcecraft mode <explanation-artifact-modes>`, and when working with a
     ``sourcecraft.yaml`` project file.
 
-This guide takes you through building your bin package locally with the
+This guide takes you through building your source locally with the
 :external+launchpad:doc:`fetch service <developer/reference/services/fetch-service>`, a
 network mediator that tracks network requests and the dependencies downloaded during the
 build process. Building with the fetch service makes for a quick, efficient way to check

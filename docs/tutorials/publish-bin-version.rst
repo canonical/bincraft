@@ -12,17 +12,17 @@ In the previous tutorial, we prepared curl 8.14.0 and verified that it worked on
 This tutorial takes about **ten minutes** to complete.
 
 
-Install Bld
+Install Bin
 -----------
 
 The consumer counterpart of Bincraft is Bin, which finds, inspects, and downloads built bins. We'll use it later in this tutorial to monitor the status of your bin.
 
-Bld is available as a snap:
+Bin is available as a snap:
 
 .. literalinclude:: code/publish-bin-version/task.yaml
     :language: bash
-    :start-at: sudo snap install bld --channel latest/beta
-    :end-at: sudo snap install bld --channel latest/beta
+    :start-at: sudo snap install bin --channel latest/edge
+    :end-at: sudo snap install bin --channel latest/edge
     :dedent: 2
 
 
@@ -95,9 +95,15 @@ Query info about the bin:
     :host:
     :dir:
 
-    bld info test-<store-account>-curl
+    bin info test-<store-account>-curl
 
-    name:        test-<store-account>-curl summary:     Curl is a command-line tool for transferring data using URL syntax publisher:   <Your name> contact:     - license:     curl upstream:    https://github.com/curl/curl description: |
+    name:        test-<store-account>-curl
+    summary:     Curl is a command-line tool for transferring data using URL syntax
+    publisher:   <Your name>
+    contact:     -
+    license:     curl
+    upstream:    https://github.com/curl/curl
+    description: |
       A test bin by <username>, using a clone of the [curl project](https://github.com/curl/curl).
 
       Learn how to use curl by reading [the manpage](https://curl.se/docs/manpage.html) or [everything curl](https://everything.curl.dev).
@@ -117,7 +123,7 @@ The channels we found earlier are the versions of your bin available for downloa
 .. literalinclude:: code/publish-bin-version/task.yaml
     :language: bash
     :start-at: pushd $(mktemp -d)
-    :end-at: bld download test-<store-account>-curl --channel 8.14-26.04/edge --plane ubuntu/sandbox
+    :end-at: bin download test-<store-account>-curl --channel 8.14-26.04/edge --plane ubuntu/sandbox
     :dedent: 2
 
 The result is an archive just like the one we built on your host earlier. Read the MD5 hashes of each file with:

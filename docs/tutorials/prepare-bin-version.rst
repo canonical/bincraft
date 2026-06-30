@@ -127,7 +127,7 @@ With this arrangement, here's how changes will flow between the original curl pr
 
 .. code-block:: text
 
-    curl on Github   bin fork on Launchpad
+    curl on GitHub   bin fork on Launchpad
                │           ▲
                │           │
                │           │
@@ -313,12 +313,12 @@ For a first test, we should ensure that bin builds correctly. That's what the pa
     :end-at: bincraft pack
     :dedent: 2
 
-Next is where LXD comes in. You'll see the pack command spinning up a container for the build. Inside that container, Bincraft builds curl compresses into an archive. If successful, the terminal will print:
+Next is where LXD comes in. You'll see the pack command spinning up a container for the build. Inside that container, Bincraft builds curl and compresses it into an archive. If successful, the terminal will print:
 
 .. terminal::
     :output-only:
 
-    Packed <username>-curl_8.14.0_amd64.tar.xz
+    Packed test-<username>-curl_8.14.0_amd64.tar.xz
 
 That confirms that the bin built successfully for AMD64.
 
