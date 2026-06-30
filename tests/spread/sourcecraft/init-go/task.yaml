@@ -3,6 +3,9 @@ summary: Init and build a go project
 environment:
   PROJECT_NAME: "go-project"
 
+prepare: |
+  snap install go --classic
+
 execute: |
   pushd "${PROJECT_NAME}"
 
@@ -22,7 +25,7 @@ execute: |
 restore: |
   pushd "${PROJECT_NAME}"
 
-  rm sourcecraft.yaml go-project*.tar.xz
-  rm -r output
+  rm -f sourcecraft.yaml go-project*.tar.xz
+  rm -rf output
 
   popd

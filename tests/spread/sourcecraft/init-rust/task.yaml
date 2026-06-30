@@ -43,8 +43,8 @@ execute: |
 restore: |
   pushd "${PROJECT_NAME}"
 
-  rm sourcecraft.yaml "${PROJECT_NAME}"*.tar.xz
-  rm -r output
+  rm -f sourcecraft.yaml "${PROJECT_NAME}"*.tar.xz
+  rm -rf output
 
   popd
 
