@@ -1,5 +1,8 @@
 summary: Pack a bincraft project using the fetch-service
 
+# needs https://github.com/canonical/craft-application/issues/1096 to run on openstack
+manual: true
+
 systems:
   # Currently the integration only supports Ubuntu (openssl dependency)
   - ubuntu-24.04*
@@ -19,6 +22,6 @@ execute: |
   MATCH '"component-name": "black"' fetch-service*.json
 
 restore: |
-  rm fetch-service*.json
-  rm fetch-service*.tar.xz
+  rm -f fetch-service*.json
+  rm -f fetch-service*.tar.xz
   bincraft clean

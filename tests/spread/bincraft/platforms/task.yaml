@@ -19,5 +19,5 @@ execute: |
   fi
 
 restore: |
-  rm platforms_0.1_*.tar.xz
+  rm -f platforms_0.1_*.tar.xz
   bincraft clean
