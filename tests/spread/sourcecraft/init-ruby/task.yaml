@@ -13,7 +13,7 @@ prepare: |
 
   apt install --yes ruby ruby-bundler
 
-  if [ -n "$HTTP_PROXY" ]; then
+  if [ -n "${HTTP_PROXY:-}" ]; then
     bundle config set --global proxy "$HTTP_PROXY"
   fi
 

@@ -1,6 +1,7 @@
 summary: test autoconf install directories
 
 prepare: |
+  apt install --yes dpkg-dev
   rm -f actual-output.txt
   bincraft clean
 

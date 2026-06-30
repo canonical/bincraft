@@ -5,6 +5,7 @@ environment:
 
 prepare: |
   snap install yq
+  snap install go --classic
 
 execute: |
   pushd "${PROJECT_NAME}"
@@ -27,6 +28,6 @@ execute: |
 restore: |
   pushd "${PROJECT_NAME}"
 
-  rm sourcecraft.yaml
+  rm -f sourcecraft.yaml
 
   popd

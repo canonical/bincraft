@@ -85,7 +85,13 @@ backends:
         sudo sh -c "echo root:${SPREAD_PASSWORD} | sudo chpasswd"
       multipass exec "$instance_name" -- \
         sudo sh -c \
-        "sed -i /etc/ssh/sshd_config -e 's/^PasswordAuthentication.*/PasswordAuthentication yes/' -e 's/^#PermitRootLogin.*/PermitRootLogin yes/'"
+        "if [ -d /etc/ssh/sshd_config.d/ ]
+        then
+          echo 'PasswordAuthentication yes' > /etc/ssh/sshd_config.d/10-spread.conf
+          echo 'PermitRootLogin yes' >> /etc/ssh/sshd_config.d/10-spread.conf
+        else
+          sed -i /etc/ssh/sshd_config -E -e 's/^#?PasswordAuthentication.*/PasswordAuthentication yes/' -e 's/^#?PermitRootLogin.*/PermitRootLogin yes/'
+        fi"
       multipass exec "$instance_name" -- \
         sudo systemctl restart ssh
 
@@ -119,7 +125,7 @@ prepare: |
 
   #shellcheck source=tests/spread/tools.sh
   . tests/spread/tools.sh
-  if [ -n "$HTTP_PROXY" ]; then
+  if [ -n "${HTTP_PROXY:-}" ]; then
     # The snapd daemon doesn't see the environment variables, so we must modify its config
     # to use a proxy with it. Came from:
     # https://github.com/canonical/snapd/blob/619cc925793591348db21bb45fa4af65288d2c42/tests/lib/prepare.sh#L90
@@ -137,7 +143,7 @@ prepare: |
   /snap/bin/lxd waitready --timeout=30
   /snap/bin/lxd init --auto
 
-  if [ -n "$HTTP_PROXY" ]; then
+  if [ -n "${HTTP_PROXY:-}" ]; then
     # Lxd either can't access or doesn't fallback to the environment variables,
     # so we must set them. This is needed to download remote images.
     lxc config set core.proxy_http "$HTTP_PROXY"
