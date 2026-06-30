@@ -88,8 +88,10 @@ endif
 # If additional build dependencies need installing in order to build the linting env.
 .PHONY: install-lint-build-deps
 install-lint-build-deps:
-ifeq ($(shell snap list | grep craft-sd),)
+ifeq ($(shell snap list craft-sd 2>/dev/null),)
 	sudo snap install craft-sd --beta
+endif
+ifeq ($(shell snap list craft-sdk 2>/dev/null),)
 	sudo snap install craft-sdk --edge
 endif
 
