@@ -23,7 +23,6 @@ dont-execute: |
   git remote rename origin upstream
   git remote add origin git+ssh://<launchpad-account>@git.launchpad.net/~sd-packages/+git/test-<store-account>-curl
   git push --all origin
-  git ls-remote https://github.com/curl/curl *8_14_0^{}
   git switch -c 8.14-26.04 curl-8_14_0
   # [End forking]
   bincraft init --profile simple
