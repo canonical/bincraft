@@ -25,8 +25,8 @@ from typing import cast
 import craft_application
 import pytest
 import yaml
-from bincraft import SourcePackageService, application, models
-from bincraft.services import LinterService
+from bincraft import application, models
+from bincraft.services import BinPackageService, LinterService
 from craft_platforms import DebianArchitecture
 
 from tests.integration.conftest import noble_only, source_directories
@@ -79,7 +79,7 @@ def test_bincraft_pack_clean(
     monkeypatch.setattr("sys.argv", ["bincraft", "pack", "--destructive-mode"])
     shutil.copytree(directory, project_dir)
     monkeypatch.chdir(project_dir)
-    craft_application.ServiceFactory.register("package", SourcePackageService)
+    craft_application.ServiceFactory.register("package", BinPackageService)
     craft_application.ServiceFactory.register("linter", LinterService)
     services = craft_application.ServiceFactory(app=app_metadata)
 
@@ -134,7 +134,7 @@ def test_bincraft_metadata_is_packed_only_once(
     shutil.copytree(directory, project_dir)
     monkeypatch.chdir(project_dir)
 
-    craft_application.ServiceFactory.register("package", SourcePackageService)
+    craft_application.ServiceFactory.register("package", BinPackageService)
     craft_application.ServiceFactory.register("linter", LinterService)
     services = craft_application.ServiceFactory(app=app_metadata)
 

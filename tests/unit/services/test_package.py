@@ -18,7 +18,8 @@
 from typing import cast
 
 import pytest
-from bincraft import SourcePackageService, models
+from bincraft import models
+from bincraft.services import BinPackageService
 
 
 @pytest.fixture(
@@ -44,14 +45,14 @@ def extra_project_params(request: pytest.FixtureRequest) -> dict[str, str]:
 @pytest.fixture
 def package_service_with_configured_project(
     project_service,
-    package_service: SourcePackageService,
-) -> SourcePackageService:
+    package_service: BinPackageService,
+) -> BinPackageService:
     project_service.configure(platform=None, build_for=None)
     return package_service
 
 
 def test_pack(
-    package_service_with_configured_project: SourcePackageService,
+    package_service_with_configured_project: BinPackageService,
     tmp_path,
     default_project: models.SourceProject,
     host_architecture: str,
@@ -68,7 +69,7 @@ def test_pack(
 
 
 def test_generate_metadata(
-    package_service_with_configured_project: SourcePackageService,
+    package_service_with_configured_project: BinPackageService,
     host_architecture: str,
     extra_project_params: dict[str, str],
 ):

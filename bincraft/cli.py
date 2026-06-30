@@ -27,6 +27,25 @@ from bincraft.application import APP_METADATA
 from bincraft.commands import LintCommand
 from bincraft.const import ProjectType
 
+_COMMON_SERVICES: dict[str, str] = {
+    "init": "SourceInitService",
+}
+"""Services used by Bincraft for either project type."""
+
+_BIN_SERVICES: dict[str, str] = {
+    "package": "BinPackageService",
+    "lifecycle": "BinLifecycleService",
+    "linter": "LinterService",
+}
+"""Services only used by Bincraft for Bincraft projects."""
+
+_SOURCE_SERVICES: dict[str, str] = {
+    "package": "SourcePackageService",
+    "lifecycle": "SourceLifecycleService",
+    "project": "SourceProjectService",
+}
+"""Services only used by Bincraft for Sourcecraft projects."""
+
 
 def register_commands(app: craft_application.Application, mode: ProjectType) -> None:
     """Register extra commands for testcraft."""
@@ -39,27 +58,17 @@ def _register_services(mode: const.ProjectType) -> None:
     """Register services depending on application mode."""
     service_module = "bincraft.services"
 
-    craft_application.ServiceFactory.register(
-        "package", "SourcePackageService", module=service_module
-    )
-    craft_application.ServiceFactory.register(
-        "init", "SourceInitService", module=service_module
-    )
+    def _register_group(group: dict[str, str]) -> None:
+        nonlocal service_module
+        for name, cls in group.items():
+            craft_application.ServiceFactory.register(name, cls, module=service_module)
+
+    _register_group(_COMMON_SERVICES)
 
     if mode == const.ProjectType.BINCRAFT:
-        craft_application.ServiceFactory.register(
-            "lifecycle", "BinLifecycleService", module=service_module
-        )
-        craft_application.ServiceFactory.register(
-            "linter", "LinterService", module=service_module
-        )
+        _register_group(_BIN_SERVICES)
     else:
-        craft_application.ServiceFactory.register(
-            "lifecycle", "SourceLifecycleService", module=service_module
-        )
-        craft_application.ServiceFactory.register(
-            "project", "SourceProjectService", module=service_module
-        )
+        _register_group(_SOURCE_SERVICES)
 
 
 def _create_app() -> Bincraft:
