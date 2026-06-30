@@ -55,7 +55,7 @@ jobs:
       - name: Run spread
         env:
           CRAFT_SOURCE_STORE_CREDENTIALS: ${{ secrets.CRAFT_SOURCE_STORE_CREDENTIALS }}
-        run: spread google
+        run: spread openstack
       - name: Discard spread workers
         if: always()
         run: |
