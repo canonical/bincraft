@@ -17,8 +17,8 @@ provided, the command applies to all parts.
 
 .. include:: commands/lifecycle-commands.rst
 
-Source store management
------------------------
+Store management
+----------------
 
 .. include:: commands/source-store-management-commands.rst
 

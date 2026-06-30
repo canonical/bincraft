@@ -4,16 +4,16 @@ bincraft.yaml
 ================
 
 This reference describes the purpose, usage, and examples of all available keys in a
-source's project file, ``bincraft.yaml``.
+bin's project file, ``bincraft.yaml``.
 
 
 Top-level keys
 --------------
 
-The top-level keys declare the source's packaging information and the essential details
+The top-level keys declare the bin's packaging information and the essential details
 of how it builds.
 
-Top-level details include the source's name, version, and description, alongside
+Top-level details include the bin's name, version, and description, alongside
 operational values such as its supported architectures and build environment.
 
 .. py:currentmodule:: bincraft.models
@@ -69,7 +69,7 @@ Platform keys
 Part keys
 ---------
 
-The ``parts`` key and its values declare the source's parts and detail how they're
+The ``parts`` key and its values declare the bin's parts and detail how they're
 built.
 
 .. py:currentmodule:: bincraft.models
@@ -119,10 +119,10 @@ built.
 .. kitbash-field:: PartSpec source_channel
     :prepend-name: parts.<part-name>
 
-    If the source is pulled from the Source Store, this key declares the target track
+    If the bin is pulled from the store, this key declares the target track
     and channel, formatted as ``<track>/<channel>``.
 
-    This key is only compatible with ``bincraft`` and ``bld`` sources.
+    This key is only compatible with ``bincraft`` and ``bin`` sources.
 
     **Examples**
 

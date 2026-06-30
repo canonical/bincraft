@@ -8,15 +8,9 @@ Artifact modes
 
 The default operation mode in Bincraft is for creating bins, and is called *Bincraft mode*.
 
-A previous iteration of Bincraft, called Sourcecraft, built software artifacts with a different
-structure. Sourcecraft regarded project sources as its primitives, not bins and slices,
-and it was less rigid about the structure of the resulting package.
+A previous iteration of Bincraft, called Sourcecraft, built software artifacts with a different structure. Sourcecraft regarded project sources as its primitives, not bins and slices, and it was less rigid about the structure of the resulting package.
 
-The transition from Sourcecraft to Bincraft is a significant redesign and breaking change.
-In order to facilitate this transition, Bincraft supports Sourcecraft-style operation and
-results, called Sourcecraft mode. This mode is temporary, and will be removed once existing
-projects have been migrated. This documentation includes sections that only apply to
-Sourcecraft mode.
+The transition from Sourcecraft to Bincraft is a significant redesign and breaking change. In order to facilitate this transition, Bincraft supports Sourcecraft-style operation and results, called Sourcecraft mode. This mode is temporary, and will be removed once existing projects have been migrated. This documentation includes sections that only apply to Sourcecraft mode.
 
 There are significant differences between the two modes that require careful attention.
 

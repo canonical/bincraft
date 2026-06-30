@@ -7,5 +7,5 @@ Explanation
     :maxdepth: 1
 
     artifact-modes
-    sources
-    source-lifecycle-commands
+    bins
+    bin-lifecycle-commands
