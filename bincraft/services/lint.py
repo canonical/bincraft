@@ -30,10 +30,10 @@ class LinterService(craft_application.services.LinterService):
 
     def post(
         self, artifact_dirs: list[Path], *, ignores: IgnoreConfig | None = None
-    ) -> int:
+    ) -> None:
         """Run post linters."""
         project_dir = self._services.get("project").resolve_project_file_path().parent
-        return self._run_stage(
+        self._run_stage(
             stage=Stage.POST,
             project_dir=project_dir,
             artifact_dirs=artifact_dirs,
@@ -46,14 +46,14 @@ class LinterService(craft_application.services.LinterService):
         project_dir: Path,
         artifact_dirs: list[Path],
         ignores: IgnoreConfig,
-    ) -> int:
+    ) -> None:
         ctx = LintContext(project_dir=project_dir, artifact_dirs=artifact_dirs)
         self.load_ignore_config(project_dir, ignores)
 
         issues = list(self.run(stage, ctx))
 
         if not issues:
-            return 0
+            return
 
         emit.progress("Lint results:", permanent=True)
         # Sort issues by origin, then ID, then message
@@ -67,7 +67,6 @@ class LinterService(craft_application.services.LinterService):
 
         if self.get_highest_severity() == Severity.ERROR:
             emit.message("Errors found while linting.")
-            return 2
+            return
 
         emit.message("Possible issues found while linting.")
-        return 0

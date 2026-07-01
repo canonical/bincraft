@@ -125,7 +125,8 @@ class LintCommand(AppCommand):
 
             artifact_dirs = [tmp_path]
 
-            return linter_svc.post(artifact_dirs, ignores=ignore_config)
+            linter_svc.post(artifact_dirs, ignores=ignore_config)
+            return linter_svc.summary()
 
     @staticmethod
     def _parse_ignore_config(ignores: list[_CliIgnore]) -> IgnoreConfig:
