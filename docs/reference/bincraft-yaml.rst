@@ -122,7 +122,7 @@ built.
     If the bin is pulled from the store, this key declares the target track
     and channel, formatted as ``<track>/<channel>``.
 
-    This key is only compatible with ``bincraft`` and ``bin`` sources.
+    This key is only compatible with the ``sourcecraft`` and ``bld`` source types.
 
     **Examples**
 
