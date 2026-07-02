@@ -7,4 +7,3 @@ execute: |
 
 restore: |
   rm -f lint_0.1_amd64.tar.xz results.txt
-  bincraft clean
