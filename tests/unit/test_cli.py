@@ -31,7 +31,7 @@ def test_services():
 
     assert services.get_class("init") is source_services.SourceInitService
     assert services.get_class("lifecycle") is source_services.BinLifecycleService
-    assert services.get_class("package") is source_services.SourcePackageService
+    assert services.get_class("package") is source_services.BinPackageService
 
 
 @pytest.mark.parametrize(

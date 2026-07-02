@@ -19,14 +19,18 @@ from __future__ import annotations
 
 import pathlib
 import subprocess
-from typing import cast
+from typing import TYPE_CHECKING, cast
 
 from craft_application import services
+from typing_extensions import override
 
 from bincraft import models
 
+if TYPE_CHECKING:
+    import bincraft.services
 
-class SourcePackageService(services.PackageService):
+
+class BasePackageService(services.PackageService):
     """Package service subclass for Bincraft."""
 
     def pack(self, prime_dir: pathlib.Path, dest: pathlib.Path) -> list[pathlib.Path]:
@@ -74,3 +78,21 @@ class SourcePackageService(services.PackageService):
             contact=project.contact,
             license=project.license,
         )
+
+
+class SourcePackageService(BasePackageService):
+    """Package service class for Sourcecraft projects."""
+
+
+class BinPackageService(BasePackageService):
+    """Package service class for Bincraft projects."""
+
+    @override
+    def pack(self, prime_dir: pathlib.Path, dest: pathlib.Path) -> list[pathlib.Path]:
+        # Lint the artifact before packing
+        linter_svc = cast(
+            "bincraft.services.LinterService", self._services.get("linter")
+        )
+        linter_svc.post([prime_dir])
+
+        return super().pack(prime_dir, dest)

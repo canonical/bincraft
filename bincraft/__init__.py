@@ -19,7 +19,7 @@ from craft_parts.features import Features
 
 from . import models
 from .application import Bincraft
-from .services import SourcePackageService
+from .services import BasePackageService
 
 try:
     # This only gets created at wheel-creation time, so we're ignoring all of
@@ -37,4 +37,4 @@ except ImportError:  # pragma: no cover
 
 Features(enable_overlay=False)
 
-__all__ = ["__version__", "models", "Bincraft", "SourcePackageService"]
+__all__ = ["__version__", "models", "Bincraft", "BasePackageService"]
