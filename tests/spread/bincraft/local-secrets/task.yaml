@@ -1,5 +1,8 @@
 summary: Verify a source with dependencies from private planes.
 
+# needs https://github.com/canonical/craft-application/issues/1096 to run on openstack
+manual: true
+
 systems:
   - ubuntu-24.04*
 
