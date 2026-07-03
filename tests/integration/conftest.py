@@ -19,6 +19,7 @@ from itertools import chain
 import bincraft.application
 import craft_application
 import pytest
+from bincraft.services import BinPackageService, LinterService
 from craft_parts import errors
 from craft_parts.utils import os_utils
 
@@ -84,7 +85,9 @@ def empty_project_dir(
 def service_factory(
     app_metadata: craft_application.AppMetadata,
 ) -> craft_application.ServiceFactory:
-    craft_application.ServiceFactory.register("package", bincraft.SourcePackageService)
+    craft_application.ServiceFactory.register("package", BinPackageService)
+    craft_application.ServiceFactory.register("linter", LinterService)
+
     return craft_application.ServiceFactory(app=app_metadata)
 
 
