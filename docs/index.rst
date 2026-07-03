@@ -6,13 +6,13 @@
 Bincraft
 ========
 
-**Bincraft** is the command-line tool for making bins, which are well-formed software packages for use in artifacts like snaps, charms, and rocks.
+**Bincraft** is the command-line tool for making bins, which are well-formed software packages.
 
-Bincraft takes open source software and reconstitutes it into a standalone package with a predictable internal file system. To minimize size, only the used files in the package's dependencies are included. The package itself is also split into smaller components so that downstream packages can reuse it.
+When Bincraft produces a bin, it's matched by one or more accompanying `Chisel slices <https://ubuntu.com/chisel/docs/latest/explanation/slices/>`__ for the bin. Each slice is a grouping of the files in the bin that have a shared purpose. When bins are put inside an artifact, only the necessary slices are included, saving space.
 
 This tool is the standard interface for building and uploading bins. With its unified build lifecycle and testing, it reduces the complexity of working with different build systems.
 
-Bincraft is for software developers and maintainers looking to modernize their packages for snaps, charms, and rocks.
+Bincraft is for software developers and maintainers looking to modernize their packages for use in artifacts like snaps, charms, and rocks.
 
 
 In this documentation
