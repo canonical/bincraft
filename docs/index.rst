@@ -1,25 +1,18 @@
 .. meta::
 
-    :description: Bincraft is the command-line tool for adapting software sources and their dependencies to be buildable from scratch.
+    :description: Bincraft is the command-line tool for making bins, which are well-formed software packages for use in artifacts like snaps, charms, and rocks.
 
 
 Bincraft
 ========
 
-**Bincraft** is the command-line tool for adapting software sources and their
-dependencies to be buildable from scratch.
+**Bincraft** is the command-line tool for making bins, which are well-formed software packages.
 
-Bincraft abstracts the software's source and dependencies into a single syntax. It
-then builds and tests the source and its dependencies in a cross-platform container
-environment. It supports the most popular programming languages, including Python, Rust,
-and Go.
+When Bincraft produces a bin, it's matched by one or more accompanying `Chisel slices <https://ubuntu.com/chisel/docs/latest/explanation/slices/>`__ for the bin. Each slice is a grouping of the files in the bin that have a shared purpose. When bins are put inside an artifact, only the necessary slices are included, saving space.
 
-This tool is the standard interface for developing existing software into sources and
-publishing them to the Source Store. With its unified build lifecycle and testing, it
-reduces the complexity of working with different build systems.
+This tool is the standard interface for building and uploading bins. With its unified build lifecycle and testing, it reduces the complexity of working with different build systems.
 
-Bincraft is for software developers and maintainers who publish their projects to the
-Canonical Source Store.
+Bincraft is for software developers and maintainers looking to modernize their packages for use in artifacts like snaps, charms, and rocks.
 
 
 In this documentation
@@ -30,35 +23,28 @@ In this documentation
     :header-rows: 0
 
     * - **Tutorial**
-      - :ref:`tutorial-register-a-project` • :ref:`tutorial-prepare-a-version` •
-        :ref:`tutorial-publish-the-version`
+      - :ref:`tutorial-register-bin` • :ref:`tutorial-prepare-bin-version` • :ref:`tutorial-publish-bin-version`
     * - **Installation and setup**
-      - :ref:`tutorial-prepare-install` • :ref:`how-to-select-a-source-store-deployment`
+      - :ref:`tutorial-prepare-install` • :ref:`how-to-work-different-infrastructures`
     * - **Software integration**
-      - :ref:`how-to-onboard-python` • :ref:`how-to-onboard-go` •
-        :ref:`how-to-onboard-rust` • :ref:`how-to-onboard-maven` •
-        :ref:`reference-init-profiles`
+      - :ref:`how-to-onboard-python` • :ref:`how-to-onboard-go` • :ref:`how-to-onboard-rust` • :ref:`how-to-onboard-maven` • :ref:`reference-init-profiles`
     * - **Dependency management**
-      - :ref:`how-to-pull-dependencies-store` •
-        :ref:`how-to-validate-dependency-origins`
+      - :ref:`how-to-pull-dependencies-store` • :ref:`how-to-validate-dependency-origins`
     * - **Vocabulary and syntax**
-      - :ref:`reference-commands` • :ref:`reference-bincraft-yaml` •
-        :ref:`explanation-source-lifecycle-commands`
-    * - **Source migration**
+      - :ref:`reference-commands` • :ref:`reference-bincraft-yaml` • :ref:`explanation-bin-lifecycle-commands`
+    * - **Bin migration**
       - :ref:`how-to-change-ubuntu-26-04`
 
 
 How the documentation is organized
 ----------------------------------
 
-The Snapcraft documentation embodies the Diátaxis framework.
+The Bincraft documentation embodies the Diátaxis framework.
 
-- The :ref:`tutorial <tutorials>` is a lesson that steps through the main process of
-  packaging a source.
-- :ref:`how-to-guides` contain directions for crafting and debugging sources.
+- The :ref:`tutorial <tutorials>` is a lesson that steps through the main process of packaging a bin.
+- :ref:`how-to-guides` contain directions for crafting and debugging bins.
 - :ref:`References <reference>` describe the structure and function of the individual components in Bincraft.
-- :ref:`Explanations <explanation>` aid in understanding the concepts and relationships
-  of Bincraft as a system.
+- :ref:`Explanations <explanation>` aid in understanding the concepts and relationships of Bincraft as a system.
 
 
 Project and community
@@ -70,17 +56,15 @@ Bincraft is a member of the Canonical family. It's an open source project that w
 Get involved
 ~~~~~~~~~~~~
 
-.. - `Contribute to Bincraft
-  <https://github.com/canonical/bincraft/blob/main/CONTRIBUTING.md>`__
+.. - `Contribute to Bincraft <https://github.com/canonical/bincraft/blob/main/CONTRIBUTING.md>`__
 
 - :ref:`contribute-to-this-documentation`
 
 
-Releases and support
-~~~~~~~~~~~~~~~~~~~~
+.. Releases and support
+.. ~~~~~~~~~~~~~~~~~~~~
 
-- `Superdistro Onboarding channel in Mattermost
-  <https://chat.canonical.com/canonical/channels/superdistro-onboarding>`__
+.. - :ref:`release-notes`
 
 
 Governance and policies

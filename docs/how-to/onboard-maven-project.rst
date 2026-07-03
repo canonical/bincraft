@@ -171,7 +171,7 @@ Onboard the sources
 
 Finally, after all the parts for the dependencies are pulling their sources from the
 Source Store, we can onboard the Maven sources themselves. Refer to the :ref:`tutorial
-<tutorial-onboard-a-source>` for detailed instructions on how to do this.
+<tutorials>` for detailed instructions on how to do this.
 
 .. _maven-hello: https://github.com/canonical/craft-examples/tree/src/java/maven-hello
 .. _Maven plugins: https://maven.apache.org/plugins/

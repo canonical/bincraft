@@ -194,7 +194,7 @@ Onboard the sources
 
 Finally, after all the parts for the dependencies are pulling their sources from the
 Source Store, we can onboard the Rust sources themselves. Refer to the
-:ref:`tutorial <tutorial-onboard-a-source>` for detailed instructions on how to do this.
+:ref:`tutorial <tutorials>` for detailed instructions on how to do this.
 
 .. _Bld: https://canonical-bld.readthedocs-hosted.com/en/latest/index.html
 .. _oxidizr: https://github.com/jnsgruk/oxidizr

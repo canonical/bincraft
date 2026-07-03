@@ -7,6 +7,12 @@
 Change from ``ubuntu@24.04`` to ``ubuntu@26.04``
 ================================================
 
+.. admonition:: Sourcecraft mode only
+
+    This page describes features that are only available when using Bincraft in
+    :ref:`Sourcecraft mode <explanation-artifact-modes>`, and when working with a
+    ``sourcecraft.yaml`` project file.
+
 This is a guide for migrating a source that uses ``ubuntu@24.04`` as its base to ``ubuntu@26.04``.
 
 The ``ubuntu@26.04`` base is built from Ubuntu 26.04 LTS. For most sources, the migration consists of

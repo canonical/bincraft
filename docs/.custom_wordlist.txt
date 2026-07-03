@@ -127,6 +127,7 @@ usermod
 usrmerge
 utils
 uv
+vendoring
 venv
 VMs
 WCAG
