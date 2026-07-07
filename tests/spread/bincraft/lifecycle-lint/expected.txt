@@ -1,0 +1,7 @@
+Lint results:
+   /bin: [UNI101] Packages must not create files matching '/bin'. Install packages to '/usr/bin' instead, or delete '/bin'. (Warning)
+   /opt/foo: [UNI201] Packages must not create executable files outside of '/usr/bin', '/usr/libexec', or '/usr/sbin'. (Warning)
+   /usr/bin/foo: [UNI202] Duplicate executable 'foo' also found in: '/usr/sbin'. (Warning)
+   /usr/bin/foo: [UNI203] Files under '/usr/bin' must be executables. (Warning)
+   /usr/sbin/foo: [UNI203] Files under '/usr/sbin' must be executables. (Warning)
+Possible issues found while linting.

@@ -105,7 +105,7 @@ Onboard the sources
 
 Finally, after all the parts for the dependencies are pulling their sources from the
 Source Store, we can onboard the Go sources themselves. Refer to the
-:ref:`tutorial <tutorial-onboard-a-source>` for detailed instructions on how to do this.
+:ref:`tutorial <tutorials>` for detailed instructions on how to do this.
 
 .. _Chisel: https://github.com/canonical/chisel
 .. _github.com/klauspost/Compress: https://github.com/klauspost/compress

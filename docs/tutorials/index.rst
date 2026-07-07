@@ -1,28 +1,21 @@
 .. meta::
-    :description: Learn about Bincraft through its tutorials, which walk through onboarding from start to finish.
+    :description: Learn about Bincraft through its tutorials, which walk through creating a bin from start to finish.
 
 
 .. _tutorials:
-.. _tutorial-onboard-a-source:
 
 Tutorials
 =========
 
-Tutorials offer a series of lessons that walk through Bincraft from end to end. By
-completing them, you'll practice the fundamentals of Bincraft and acquire knowledge
-through hands-on instruction.
+Tutorials offer a series of lessons that walk through Bincraft from end to end. By completing them, you'll practice the fundamentals of Bincraft and acquire knowledge through hands-on instruction.
 
-The goal of these tutorials is to onboard a test copy of `curl <https://curl.se>`__ as a
-source, and publish version 8.14.0. The source name will contain your account name as a
-prefix, and its target platform will be Ubuntu 26.04 LTS.
+The goal of these tutorials is to build a bin of `curl <https://curl.se>`__ 8.14.0. The bin name will contain your account name as a prefix, and its target platform will be Ubuntu 26.04 LTS.
 
-**Your source will be onboarded to the sandbox plane, and will only be available for
-testing.** It won't be available in production. Production onboarding is a more
-controlled process, and is subject to a security and fitness review.
+**Your bin will be onboarded to the sandbox plane, and will only be available for testing.** It won't be available in production. Production onboarding is a more controlled process, and is subject to a security and fitness review.
 
-- :ref:`tutorial-register-a-project`
-- :ref:`tutorial-prepare-a-version`
-- :ref:`tutorial-publish-the-version`
+- :ref:`tutorial-register-bin`
+- :ref:`tutorial-prepare-bin-version`
+- :ref:`tutorial-publish-bin-version`
 
 
 Requirements
@@ -30,10 +23,8 @@ Requirements
 
 - An AMD64 host running Ubuntu 24.04 LTS
 - Super user privileges
-- Connection to the US server of the `Canonical company VPN
-  <https://library.canonical.com/it/use-our-vpn>`__
-- Your `Launchpad <https://launchpad.net>`_ account `set up with your public SSH key
-  <https://help.launchpad.net/YourAccount/CreatingAnSSHKeyPair>`__
+- Connection to the US server of the `Canonical company VPN <https://library.canonical.com/it/use-our-vpn>`__
+- Your `Launchpad <https://launchpad.net>`_ account `set up with your public SSH key <https://help.launchpad.net/YourAccount/CreatingAnSSHKeyPair>`__
 - Your GitHub account
 
 
@@ -41,6 +32,6 @@ Requirements
     :maxdepth: 1
     :hidden:
 
-    register-a-project
-    prepare-a-version
-    publish-the-version
+    register-bin
+    prepare-bin-version
+    publish-bin-version

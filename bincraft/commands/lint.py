@@ -24,18 +24,18 @@ import tarfile
 import tempfile
 from dataclasses import dataclass
 from pathlib import Path
-from typing import cast
+from typing import TYPE_CHECKING, cast
 
 from craft_application.commands import AppCommand
 from craft_application.lint import (
     IgnoreConfig,
     IgnoreSpec,
-    LintContext,
-    Severity,
-    Stage,
 )
 from craft_cli import emit
 from typing_extensions import Self, override
+
+if TYPE_CHECKING:
+    import bincraft.services
 
 
 @dataclass
@@ -99,7 +99,9 @@ class LintCommand(AppCommand):
     def run(self, parsed_args: argparse.Namespace) -> int:
         emit.warning(f"The {self.name} command is experimental and subject to change.")
         ignore_config = self._parse_ignore_config(parsed_args.ignores)
-        project_dir = self._services.get("project").resolve_project_file_path().parent
+        linter_svc = cast(
+            "bincraft.services.LinterService", self._services.get("linter")
+        )
 
         # Only optional for "PRE" lints, but we only have "POST" lints right now.
         if parsed_args.artifact is None:
@@ -122,12 +124,9 @@ class LintCommand(AppCommand):
                     tar.extractall(tmp_path)
 
             artifact_dirs = [tmp_path]
-            return self._run_stage(
-                stage=Stage.POST,
-                project_dir=project_dir,
-                artifact_dirs=artifact_dirs,
-                ignores=ignore_config,
-            )
+
+            linter_svc.post(artifact_dirs, ignores=ignore_config)
+            return linter_svc.summary()
 
     @staticmethod
     def _parse_ignore_config(ignores: list[_CliIgnore]) -> IgnoreConfig:
@@ -149,36 +148,3 @@ class LintCommand(AppCommand):
                 spec.by_filename.setdefault(ignore.code, set()).add(ignore.glob)
 
         return config
-
-    def _run_stage(
-        self,
-        stage: Stage,
-        project_dir: Path,
-        artifact_dirs: list[Path],
-        ignores: IgnoreConfig,
-    ) -> int:
-        ctx = LintContext(project_dir=project_dir, artifact_dirs=artifact_dirs)
-        linter_svc = self._services.get("linter")
-        linter_svc.load_ignore_config(project_dir, ignores)
-
-        issues = list(linter_svc.run(stage, ctx))
-
-        if not issues:
-            return 0
-
-        emit.progress("Lint results:", permanent=True)
-        # Sort issues by origin, then ID, then message
-        sorted_issues = sorted(issues, key=lambda i: i.filename + i.id + i.message)
-        for issue in sorted_issues:
-            location = f" {issue.filename}: " if issue.filename else ""
-            emit.progress(
-                f"  {location}[{issue.id.upper()}] {issue.message} ({issue.severity.name.capitalize()})",
-                permanent=True,
-            )
-
-        if linter_svc.get_highest_severity() == Severity.ERROR:
-            emit.message("Errors found while linting.")
-            return 2
-
-        emit.message("Possible issues found while linting.")
-        return 0

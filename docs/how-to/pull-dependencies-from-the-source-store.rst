@@ -34,7 +34,7 @@ Next, confirm that the dependency has already been onboarded to the Source Store
 
 If the desired package is listed in the output, then you can proceed in adding it to
 your project. If not, you'll need to onboard it. For guidance on onboarding a source,
-refer to :ref:`tutorial-onboard-a-source`.
+refer to :ref:`tutorials`.
 
 
 Determine whether to pull the binary or its source

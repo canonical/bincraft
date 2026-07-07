@@ -25,9 +25,9 @@ from bincraft.application import APP_METADATA
 from bincraft.const import ProjectType
 from bincraft.models import SourceProject
 from bincraft.services import (
+    BinPackageService,
     SourceInitService,
     SourceLifecycleService,
-    SourcePackageService,
 )
 from craft_application import services
 from craft_application.services.buildplan import BuildPlanService
@@ -106,8 +106,8 @@ def default_factory(
 
 
 @pytest.fixture
-def package_service(default_factory) -> SourcePackageService:
-    return cast(SourcePackageService, default_factory.package)
+def package_service(default_factory) -> BinPackageService:
+    return cast(BinPackageService, default_factory.package)
 
 
 @pytest.fixture

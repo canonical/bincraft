@@ -5,8 +5,12 @@
 # must be a file that _does exist_ in the source.
 
 # Tutorial
-"tutorials/release-a-source" "tutorials/publish-the-version"
-"tutorials/onboard-a-source" "tutorials/prepare-a-version"
+"tutorials/register-a-source" "tutorials/register-bin"
+"tutorials/release-a-source" "tutorials/publish-bin-version"
+"tutorials/onboard-a-source" "tutorials/prepare-bin-version"
+"tutorials/register-a-project" "tutorials/register-bin"
+"tutorials/prepare-a-version" "tutorials/prepare-bin-version"
+"tutorials/publish-the-version" "tutorials/publish-bin-version"
 
 # How-to
 "howto" "how-to"
@@ -16,7 +20,8 @@
 "howto/onboard-python-project" "how-to/onboard-python-project"
 "howto/onboard-rust-project" "how-to/onboard-rust-project"
 "howto/pull-dependencies-from-the-source-store" "how-to/pull-dependencies-from-the-source-store"
-"howto/select-a-source-store-deployment" "how-to/select-a-source-store-deployment"
+"howto/select-a-source-store-deployment" "how-to/work-different-infrastructures"
+"how-to/select-a-source-store-deployment" "how-to/work-different-infrastructures"
 "howto/validate-dependency-origins" "how-to/validate-dependency-origins"
 
 # Reference
@@ -24,3 +29,7 @@
 "reference/profiles/maven" "reference/init-profiles/maven"
 "reference/profiles/python" "reference/init-profiles/python"
 "reference/profiles/rust" "reference/init-profiles/rust"
+
+# Explanation
+"explanation/sources" "explanation/bins"
+"explanation/source-lifecycle-commands" "explanation/bin-lifecycle-commands"

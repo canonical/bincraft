@@ -6,6 +6,6 @@ Explanation
 .. toctree::
     :maxdepth: 1
 
+    bins
     artifact-modes
-    sources
-    source-lifecycle-commands
+    bin-lifecycle-commands
