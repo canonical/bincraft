@@ -248,7 +248,7 @@ class MavenPlugin(Plugin):
         mvn_cmd += options.maven_parameters
 
         return [
-            self._prepare_repository_command(),
+            *self._prepare_repository_commands(),
             " ".join(mvn_cmd),
             self._get_move_jars_command(),
             *self._get_compatible_version_commands(
@@ -256,14 +256,28 @@ class MavenPlugin(Plugin):
             ),
         ]
 
-    def _prepare_repository_command(self) -> str:
+    def _get_dependency_install_dirs(self) -> list[Path]:
+        """Return the install/staging directories of parts this part depends on.
+
+        In craft-parts a part's build artifacts are installed under
+        ``parts/<part-name>/install`` before being staged. These directories
+        can be used to consume artifacts produced by dependent parts.
+        """
+        parts_dir = self._part_info.project_info.dirs.parts_dir
+        return [
+            parts_dir / dep / "install" for dep in self._part_info.part_dependencies
+        ]
+
+    def _prepare_repository_commands(self) -> list[str]:
         """Prepare the mirror Maven repository.
 
-        Copy the contents of the common Maven repository to the mirror repository.
+        Copy the contents of the common Maven repository and any Maven artifacts
+        published by dependent parts to the mirror repository.
         """
-        return dedent(f"""
-            cp -a -r -L {self._common_repository_path()}/* {self._mirror_repository_path()}/
-        """)
+        return [
+            f"cp -a -r -L {self._common_repository_path()}/* {self._mirror_repository_path()}/",
+            f"[ -d $CRAFT_STAGE/usr/share/maven-repo ] &&  cp -a -r -L $CRAFT_STAGE/usr/share/maven-repo/* {self._mirror_repository_path()}/",
+        ]
 
     def _local_repository_path(self) -> Path:
         """Return the path to the local Maven repository."""

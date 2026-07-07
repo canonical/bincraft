@@ -161,3 +161,21 @@ def test_no_compatible_version_commands_by_default(part_info):
     commands = plugin.get_build_commands()
     # No stub POM loop when no compatible versions requested
     assert not any("stub" in c.lower() and "compat" in c for c in commands)
+
+
+def test_prepare_repository(tmp_path, monkeypatch):
+    monkeypatch.chdir(tmp_path)
+    cache_dir = tmp_path / "cache"
+    cache_dir.mkdir()
+    info = PartInfo(
+        project_info=ProjectInfo(
+            application_name="bincraft",
+            cache_dir=cache_dir,
+        ),
+        part=Part("my-part", {"source": ".", "after": ["dep-part"]}),
+    )
+    info.part_build_subdir.mkdir(parents=True, exist_ok=True)
+
+    plugin = _make_plugin(info)
+    commands = plugin.get_build_commands()
+    assert any("$CRAFT_STAGE/usr/share/maven-repo" in c for c in commands)
