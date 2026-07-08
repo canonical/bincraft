@@ -144,8 +144,8 @@ class MavenPluginProperties(PluginProperties, frozen=True):
 
     plugin: Literal["maven"] = "maven"
 
+    maven_skip_test_build: bool = True
     maven_parameters: list[str] = []
-    maven_skip_tests: list[str] = []
     maven_compatible_versions: list[str] = []
     maven_modules: list[str] = []
     maven_lax_checksums: bool = True
@@ -226,13 +226,12 @@ class MavenPlugin(Plugin):
                 f'-Dproject.build.outputTimestamp="{options.maven_source_date_epoch}"'
             ]
 
-        # Skip tests
-        if options.maven_skip_tests:
-            excludes = ",".join(options.maven_skip_tests)
-            mvn_cmd += [
-                f"-Dtest.excludes={excludes}",
-                f"-Dsurefire.excludes={excludes}",
-            ]
+        # Skip tests - either do not build them altogether
+        # or skip running the tests
+        if options.maven_skip_test_build:
+            mvn_cmd += ["-Dmaven.test.skip=true"]
+        else:
+            mvn_cmd += ["-DskipTests"]
 
         # Restrict to specific modules
         if options.maven_modules:

@@ -99,22 +99,19 @@ def test_mirror_points_at_usr_share_maven_repo(part_info):
     assert str(mirror_repo_dir) in content
 
 
-def test_no_skip_tests_by_default(part_info):
+def test_do_not_build_tests_by_default(part_info):
     plugin = _make_plugin(part_info)
     commands = plugin.get_build_commands()
-    assert not any("-Dsurefire.excludes=" in c for c in commands)
+    assert any("-Dmaven.test.skip=true" in c for c in commands)
 
 
-def test_skip_tests(part_info):
+def test_skip_tests_if_not_built(part_info):
     plugin = _make_plugin(
         part_info,
-        {"maven-skip-tests": ["com.example.SlowTest", "com.example.FlakyTest"]},
+        {"maven-skip-test-build": False},
     )
     commands = plugin.get_build_commands()
-    assert any(
-        "-Dsurefire.excludes=com.example.SlowTest,com.example.FlakyTest" in c
-        for c in commands
-    )
+    assert any("-DskipTests" in c for c in commands)
 
 
 def test_no_modules_restriction_by_default(part_info):
