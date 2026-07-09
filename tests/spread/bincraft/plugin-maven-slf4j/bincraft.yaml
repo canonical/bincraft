@@ -9,13 +9,71 @@ platforms:
   amd64:
 
 parts:
-  slf4j-api:
+  ignored:
     plugin: maven
-    source: sources
-    maven-publication-type: library
+    source: compat
+    # not sure why, but prime: [] stil outputs data
+    override-prime: |
+
     build-packages:
       - default-jdk
       - maven
+      - libmaven-resources-plugin-java
+      - libmaven-compiler-plugin-java
+      - libmaven-jar-plugin-java
+      - libmaven-install-plugin-java
+      - libmaven-deploy-plugin-java
+      - libmaven-shade-plugin-java
+      - libmaven-source-plugin-java
+      - libmaven-javadoc-plugin-java
+      - libsurefire-java
+      - libanimal-sniffer-java
+      - libmaven-antrun-plugin-java
+      - libwagon-ssh-java
+      - libbuild-helper-maven-plugin-java
+      - junit4
+
+  slf4j-api:
+    after:
+      - ignored
+    plugin: maven
+    source: sources
+    maven-required-poms:
+      - group: org.apache.maven.wagon
+        artifact: wagon-ssh
+        version: debian
+        compat_versions:
+          - "2.10"
+      - group: org.apache.maven.plugins
+        artifact: maven-deploy-plugin
+        version: 3.1.1
+        compat_versions:
+          - 3.0.0-M1
+      - group: org.apache.maven.plugins
+        artifact: maven-jar-plugin
+        version: 3.3.0
+        compat_versions:
+          - 3.2.0
+      - group: org.apache.felix
+        artifact: maven-bundle-plugin
+        version: 3.5.1
+        compat_versions:
+          - 5.1.9
+      - group: org.apache.maven.plugins
+        artifact: maven-surefire-plugin
+        version: 2.22.3
+        compat_versions:
+          - 3.0.0-M7
+      - group: junit
+        artifact: junit
+        version: 4.x
+        compat_versions:
+          - 4.13.2
+          - 4.13.1
+    build-packages:
+      - default-jdk
+      - maven
+      - libmaven-bundle-plugin-java
       - libmaven-resources-plugin-java
       - libmaven-compiler-plugin-java
       - libmaven-jar-plugin-java

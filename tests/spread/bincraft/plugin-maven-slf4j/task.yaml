@@ -1,0 +1,24 @@
+summary: Test the bincraft 'maven' plugin filesystem layout and features
+
+systems:
+  - ubuntu-24.04
+
+execute: |
+  bincraft pack
+
+  mkdir unpacked
+  cd unpacked/
+  tar -xf ../plugin-maven*tar.xz
+
+  # --- Filesystem layout requirements ---
+
+  # Jars must be in /usr/share/java/
+  test -f usr/share/java/slf4j-api-2.0.19-*-1.jar
+
+  # Maven repository must exist
+  test -d usr/share/maven-repo
+
+restore: |
+  rm -f ./plugin-maven*tar.xz
+  rm -rf ./unpacked
+  bincraft clean
