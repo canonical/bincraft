@@ -38,7 +38,7 @@ def get_app_plugins(base: str | None, mode: const.ProjectType) -> dict[str, Plug
 
     plugins: dict[str, PluginType] = {}
 
-    if mode == const.ProjectType.SOURCECRAFT:
+    if mode in [const.ProjectType.SOURCECRAFT, const.ProjectType.BINCRAFT]:
         plugins = {
             "maven": MavenPlugin,
             "python": PythonPluginV2,
