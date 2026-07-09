@@ -274,8 +274,15 @@ class MavenPlugin(Plugin):
         published by dependent parts to the mirror repository.
         """
         return [
-            f"cp -a -r -L {self._common_repository_path()}/* {self._mirror_repository_path()}/",
-            f"[ -d $CRAFT_STAGE/usr/share/maven-repo ] &&  cp -a -r -L $CRAFT_STAGE/usr/share/maven-repo/* {self._mirror_repository_path()}/",
+            dedent(f"""
+                    cp -a -r -L "{self._common_repository_path()}/." \
+                                "{self._mirror_repository_path()}/"
+                   """),
+            dedent(f"""
+                    [ -d \"$CRAFT_STAGE/usr/share/maven-repo\" ] && \
+                    cp -a -r -L "$CRAFT_STAGE/usr/share/maven-repo/." \
+                                "{self._mirror_repository_path()}/"
+                   """),
         ]
 
     def _local_repository_path(self) -> Path:
