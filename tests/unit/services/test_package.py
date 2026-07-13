@@ -16,12 +16,19 @@
 """Tests for bincraft's package service."""
 
 from pathlib import Path
-from types import SimpleNamespace
 from typing import cast
 
 import pytest
 from bincraft import models
 from bincraft.services import BinPackageService
+from craft_application.services import base
+
+
+class FakeLifecycleService(base.AppService):
+    def __init__(self, *args, prime_dir: Path, **kwargs) -> None:
+        super().__init__(*args, **kwargs)
+        self.requires_repack = False
+        self.prime_dir = prime_dir
 
 
 @pytest.fixture(
@@ -38,7 +45,7 @@ from bincraft.services import BinPackageService
             "contact": ["https://some.url.localhost"],
         },
     ],
-    ids=lambda p: f"{'_'.join(p)}-updated" or "default",
+    ids=lambda p: ("_".join(p) + "-updated") if p else "default",
 )
 def extra_project_params(request: pytest.FixtureRequest) -> dict[str, str]:
     return cast(dict[str, str], request.param)
@@ -54,9 +61,10 @@ def package_service_with_configured_project(
     project_service.configure(platform=None, build_for=None)
     prime_dir = tmp_path / "prime"
     prime_dir.mkdir()
-    package_service._services._services["lifecycle"] = SimpleNamespace(
+    package_service._services._services["lifecycle"] = FakeLifecycleService(
+        package_service._app,
+        package_service._services,
         prime_dir=prime_dir,
-        requires_repack=False,
     )
     linter = package_service._services.get("linter")
     mocker.patch.object(linter, "post")
@@ -91,7 +99,7 @@ def test_bin_pack_runs_post_lint(
     packed = package_service_with_configured_project.pack_artifacts()
 
     assert packed == {None: True}
-    linter.post.assert_called_once_with([lifecycle.prime_dir])
+    linter.post.assert_called_once_with([lifecycle.prime_dir])  # type: ignore[union-attr]
 
 
 def test_pack_skips_when_metadata_unchanged(
