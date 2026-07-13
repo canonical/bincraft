@@ -93,6 +93,7 @@ class BinPackageService(BasePackageService):
         linter_svc = cast(
             "bincraft.services.LinterService", self._services.get("linter")
         )
+        linter_svc.pre([prime_dir])
         linter_svc.post([prime_dir])
 
         return super().pack(prime_dir, dest)

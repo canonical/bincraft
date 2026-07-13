@@ -29,6 +29,26 @@ from craft_cli import emit
 class LinterService(craft_application.services.LinterService):
     """Bincraft linter service."""
 
+    def pre(
+        self,
+        artifact_dirs: list[Path] | None = None,
+        *,
+        ignores: IgnoreConfig | None = None,
+    ) -> None:
+        """Run pre linters."""
+        try:
+            project_dir = (
+                self._services.get("project").resolve_project_file_path().parent
+            )
+        except errors.ProjectFileMissingError:
+            return
+        self._run_stage(
+            stage=Stage.PRE,
+            project_dir=project_dir,
+            artifact_dirs=artifact_dirs or [],
+            ignores=ignores or {},
+        )
+
     def post(
         self, artifact_dirs: list[Path], *, ignores: IgnoreConfig | None = None
     ) -> None:
