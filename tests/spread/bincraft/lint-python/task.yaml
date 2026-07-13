@@ -1,0 +1,8 @@
+summary: Lint an artifact
+
+execute: |
+  bincraft pack -v >results.txt 2>&1
+  grep -Fxf expected.txt results.txt | diff -Z - expected.txt
+
+restore: |
+  rm -f lint_0.1_amd64.tar.xz results.txt
