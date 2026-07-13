@@ -223,6 +223,7 @@ src = ["bincraft", "tests"]
 extend-exclude = [
     "docs",
     "__pycache__",
+    "tests/integration/lint/data",
 ]
 
 [tool.ruff.format]
