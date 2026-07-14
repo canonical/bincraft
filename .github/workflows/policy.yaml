@@ -17,6 +17,12 @@ jobs:
       # 1. Ignore requirements files in spread tests, as some of these intentionally
       #    contain vulnerable versions.
       # 2. Docs contain requirements.txt files that don't specify versions.
-      requirements-find-args: '! -path "./tests/spread*" ! -path "./docs/**"'
-      trivy-extra-args: "--severity HIGH,CRITICAL --ignore-unfixed --skip-dirs tests/spread/,tests/integration/init_profiles/"
-      osv-extra-args: "--config source/osv-scanner.toml"
+      osv-extra-args: "--config osv-scanner.toml"
+      uv-export-no-groups: |
+        docs
+        docs-sphinx-stack
+      osv-exclude-paths: |
+        docs/
+        tests/data/
+        tests/integration/
+        tests/spread/

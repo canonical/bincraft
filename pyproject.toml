@@ -13,10 +13,6 @@ dependencies = [
     "overrides>=7.3.1",
     "pydantic~=2.8",
     "pyyaml~=6.0",
-    # setuptools >= 80.9 has a noisy warning about pkg_resources
-    # Added explicitly as a dependency here to ensure this constraint
-    # is respected regardless of installation method/medium.
-    "setuptools~=80.8.0",
     "tabulate~=0.9",
 ]
 classifiers = [
