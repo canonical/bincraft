@@ -45,7 +45,7 @@ class FakeLifecycleService(base.AppService):
             "contact": ["https://some.url.localhost"],
         },
     ],
-    ids=lambda p: ("_".join(p) + "-updated") if p else "default",
+    ids=lambda p: f"{'_'.join(p)}-updated" if p else "default",
 )
 def extra_project_params(request: pytest.FixtureRequest) -> dict[str, str]:
     return cast(dict[str, str], request.param)
