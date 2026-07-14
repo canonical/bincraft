@@ -175,7 +175,7 @@ class PythonPostLinter(AbstractLinter):
         ``/usr/share/python-wheels/``.  The expected filename pattern is derived
         from the project manifest (name, version, platforms) and the artifact
         tree (presence of compiled extension modules).  The python and abi tag
-        segments are left unchecked as they can't be easily, determinstically
+        segments are left unchecked as they can't be easily, deterministically
         checked.
         """
         emit.trace("Linting wheel filenames")
