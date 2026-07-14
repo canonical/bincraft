@@ -36,7 +36,7 @@ from bincraft.services import BinPackageService
             "contact": ["https://some.url.localhost"],
         },
     ],
-    ids=lambda p: f"{'_'.join(p)}-updated" or "default",
+    ids=lambda p: f"{'_'.join(p)}-updated" if p else "default",
 )
 def extra_project_params(request: pytest.FixtureRequest) -> dict[str, str]:
     return cast(dict[str, str], request.param)
