@@ -12,13 +12,13 @@ parts:
   # this part dumps maven artifacts that should be ignored
   # by the build.
   # stubs/pom.xml contains empty jar replacements for
-  # central-publishing-maven-plugin and plexus-utils
-  # in the future we will just onboard those to the store
-  # and list in the build dependencies of the actual project
+  # central-publishing-maven-plugin and plexus-utils.
+  # In the future we will just onboard those to the store.
+  # Those should be the build dependencies of the actual project.
   ignored:
     plugin: dump
     source: stubs/dump
-    # not sure why, but prime: [] stil outputs data
+    # not sure why, but prime: [] still outputs data
     override-prime: |
 
   slf4j-api:
