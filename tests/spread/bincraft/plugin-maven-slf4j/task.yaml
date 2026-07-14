@@ -3,7 +3,14 @@ summary: Test the bincraft 'maven' plugin filesystem layout and features
 systems:
   - ubuntu-24.04
 
+prepare: |
+  apt-get update && apt-get install -y maven default-jdk
+
 execute: |
+
+  # build stub jars before packing
+  (cd stubs && mvn deploy -DaltDeploymentRepository=local::file://`pwd`/dump/usr/share/maven-repo)
+
   bincraft pack
 
   mkdir unpacked
