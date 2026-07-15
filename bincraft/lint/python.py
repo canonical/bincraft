@@ -34,7 +34,7 @@ from craft_cli import emit
 from craft_platforms import DebianArchitecture
 from typing_extensions import override
 
-from bincraft.models import SourceProject
+from bincraft.models import SourceMetadata, SourceProject
 from bincraft.utils import StrEnum
 
 
@@ -154,10 +154,10 @@ class PythonPostLinter(AbstractLinter):
             yield from self._lint_no_bytecode(artifact_dir)
             yield from self._lint_console_script_shebangs(artifact_dir)
             yield from self._lint_public_module_paths(artifact_dir)
+            yield from self._lint_wheel_filenames(artifact_dir)
 
             if ctx.project:
                 project = cast("SourceProject", ctx.project)
-                yield from self._lint_wheel_filenames(artifact_dir, project)
                 yield from self._lint_private_arch_dependent_module_paths(
                     artifact_dir, project
                 )
@@ -166,9 +166,7 @@ class PythonPostLinter(AbstractLinter):
                 )
 
     @classmethod
-    def _lint_wheel_filenames(
-        cls, artifact_dir: Path, project: SourceProject
-    ) -> Iterable[LinterIssue]:
+    def _lint_wheel_filenames(cls, artifact_dir: Path) -> Iterable[LinterIssue]:
         """Reject wheel files whose filename does not match the expected pattern.
 
         Wheels produced by the Python plugin are placed under
@@ -182,7 +180,7 @@ class PythonPostLinter(AbstractLinter):
         wheels_dir = artifact_dir / "usr" / "share" / "python-wheels"
         if not wheels_dir.is_dir():
             return
-        pattern = cls._expected_wheel_pattern(project, artifact_dir)
+        pattern = cls._expected_wheel_pattern(artifact_dir)
         for whl in wheels_dir.glob("*.whl"):
             if not whl.is_file():
                 continue
@@ -365,9 +363,7 @@ class PythonPostLinter(AbstractLinter):
             )
 
     @staticmethod
-    def _expected_wheel_pattern(
-        project: SourceProject, artifact_dir: Path
-    ) -> re.Pattern[str]:
+    def _expected_wheel_pattern(artifact_dir: Path) -> re.Pattern[str]:
         """Return a pattern matching valid wheel filenames for this project.
 
         Validates the distribution name, version, and platform tag segments.
@@ -379,10 +375,13 @@ class PythonPostLinter(AbstractLinter):
 
         :returns: A regex pattern that the output wheel file(s) must match.
         """
+        metadata_file = artifact_dir / "metadata.yaml"
+        metadata = SourceMetadata.from_yaml_file(metadata_file)
+
         # Per the wheel spec: runs of [-_.] -> "_", then lowercase.
-        distribution = re.escape(re.sub(r"[-_.]+", "_", project.name).lower())
+        distribution = re.escape(re.sub(r"[-_.]+", "_", metadata.name).lower())
         # PEP 440 normalised versions never contain "-", but guard anyway.
-        version = re.escape(str(project.version).replace("-", "_"))
+        version = re.escape(metadata.version.replace("-", "_"))
         # Build tag is optional; must start with a digit if present.
         build_tag = r"(?:-\d\w*)?"
 
@@ -393,19 +392,13 @@ class PythonPostLinter(AbstractLinter):
                 rf"^{distribution}-{version}{build_tag}-py3-none-any\.whl$"
             )
 
-        known_arches = {a.value for a in DebianArchitecture}
-        linux_arches = [
-            DebianArchitecture(arch).to_platform_arch()
-            for platform in (project.platforms or {}).values()
-            for arch in (platform.build_for or [])
-            if arch in known_arches
-        ]
-
-        platform_group = (
-            "(?:" + "|".join(f"linux_{re.escape(a)}" for a in linux_arches) + ")"
+        target_arch = (
+            "any"
+            if metadata.architecture == "any"
+            else "linux_" + DebianArchitecture(metadata.architecture).to_platform_arch()
         )
         return re.compile(
-            rf"^{distribution}-{version}{build_tag}-[^-]+-[^-]+-{platform_group}\.whl$"
+            rf"^{distribution}-{version}{build_tag}-[^-]+-[^-]+-{target_arch}\.whl$"
         )
 
     @staticmethod

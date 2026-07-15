@@ -521,14 +521,11 @@ def test_python_linters_skip_non_python_project(
 
 
 @pytest.mark.parametrize(
-    ("project_case", "art_case", "expected"),
+    ("art_case", "expected"),
     [
-        pytest.param("pure-python", "pure-python-happy", set(), id="pure-python-happy"),
+        pytest.param("pure-python-happy", set(), id="pure-python-happy"),
+        pytest.param("pure-python-build-tag", set(), id="pure-python-build-tag"),
         pytest.param(
-            "pure-python", "pure-python-build-tag", set(), id="pure-python-build-tag"
-        ),
-        pytest.param(
-            "pure-python",
             "pure-python-wrong-name",
             {
                 LinterIssue(
@@ -541,7 +538,6 @@ def test_python_linters_skip_non_python_project(
             id="pure-python-wrong-name",
         ),
         pytest.param(
-            "pure-python",
             "pure-python-wrong-version",
             {
                 LinterIssue(
@@ -554,7 +550,6 @@ def test_python_linters_skip_non_python_project(
             id="pure-python-wrong-version",
         ),
         pytest.param(
-            "pure-python",
             "pure-python-wrong-tags",
             {
                 LinterIssue(
@@ -566,11 +561,8 @@ def test_python_linters_skip_non_python_project(
             },
             id="pure-python-wrong-tags",
         ),
+        pytest.param("compiled-amd64-happy", set(), id="compiled-amd64-happy"),
         pytest.param(
-            "compiled-amd64", "compiled-amd64-happy", set(), id="compiled-amd64-happy"
-        ),
-        pytest.param(
-            "compiled-amd64",
             "compiled-amd64-wrong-platform",
             {
                 LinterIssue(
@@ -583,7 +575,6 @@ def test_python_linters_skip_non_python_project(
             id="compiled-amd64-wrong-platform",
         ),
         pytest.param(
-            "compiled-amd64",
             "compiled-amd64-pure-tags",
             {
                 LinterIssue(
@@ -597,12 +588,9 @@ def test_python_linters_skip_non_python_project(
         ),
     ],
 )
-def test_lint_wheel_filenames(
-    project_case: str, art_case: str, expected: set[LinterIssue]
-) -> None:
-    project = load_project(PRE_DIR / "wheel_filenames" / project_case)
+def test_lint_wheel_filenames(art_case: str, expected: set[LinterIssue]) -> None:
     art_dir = POST_DIR / "wheel_filenames" / art_case
-    issues = PythonPostLinter._lint_wheel_filenames(art_dir, project)
+    issues = PythonPostLinter._lint_wheel_filenames(art_dir)
     assert set(issues) == expected
 
 
@@ -643,16 +631,13 @@ def test_lint_wheel_filenames(
             id="compiled-amd64-build-tag-tolerated",
         ),
         pytest.param(
-            "compiled-multi",
+            "compiled-any",
+            ["py_foo-1.0-cp312-cp312-any.whl"],
             [
+                "py_foo-1.0-cp312-cp312-linux_any.whl",
                 "py_foo-1.0-cp312-cp312-linux_x86_64.whl",
-                "py_foo-1.0-cp312-cp312-linux_aarch64.whl",
             ],
-            [
-                "py_foo-1.0-cp312-cp312-linux_armv7l.whl",
-                "py_foo-1.0-py3-none-any.whl",
-            ],
-            id="compiled-multi",
+            id="compiled-any",
         ),
     ],
 )
@@ -661,9 +646,8 @@ def test_expected_wheel_pattern(
     matches: list[str],
     no_matches: list[str],
 ) -> None:
-    project = load_project(PRE_DIR / "wheel_pattern" / case)
     art_dir = POST_DIR / "wheel_pattern" / case
-    pattern = PythonPostLinter._expected_wheel_pattern(project, art_dir)
+    pattern = PythonPostLinter._expected_wheel_pattern(art_dir)
 
     for name in matches:
         assert pattern.match(name), f"{name!r} should match {pattern.pattern!r}"
