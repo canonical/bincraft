@@ -19,7 +19,7 @@ from pathlib import Path
 from typing import cast
 
 import pytest
-from bincraft import models
+from bincraft import BasePackageService, models
 from bincraft.services import BinPackageService
 from craft_application.services import base
 from pytest_mock import MockerFixture
@@ -161,10 +161,10 @@ def test_pack_runs_pre_and_post_linters(
     linter_svc = package_service_with_configured_project._services.get("linter")
     mock_pre = mocker.patch.object(linter_svc, "pre")
     mock_post = mocker.patch.object(linter_svc, "post")
+    # Don't call the real pack
+    mocker.patch.object(BasePackageService, "_pack")
 
-    package_service_with_configured_project.pack(
-        prime_dir=tmp_path / "prime", dest=tmp_path
-    )
+    package_service_with_configured_project._pack(path=tmp_path)
 
     mock_pre.assert_called_once_with([tmp_path / "prime"])
     mock_post.assert_called_once_with([tmp_path / "prime"])
