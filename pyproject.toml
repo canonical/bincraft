@@ -3,7 +3,7 @@ name = "bincraft"
 version = "0.0.0"
 readme = "README.rst"
 dependencies = [
-    "craft-application>=6.4.0",
+    "craft-application>=7.1.0",
     "craft-cli>=3.4.0",
     "craft-parts>=2.35.0",
     "craft-providers>=3.6.0",
@@ -13,10 +13,6 @@ dependencies = [
     "overrides>=7.3.1",
     "pydantic~=2.8",
     "pyyaml~=6.0",
-    # setuptools >= 80.9 has a noisy warning about pkg_resources
-    # Added explicitly as a dependency here to ensure this constraint
-    # is respected regardless of installation method/medium.
-    "setuptools~=80.8.0",
     "tabulate~=0.9",
 ]
 classifiers = [
@@ -33,7 +29,7 @@ requires-python = ">=3.10"
 
 [dependency-groups]
 dev = [
-    "coverage[toml]==7.14.2",
+    "coverage[toml]==7.15.0",
     "pyfakefs>=5.2.2",
     "pytest>=9.0.3,<10.0.0",
     "pytest-check>=2.1.0",
