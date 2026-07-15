@@ -112,16 +112,13 @@ class PythonPreLinter(AbstractLinter):
     @override
     def run(self, ctx: LintContext) -> Iterable[LinterIssue]:
         """Run the linter."""
-        if not _is_python_project(ctx):
+        if not _is_python_project(ctx) or ctx.project is None:
             emit.debug(f"Skipping {self.name!r} linter")
             return
 
         emit.debug(f"Running {self.name!r} linter")
 
-        # the "None" case is checked by _is_python_project
-        project = cast("SourceProject", ctx.project)
-
-        yield from self._lint_name_has_py_prefix(project)
+        yield from self._lint_name_has_py_prefix(cast("SourceProject", ctx.project))
 
     @classmethod
     def _lint_name_has_py_prefix(cls, project: SourceProject) -> Iterable[LinterIssue]:
@@ -370,7 +367,6 @@ class PythonPostLinter(AbstractLinter):
         The python and abi tags cannot be reliably derived from the project, and
         so are left as wildcards. An optional build tag, if present, is tolerated.
 
-        :param project: The parsed project manifest.
         :param artifact_dir: Root of the artifact tree.
 
         :returns: A regex pattern that the output wheel file(s) must match.
