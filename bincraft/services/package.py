@@ -22,6 +22,7 @@ import subprocess
 from typing import TYPE_CHECKING, cast
 
 from craft_application import services
+from craft_application.services.package import package_file
 from typing_extensions import override
 
 from bincraft import models
@@ -33,34 +34,31 @@ if TYPE_CHECKING:
 class BasePackageService(services.PackageService):
     """Package service subclass for Bincraft."""
 
-    def pack(self, prime_dir: pathlib.Path, dest: pathlib.Path) -> list[pathlib.Path]:
-        """Create one or more packages as appropriate.
+    def get_artifacts(self) -> dict[str | None, pathlib.Path]:
+        """Return the output artifact path for the current build."""
+        return {None: self.output_dir / self._binary_package_name()}
 
-        :param dest: Directory into which to write the package(s).
-        :returns: A list of paths to created packages.
-        """
-        self.write_metadata(prime_dir)
-        project = self._services.get("project").get()
-        build_plan = self._services.get("build_plan").plan()[0]
+    @package_file("metadata.yaml")
+    def _get_metadata_yaml(self, partition: str | None = None) -> str:  # noqa: ARG002
+        """Generate the package metadata file."""
+        return self.metadata.to_yaml_string()
 
-        binary_package_name = (
-            f"{project.name}_{project.version}_{build_plan.platform}.tar.xz"
-        )
+    def _pack(self, *, name: str | None = None, path: pathlib.Path) -> None:  # noqa: ARG002
+        """Pack the primed contents into a compressed tarball."""
         subprocess.run(
             [
                 "tar",
                 "--directory",
-                prime_dir.resolve(),
+                self._services.get("lifecycle").prime_dir.resolve(),
                 "--create",
                 "--use-compress-program",
                 "xz --threads=0",
                 "--file",
-                (dest / binary_package_name).resolve(),
+                path.resolve(),
                 ".",
             ],
             check=True,
         )
-        return [dest / binary_package_name]
 
     @property
     def metadata(self) -> models.SourceMetadata:
@@ -79,6 +77,12 @@ class BasePackageService(services.PackageService):
             license=project.license,
         )
 
+    def _binary_package_name(self) -> str:
+        """Build the output tarball name for the current build."""
+        project = self._services.get("project").get()
+        build_plan = self._services.get("build_plan").plan()[0]
+        return f"{project.name}_{project.version}_{build_plan.platform}.tar.xz"
+
 
 class SourcePackageService(BasePackageService):
     """Package service class for Sourcecraft projects."""
@@ -88,11 +92,12 @@ class BinPackageService(BasePackageService):
     """Package service class for Bincraft projects."""
 
     @override
-    def pack(self, prime_dir: pathlib.Path, dest: pathlib.Path) -> list[pathlib.Path]:
-        # Lint the artifact before packing
+    def _pack(self, *, name: str | None = None, path: pathlib.Path) -> None:
+        # Lint the primed contents before packing.
         linter_svc = cast(
             "bincraft.services.LinterService", self._services.get("linter")
         )
+        prime_dir = self._services.get("lifecycle").prime_dir
         linter_svc.post([prime_dir])
 
-        return super().pack(prime_dir, dest)
+        super()._pack(path=path)
