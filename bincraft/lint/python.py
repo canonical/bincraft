@@ -106,17 +106,17 @@ def _is_python_project(ctx: LintContext) -> bool:
 class PythonPreLinter(AbstractLinter):
     """The Python pre-linter enforces project attributes for the filesystem hierarchy policy."""
 
-    name = "pythonpre"
+    name = "python-pre"
     stage = Stage.PRE
 
     @override
     def run(self, ctx: LintContext) -> Iterable[LinterIssue]:
         """Run the linter."""
         if not _is_python_project(ctx):
-            emit.debug(f"Skipping {self.name} linter")
+            emit.debug(f"Skipping {self.name!r} linter")
             return
 
-        emit.debug(f"Running {self.name} linter")
+        emit.debug(f"Running {self.name!r} linter")
 
         # the "None" case is checked by _is_python_project
         project = cast("SourceProject", ctx.project)
@@ -138,17 +138,17 @@ class PythonPreLinter(AbstractLinter):
 class PythonPostLinter(AbstractLinter):
     """The Python post-linter enforces filesystem hierarchy policies on built artifacts."""
 
-    name = "pythonpost"
+    name = "python-post"
     stage = Stage.POST
 
     @override
     def run(self, ctx: LintContext) -> Iterable[LinterIssue]:
         """Run the linter."""
         if not _is_python_project(ctx):
-            emit.debug(f"Skipping {self.name} linter")
+            emit.debug(f"Skipping {self.name!r} linter")
             return
 
-        emit.debug(f"Running {self.name} linter")
+        emit.debug(f"Running {self.name!r} linter")
         for artifact_dir in ctx.artifact_dirs:
             yield from self._lint_no_egg_files(artifact_dir)
             yield from self._lint_no_bytecode(artifact_dir)
