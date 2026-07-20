@@ -1,0 +1,11 @@
+name: py-foo
+version: "0.1"
+base: ubuntu@24.04
+summary: A test package.
+description: A test package.
+platforms:
+  amd64:
+parts:
+  py-foo:
+    plugin: python
+    source: .

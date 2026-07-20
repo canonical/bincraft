@@ -1,0 +1,15 @@
+name: foo
+version: "0.1"
+base: ubuntu@24.04
+summary: A test package.
+description: A test package.
+platforms:
+  amd64:
+parts:
+  foo:
+    plugin: python
+    source: .
+    build-packages:
+      - python2.7-dev
+    override-build: |
+      mv foo.whl bar.whl

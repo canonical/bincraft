@@ -21,10 +21,13 @@ from __future__ import annotations
 from craft_application.services import LinterService
 from craft_application.lint import AbstractLinter
 
+from .python import PythonPostLinter, PythonPreLinter
 from .universal import UniversalPolicyLinter
 
 _ALL_LINTERS: set[type[AbstractLinter]] = {
     UniversalPolicyLinter,
+    PythonPreLinter,
+    PythonPostLinter,
 }
 
 

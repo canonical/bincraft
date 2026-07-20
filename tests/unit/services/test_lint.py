@@ -20,6 +20,7 @@ from unittest.mock import MagicMock, call
 
 import pytest
 from bincraft.services.lint import LinterService
+from craft_application.errors import ProjectFileMissingError
 from craft_application.lint import LinterIssue, Severity, Stage
 from craft_cli.pytest_plugin import RecordingEmitter
 from pytest_mock import MockerFixture
@@ -37,6 +38,46 @@ def _make_issue(
     filename: str = "",
 ) -> LinterIssue:
     return LinterIssue(id=code, message=message, severity=severity, filename=filename)
+
+
+def test_pre_resolves_project_and_runs_stage(
+    lint_service: LinterService,
+    tmp_path: Path,
+    mocker: MockerFixture,
+) -> None:
+    mock_project_svc = lint_service._services.get("project")
+    mocker.patch.object(
+        mock_project_svc,
+        "resolve_project_file_path",
+        return_value=tmp_path / "bincraft.yaml",
+    )
+    mock_run_stage = mocker.patch.object(lint_service, "_run_stage")
+
+    lint_service.pre([tmp_path])
+
+    mock_run_stage.assert_called_once_with(
+        stage=Stage.PRE,
+        project_dir=tmp_path,
+        artifact_dirs=[tmp_path],
+        ignores={},
+    )
+
+
+def test_pre_handles_project_file_missing_gracefully(
+    lint_service: LinterService,
+    mocker: MockerFixture,
+) -> None:
+    mock_project_svc = lint_service._services.get("project")
+    mocker.patch.object(
+        mock_project_svc,
+        "resolve_project_file_path",
+        side_effect=ProjectFileMissingError("Project file is missing."),
+    )
+    mock_run_stage = mocker.patch.object(lint_service, "_run_stage")
+
+    lint_service.pre()
+
+    mock_run_stage.assert_not_called()
 
 
 def test_run_stage_no_output_when_no_issues(

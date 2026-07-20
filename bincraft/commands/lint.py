@@ -96,6 +96,13 @@ class LintCommand(AppCommand):
         )
 
     @override
+    def needs_project(
+        self,
+        parsed_args: argparse.Namespace,
+    ) -> bool:
+        return True
+
+    @override
     def run(self, parsed_args: argparse.Namespace) -> int:
         emit.warning(f"The {self.name} command is experimental and subject to change.")
         ignore_config = self._parse_ignore_config(parsed_args.ignores)
@@ -103,9 +110,10 @@ class LintCommand(AppCommand):
             "bincraft.services.LinterService", self._services.get("linter")
         )
 
-        # Only optional for "PRE" lints, but we only have "POST" lints right now.
+        # Only run "PRE" stage lints if no artifact is provided.
         if parsed_args.artifact is None:
-            return 0
+            linter_svc.pre(ignores=ignore_config)
+            return linter_svc.summary()
 
         artifact = cast("Path", parsed_args.artifact)
         if not artifact.exists() or not artifact.is_file():
@@ -125,6 +133,7 @@ class LintCommand(AppCommand):
 
             artifact_dirs = [tmp_path]
 
+            linter_svc.pre(artifact_dirs, ignores=ignore_config)
             linter_svc.post(artifact_dirs, ignores=ignore_config)
             return linter_svc.summary()
 
