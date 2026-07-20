@@ -21,6 +21,7 @@ from __future__ import annotations
 from pathlib import Path
 
 import craft_application.services
+from craft_application import errors
 from craft_application.lint import IgnoreConfig, LintContext, Severity, Stage
 from craft_cli import emit
 
@@ -28,11 +29,36 @@ from craft_cli import emit
 class LinterService(craft_application.services.LinterService):
     """Bincraft linter service."""
 
+    def pre(
+        self,
+        artifact_dirs: list[Path] | None = None,
+        *,
+        ignores: IgnoreConfig | None = None,
+    ) -> None:
+        """Run pre linters."""
+        try:
+            project_dir = (
+                self._services.get("project").resolve_project_file_path().parent
+            )
+        except errors.ProjectFileMissingError:
+            return
+        self._run_stage(
+            stage=Stage.PRE,
+            project_dir=project_dir,
+            artifact_dirs=artifact_dirs or [],
+            ignores=ignores or {},
+        )
+
     def post(
         self, artifact_dirs: list[Path], *, ignores: IgnoreConfig | None = None
     ) -> None:
         """Run post linters."""
-        project_dir = self._services.get("project").resolve_project_file_path().parent
+        try:
+            project_dir = (
+                self._services.get("project").resolve_project_file_path().parent
+            )
+        except errors.ProjectFileMissingError:
+            project_dir = Path()
         self._run_stage(
             stage=Stage.POST,
             project_dir=project_dir,
@@ -47,7 +73,14 @@ class LinterService(craft_application.services.LinterService):
         artifact_dirs: list[Path],
         ignores: IgnoreConfig,
     ) -> None:
-        ctx = LintContext(project_dir=project_dir, artifact_dirs=artifact_dirs)
+        try:
+            project = self._project
+        except errors.ProjectFileMissingError:
+            project = None
+
+        ctx = LintContext(
+            project_dir=project_dir, artifact_dirs=artifact_dirs, project=project
+        )
         self.load_ignore_config(project_dir, ignores)
 
         issues = list(self.run(stage, ctx))
