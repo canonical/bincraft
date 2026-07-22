@@ -85,7 +85,7 @@ def test_maven_plugin(new_dir, testing_source_dir, partitions):
     )
     parts = yaml.safe_load(parts_yaml)
 
-    from bincraft.plugins.sourcecraft.maven_plugin import MavenPlugin
+    from bincraft.plugins.maven_plugin import MavenPlugin
 
     craft_parts.plugins.register({"maven": MavenPlugin})
 
