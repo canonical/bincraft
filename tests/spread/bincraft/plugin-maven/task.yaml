@@ -24,7 +24,7 @@ execute: |
   # Jar entry in maven-repo must be a symlink into /usr/share/java/
   jar_link=$(find usr/share/maven-repo -name '*.jar' -print -quit)
   test -L "$jar_link"
-  readlink "$jar_link" | MATCH '/usr/share/java/'
+  readlink -f "$jar_link" | MATCH '/usr/share/java/'
 
   # --- Checksum requirements ---
   find usr/share/maven-repo -name '*.pom' | while read pom; do
