@@ -15,6 +15,7 @@
 #  with this program.  If not, see <http://www.gnu.org/licenses/>.
 """Bincraft Maven Plugin."""
 
+import hashlib
 import re
 from pathlib import Path
 from textwrap import dedent
@@ -350,6 +351,14 @@ class MavenPlugin(Plugin):
             )
             pom_file.write_text(pom_content)
 
+            pom_bytes = pom_content.encode("utf-8")
+            pom_file.with_suffix(pom_file.suffix + ".md5").write_text(
+                hashlib.md5(pom_bytes).hexdigest()  # noqa: S324
+            )
+            pom_file.with_suffix(pom_file.suffix + ".sha1").write_text(
+                hashlib.sha1(pom_bytes).hexdigest()  # noqa: S324
+            )
+
     def _write_default_poms(self, required_poms: list[RequiredPom]) -> None:
         """Write default POM files for required Maven plugins to the local repository.
 
@@ -404,6 +413,11 @@ class MavenPlugin(Plugin):
   </distributionManagement>
 </project>
 STUBPOM
+                    md5sum $compat_dir/$art-$compat_ver.pom | cut -d' ' -f1 \
+                            > $compat_dir/$art-$compat_ver.pom.md5
+                    sha1sum $compat_dir/$art-$compat_ver.pom | cut -d' ' -f1 \
+                            > $compat_dir/$art-$compat_ver.pom.sha1
+
                     done
                 done
             """),
