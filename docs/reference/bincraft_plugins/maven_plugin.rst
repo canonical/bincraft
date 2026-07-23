@@ -174,7 +174,7 @@ no_proxy
 A comma-separated list of hosts that should not be accessed via proxy.
 
 
-.. _maven-details-begin:
+.. _bincraft-maven-details-begin:
 
 Dependencies
 ------------
@@ -188,4 +188,4 @@ Note that the Maven plugin does not make a Java runtime available in the target
 environment. This must be handled by the developer when defining the part,
 according to each application's runtime requirements.
 
-.. _maven-details-end:
+.. _bincraft-maven-details-end:
