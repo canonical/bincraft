@@ -1,0 +1,14 @@
+{
+  "name": "greeter",
+  "version": "1.0.0",
+  "description": "Test package for the js plugin",
+  "license": "Apache-2.0",
+  "main": "index.js",
+  "bin": {
+    "greet": "cli.js"
+  },
+  "files": [
+    "index.js",
+    "cli.js"
+  ]
+}

@@ -34,6 +34,7 @@ def get_app_plugins(base: str | None, mode: const.ProjectType) -> dict[str, Plug
     )
 
     from bincraft.plugins.autotools_plugin import AutotoolsPlugin
+    from bincraft.plugins.js_plugin import JsPlugin
     from bincraft.plugins.sourcecraft.maven_plugin import MavenPlugin
 
     plugins: dict[str, PluginType] = {}
@@ -53,6 +54,7 @@ def get_app_plugins(base: str | None, mode: const.ProjectType) -> dict[str, Plug
     else:
         plugins = {
             "autotools": AutotoolsPlugin,
+            "js": JsPlugin,
         }
 
     return plugins

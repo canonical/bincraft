@@ -1,0 +1,19 @@
+name: fhp-js
+version: "1.0"
+base: ubuntu@24.04
+title: JS plugin test package
+summary: A JS package built with the js plugin
+description: A JS package built with the js plugin.
+license: Apache-2.0
+
+platforms:
+  amd64:
+
+parts:
+  fhp-js:
+    plugin: js
+    source: .
+    # the plugin never provisions the toolchain, the project declares it
+    build-packages:
+      - nodejs
+      - npm

@@ -1,0 +1,38 @@
+summary: test js plugin FHS layout
+
+prepare: |
+  apt install --yes nodejs npm dpkg-dev
+  bincraft clean
+
+execute: |
+  bincraft pack
+
+  mkdir unpacked
+  cd unpacked/
+  tar -xf ../fhp-js*.tar.xz
+
+  # the published file set lands under the raw npm name, not the bin name
+  test -f ./usr/share/nodejs/greeter/package.json
+  test -f ./usr/share/nodejs/greeter/index.js
+  test -f ./usr/share/nodejs/greeter/cli.js
+
+  # no vendored dependencies
+  test -z "$(find ./usr/share/nodejs -name node_modules)"
+
+  # no executables outside /usr/bin
+  test -z "$(find ./usr/share/nodejs -type f -perm /111)"
+
+  # package.json bin entries become wrapper scripts
+  test -x ./usr/bin/greet
+  MATCH "usr/share/nodejs/greeter/cli.js" < ./usr/bin/greet
+
+  # the wrapper works against an installed bin
+  cd ..
+  tar -xf fhp-js*.tar.xz -C / --exclude=metadata.yaml
+  greet | MATCH "hello from greeter"
+
+restore: |
+  rm -rf ./unpacked
+  rm -f /usr/bin/greet
+  rm -rf /usr/share/nodejs/greeter
+  bincraft clean
