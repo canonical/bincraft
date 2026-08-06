@@ -26,11 +26,8 @@ import yaml
 from craft_application.util import dump_yaml
 
 
-def get_dart_bincraft_version(version: str, project_dir: pathlib.Path) -> str:
-    """Get the version to render for a Dart Bincraft project.
-
-    If the project root has no ``pubspec.yaml``, use a date-based fallback version.
-    """
+def get_pubspec_bincraft_version(version: str, project_dir: pathlib.Path) -> str:
+    """Get the version to render for a pubspec-based project."""
     pubspec = project_dir / "pubspec.yaml"
     if pubspec.is_file():
         pubspec_version = _load_pubspec(pubspec).get("version")
@@ -41,24 +38,29 @@ def get_dart_bincraft_version(version: str, project_dir: pathlib.Path) -> str:
     return datetime.date.today().strftime("%Y%m%d")
 
 
-def get_dart_project_name(name: str, project_dir: pathlib.Path) -> str:
-    """Get the name to render for a Dart Bincraft project."""
+def get_pubspec_project_name(name: str, project_dir: pathlib.Path) -> str:
+    """Get the name to render for a pubspec-based project."""
     if (project_dir / "pubspec.yaml").is_file():
         return _get_pubspec_name(project_dir)
 
     return name
 
 
-def get_dart_project_parts(project_dir: pathlib.Path) -> str:
-    """Generate the YAML for Dart packages found at ``project_dir``."""
+def get_pubspec_project_parts(
+    project_dir: pathlib.Path,
+    plugin_name: str,
+) -> str:
+    """Generate YAML parts for projects that are described by ``pubspec.yaml``."""
     pubspec_dirs = _find_pubspec_dirs(project_dir)
-    parts: dict[str, Any] = _get_parts(project_dir, pubspec_dirs)
+    parts: dict[str, Any] = _get_parts(
+        project_dir, pubspec_dirs, plugin_name=plugin_name
+    )
 
     try:
         part_str = dump_yaml(parts)
     except yaml.YAMLError as err:
         raise craft_cli.errors.CraftError(
-            message="Failed to process the Dart sources.",
+            message=f"Failed to process pubspec for {str(project_dir)!r}.",
         ) from err
 
     return part_str
@@ -133,6 +135,7 @@ def _load_pubspec(pubspec: pathlib.Path) -> dict[str, Any]:
 def _get_parts(
     project_dir: pathlib.Path,
     pubspec_dirs: list[pathlib.Path],
+    plugin_name: str,
 ) -> dict[str, Any]:
     """Create parts for all local Dart packages found under ``project_dir``."""
     parts: dict[str, Any] = {}
@@ -140,9 +143,9 @@ def _get_parts(
     for pubspec_dir in pubspec_dirs:
         part_name = _get_pubspec_name(pubspec_dir)
         part: dict[str, Any] = {
-            "plugin": "dart",
+            "plugin": plugin_name,
             "source": ".",
-            "after": ["dart"],
+            "after": [plugin_name],
         }
         subdir = pubspec_dir.relative_to(project_dir)
         if subdir != pathlib.Path():

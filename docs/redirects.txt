@@ -29,6 +29,7 @@
 "reference/profiles/maven" "reference/init-profiles/maven"
 "reference/profiles/python" "reference/init-profiles/python"
 "reference/profiles/rust" "reference/init-profiles/rust"
+"reference/profiles/flutter" "reference/init-profiles/flutter"
 
 # Explanation
 "explanation/sources" "explanation/bins"

@@ -18,7 +18,9 @@
 from __future__ import annotations
 
 import datetime
+import pathlib
 
+import bincraft
 import craft_cli
 import pytest
 from bincraft.init_profiles import dart
@@ -73,29 +75,31 @@ def test_get_pubspec_name_missing_name(tmp_path):
         dart._get_pubspec_name(tmp_path)
 
 
-def test_get_dart_bincraft_version_with_root_pubspec(tmp_path):
+def test_get_pubspec_bincraft_version_with_root_pubspec(tmp_path):
     (tmp_path / "pubspec.yaml").write_text("name: mime\nversion: 0.7.5")
 
-    assert dart.get_dart_bincraft_version("1.2.3", tmp_path) == "0.7.5"
+    assert dart.get_pubspec_bincraft_version("1.2.3", tmp_path) == "0.7.5"
 
 
-def test_get_dart_bincraft_version_without_pubspec_version(tmp_path):
+def test_get_pubspec_bincraft_version_without_pubspec_version(tmp_path):
     (tmp_path / "pubspec.yaml").write_text("name: mime")
 
-    assert dart.get_dart_bincraft_version("1.2.3", tmp_path) == "1.2.3"
+    assert dart.get_pubspec_bincraft_version("1.2.3", tmp_path) == "1.2.3"
 
 
-def test_get_dart_project_name_with_root_pubspec(tmp_path):
+def test_get_pubspec_project_name_with_root_pubspec(tmp_path):
     (tmp_path / "pubspec.yaml").write_text("name: snapd")
 
-    assert dart.get_dart_project_name("dart-my-project", tmp_path) == "snapd"
+    assert dart.get_pubspec_project_name("dart-my-project", tmp_path) == "snapd"
 
 
-def test_get_dart_project_name_without_root_pubspec(tmp_path):
-    assert dart.get_dart_project_name("dart-my-project", tmp_path) == "dart-my-project"
+def test_get_pubspec_project_name_without_root_pubspec(tmp_path):
+    assert (
+        dart.get_pubspec_project_name("dart-my-project", tmp_path) == "dart-my-project"
+    )
 
 
-def test_get_dart_bincraft_version_without_root_pubspec(tmp_path, monkeypatch):
+def test_get_pubspec_bincraft_version_without_root_pubspec(tmp_path, monkeypatch):
     class _FakeDate(datetime.date):
         @classmethod
         def today(cls):
@@ -103,13 +107,13 @@ def test_get_dart_bincraft_version_without_root_pubspec(tmp_path, monkeypatch):
 
     monkeypatch.setattr(dart.datetime, "date", _FakeDate)
 
-    assert dart.get_dart_bincraft_version("1.2.3", tmp_path) == "20260805"
+    assert dart.get_pubspec_bincraft_version("1.2.3", tmp_path) == "20260805"
 
 
-def test_get_dart_project_parts(tmp_path):
+def test_get_pubspec_project_parts_dart(tmp_path):
     (tmp_path / "pubspec.yaml").write_text("name: mime")
 
-    parts_yaml = dart.get_dart_project_parts(tmp_path)
+    parts_yaml = dart.get_pubspec_project_parts(tmp_path, plugin_name="dart")
     parts = yaml.safe_yaml_load(parts_yaml)
 
     assert parts["mime"] == {
@@ -119,7 +123,7 @@ def test_get_dart_project_parts(tmp_path):
     }
 
 
-def test_get_dart_project_parts_without_root_pubspec(tmp_path):
+def test_get_pubspec_project_parts_dart_without_root_pubspec(tmp_path):
     tool_dir = tmp_path / "tool"
     tool_dir.mkdir(parents=True)
     (tool_dir / "pubspec.yaml").write_text("name: readme_update")
@@ -127,7 +131,7 @@ def test_get_dart_project_parts_without_root_pubspec(tmp_path):
     pkg_dir.mkdir(parents=True)
     (pkg_dir / "pubspec.yaml").write_text("name: mime")
 
-    parts_yaml = dart.get_dart_project_parts(tmp_path)
+    parts_yaml = dart.get_pubspec_project_parts(tmp_path, plugin_name="dart")
     parts = yaml.safe_yaml_load(parts_yaml)
 
     assert parts == {
@@ -144,3 +148,17 @@ def test_get_dart_project_parts_without_root_pubspec(tmp_path):
             "source-subdir": "tool",
         },
     }
+
+
+def test_dart_template_name_has_prefix(init_service, tmp_path):
+    (tmp_path / "pubspec.yaml").write_text("name: mime")
+    template_dir = pathlib.Path(bincraft.__file__).parent / "templates/dart"
+
+    init_service.initialise_project(
+        project_dir=tmp_path,
+        project_name="my-app",
+        template_dir=template_dir,
+    )
+
+    generated = yaml.safe_yaml_load((tmp_path / "bincraft.yaml").read_text())
+    assert generated["name"] == "dart-my-app"
