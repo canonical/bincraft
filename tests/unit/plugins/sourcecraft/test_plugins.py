@@ -21,6 +21,7 @@ import pytest
 from bincraft import const, plugins
 from bincraft.const import ProjectType
 from bincraft.plugins.sourcecraft.dart_plugin import DartPlugin
+from bincraft.plugins.sourcecraft.flutter_plugin import FlutterPlugin
 from craft_parts.plugins.python_plugin import PythonPlugin as PythonPluginV1
 from craft_parts.plugins.python_v2.python_plugin import PythonPlugin as PythonPluginV2
 
@@ -48,3 +49,10 @@ def test_get_plugins_dart(base):
     group = plugins.get_plugin_group(base, mode=ProjectType.BINCRAFT)
     assert group is not None
     assert group["dart"] is DartPlugin
+
+
+@pytest.mark.parametrize("base", sorted(ALL_BASES))
+def test_get_plugins_flutter(base):
+    group = plugins.get_plugin_group(base, mode=ProjectType.BINCRAFT)
+    assert group is not None
+    assert group["flutter"] is FlutterPlugin

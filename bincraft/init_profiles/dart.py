@@ -26,30 +26,48 @@ import yaml
 from craft_application.util import dump_yaml
 
 
-def get_dart_bincraft_version(version: str, project_dir: pathlib.Path) -> str:
-    """Get the version to render for a Dart Bincraft project.
-
-    If the project root has no ``pubspec.yaml``, use a date-based fallback version.
-    """
+def get_pubspec_bincraft_version(version: str, project_dir: pathlib.Path) -> str:
+    """Get a version for profiles backed by ``pubspec.yaml`` projects."""
     if (project_dir / "pubspec.yaml").is_file():
         return version
 
     return datetime.date.today().strftime("%Y%m%d")
 
 
-def get_dart_project_parts(project_dir: pathlib.Path) -> str:
-    """Generate the YAML for Dart packages found at ``project_dir``."""
+def get_dart_bincraft_version(version: str, project_dir: pathlib.Path) -> str:
+    """Get the version to render for a Dart Bincraft project.
+
+    If the project root has no ``pubspec.yaml``, use a date-based fallback version.
+    """
+    return get_pubspec_bincraft_version(version, project_dir)
+
+
+def get_pubspec_project_parts(
+    project_dir: pathlib.Path,
+    plugin_name: str,
+) -> str:
+    """Generate YAML parts for projects that are described by ``pubspec.yaml``."""
     pubspec_dirs = _find_pubspec_dirs(project_dir)
-    parts: dict[str, Any] = _get_parts(project_dir, pubspec_dirs)
+    parts: dict[str, Any] = _get_parts(
+        project_dir, pubspec_dirs, plugin_name=plugin_name
+    )
 
     try:
         part_str = dump_yaml(parts)
     except yaml.YAMLError as err:
         raise craft_cli.errors.CraftError(
-            message="Failed to process the Dart sources.",
+            message="Failed to process pubspec.",
         ) from err
 
     return part_str
+
+
+def get_dart_project_parts(project_dir: pathlib.Path) -> str:
+    """Generate the YAML for Dart packages found at ``project_dir``."""
+    return get_pubspec_project_parts(
+        project_dir,
+        plugin_name="dart",
+    )
 
 
 def _find_pubspec_dirs(project_dir: pathlib.Path) -> list[pathlib.Path]:
@@ -108,6 +126,7 @@ def _get_pubspec_name(pubspec_dir: pathlib.Path) -> str:
 def _get_parts(
     project_dir: pathlib.Path,
     pubspec_dirs: list[pathlib.Path],
+    plugin_name: str,
 ) -> dict[str, Any]:
     """Create parts for all local Dart packages found under ``project_dir``."""
     parts: dict[str, Any] = {}
@@ -115,9 +134,9 @@ def _get_parts(
     for pubspec_dir in pubspec_dirs:
         part_name = _get_pubspec_name(pubspec_dir)
         part: dict[str, Any] = {
-            "plugin": "dart",
+            "plugin": plugin_name,
             "source": ".",
-            "after": ["dart"],
+            "after": [plugin_name],
         }
         subdir = pubspec_dir.relative_to(project_dir)
         if subdir != pathlib.Path():

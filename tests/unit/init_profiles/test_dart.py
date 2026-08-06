@@ -18,7 +18,9 @@
 from __future__ import annotations
 
 import datetime
+import pathlib
 
+import bincraft
 import craft_cli
 import pytest
 from bincraft.init_profiles import dart
@@ -128,3 +130,17 @@ def test_get_dart_project_parts_without_root_pubspec(tmp_path):
             "source-subdir": "tool",
         },
     }
+
+
+def test_dart_template_name_has_prefix(init_service, tmp_path):
+    (tmp_path / "pubspec.yaml").write_text("name: mime")
+    template_dir = pathlib.Path(bincraft.__file__).parent / "templates/dart"
+
+    init_service.initialise_project(
+        project_dir=tmp_path,
+        project_name="my-app",
+        template_dir=template_dir,
+    )
+
+    generated = yaml.safe_yaml_load((tmp_path / "bincraft.yaml").read_text())
+    assert generated["name"] == "dart-my-app"
