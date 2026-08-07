@@ -28,7 +28,7 @@ Part behavior
 
 Each emitted part uses the ``flutter`` plugin.
 During the build, this plugin runs ``flutter build linux --release``, copies the built bundle into
-``/usr/lib/${CRAFT_ARCH_TRIPLET_BUILD_FOR}/${CRAFT_PART}``, and creates a top-level symlink to the built executable.
+``/usr/lib/${CRAFT_ARCH_TRIPLET_BUILD_FOR}/${CRAFT_PART_NAME}``, and creates a top-level symlink to the built executable.
 
 The generated project file also includes a bootstrap ``flutter`` part that initializes
 the Flutter snap with ``flutter doctor`` before dependent parts run.

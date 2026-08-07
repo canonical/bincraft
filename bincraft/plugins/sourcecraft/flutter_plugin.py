@@ -59,5 +59,6 @@ class FlutterPlugin(Plugin):
             "flutter build linux --release",
             'mkdir --parents "${target}"',
             'cp --archive build/linux/*/release/bundle/. "${target}"',
+            'mkdir --parents "${CRAFT_PART_INSTALL}/usr/bin"',
             "ln --symbolic ../lib/${CRAFT_ARCH_TRIPLET_BUILD_FOR}/${CRAFT_PART_NAME}/${CRAFT_PART_NAME} ${CRAFT_PART_INSTALL}/usr/bin/${CRAFT_PART_NAME}",
         ]

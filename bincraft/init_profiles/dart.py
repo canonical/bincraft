@@ -56,7 +56,7 @@ def get_pubspec_project_parts(
         part_str = dump_yaml(parts)
     except yaml.YAMLError as err:
         raise craft_cli.errors.CraftError(
-            message="Failed to process pubspec.",
+            message=f"Failed to process pubspec for {str(project_dir)!r}.",
         ) from err
 
     return part_str
