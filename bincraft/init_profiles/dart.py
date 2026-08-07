@@ -37,10 +37,10 @@ def get_dart_bincraft_version(version: str, project_dir: pathlib.Path) -> str:
     return datetime.date.today().strftime("%Y%m%d")
 
 
-def get_dart_project_parts(name: str, project_dir: pathlib.Path) -> str:
+def get_dart_project_parts(project_dir: pathlib.Path) -> str:
     """Generate the YAML for Dart packages found at ``project_dir``."""
     pubspec_dirs = _find_pubspec_dirs(project_dir)
-    parts: dict[str, Any] = _get_parts(project_dir, pubspec_dirs, plugin_name=name)
+    parts: dict[str, Any] = _get_parts(project_dir, pubspec_dirs)
 
     try:
         part_str = dump_yaml(parts)
@@ -108,13 +108,8 @@ def _get_pubspec_name(pubspec_dir: pathlib.Path) -> str:
 def _get_parts(
     project_dir: pathlib.Path,
     pubspec_dirs: list[pathlib.Path],
-    *,
-    plugin_name: str,
 ) -> dict[str, Any]:
     """Create parts for all local Dart packages found under ``project_dir``."""
-    if not plugin_name:
-        plugin_name = "dart"
-
     parts: dict[str, Any] = {}
 
     for pubspec_dir in pubspec_dirs:

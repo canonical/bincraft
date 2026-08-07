@@ -93,7 +93,7 @@ def test_get_dart_bincraft_version_without_root_pubspec(tmp_path, monkeypatch):
 def test_get_dart_project_parts(tmp_path):
     (tmp_path / "pubspec.yaml").write_text("name: mime")
 
-    parts_yaml = dart.get_dart_project_parts("mime", tmp_path)
+    parts_yaml = dart.get_dart_project_parts(tmp_path)
     parts = yaml.safe_yaml_load(parts_yaml)
 
     assert parts["mime"] == {
@@ -111,7 +111,7 @@ def test_get_dart_project_parts_without_root_pubspec(tmp_path):
     pkg_dir.mkdir(parents=True)
     (pkg_dir / "pubspec.yaml").write_text("name: mime")
 
-    parts_yaml = dart.get_dart_project_parts("tools", tmp_path)
+    parts_yaml = dart.get_dart_project_parts(tmp_path)
     parts = yaml.safe_yaml_load(parts_yaml)
 
     assert parts == {
