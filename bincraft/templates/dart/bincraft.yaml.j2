@@ -51,4 +51,4 @@ parts:
     # initializes the flutter snap on first use
     override-build: |
       flutter doctor --disable-analytics
-{{ get_dart_project_parts(name, project_dir) | indent(2, first=True) }}
+{{ get_dart_project_parts(project_dir) | indent(2, first=True) }}
