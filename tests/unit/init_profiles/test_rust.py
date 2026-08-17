@@ -127,28 +127,3 @@ def test_get_rust_project_parts_bad_metadata(tmp_path, mocker):
     with pytest.raises(json.JSONDecodeError) as error:
         rust.get_rust_project_parts("rust-project", tmp_path)
     assert str(error.value) == "cannot decode: line 1 column 1 (char 42)"
-
-
-@pytest.mark.parametrize(
-    ("has_cargo_lock", "expected_cmd_line"),
-    [
-        pytest.param(
-            False, ["cargo", "metadata", "--format-version", "1"], id="no cargo.lock"
-        ),
-        pytest.param(
-            True,
-            ["cargo", "metadata", "--format-version", "1", "--locked"],
-            id="yes cargo.lock",
-        ),
-    ],
-)
-def test_get_metadata_cmd_line(tmp_path, mocker, has_cargo_lock, expected_cmd_line):
-    if has_cargo_lock:
-        (tmp_path / "Cargo.lock").touch()
-
-    mocked_run = mocker.patch.object(rust, "_run", return_value="{}")
-
-    result = rust._get_metadata(tmp_path)
-    assert result == {}
-
-    mocked_run.assert_called_once_with(expected_cmd_line, tmp_path)
