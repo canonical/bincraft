@@ -19,13 +19,13 @@ import json
 import os
 import pathlib
 import subprocess
-from dataclasses import dataclass
 from typing import Any, Literal
 
 import craft_cli
 import yaml
+from cargo_metadata import Metadata as CargoMetadata
+from cargo_metadata import Package as CargoWorkspacePackage
 from craft_application.util import dump_yaml
-from pydantic import BaseModel
 
 
 def get_rust_project_parts(name: str, project_dir: pathlib.Path) -> str:
@@ -55,59 +55,6 @@ def get_rust_project_parts(name: str, project_dir: pathlib.Path) -> str:
 RustCrateKind = Literal[
     "bin", "lib", "rlib", "dylib", "cdylib", "staticlib", "proc-macro"
 ]
-
-
-@dataclass
-class CargoWorkspacePackageDependency(BaseModel):
-    """https://doc.rust-lang.org/cargo/commands/cargo-metadata.html `.packages.*.dependencies.*`."""
-
-    name: str
-    req: str
-    kind: Literal["dev", "build"] | None = None
-    optional: bool
-    uses_default_features: bool
-    features: list[str]
-    target: str | None = None
-    path: str | None = None
-
-
-@dataclass
-class CargoWorkspacePackageTargets(BaseModel):
-    """https://doc.rust-lang.org/cargo/commands/cargo-metadata.html `.packages.*.targets.*`."""
-
-    kind: list[
-        RustCrateKind | Literal["bin", "example", "test", "bench", "custom-build"]
-    ]
-    crate_types: list[RustCrateKind]
-    name: str
-    required_features: list[str] | None = None
-
-
-@dataclass
-class CargoWorkspacePackage(BaseModel):
-    """https://doc.rust-lang.org/cargo/commands/cargo-metadata.html `.packages.*`."""
-
-    name: str
-    version: str
-    id: str
-    license: str | None = None
-    license_file: str | None = None
-    dependencies: list[CargoWorkspacePackageDependency]
-    targets: list[CargoWorkspacePackageTargets]
-    features: dict[str, list[str]]
-    manifest_path: str
-    readme: str | None = None
-    links: str | None = None
-
-
-@dataclass
-class CargoMetadata(BaseModel):
-    """https://doc.rust-lang.org/cargo/commands/cargo-metadata.html."""
-
-    packages: list[CargoWorkspacePackage]
-    workspace_members: list[str]
-    workspace_default_members: list[str]
-    target_directory: str
 
 
 def _run(cmd: list[str], cwd: pathlib.Path) -> str:
@@ -278,7 +225,7 @@ def _build_slice(package: CargoWorkspacePackage, *, is_primary: bool) -> dict[st
 
     for target in [tgt for tgt in package.targets if "bin" in tgt.kind]:
         slices[f"bin-{prefix}"].kind = {"essential": f"bin-{sd_name}_{prefix}lib"}
-        if target.required_features is not None:
+        if target.required_features != []:
             slices[f"bin-{prefix}"]["essential"].extend(
                 [
                     f"bin-{sd_name}_{prefix}lib-{feature}"
