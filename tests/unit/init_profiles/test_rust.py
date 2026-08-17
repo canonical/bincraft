@@ -21,53 +21,72 @@ import textwrap
 
 import pytest
 from bincraft.init_profiles import rust
+from cargo_metadata import Metadata as CargoMetadata
 from craft_cli import CraftError
 
-_RUST_METADATA = {
-    "packages": [
-        {
-            "name": "package1",
-        },
-        {
-            "name": "package2",
-            "version": "0.2.0",
-            "source": "source2",
-        },
-        {
-            "name": "package3",
-            "version": "0.3.0",
-            "source": "source3",
-            "repository": "repository3",
-        },
-    ]
-}
+_RUST_METADATA = CargoMetadata.model_validate(
+    {
+        "packages": [
+            {
+                "name": "package1",
+                "version": "0.1.0",
+                "id": "path+file:///workspace/package1#package1@0.1.0",
+                "manifest_path": "/workspace/package1/Cargo.toml",
+                "edition": "2024",
+                "dependencies": [
+                    {
+                        "name": "package2",
+                        "source": "registry+https://github.com/rust-lang/crates.io-index",
+                        "req": "^0.2.0",
+                        "optional": "false",
+                        "uses_default_features": "true",
+                    },
+                    {
+                        "name": "package3",
+                        "source": "source3",
+                        "req": "^0.3.0",
+                        "optional": "false",
+                        "uses_default_features": "true",
+                    },
+                ],
+            },
+            {
+                "name": "package2",
+                "version": "0.2.0",
+                "source": "registry+https://github.com/rust-lang/crates.io-index",
+                "id": "registry+https://github.com/rust-lang/crates.io-index#package2@0.2.0",
+                "manifest_path": "/cargo_home/registry/src/index.crates.io-1949cf8c6b5b557f/package2-0.2.0/Cargo.toml",
+                "edition": "2021",
+            },
+            {
+                "name": "package3",
+                "version": "0.3.0",
+                "source": "source3",
+                "repository": "repository3",
+                "id": "registry+repository3#package3@0.3.0",
+                "manifest_path": "/cargo_home/registry/src/repository3/package3-0.3.0/Cargo.toml",
+                "edition": "2015",
+            },
+        ],
+        "workspace_members": ["path+file:///workspace/package1#package1@0.1.0"],
+        "workspace_default_members": ["path+file:///workspace/package1#package1@0.1.0"],
+        "workspace_root": "/workspace",
+        "version": 1,
+        "target_directory": "/target",
+    }
+)
+
 
 _RUST_PARTS = textwrap.dedent(
     """\
      parts:
-       package2:
-         source: source2
-         source-type: git
-         source-tag: 0.2.0
-         source-depth: 1
-         plugin: cargo-use
-       package3:
-         source: repository3
-         source-type: git
-         source-tag: 0.3.0
-         source-depth: 1
-         plugin: cargo-use
-       rust-project:
+       rust-package1:
          source: .
          plugin: rust
-         build-packages:
-         - cargo
-         - rustc
-         build-environment:
-         - CARGO_NET_OFFLINE: 'true'
-         after:
-         - package2
-         - package3
+         rust-path: /workspace/package1/Cargo.toml
+         build-slices:
+         - bin-rust-package2_dev
+         - bin-rust-package3_dev
     """
 )
 
@@ -78,27 +97,6 @@ def test_get_rust_project_parts(tmp_path, mocker):
     )
     res = rust.get_rust_project_parts("rust-project", tmp_path)
     assert res == _RUST_PARTS
-
-
-def test_get_rust_project_parts_no_packages(tmp_path, mocker):
-    mocker.patch(
-        "bincraft.init_profiles.rust._get_metadata", return_value={"packages": []}
-    )
-    res = rust.get_rust_project_parts("rust-project", tmp_path)
-    assert res == textwrap.dedent(
-        """\
-        parts:
-          rust-project:
-            source: .
-            plugin: rust
-            build-packages:
-            - cargo
-            - rustc
-            build-environment:
-            - CARGO_NET_OFFLINE: 'true'
-            after: []
-        """
-    )
 
 
 def test_get_rust_project_parts_missing_cargo(tmp_path, mocker):
