@@ -40,7 +40,7 @@ lint = [
     "codespell[toml]==2.4.2",
 ]
 types = [
-    "mypy[reports]==1.20.2",
+    "mypy[reports]==2.3.1",
     "types-lxml",
     "types-setuptools",
     "types-requests",
