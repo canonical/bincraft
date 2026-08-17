@@ -37,12 +37,9 @@ def get_rust_project_parts(name: str, project_dir: pathlib.Path) -> str:
     # Prepare the list of parts
     parts = _get_parts(metadata)
 
-    # Prepare the list of slices
-    slices = _get_slices(metadata)
-
     # Finally, dump the parts to yaml.
     try:
-        part_str = dump_yaml({"parts": parts, "slices": slices})
+        part_str = dump_yaml({"parts": parts})
     except yaml.YAMLError as err:
         raise craft_cli.errors.CraftError(
             message=f"Failed to generate parts definition for {name!r}.",
