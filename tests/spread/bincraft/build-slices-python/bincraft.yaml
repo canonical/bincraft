@@ -1,0 +1,52 @@
+name: build-slices-python
+version: "1.0"
+summary: A source that consumes Chisel build-slices
+description: A source that consumes Chisel build-slices
+license: Apache-2.0
+
+base: ubuntu@26.04
+
+platforms:
+  amd64:
+
+parts:
+  python-part:
+    plugin: nil
+    source: python-project/
+    build-slices:
+      - bash_bins
+      - python3-pip_scripts
+      - coreutils_bins
+      - python3-setuptools-whl_wheels
+      - gcc_gcc
+    build-environment:
+      - PIP_NO_INDEX: "1"
+      - PIP_FIND_LINKS: "/usr/share/python-wheels"
+      - PYTHONPATH: "${CRAFT_PART_INSTALL}/usr/lib/python3/dist-packages"
+    build-attributes:
+      - enable-usrmerge
+    override-build: |
+      # 1) Build the project's sdist, then the wheel from the sdist
+      #python3 -m build --outdir=${CRAFT_PART_INSTALL}/usr/share/python-wheels
+      #missing python3-build slice definition
+
+      # 2) Install the wheel into the Debian path for Python packages
+
+      # This ugliness is because "pip install --prefix" creates a structure that isn't
+      # compatible with debian's
+      mkdir -p ${CRAFT_PART_INSTALL}/usr/lib/python3
+      mkdir -p .fake-root/usr/lib
+
+      py_ver=$(python3 -c "import sys; print(f'{sys.version_info.major}.{sys.version_info.minor}')")
+
+      ln -s ${CRAFT_PART_INSTALL}/usr/lib/python3/ .fake-root/usr/lib/python${py_ver}
+      ln -s ${CRAFT_PART_INSTALL}/usr/bin .fake-root/usr/bin
+      ln -s usr .fake-root/local
+
+      #pip install ${CRAFT_PART_INSTALL}/usr/share/python-wheels/*.whl \
+      pip install . \
+        --prefix=.fake-root/ \
+        --root-user-action=ignore
+
+      # 3) Run the tests using only the installed artifacts
+      #pytest --rootdir=. 1>&2

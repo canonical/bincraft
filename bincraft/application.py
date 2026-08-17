@@ -17,10 +17,11 @@
 
 from __future__ import annotations
 
+import craft_application
 from craft_application import Application, AppMetadata, errors
 from overrides import override  # type: ignore[reportUnknownVariableType]
 
-from bincraft import lint, models
+from bincraft import const, lint, models
 
 APP_METADATA = AppMetadata(
     name="bincraft",
@@ -35,6 +36,22 @@ APP_METADATA = AppMetadata(
 
 class Bincraft(Application):
     """Bincraft application definition."""
+
+    def __init__(
+        self,
+        mode: const.ProjectType,
+        app: AppMetadata,
+        services: craft_application.ServiceFactory,
+    ) -> None:
+        super().__init__(app=app, services=services)
+        self._mode = mode
+
+    @override
+    def _enable_craft_parts_features(self) -> None:
+        from craft_parts.features import Features
+
+        if self._mode == const.ProjectType.BINCRAFT:
+            Features(enable_build_slices=True)
 
     @override
     def _configure_services(self, provider_name: str | None) -> None:

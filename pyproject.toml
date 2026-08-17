@@ -5,7 +5,8 @@ readme = "README.rst"
 dependencies = [
     "craft-application>=7.1.0",
     "craft-cli>=3.4.0",
-    "craft-parts>=2.35.0",
+    #"craft-parts>=2.35.0",
+    "craft-parts @ git+https://github.com/canonical/craft-parts@work/CRAFT-5274-exclusive-build-slices",
     "craft-providers>=3.6.0",
     "craft-platforms>=0.11.1",
     "craft-store>=3.3.0",

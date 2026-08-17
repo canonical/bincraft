@@ -1,0 +1,25 @@
+name: build-slices-go
+version: "1.0"
+summary: A source that consumes Chisel build-slices
+description: A source that consumes Chisel build-slices
+license: Apache-2.0
+
+base: ubuntu@26.04
+
+platforms:
+  amd64:
+
+parts:
+  go-part:
+    plugin: nil
+    source: go-project
+    build-slices:
+      - bash_bins
+      - golang-go_core
+    build-environment:
+      - GOPROXY: "off"
+      - GOBIN: "${CRAFT_PART_INSTALL}/usr/bin"
+    build-attributes:
+      - enable-usrmerge
+    override-build: |
+      go install ./...

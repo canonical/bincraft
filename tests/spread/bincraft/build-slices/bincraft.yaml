@@ -1,0 +1,26 @@
+name: build-slices
+version: "1.0"
+summary: A source that consumes Chisel build-slices
+description: |
+  Exercises the experimental build-slices feature: Chisel slices are cut into a
+  separate directory and unioned with the system root, then the build step runs
+  in a chroot into that merged root. The slice-provided 'ruby' interpreter -
+  absent from a minimal build environment - must be runnable during the build.
+license: Apache-2.0
+
+base: ubuntu@24.04
+
+platforms:
+  amd64:
+
+parts:
+  run-ruby:
+    plugin: nil
+    build-slices:
+      - ruby_ruby
+      - bash_bins
+    override-build: |
+      ruby --version > "${CRAFT_PART_INSTALL}/ruby-version.txt"
+      craftctl default
+    build-attributes:
+      - enable-usrmerge

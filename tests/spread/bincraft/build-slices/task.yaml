@@ -1,0 +1,26 @@
+summary: Build a part that consumes Chisel build-slices
+
+systems:
+  - ubuntu-24.04-64
+
+execute: |
+  bincraft --verbosity=trace pack
+
+  mkdir unpacked
+  cd unpacked/
+  tar -xf ../build-slices*tar.xz
+
+  # The override-build ran the slice-provided 'ruby' interpreter and wrote its
+  # output into the artifact, proving the slice was both present and functional
+  # inside the build chroot.
+  cat ./hello.txt | MATCH "hello from ruby"
+  cat ./usr/share/build-slices/ruby-version.txt | MATCH "^ruby "
+
+  # Non-destructive: the slice was not installed on the host via dpkg.
+  cd ..
+  ! dpkg-query -W ruby 2>/dev/null | MATCH "installed"
+
+restore: |
+  rm -rf ./unpacked
+  rm -f build-slices*.tar.xz
+  bincraft clean

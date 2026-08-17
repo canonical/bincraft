@@ -79,7 +79,7 @@ def _create_app() -> Bincraft:
         app=APP_METADATA  # type: ignore[call-arg]
     )
 
-    app = Bincraft(app=APP_METADATA, services=services)
+    app = Bincraft(mode=mode, app=APP_METADATA, services=services)
     register_commands(app, mode)
     return app
 
