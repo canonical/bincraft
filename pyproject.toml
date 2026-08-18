@@ -145,7 +145,7 @@ requires = [
 build-backend = "setuptools.build_meta"
 
 [tool.setuptools.packages.find]
-include = ["bincraft"]
+include = ["bincraft*"]
 namespaces = false
 
 [tool.codespell]
