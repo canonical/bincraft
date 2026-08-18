@@ -26,6 +26,11 @@ execute: |
   test -x ./usr/bin/greet
   MATCH "usr/share/nodejs/greeter/cli.js" < ./usr/bin/greet
 
+  # the wrapper honors the target's shebang and sets NODE_PATH so FHS
+  # dependencies resolve under stock upstream node
+  MATCH "exec /usr/bin/env node" < ./usr/bin/greet
+  MATCH "NODE_PATH" < ./usr/bin/greet
+
   # the wrapper works against an installed bin
   cd ..
   tar -xf fhp-js*.tar.xz -C / --exclude=metadata.yaml

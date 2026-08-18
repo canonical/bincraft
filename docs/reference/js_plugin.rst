@@ -19,6 +19,26 @@ are expected to be present under ``/usr/share/nodejs``, provided by the
 bins of those packages.
 
 
+Wrapper scripts
+---------------
+
+Each ``bin`` entry becomes a small shell wrapper in ``/usr/bin``. The
+wrapper exports ``NODE_PATH=/usr/share/nodejs`` (prepended to any existing
+value) so that CommonJS dependencies at their FHS location resolve under
+stock upstream Node.js, then hands the target script to its interpreter.
+
+Files in the payload carry no executable bit, so the wrapper invokes the
+interpreter explicitly: if the target starts with a shebang, that
+interpreter is used (for example ``/usr/bin/env node`` or ``/bin/sh``);
+otherwise the target runs under ``node``. Native binaries are not valid
+``bin`` targets and fail the build.
+
+Command names and targets are validated: names and normalized targets must
+match a strict character set, targets must stay inside the package
+directory and exist in the published file set. The build fails on any entry
+that does not conform.
+
+
 Keywords
 --------
 
