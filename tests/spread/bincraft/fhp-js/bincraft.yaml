@@ -10,10 +10,18 @@ platforms:
   amd64:
 
 parts:
-  fhp-js:
+  # producer: a library another part depends on at runtime
+  greeter-dep:
     plugin: js
-    source: .
+    source: greeter-dep
     # the plugin never provisions the toolchain, the project declares it
+    build-packages:
+      - nodejs
+      - npm
+  # consumer: a CLI that requires greeter-dep when it runs
+  greeter:
+    plugin: js
+    source: greeter
     build-packages:
       - nodejs
       - npm

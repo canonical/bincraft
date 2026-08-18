@@ -1,0 +1,10 @@
+{
+  "name": "greeter-dep",
+  "version": "1.0.0",
+  "description": "Runtime dependency for the js plugin test package",
+  "license": "Apache-2.0",
+  "main": "index.js",
+  "files": [
+    "index.js"
+  ]
+}

@@ -16,14 +16,21 @@ execute: |
   test -f ./usr/share/nodejs/greeter/index.js
   test -f ./usr/share/nodejs/greeter/cli.js
 
-  # no vendored dependencies
+  # the producer part installs its library the same way
+  test -f ./usr/share/nodejs/greeter-dep/package.json
+  test -f ./usr/share/nodejs/greeter-dep/index.js
+
+  # no vendored dependencies: greeter declares greeter-dep, but the build
+  # must not fetch or bundle it
   test -z "$(find ./usr/share/nodejs -name node_modules)"
 
   # no executables outside /usr/bin
   test -z "$(find ./usr/share/nodejs -type f -perm /111)"
 
-  # package.json bin entries become wrapper scripts
+  # package.json bin entries become wrapper scripts; a library without a
+  # bin field gets none
   test -x ./usr/bin/greet
+  test ! -e ./usr/bin/greeter-dep
   MATCH "usr/share/nodejs/greeter/cli.js" < ./usr/bin/greet
 
   # the wrapper honors the target's shebang and sets NODE_PATH so FHS
@@ -31,13 +38,15 @@ execute: |
   MATCH "exec /usr/bin/env node" < ./usr/bin/greet
   MATCH "NODE_PATH" < ./usr/bin/greet
 
-  # the wrapper works against an installed bin
+  # the wrapper works against an installed bin, and the consumer resolves
+  # the producer's library from /usr/share/nodejs at runtime
   cd ..
   tar -xf fhp-js*.tar.xz -C / --exclude=metadata.yaml
-  greet | MATCH "hello from greeter"
+  greet | MATCH "hello from greeter via greeter-dep"
 
 restore: |
   rm -rf ./unpacked
   rm -f /usr/bin/greet
   rm -rf /usr/share/nodejs/greeter
+  rm -rf /usr/share/nodejs/greeter-dep
   bincraft clean

@@ -7,6 +7,9 @@
   "bin": {
     "greet": "cli.js"
   },
+  "dependencies": {
+    "greeter-dep": "1.0.0"
+  },
   "files": [
     "index.js",
     "cli.js"
