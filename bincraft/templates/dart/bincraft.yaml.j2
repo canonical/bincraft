@@ -1,0 +1,66 @@
+{% set is_flutter_profile = init_profile == "flutter" %}
+{% set profile_package_name_prefix = "" if is_flutter_profile else "dart-" %}
+{% set profile_plugin_name = "flutter" if is_flutter_profile else "dart" %}
+{% set profile_bootstrap_part_name = "flutter" if is_flutter_profile else "dart" %}
+# This file configures Bincraft.
+
+# (Required)
+# The source package name, no spaces
+name: {{ profile_package_name_prefix }}{{ name }}
+
+# (Required)
+# The source package version
+version: {{ get_pubspec_bincraft_version(version, project_dir) }}
+
+# (Required)
+# Version of the build base OS
+base: ubuntu@26.04
+
+# (Recommended)
+# SPDX license identifier or 'proprietary' value
+# More information available at https://spdx.org/licenses/
+# license: SPDX-identifier
+
+# (Recommended)
+title: Bincraft Template Package
+
+# (Required)
+summary: A very short one-line summary of the package.
+
+# (Required)
+description: |
+  A single sentence that says what the source is, concisely and memorably.
+
+  A paragraph of one to three short sentences, that describe what the package does.
+
+  A third paragraph that explains what need the package meets.
+
+  Finally, a paragraph that describes whom the package is useful for.
+
+# (Required)
+# Platforms that package targets
+platforms:
+  amd64:
+  arm64:
+  armhf:
+  i386:
+  ppc64el:
+  riscv64:
+  s390x:
+
+parts:
+  {{ profile_bootstrap_part_name }}:
+    plugin: nil
+    build-snaps: [flutter]
+    {%- if is_flutter_profile %}
+    build-packages:
+    - clang
+    - cmake
+    - libgtk-3-dev
+    - ninja-build
+    - pkgconf
+    {%- endif %}
+    # initializes the flutter snap on first use
+    override-build: |
+      flutter doctor --disable-analytics
+{{ get_pubspec_project_parts(project_dir, plugin_name=profile_plugin_name) | indent(2, first=True) }}

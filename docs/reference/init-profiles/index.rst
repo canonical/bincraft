@@ -15,6 +15,8 @@ projects.
 .. toctree::
    :maxdepth: 1
 
+   dart
+   flutter
    python
    go
    rust
