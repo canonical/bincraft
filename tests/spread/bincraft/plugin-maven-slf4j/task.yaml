@@ -1,8 +1,5 @@
 summary: Test the bincraft 'maven' plugin filesystem layout and features
 
-systems:
-  - ubuntu-24.04*
-
 prepare: |
   apt-get update && apt-get install -y maven default-jdk
 
