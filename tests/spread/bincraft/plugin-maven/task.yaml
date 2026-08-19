@@ -1,7 +1,7 @@
 summary: Test the bincraft 'maven' plugin filesystem layout and features
 
 systems:
-  - ubuntu-24.04
+  - ubuntu-24.04*
 
 execute: |
   bincraft pack
