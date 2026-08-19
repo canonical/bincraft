@@ -15,13 +15,13 @@
 #  with this program.  If not, see <http://www.gnu.org/licenses/>.
 """Bincraft Maven Plugin."""
 
-import hashlib
 import re
+from collections.abc import Iterator
 from pathlib import Path
 from textwrap import dedent
 from typing import Literal, cast
 
-from craft_parts import PartInfo, errors
+from craft_parts import errors
 from craft_parts.plugins import validator
 from craft_parts.plugins.base import Plugin
 from craft_parts.plugins.properties import PluginProperties
@@ -83,30 +83,20 @@ def _create_compat_pom(
     )
 
 
-def _create_maven_settings(
-    local_repository: Path, mirror_repository: Path, part_info: PartInfo
-) -> Path:
+def _create_maven_settings(local_repository: Path, mirror_repository: Path) -> str:
     """Create a Maven configuration file.
 
     The settings file contains additional configuration for Maven.
 
     :param local_repository: The path to the local Maven repository.
     :param mirror_repository: The path to the Maven mirror repository.
-    :param part_info: The part info for the part invoking Maven.
 
-    :return: Returns a Path object to the newly created settings file.
+    :return: Configuration file content
     """
-    settings_path = part_info.part_build_subdir / ".parts/.m2/settings.xml"
-    settings_path.parent.mkdir(parents=True, exist_ok=True)
-
-    settings_xml = SETTINGS_TEMPLATE.format(
+    return SETTINGS_TEMPLATE.format(
         local_repository=local_repository,
         mirror_repository=mirror_repository,
     )
-
-    settings_path.write_text(settings_xml)
-
-    return settings_path
 
 
 class RequiredPom(BaseModel):
@@ -215,9 +205,7 @@ class MavenPlugin(Plugin):
         """Return a list of commands to run during the build step."""
         options = cast(MavenPluginProperties, self._options)
 
-        settings_path = self._create_settings()
-        self._mirror_repository_path().mkdir(parents=True, exist_ok=True)
-        self._write_default_poms(options.maven_required_poms)
+        settings_path = self._part_info.part_build_subdir / ".parts/.m2/settings.xml"
 
         mvn_cmd = ["mvn", "-s", str(settings_path)]
 
@@ -248,6 +236,13 @@ class MavenPlugin(Plugin):
         mvn_cmd += options.maven_parameters
 
         return [
+            *self._create_maven_settings_commands(
+                settings_path,
+                _create_maven_settings(
+                    self._local_repository_path(), self._mirror_repository_path()
+                ),
+            ),
+            *self._create_write_poms_commands(options.maven_required_poms),
             *self._prepare_repository_commands(),
             " ".join(mvn_cmd),
             self._get_move_jars_command(),
@@ -294,13 +289,16 @@ class MavenPlugin(Plugin):
         """Return the path to the directory where jar files will be installed."""
         return self._part_info.part_install_dir / "usr/share/java"
 
-    def _create_settings(self) -> Path:
-        """Create Maven settings.xml pointing to the local mirror."""
-        return _create_maven_settings(
-            local_repository=self._local_repository_path(),
-            mirror_repository=self._mirror_repository_path(),
-            part_info=self._part_info,
-        )
+    def _create_maven_settings_commands(
+        self, settings_path: str, settings: str
+    ) -> list[str]:
+        return [
+            f'mkdir -p $(dirname "{settings_path}")',
+            dedent(f"""cat > "{settings_path}" <<SETTINGS_EOF
+{settings}
+SETTINGS_EOF
+"""),
+        ]
 
     def _get_move_jars_command(
         self,
@@ -317,8 +315,8 @@ class MavenPlugin(Plugin):
                 done
             """)
 
-    def _write_pom(self, pom: RequiredPom) -> None:
-        """Write a POM file to the mirror Maven repository."""
+    def _write_pom_commands(self, pom: RequiredPom) -> Iterator[str]:
+        """Create commands to write a POM file to the mirror Maven repository."""
         for compat_version in pom.compat_versions:
             pom_path = (
                 self._mirror_repository_path()
@@ -326,43 +324,57 @@ class MavenPlugin(Plugin):
                 / pom.artifact
                 / compat_version
             )
-            pom_path.mkdir(parents=True, exist_ok=True)
             pom_file = pom_path / f"{pom.artifact}-{compat_version}.pom"
-            if pom_file.exists():
-                continue
-
             pom_content = _create_compat_pom(
                 group=pom.group,
                 artifact=pom.artifact,
                 version=pom.version,
                 compat_version=compat_version,
             )
-            pom_file.write_text(pom_content)
+            yield dedent(f"""
+                mkdir -p "{pom_path}"
+                if [ ! -f "{pom_file}" ]; then
+                    cat > "{pom_file}" <<POM_FILE_EOF
+{pom_content}
+POM_FILE_EOF
+                    md5sum "{pom_file}" | cut -d' ' -f1 \
+                            > "{pom_file}.md5"
+                    sha1sum "{pom_file}" | cut -d' ' -f1 \
+                            > "{pom_file}.sha1"
 
-            pom_bytes = pom_content.encode("utf-8")
-            pom_file.with_suffix(pom_file.suffix + ".md5").write_text(
-                hashlib.md5(pom_bytes).hexdigest()  # noqa: S324
-            )
-            pom_file.with_suffix(pom_file.suffix + ".sha1").write_text(
-                hashlib.sha1(pom_bytes).hexdigest()  # noqa: S324
-            )
+                fi
+            """)
 
-    def _write_default_poms(self, required_poms: list[RequiredPom]) -> None:
-        """Write default POM files for required Maven plugins to the local repository.
+    def _create_write_poms_commands(
+        self, required_poms: list[RequiredPom]
+    ) -> list[str]:
+        """Create commands to write default POM files for required Maven plugins to the local repository.
 
         Debian packages provide default "debian" version. We assume that we may use
         those to build the required packages.
-        TODO: This can be made a plugin property.
         """
-        for pom in required_poms:
-            self._write_pom(pom)
+        pom_write_command_generators = [
+            self._write_pom_commands(pom) for pom in required_poms
+        ]
+        return [
+            f'mkdir -p "{self._mirror_repository_path()}"',
+            *[
+                command
+                for generator in pom_write_command_generators
+                for command in generator
+            ],
+        ]
 
     def _get_compatible_version_commands(
         self,
         maven_repo_dir: Path,
         options: MavenPluginProperties,
     ) -> list[str]:
-        """Generate commands to publish stub POMs for compatible versions."""
+        """Generate commands to publish stub POMs for compatible versions.
+
+        The command finds all published artifacts and creates a stub pom
+        for each of those.
+        """
         if not options.maven_compatible_versions:
             return []
 
