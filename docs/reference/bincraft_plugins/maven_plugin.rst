@@ -3,13 +3,6 @@
 Maven plugin
 ============
 
-.. admonition:: Sourcecraft mode only
-
-    This page describes features that are only available when using Bincraft in
-    :ref:`Sourcecraft mode <explanation-artifact-modes>`, and when working with a
-    ``bincraft.yaml`` or ``sourcecraft.yaml`` project file. The plugin behaviour
-    is different from the ```craft-parts`` maven plugin.
-
 The Maven plugin builds and packages Java projects that use the Maven (``mvn``)
 tooling. It is equivalent to running the following command:
 
@@ -138,40 +131,6 @@ Example:
         compat-versions:
           - 3.10.0
           - 3.9.0
-
-
-Environment variables
----------------------
-
-Environment variables can be specified to modify the behavior of the build. Three
-proxy-related, case-insensitive environment variables are treated specially:
-
-* ``http_proxy``
-* ``https_proxy``
-* ``no_proxy``
-
-For a list of environment variables used to configure Maven, please refer to
-`Configuring Apache Maven <https://maven.apache.org/configure.html>`_.
-
-
-http_proxy
-~~~~~~~~~~
-
-URL to proxy HTTP request to. The value is mapped to the settings file
-(``.parts/.m2/settings.xml``) under the proxy element.
-
-
-https_proxy
-~~~~~~~~~~~
-
-URL to proxy HTTPS request to. The value is mapped to the settings file
-(``.parts/.m2/settings.xml``) under the proxy element.
-
-
-no_proxy
-~~~~~~~~
-
-A comma-separated list of hosts that should not be accessed via proxy.
 
 
 .. _bincraft-maven-details-begin:
