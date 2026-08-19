@@ -245,6 +245,7 @@ class MavenPlugin(Plugin):
             *self._create_write_poms_commands(options.maven_required_poms),
             *self._prepare_repository_commands(),
             " ".join(mvn_cmd),
+            rf"""find "{self._deploy_repository_path()}" -name "*.jar" -exec chmod -x {{}} \;""",
             self._get_move_jars_command(),
             *self._get_compatible_version_commands(
                 self._deploy_repository_path(), options
