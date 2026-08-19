@@ -256,18 +256,6 @@ class MavenPlugin(Plugin):
             ),
         ]
 
-    def _get_dependency_install_dirs(self) -> list[Path]:
-        """Return the install/staging directories of parts this part depends on.
-
-        In craft-parts a part's build artifacts are installed under
-        ``parts/<part-name>/install`` before being staged. These directories
-        can be used to consume artifacts produced by dependent parts.
-        """
-        parts_dir = self._part_info.project_info.dirs.parts_dir
-        return [
-            parts_dir / dep / "install" for dep in self._part_info.part_dependencies
-        ]
-
     def _prepare_repository_commands(self) -> list[str]:
         """Prepare the mirror Maven repository.
 
