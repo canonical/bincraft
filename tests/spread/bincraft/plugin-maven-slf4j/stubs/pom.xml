@@ -17,4 +17,8 @@
     <module>central-publishing-maven-plugin</module>
     <module>plexus-utils</module>
   </modules>
+  <properties>
+    <project.build.sourceEncoding>UTF-8</project.build.sourceEncoding>
+    <maven.compiler.release>17</maven.compiler.release>
+  </properties>
 </project>

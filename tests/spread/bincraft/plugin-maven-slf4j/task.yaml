@@ -6,7 +6,7 @@ prepare: |
 execute: |
 
   # build stub jars before packing
-  (cd stubs && mvn deploy -DaltDeploymentRepository=local::file://`pwd`/dump/usr/share/maven-repo)
+  (cd stubs && mvn deploy -DaltDeploymentRepository=local::default::file://`pwd`/dump/usr/share/maven-repo)
 
   bincraft pack
 
@@ -17,7 +17,11 @@ execute: |
   # --- Filesystem layout requirements ---
 
   # Jars must be in /usr/share/java/
-  test -f usr/share/java/slf4j-api-2.0.19-*-1.jar
+  test -f usr/share/java/slf4j-api-2.0.18.jar
+  test -f usr/share/java/slf4j-api-2.0.18-sources.jar
+  # usr/share/maven-repo contains symlinks
+  test -h usr/share/maven-repo/org/slf4j/slf4j-api/2.0.18/slf4j-api-2.0.18.jar
+  test -h usr/share/maven-repo/org/slf4j/slf4j-api/2.0.18/slf4j-api-2.0.18-sources.jar
 
   # Maven repository must exist
   test -d usr/share/maven-repo
