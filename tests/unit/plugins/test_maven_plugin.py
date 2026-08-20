@@ -84,19 +84,14 @@ def test_reproducible_builds_flag_property(part_info):
 
 
 def test_mirror_uses_mirrorof_star(part_info):
-    _make_plugin(part_info).get_build_commands()
-    settings_path = part_info.part_build_subdir / ".parts/.m2/settings.xml"
-    assert settings_path.exists()
-    content = settings_path.read_text()
-    assert "<mirrorOf>*</mirrorOf>" in content
+    commands = _make_plugin(part_info).get_build_commands()
+    assert any("<mirrorOf>*</mirrorOf>" in c for c in commands)
 
 
 def test_mirror_points_at_usr_share_maven_repo(part_info):
-    _make_plugin(part_info).get_build_commands()
-    settings_path = part_info.part_build_subdir / ".parts/.m2/settings.xml"
-    content = settings_path.read_text()
+    commands = _make_plugin(part_info).get_build_commands()
     mirror_repo_dir = part_info.part_build_subdir / ".parts/mirror/"
-    assert str(mirror_repo_dir) in content
+    assert any(f"<url>file://{mirror_repo_dir}</url>" in c for c in commands)
 
 
 def test_do_not_build_tests_by_default(part_info):
