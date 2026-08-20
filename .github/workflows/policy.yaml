@@ -7,16 +7,19 @@ on:
       - hotfix/*
       - work/check-policy # For development
 
+permissions:
+  contents: read
+
 jobs:
   policy:
     permissions:
       actions: read
       contents: read
       security-events: write
-    uses: canonical/starflow/.github/workflows/policy.yaml@main
+    uses: canonical/starflow/.github/workflows/policy.yaml@7f58a2d434e9cf3663b23ab2e955ba99df09f4ae # main
   python-scans:
     name: Security scan
-    uses: canonical/starflow/.github/workflows/scan-python.yaml@main
+    uses: canonical/starflow/.github/workflows/scan-python.yaml@7f58a2d434e9cf3663b23ab2e955ba99df09f4ae # main
     with:
       # 1. Ignore requirements files in spread tests, as some of these intentionally
       #    contain vulnerable versions.
