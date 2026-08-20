@@ -230,7 +230,7 @@ class MavenPlugin(Plugin):
             mvn_cmd += ["--lax-checksums"]
 
         mvn_cmd += [
-            f"-DaltDeploymentRepository=local::file://{self._deploy_repository_path()}"
+            f"-DaltDeploymentRepository=local::default::file://{self._deploy_repository_path()}"
         ]
         mvn_cmd += ["deploy"]
         mvn_cmd += options.maven_parameters
