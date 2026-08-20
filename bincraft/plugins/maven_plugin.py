@@ -205,9 +205,11 @@ class MavenPlugin(Plugin):
         """Return a list of commands to run during the build step."""
         options = cast(MavenPluginProperties, self._options)
 
-        settings_path = self._part_info.part_build_subdir / ".parts/.m2/settings.xml"
+        settings_path = str(
+            self._part_info.part_build_subdir / ".parts/.m2/settings.xml"
+        )
 
-        mvn_cmd = ["mvn", "-s", str(settings_path)]
+        mvn_cmd = ["mvn", "-s", settings_path]
 
         # Reproducible builds
         if options.maven_source_date_epoch:
