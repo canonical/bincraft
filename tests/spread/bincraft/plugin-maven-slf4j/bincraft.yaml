@@ -18,8 +18,8 @@ parts:
   ignored:
     plugin: dump
     source: stubs/dump
-    # not sure why, but prime: [] still outputs data
-    override-prime: |
+    prime:
+      - "-*"
 
   slf4j-api:
     after:
