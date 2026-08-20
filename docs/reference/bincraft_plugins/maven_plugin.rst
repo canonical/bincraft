@@ -1,4 +1,4 @@
-.. _craft_parts_maven_plugin:
+.. _bincraft_maven_plugin:
 
 Maven plugin
 ============
