@@ -34,12 +34,12 @@ jobs:
             source-files:
               - '!({docs/**,*.md,**/*.md,.readthedocs.yaml})'
   lint:
-    uses: canonical/starflow/.github/workflows/lint-python.yaml@7f58a2d434e9cf3663b23ab2e955ba99df09f4ae # main
+    uses: canonical/starflow/.github/workflows/lint-python.yaml@main
     needs: filter
     with:
       source-files: ${{ needs.filter.outputs.source-files }}
   test:
-    uses: canonical/starflow/.github/workflows/test-python.yaml@7f58a2d434e9cf3663b23ab2e955ba99df09f4ae # main
+    uses: canonical/starflow/.github/workflows/test-python.yaml@main
     needs: filter
     with:
       source-files: ${{ needs.filter.outputs.source-files }}
