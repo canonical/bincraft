@@ -13,7 +13,9 @@ jobs:
     outputs:
       source-files: ${{ steps.filter.outputs.source-files }}
     steps:
-      - uses: actions/checkout@v6
+      - uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803 # v6
+        with:
+          persist-credentials: false
       - name: Check which files changed
         id: filter
         uses: dorny/paths-filter@7b450fff21473bca461d4b92ce414b9d0420d706 # v4.0.2
@@ -25,18 +27,20 @@ jobs:
               - '!({docs/**,*.md,**/*.md,.readthedocs.yaml})'
       - name: Build snap
         id: build-snap
-        uses: canonical/action-build@v1
+        uses: canonical/action-build@3bdaa03e1ba6bf59a65f84a751d943d549a54e79 # v1
         if: ${{ steps.filter.outputs.source-files == 'true' }}
       - name: Upload snap
-        uses: actions/upload-artifact@v4
+        uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4
         if: ${{ steps.filter.outputs.source-files == 'true' }}
         with:
           name: snap
           path: ${{ steps.build-snap.outputs.snap }}
       - name: Verify snap
         if: ${{ steps.filter.outputs.source-files == 'true' }}
+        env:
+          SNAP_PATH: ${{ steps.build-snap.outputs.snap }}
         run: |
-          sudo snap install --dangerous --classic ${{ steps.build-snap.outputs.snap }}
+          sudo snap install --dangerous --classic "$SNAP_PATH"
           bincraft --version
 
   spread-test:
@@ -44,11 +48,12 @@ jobs:
     needs: spread-build
     if: ${{ needs.spread-build.outputs.source-files == 'true' }}
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803 # v6
         with:
           fetch-depth: 0
+          persist-credentials: false
       - name: Download snap
-        uses: actions/download-artifact@v4
+        uses: actions/download-artifact@d3f86a106a0bac45b974a628896c90dbdf5c8093 # v4
         with:
           name: snap
           path: tests/spread
