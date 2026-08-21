@@ -1,0 +1,26 @@
+name: py-add
+version: 0.1
+base: ubuntu@26.04
+title: Bincraft Template Package
+summary: A very short one-line summary of the package.
+description: |
+  A single sentence that says what the source is, concisely and memorably.
+
+  A paragraph of one to three short sentences, that describe what the package does.
+
+  A third paragraph that explains what need the package meets.
+
+  Finally, a paragraph that describes whom the package is useful for.
+
+platforms:
+  amd64:
+
+parts:
+  py-add:
+    plugin: python
+    source: .
+    build-attributes:
+      - enable-usrmerge
+    build-packages:
+      - python3.14
+      - python3.14-venv
