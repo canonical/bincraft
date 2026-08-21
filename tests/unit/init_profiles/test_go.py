@@ -70,7 +70,7 @@ def fake_parts() -> list[_GoPart]:
             parsed=True,
             part_definition={
                 "go-github-burntsushi-toml": {
-                    "plugin": "go",
+                    "plugin": "go-use",
                     "source": "https://github.com/BurntSushi/toml",
                     "source-type": "git",
                     "source-tag": "v1.4.0",
@@ -83,7 +83,7 @@ def fake_parts() -> list[_GoPart]:
             parsed=True,
             part_definition={
                 "go-golang-x-mod": {
-                    "plugin": "go",
+                    "plugin": "go-use",
                     "source": "https://go.googlesource.com/mod",
                     "source-type": "git",
                     "source-tag": "v0.17.0",
@@ -97,6 +97,7 @@ def fake_parts() -> list[_GoPart]:
             part_definition={
                 "test-name": {
                     "after": ["go-github-burntsushi-toml", "go-golang-x-mod"],
+                    "build-environment": [{"GOFLAGS": "-json"}, {"GOPROXY": "off"}],
                     "build-snaps": ["go"],
                     "plugin": "go",
                     "source": ".",
@@ -117,14 +118,14 @@ def fake_parts_yaml() -> str:
         parts:
           # github.com/BurntSushi/toml
           go-github-burntsushi-toml:
-            plugin: go
+            plugin: go-use
             source: https://github.com/BurntSushi/toml
             source-type: git
             source-tag: v1.4.0
 
           # golang.org/x/mod
           go-golang-x-mod:
-            plugin: go
+            plugin: go-use
             source: https://go.googlesource.com/mod
             source-type: git
             source-tag: v0.17.0
@@ -133,6 +134,9 @@ def fake_parts_yaml() -> str:
             after:
             - go-github-burntsushi-toml
             - go-golang-x-mod
+            build-environment:
+            - GOFLAGS: -json
+            - GOPROXY: 'off'
             build-snaps:
             - go
             plugin: go
@@ -304,6 +308,7 @@ def test_create_empty_parts():
                     "plugin": "go",
                     "source": ".",
                     "build-snaps": ["go"],
+                    "build-environment": [{"GOFLAGS": "-json"}, {"GOPROXY": "off"}],
                 }
             },
             parsed=True,
@@ -423,7 +428,7 @@ def test_create_part_include_commented_out_parts(fake_packages, fake_parts, emit
             origin_version="v2.0.0",
             part_definition={
                 expected_tomb_part_name: {
-                    "plugin": "go",
+                    "plugin": "go-use",
                     "source": "https://github.com/go-tomb/tomb",
                     "source-tag": "v2.0.0",
                     "source-type": "git",
@@ -436,7 +441,7 @@ def test_create_part_include_commented_out_parts(fake_packages, fake_parts, emit
             origin_version="v3.0.1",
             part_definition={
                 expected_yaml_part_name: {
-                    "plugin": "go",
+                    "plugin": "go-use",
                     "source": "https://github.com/go-yaml/yaml",
                     "source-tag": "v3.0.1",
                     "source-type": "git",
@@ -449,7 +454,7 @@ def test_create_part_include_commented_out_parts(fake_packages, fake_parts, emit
             origin_version="v0.0.0-20220328144851-d1966c6b9fcd",
             part_definition={
                 expected_starlark_part_name: {
-                    "plugin": "go",
+                    "plugin": "go-use",
                     "source": "https://go.sterlerk.net",
                     "source-commit": "d1966c6b9fcd",
                     "source-type": "git",
@@ -488,7 +493,7 @@ def test_create_part_with_hash(fake_packages, version, package_hash):
     for part in parts:
         if part.origin_url == fake_package_url and part.origin_version == version:
             assert part.part_definition["go-github-blakesmith-ar"] == {
-                "plugin": "go",
+                "plugin": "go-use",
                 "source": f"https://{fake_package_url}",
                 "source-commit": package_hash,
                 "source-type": "git",
@@ -530,7 +535,7 @@ def test_create_golang_part(fake_packages):
             and part.origin_version == additional_part_version
         ):
             assert part.part_definition["go-golang-x-net"] == {
-                "plugin": "go",
+                "plugin": "go-use",
                 "source": "https://go.googlesource.com/net",
                 "source-tag": additional_part_version,
                 "source-type": "git",

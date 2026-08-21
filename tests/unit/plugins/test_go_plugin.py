@@ -16,7 +16,6 @@
 
 """Unit tests for the Bincraft Go plugin."""
 
-from pathlib import Path
 
 import pytest
 from bincraft.plugins.go.go_plugin import (
@@ -29,11 +28,8 @@ from bincraft.plugins.go.gomodproxy.zipselect import _is_vendored, lang_version
 from craft_parts import Part, PartInfo, ProjectInfo
 
 
-def _make_plugin(tmp_path, arch="amd64", extra_props=None):
+def _make_plugin(tmp_path, arch="amd64"):
     """Construct a GoPlugin for the given architecture."""
-    props_raw = {"source": "."}
-    if extra_props:
-        props_raw.update(extra_props)
     part_info = PartInfo(
         project_info=ProjectInfo(
             application_name="test",
@@ -42,7 +38,7 @@ def _make_plugin(tmp_path, arch="amd64", extra_props=None):
         ),
         part=Part("my-part", {}),
     )
-    properties = GoPlugin.properties_class.unmarshal(props_raw)
+    properties = GoPlugin.properties_class.unmarshal({"source": "."})
     return GoPlugin(properties=properties, part_info=part_info), part_info
 
 
@@ -288,48 +284,6 @@ def test_lang_version(tmp_path):
         d.mkdir()
         (d / "go.mod").write_text(content)
         assert lang_version(d) == want
-
-
-# ---------------------------------------------------------------------------
-# Build commands — go_buildtags and go_generate
-# ---------------------------------------------------------------------------
-
-
-def test_build_commands_buildtags_present_when_set(tmp_path):
-    """go_buildtags are forwarded as -tags=... on the install line."""
-    plugin, _ = _make_plugin(
-        tmp_path, extra_props={"go-buildtags": ["osusergo", "netgo"]}
-    )
-    install_line = next(
-        cmd for cmd in plugin.get_build_commands() if cmd.startswith("go install")
-    )
-    assert "-tags=osusergo,netgo" in install_line
-
-
-def test_build_commands_no_tags_when_buildtags_empty(tmp_path):
-    """-tags is absent when go_buildtags is not set."""
-    plugin, _ = _make_plugin(tmp_path)
-    install_line = next(
-        cmd for cmd in plugin.get_build_commands() if cmd.startswith("go install")
-    )
-    assert "-tags" not in install_line
-
-
-def test_build_commands_generate_present_when_set(tmp_path):
-    """go_generate entries expand into 'go generate <command>' commands."""
-    plugin, _ = _make_plugin(
-        tmp_path, extra_props={"go-generate": ["./cmd/gen", "//go:generate"]}
-    )
-    commands = plugin.get_build_commands()
-    assert "go generate ./cmd/gen" in commands
-    assert "go generate //go:generate" in commands
-
-
-def test_build_commands_no_generate_when_empty(tmp_path):
-    """No 'go generate' command is emitted when go_generate is not set."""
-    plugin, _ = _make_plugin(tmp_path)
-    commands = plugin.get_build_commands()
-    assert not any("go generate" in cmd for cmd in commands)
 
 
 # ---------------------------------------------------------------------------

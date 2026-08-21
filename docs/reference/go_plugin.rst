@@ -23,30 +23,6 @@ version and hash of every dependency are recorded in the built binary where
 unsatisfied import fails the build instead.
 
 
-Keys
-----
-
-This plugin provides the following unique keys.
-
-
-go-buildtags
-~~~~~~~~~~~~
-
-**Type:** list of strings
-
-Build tags to pass to the compiler.  Equivalent to
-``-tags=<tag1>,<tag2>,...`` on the ``go install`` invocation.
-
-
-go-generate
-~~~~~~~~~~~
-
-**Type:** list of strings
-
-Commands to pass to ``go generate`` before building.  Each entry is run as
-``go generate <entry>`` immediately before the ``go install`` step.
-
-
 Environment variables
 ---------------------
 
@@ -107,8 +83,6 @@ During the build step the plugin performs the following actions:
    exported as ``file://<build>/.bincraft/proxy,off``; the trailing
    ``off`` turns an unsatisfied import into a build failure rather than a
    download.
-
-#. Runs any ``go-generate`` commands.
 
 #. Creates ``$CRAFT_PART_INSTALL/usr/bin`` and runs ``go install``.
 

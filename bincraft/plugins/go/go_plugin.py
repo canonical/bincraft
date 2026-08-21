@@ -19,7 +19,7 @@
 import logging
 import sys
 from pathlib import Path
-from typing import Literal, cast
+from typing import Literal
 
 from craft_parts import errors
 from craft_parts.plugins.base import Plugin
@@ -48,9 +48,6 @@ class GoPluginProperties(PluginProperties, frozen=True):
     """The part properties used by the Go plugin."""
 
     plugin: Literal["go"] = "go"
-
-    go_buildtags: list[str] = []
-    go_generate: list[str] = []
 
     source: str  # pyright: ignore[reportGeneralTypeIssues]
 
@@ -108,21 +105,15 @@ class GoPlugin(Plugin):
     @override
     def get_build_commands(self) -> list[str]:
         """Return a list of commands to run during the build step."""
-        options = cast(GoPluginProperties, self._options)
         install_dir = self._part_info.part_install_dir
-
-        tags = (
-            f" -tags={','.join(options.go_buildtags)}" if options.go_buildtags else ""
-        )
 
         self._setup_proxy()
 
         return [
             *self._scratch_setup_commands(),
-            *(f"go generate {command}" for command in options.go_generate),
             f'mkdir -p "{install_dir / BIN_DIR}"',
             (
-                f'go install -p "{self._part_info.parallel_build_count}"{tags}'
+                f'go install -p "{self._part_info.parallel_build_count}"'
                 f' -ldflags "{_LDFLAGS}" ./...'
             ),
             *self._export_commands(),

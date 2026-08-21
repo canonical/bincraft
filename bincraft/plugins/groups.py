@@ -43,7 +43,6 @@ def get_app_plugins(base: str | None, mode: const.ProjectType) -> dict[str, Plug
         plugins = {
             "maven": MavenPlugin,
             "python": PythonPluginV2,
-            "go": GoPlugin,
         }
 
         if base is None:

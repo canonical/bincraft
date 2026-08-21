@@ -21,7 +21,7 @@ execute: |
   diff -u sourcecraft.yaml sourcecraft.yaml.new && exit 1
   mv sourcecraft.yaml.new sourcecraft.yaml
 
-  bincraft pack --verbose 2>&1 | MATCH "Missing dependencies: github.com/BurntSushi/toml v1.4.0"
+  bincraft pack --verbose 2>&1 | MATCH '{"ImportPath":"github.com/BurntSushi/toml","Action":"build-fail"}'
 
   popd
 
