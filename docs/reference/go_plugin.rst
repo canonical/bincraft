@@ -71,18 +71,22 @@ in the part using ``build-snaps:`` or ``build-packages:``.
 How it works
 ------------
 
-During the build step the plugin performs the following actions:
+During the build step the generated script performs the following actions:
 
-#. Builds the ``file://`` module proxy.  The plugin scans
-   ``usr/share/gocode/src`` under, in order:
+#. Creates the plugin's private cache directories under
+   ``<build>/.bincraft``.
 
-   a. the part's own install directory,
-   b. the shared stage directory, and
+#. Builds the ``file://`` module proxy, scanning ``usr/share/gocode/src``
+   under, in order:
+
+   a. the part's own install directory, and
+   b. the shared stage directory.
 
    Versions are taken from the project's ``go.mod``.  ``GOPROXY`` is
    exported as ``file://<build>/.bincraft/proxy,off``; the trailing
    ``off`` turns an unsatisfied import into a build failure rather than a
-   download.
+   download.  A requirement that no scanned root provides fails the
+   build immediately, naming every module that is missing.
 
 #. Creates ``$CRAFT_PART_INSTALL/usr/bin`` and runs ``go install``.
 
@@ -90,6 +94,9 @@ During the build step the plugin performs the following actions:
    ``$CRAFT_PART_INSTALL/usr/share/gocode/src/<module path>``,
    selecting exactly the files that the module's zip archive would
    contain.
+
+Each action above is a command in the part's build script, so the script
+can be re-run on its own and reproduce the build step exactly.
 
 
 Layout

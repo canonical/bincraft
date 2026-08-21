@@ -16,13 +16,22 @@
 
 """Unit tests for the Bincraft Go plugin."""
 
+import sys
+from pathlib import Path
 
-import pytest
 from bincraft.plugins.go.go_plugin import (
     _LDFLAGS,
     _SCRATCH,
     GOCODE_SRC,
     GoPlugin,
+)
+from bincraft.plugins.go.gomodproxy.modfile import ModFile, Requirement
+from bincraft.plugins.go.gomodproxy.proxy import (
+    ProxyEntry,
+    ProxyPlan,
+    _main,
+    plan_proxy,
+    write_proxy,
 )
 from bincraft.plugins.go.gomodproxy.zipselect import _is_vendored, lang_version
 from craft_parts import Part, PartInfo, ProjectInfo
@@ -42,17 +51,21 @@ def _make_plugin(tmp_path, arch="amd64"):
     return GoPlugin(properties=properties, part_info=part_info), part_info
 
 
-@pytest.fixture(autouse=True)
-def mock_build_proxy(mocker):
-    """Proxy building shells out to `go mod edit` against a real go.mod.
+_PROXY_MODULE = "bincraft.plugins.go.gomodproxy.proxy"
 
-    Most tests only care about the rest of the command list, so every test
-    gets a no-op proxy by default. Tests exercising proxy behavior itself
-    request this fixture directly to configure or inspect it.
-    """
-    return mocker.patch(
-        "bincraft.plugins.go.go_plugin.build_proxy", return_value=([], [])
-    )
+
+def _proxy_command(plugin):
+    """Return the single command that builds the module proxy."""
+    return next(cmd for cmd in plugin.get_build_commands() if _PROXY_MODULE in cmd)
+
+
+def _tree_snapshot(root):
+    """Map every file under ``root`` to its contents, for change detection."""
+    return {
+        path.relative_to(root): path.read_bytes()
+        for path in sorted(Path(root).rglob("*"))
+        if path.is_file()
+    }
 
 
 # ---------------------------------------------------------------------------
@@ -168,53 +181,63 @@ def test_build_environment_goproxy_file_url(tmp_path):
     assert env["GOPROXY"] == f"file://{scratch / 'proxy'},off"
 
 
-def test_proxy_commands_calls_build_proxy_with_ordered_scan_roots(
-    tmp_path, mock_build_proxy
-):
+def test_proxy_command_scan_roots_ordered(tmp_path):
     """The proxy scan roots are: part install, stage, each with GOCODE_SRC appended.
 
     Earlier roots must win, so a part's own staged slices take precedence
-    over the shared stage; build_proxy
-    keeps the first module path it sees, so this depends on list order.
+    over the shared stage; plan_proxy keeps the first module path it sees,
+    so this depends on argument order.
     """
     plugin, part_info = _make_plugin(tmp_path)
+    proxy_cmd = _proxy_command(plugin)
+
+    require = part_info.part_build_subdir / "go.mod"
+    out = part_info.part_build_dir / _SCRATCH / "proxy"
+    install_root = part_info.part_install_dir / GOCODE_SRC
+    stage_root = part_info.stage_dir / GOCODE_SRC
+
+    assert f'--require "{require}"' in proxy_cmd
+    assert f'--out "{out}"' in proxy_cmd
+    assert f'--scan "{install_root}" "{stage_root}"' in proxy_cmd
+
+
+def test_proxy_command_runs_before_go_install(tmp_path):
+    """The proxy must exist on disk before the toolchain resolves GOPROXY."""
+    plugin, _ = _make_plugin(tmp_path)
+    commands = plugin.get_build_commands()
+
+    proxy_at = next(i for i, cmd in enumerate(commands) if _PROXY_MODULE in cmd)
+    install_at = next(
+        i for i, cmd in enumerate(commands) if cmd.startswith("go install")
+    )
+    assert proxy_at < install_at
+
+
+def test_get_build_commands_writes_nothing(tmp_path):
+    """get_build_commands() may look at the build tree but must not touch it.
+
+    The generated script has to reproduce the build step on its own, which it
+    cannot do if the plugin quietly performs part of the work while the
+    commands are being assembled.
+    """
+    plugin, part_info = _make_plugin(tmp_path)
+    part_info.part_build_dir.mkdir(parents=True, exist_ok=True)
+    before = _tree_snapshot(tmp_path)
+
     plugin.get_build_commands()
 
-    (require_path, out, scan), _kwargs = mock_build_proxy.call_args
-    assert require_path == part_info.part_build_subdir / "go.mod"
-    assert out == part_info.part_build_dir / _SCRATCH / "proxy"
-    assert scan == [
-        part_info.part_install_dir / GOCODE_SRC,
-        part_info.stage_dir / GOCODE_SRC,
-    ]
+    assert _tree_snapshot(tmp_path) == before
 
 
-def test_setup_proxy_reports_wired_and_fails_missing(
-    tmp_path,
-    mock_build_proxy,
-    caplog,
-):
-    """Wired dependencies are logged; missing dependencies fail the build."""
-    mock_build_proxy.return_value = (
-        ["example.com/dep v1.0.0"],
-        ["example.com/missing v2.0.0"],
-    )
-    plugin, _ = _make_plugin(tmp_path)
+def test_scratch_command_creates_every_cache_dir(tmp_path):
+    """Go creates GOCACHE and GOMODCACHE on demand, but not GOTMPDIR."""
+    plugin, part_info = _make_plugin(tmp_path)
+    commands = plugin.get_build_commands()
+    scratch = part_info.part_build_dir / _SCRATCH
 
-    import logging
-
-    import pytest
-    from craft_parts import errors
-
-    caplog.set_level(logging.DEBUG)
-
-    with pytest.raises(
-        errors.PartsError, match="1 required dependencies are not staged"
-    ):
-        plugin.get_build_commands()
-
-    assert "gomodproxy: wired 1 dependencies" in caplog.text
-    assert "gomodproxy: wired example.com/dep v1.0.0" in caplog.text
+    mkdir_cmd = next(cmd for cmd in commands if "gotmp" in cmd)
+    for name in ("gocache", "gomodcache", "gopath", "gotmp"):
+        assert f'"{scratch / name}"' in mkdir_cmd
 
 
 # ---------------------------------------------------------------------------
@@ -301,3 +324,126 @@ def test_get_build_packages_empty(tmp_path):
     """The plugin never declares build packages; the toolchain is the user's business."""
     plugin, _ = _make_plugin(tmp_path)
     assert plugin.get_build_packages() == set()
+
+
+# ---------------------------------------------------------------------------
+# Module proxy
+# ---------------------------------------------------------------------------
+
+
+def _write_module(directory, module_path):
+    """Create a minimal module source tree at ``directory``."""
+    directory.mkdir(parents=True, exist_ok=True)
+    (directory / "go.mod").write_text(f"module {module_path}\n\ngo 1.22\n")
+    (directory / "lib.go").write_text("package lib\n")
+    return directory
+
+
+def _patch_mod_parsing(mocker, requires=()):
+    """Read go.mod without the go toolchain, so these tests run anywhere.
+
+    Both discovery and proxy bind ``read_mod_file`` at import time, so each
+    has to be patched separately. Only the main module's requirements are
+    ever consulted, so returning them for every file is harmless.
+    """
+
+    def parse(path):
+        module_path = next(
+            (
+                line.split(maxsplit=1)[1].strip()
+                for line in Path(path).read_text().splitlines()
+                if line.startswith("module ")
+            ),
+            "",
+        )
+        return ModFile(module_path=module_path, requires=requires)
+
+    for name in ("discovery", "proxy"):
+        mocker.patch(f"bincraft.plugins.go.gomodproxy.{name}.read_mod_file", parse)
+
+
+def test_plan_proxy_prefers_earlier_roots_and_reports_missing(tmp_path, mocker):
+    """The first root providing a module wins; unresolvable requires are reported."""
+    _patch_mod_parsing(
+        mocker,
+        (
+            Requirement(path="example.com/dep", version="v1.0.0"),
+            Requirement(path="example.com/gone", version="v2.0.0"),
+        ),
+    )
+    install = _write_module(tmp_path / "install" / "dep", "example.com/dep")
+    _write_module(tmp_path / "stage" / "dep", "example.com/dep")
+    app = _write_module(tmp_path / "app", "example.com/app")
+
+    plan = plan_proxy(app / "go.mod", [tmp_path / "install", tmp_path / "stage"])
+
+    assert plan.wired == (ProxyEntry("example.com/dep", "v1.0.0", install),)
+    assert plan.missing == ("example.com/gone v2.0.0",)
+
+
+def test_plan_proxy_writes_nothing(tmp_path, mocker):
+    """Planning is a read-only operation."""
+    _patch_mod_parsing(mocker, (Requirement(path="example.com/dep", version="v1.0.0"),))
+    _write_module(tmp_path / "install" / "dep", "example.com/dep")
+    app = _write_module(tmp_path / "app", "example.com/app")
+    before = _tree_snapshot(tmp_path)
+
+    plan_proxy(app / "go.mod", [tmp_path / "install"])
+
+    assert _tree_snapshot(tmp_path) == before
+
+
+def test_write_proxy_emits_full_module_layout(tmp_path, mocker):
+    """Every wired module gets the .info, .mod, .zip and list files go expects."""
+    _patch_mod_parsing(mocker)
+    dep = _write_module(tmp_path / "install" / "dep", "example.com/dep")
+    plan = ProxyPlan(wired=(ProxyEntry("example.com/dep", "v1.0.0", dep),), missing=())
+
+    write_proxy(plan, tmp_path / "proxy")
+
+    at = tmp_path / "proxy" / "example.com/dep" / "@v"
+    assert sorted(p.name for p in at.iterdir()) == [
+        "list",
+        "v1.0.0.info",
+        "v1.0.0.mod",
+        "v1.0.0.zip",
+    ]
+    assert (at / "list").read_text() == "v1.0.0\n"
+    assert (at / "v1.0.0.mod").read_bytes() == (dep / "go.mod").read_bytes()
+    assert '"Version":"v1.0.0"' in (at / "v1.0.0.info").read_text()
+
+
+def test_proxy_cli_names_every_missing_dependency(tmp_path, mocker, capsys):
+    """A missing dependency fails the build step and names what is absent.
+
+    This is the offline guarantee: the toolchain must never be asked to go
+    looking for something that was not staged.
+    """
+    _patch_mod_parsing(
+        mocker,
+        (
+            Requirement(path="example.com/gone", version="v2.0.0"),
+            Requirement(path="example.com/absent", version="v3.1.0"),
+        ),
+    )
+    app = _write_module(tmp_path / "app", "example.com/app")
+    mocker.patch.object(
+        sys,
+        "argv",
+        [
+            "proxy",
+            "--require",
+            str(app / "go.mod"),
+            "--out",
+            str(tmp_path / "proxy"),
+            "--scan",
+            str(tmp_path / "install"),
+        ],
+    )
+
+    assert _main() == 1
+
+    err = capsys.readouterr().err
+    assert "example.com/gone v2.0.0" in err
+    assert "example.com/absent v3.1.0" in err
+    assert not (tmp_path / "proxy").exists()

@@ -16,20 +16,14 @@
 
 """The Bincraft Go plugin."""
 
-import logging
 import sys
 from pathlib import Path
 from typing import Literal
 
-from craft_parts import errors
 from craft_parts.plugins.base import Plugin
 from craft_parts.plugins.go_plugin import GoPluginEnvironmentValidator
 from craft_parts.plugins.properties import PluginProperties
 from overrides import override  # type: ignore[reportUnknownVariableType]
-
-from bincraft.plugins.go.gomodproxy.proxy import build_proxy
-
-logger = logging.getLogger(__name__)
 
 # Filesystem hierarchy locations owned by this plugin.
 GOCODE_SRC = "usr/share/gocode/src"
@@ -96,9 +90,8 @@ class GoPlugin(Plugin):
             # Compiled binaries land at their final location.
             "GOBIN": str(self._part_info.part_install_dir / BIN_DIR),
             "GOFLAGS": " ".join(self._go_flags()),
-            # The proxy directory path is deterministic; the files themselves
-            # are written by _setup_proxy() before this part's build script
-            # runs (see get_build_commands()).
+            # The proxy directory is populated by the build script itself,
+            # before go install runs (see _proxy_commands()).
             "GOPROXY": f"file://{scratch / 'proxy'},off",
         }
 
@@ -107,10 +100,9 @@ class GoPlugin(Plugin):
         """Return a list of commands to run during the build step."""
         install_dir = self._part_info.part_install_dir
 
-        self._setup_proxy()
-
         return [
             *self._scratch_setup_commands(),
+            *self._proxy_commands(),
             f'mkdir -p "{install_dir / BIN_DIR}"',
             (
                 f'go install -p "{self._part_info.parallel_build_count}"'
@@ -135,20 +127,20 @@ class GoPlugin(Plugin):
         ]
 
     def _scratch_setup_commands(self) -> list[str]:
-        """Create the plugin's private working directories.
+        """Return the commands that create the plugin's private directories.
 
-        Done directly rather than through the generated script: this is a
-        plain filesystem operation with no external tool involved, the same
         Go creates GOCACHE and GOMODCACHE on demand but not GOTMPDIR, so all
         of them are made up front.
         """
         scratch = self._scratch_dir
-        for name in ("gocache", "gomodcache", "gopath", "gotmp"):
-            (scratch / name).mkdir(parents=True, exist_ok=True)
-        return []
+        dirs = " ".join(
+            f'"{scratch / name}"'
+            for name in ("gocache", "gomodcache", "gopath", "gotmp")
+        )
+        return [f"mkdir -p {dirs}"]
 
-    def _setup_proxy(self) -> None:
-        """Build the module proxy and report which dependencies were wired.
+    def _proxy_commands(self) -> list[str]:
+        """Return the commands that build the module proxy from staged sources.
 
         Search order follows the filesystem hierarchy: slices cut into this
         part's own install directory, then the shared stage where sibling
@@ -157,19 +149,15 @@ class GoPlugin(Plugin):
         build failure rather than a download.
         """
         roots = (self._part_info.part_install_dir, self._part_info.stage_dir)
-        scan = [root / GOCODE_SRC for root in roots]
-        require_path = self._part_info.part_build_subdir / "go.mod"
-        wired, missing = build_proxy(require_path, self._scratch_dir / "proxy", scan)
-
-        logger.info("gomodproxy: wired %d dependencies", len(wired))
-        for w in wired:
-            logger.debug("gomodproxy: wired %s", w)
-
-        if missing:
-            raise errors.PartsError(
-                brief=f"gomodproxy: {len(missing)} required dependencies are not staged.",
-                details=f"Missing dependencies: {', '.join(missing)}",
+        scan = " ".join(f'"{root / GOCODE_SRC}"' for root in roots)
+        require = self._part_info.part_build_subdir / "go.mod"
+        out = self._scratch_dir / "proxy"
+        return [
+            (
+                f'"{sys.executable}" -m bincraft.plugins.go.gomodproxy.proxy'
+                f' --require "{require}" --out "{out}" --scan {scan}'
             )
+        ]
 
     def _export_commands(self) -> list[str]:
         """Return the commands that publish this module's source into the payload."""
