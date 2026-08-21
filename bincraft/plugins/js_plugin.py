@@ -26,8 +26,16 @@ from typing_extensions import override
 # contain any single-quote character.
 
 _PKG_NAME_SCRIPT = r"""
-const n = require("./package.json").name;
-if (!/^(@[A-Za-z0-9._-]+\/)?[A-Za-z0-9._-]+$/.test(n)) {
+let p;
+try {
+  p = require("./package.json");
+} catch {
+  console.error("missing or unreadable package.json");
+  process.exit(1);
+}
+const n = p.name;
+if (typeof n !== "string" ||
+    !/^(@[A-Za-z0-9._-]+\/)?[A-Za-z0-9._-]+$/.test(n)) {
   console.error("invalid package name: " + JSON.stringify(n));
   process.exit(1);
 }
@@ -37,23 +45,39 @@ process.stdout.write(n);
 _BIN_WRAPPERS_SCRIPT = r"""
 const fs = require("fs");
 const path = require("path");
-const p = require("./package.json");
 const fail = (msg) => {
   console.error(msg);
   process.exit(1);
 };
+let p;
+try {
+  p = require("./package.json");
+} catch {
+  fail("missing or unreadable package.json");
+}
+if (typeof p.name !== "string" ||
+    !/^(@[A-Za-z0-9._-]+\/)?[A-Za-z0-9._-]+$/.test(p.name)) {
+  fail("invalid package name: " + JSON.stringify(p.name));
+}
+const install = process.env.CRAFT_PART_INSTALL;
+if (!install) {
+  fail("CRAFT_PART_INSTALL is not set");
+}
 if (p.bin) {
-  const install = process.env.CRAFT_PART_INSTALL;
   const share = path.join(install, "usr/share/nodejs", p.name);
   const binDir = path.join(install, "usr/bin");
   const entries =
     typeof p.bin === "string" ? {[p.name.split("/").pop()]: p.bin} : p.bin;
+  if (Object.keys(entries).length) {
+    fs.mkdirSync(binDir, {recursive: true});
+  }
   for (const [name, raw] of Object.entries(entries)) {
     if (!/^[A-Za-z0-9._-]+$/.test(name) || name === "." || name === "..") {
       fail("invalid bin name: " + JSON.stringify(name));
     }
     const target = path.normalize(String(raw));
     if (
+      target === "." ||
       !/^[A-Za-z0-9._\/@-]+$/.test(target) ||
       path.isAbsolute(target) ||
       target.split("/")[0] === ".."
@@ -61,8 +85,14 @@ if (p.bin) {
       fail("invalid bin target: " + JSON.stringify(raw));
     }
     const installed = path.join(share, target);
-    if (!fs.existsSync(installed) || !fs.statSync(installed).isFile()) {
-      fail("bin target is not a file in the published file set: " + target);
+    let st;
+    try {
+      st = fs.lstatSync(installed);
+    } catch {
+      fail("bin target is not in the published file set: " + target);
+    }
+    if (!st.isFile()) {
+      fail("bin target is not a regular file: " + target);
     }
     const head = fs.readFileSync(installed).subarray(0, 256);
     let runner = "node";
@@ -80,7 +110,6 @@ if (p.bin) {
       "export NODE_PATH=\"/usr/share/nodejs${NODE_PATH:+:$NODE_PATH}\"\n" +
       "exec " + runner +
       " \"/usr/share/nodejs/" + p.name + "/" + target + "\" \"$@\"\n";
-    fs.mkdirSync(binDir, {recursive: true});
     fs.writeFileSync(path.join(binDir, name), wrapper);
     fs.chmodSync(path.join(binDir, name), 0o755);
   }
@@ -173,7 +202,7 @@ class JsPlugin(Plugin):
         `process.argv[1]` points at the real script). Targets are inspected
         in the installed payload: a shebang names the interpreter to invoke
         (payload files carry no exec bit, so the wrapper calls it
-        explicitly), anything else runs under `node`, and native binaries are
-        rejected.
+        explicitly), anything else runs under `node`; symlinks and native
+        binaries are rejected.
         """
         return f"node -e '{_BIN_WRAPPERS_SCRIPT}'"

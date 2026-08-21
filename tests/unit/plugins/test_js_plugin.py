@@ -20,6 +20,7 @@ import shutil
 import subprocess
 
 import pytest
+from bincraft.plugins import js_plugin
 from bincraft.plugins.js_plugin import JsPlugin
 from craft_parts import Part, PartInfo, ProjectInfo
 
@@ -71,6 +72,13 @@ def extract_wrapper_script():
     return script
 
 
+def extract_pkg_name_script():
+    script = js_plugin._PKG_NAME_SCRIPT
+    # a single quote inside the script would break the shell quoting
+    assert "'" not in script
+    return script
+
+
 def test_build_environment_blocks_registry(plugin):
     env = plugin.get_build_environment()
 
@@ -83,21 +91,23 @@ def test_no_hardcoded_tooling(plugin):
     assert plugin.get_build_packages() == set()
 
 
-def run_bin_wrappers(tmp_path, package_json, payload=None):
+def run_bin_wrappers(tmp_path, package_json, payload=None, symlinks=None):
     """Run the wrapper node script against a fake extracted payload.
 
     Returns the completed process and the install directory.
     """
     build = tmp_path / "build"
     install = tmp_path / "install"
-    share = install / "usr" / "share" / "nodejs" / package_json["name"]
-    build.mkdir()
+    share = install / "usr" / "share" / "nodejs" / package_json.get("name", "unnamed")
+    build.mkdir(parents=True)
     share.mkdir(parents=True)
     (build / "package.json").write_text(json.dumps(package_json))
     for relpath, content in (payload or {}).items():
         file = share / relpath
         file.parent.mkdir(parents=True, exist_ok=True)
         file.write_bytes(content)
+    for relpath, target in (symlinks or {}).items():
+        (share / relpath).symlink_to(share / target)
     proc = subprocess.run(
         ["node", "-e", extract_wrapper_script()],
         cwd=build,
@@ -107,6 +117,22 @@ def run_bin_wrappers(tmp_path, package_json, payload=None):
         check=False,
     )
     return proc, install
+
+
+def run_pkg_name(tmp_path, package_json):
+    """Run the package-name node script; None means no package.json at all."""
+    build = tmp_path / "build"
+    build.mkdir(parents=True)
+    if package_json is not None:
+        (build / "package.json").write_text(package_json)
+    return subprocess.run(
+        ["node", "-e", extract_pkg_name_script()],
+        cwd=build,
+        env=dict(os.environ),
+        capture_output=True,
+        text=True,
+        check=False,
+    )
 
 
 @requires_node
@@ -178,7 +204,7 @@ def test_newline_in_target_fails_and_writes_nothing(tmp_path):
 
     assert proc.returncode == 1
     assert "invalid bin target" in proc.stderr
-    assert not (install / "usr" / "bin").exists()
+    assert not list((install / "usr" / "bin").iterdir())
     assert not (install / "usr" / "usr-root-pwn").exists()
 
 
@@ -226,7 +252,114 @@ def test_missing_target_fails(tmp_path):
     )
 
     assert proc.returncode == 1
-    assert "not a file in the published file set" in proc.stderr
+    assert "not in the published file set" in proc.stderr
+
+
+@requires_node
+def test_dot_target_fails(tmp_path):
+    proc, _ = run_bin_wrappers(
+        tmp_path,
+        {"name": "greeter", "bin": {"greet": "."}},
+        {"cli.js": b'console.log("hi");\n'},
+    )
+
+    assert proc.returncode == 1
+    assert "invalid bin target" in proc.stderr
+
+
+@requires_node
+def test_symlink_target_fails(tmp_path):
+    proc, _ = run_bin_wrappers(
+        tmp_path,
+        {"name": "greeter", "bin": {"greet": "link.js"}},
+        {"cli.js": b'console.log("hi");\n'},
+        symlinks={"link.js": "cli.js"},
+    )
+
+    assert proc.returncode == 1
+    assert "not a regular file" in proc.stderr
+
+
+@requires_node
+def test_missing_name_fails_cleanly(tmp_path):
+    proc, _ = run_bin_wrappers(
+        tmp_path,
+        {"bin": {"greet": "cli.js"}},
+        {"cli.js": b'console.log("hi");\n'},
+    )
+
+    assert proc.returncode == 1
+    assert "invalid package name" in proc.stderr
+    assert "TypeError" not in proc.stderr
+
+
+@requires_node
+def test_missing_package_json_fails_cleanly(tmp_path):
+    build = tmp_path / "build"
+    build.mkdir()
+    proc = subprocess.run(
+        ["node", "-e", extract_wrapper_script()],
+        cwd=build,
+        env={**os.environ, "CRAFT_PART_INSTALL": str(tmp_path / "install")},
+        capture_output=True,
+        text=True,
+        check=False,
+    )
+
+    assert proc.returncode == 1
+    assert "missing or unreadable package.json" in proc.stderr
+
+
+@requires_node
+def test_unset_install_dir_fails_cleanly(tmp_path):
+    build = tmp_path / "build"
+    build.mkdir()
+    (build / "package.json").write_text('{"name": "greeter"}')
+    env = {k: v for k, v in os.environ.items() if k != "CRAFT_PART_INSTALL"}
+    proc = subprocess.run(
+        ["node", "-e", extract_wrapper_script()],
+        cwd=build,
+        env=env,
+        capture_output=True,
+        text=True,
+        check=False,
+    )
+
+    assert proc.returncode == 1
+    assert "CRAFT_PART_INSTALL is not set" in proc.stderr
+
+
+@requires_node
+def test_empty_bin_map_creates_no_bin_dir(tmp_path):
+    proc, install = run_bin_wrappers(tmp_path, {"name": "greeter", "bin": {}})
+
+    assert proc.returncode == 0, proc.stderr
+    assert not (install / "usr" / "bin").exists()
+
+
+@requires_node
+def test_pkg_name_missing_name_fails_cleanly(tmp_path):
+    proc = run_pkg_name(tmp_path, "{}")
+
+    assert proc.returncode == 1
+    assert "invalid package name" in proc.stderr
+    assert "TypeError" not in proc.stderr
+
+
+@requires_node
+def test_pkg_name_missing_package_json_fails_cleanly(tmp_path):
+    proc = run_pkg_name(tmp_path, None)
+
+    assert proc.returncode == 1
+    assert "missing or unreadable package.json" in proc.stderr
+
+
+@requires_node
+def test_pkg_name_valid(tmp_path):
+    proc = run_pkg_name(tmp_path, '{"name": "@scope/greeter"}')
+
+    assert proc.returncode == 0, proc.stderr
+    assert proc.stdout == "@scope/greeter"
 
 
 @requires_node
