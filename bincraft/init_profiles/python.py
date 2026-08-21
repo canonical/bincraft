@@ -141,7 +141,10 @@ BUILD_PACKAGES = {
         deps={"setuptools-scm"},
     ),
     "trove-classifiers": PythonPackage(
-        version="2025.3.19.19",
+        # hatchling validates classifiers against this list, so it must be
+        # recent enough to know every classifier the resolved dependencies
+        # declare (Python :: 3.15 broke the previous pin).
+        version="2026.6.1.19",
         url="https://github.com/pypa/trove-classifiers",
         deps={"setuptools"},
     ),
