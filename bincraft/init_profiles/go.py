@@ -216,7 +216,7 @@ def _create_part(url: str, version: str) -> dict[str, Any]:
     :returns: A part definition for the Go package.
     """
     craft_cli.emit.debug(f"Processing package: {url} {version}")
-    part = {"plugin": "go-use", "source-type": "git"}
+    part = {"plugin": "go", "source-type": "git"}
 
     part_name = _formulate_part_name(url)
     url = rewrite_namespace(url)
@@ -336,10 +336,6 @@ def _create_final_part(parts: list[_GoPart]) -> dict[str, Any]:
         "plugin": "go",
         "source": ".",
         "build-snaps": ["go"],
-        "build-environment": [
-            {"GOFLAGS": "-json"},
-            {"GOPROXY": "off"},
-        ],
     }
 
     if parts:

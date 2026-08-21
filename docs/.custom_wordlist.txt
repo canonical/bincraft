@@ -36,6 +36,16 @@ freefont
 Furo
 github
 GitHub
+GOCACHE
+gocode
+GOFLAGS
+GOMODCACHE
+GOPATH
+GOPROXY
+GOSUMDB
+GOTMPDIR
+GOTOOLCHAIN
+GOWORK
 GPG
 Gradle
 gyre
@@ -118,6 +128,7 @@ texlive
 TOC
 toctree
 toolchains?
+trimpath
 txt
 unbuilt
 uncomment(ing)?

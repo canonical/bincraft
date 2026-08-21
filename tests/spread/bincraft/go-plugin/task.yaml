@@ -1,0 +1,48 @@
+summary: Go plugin - offline dependency resolution
+
+prepare: |
+  snap install go --classic
+
+execute: |
+  bincraft pack
+
+  mkdir unpacked
+  cd unpacked/
+  tar -xf ../go-plugin*tar.xz
+
+  # The application binary must exist and be executable.
+  test -x ./usr/bin/hello
+
+  # It must print the expected string.
+  ./usr/bin/hello | MATCH "hello from bincraft go plugin"
+
+  # The greeter library source must be published under gocode.
+  test -f ./usr/share/gocode/src/example.com/bincraft/greeter/go.mod
+  test -f ./usr/share/gocode/src/example.com/bincraft/greeter/greeter.go
+
+  # The hello module source must also be published.
+  test -f ./usr/share/gocode/src/example.com/bincraft/hello/go.mod
+  test -f ./usr/share/gocode/src/example.com/bincraft/hello/main.go
+
+  # go.work sits above both module roots and must never leak into either
+  # module's published source (it is not part of either module's zip).
+  test ! -f ./usr/share/gocode/src/example.com/bincraft/greeter/go.work
+  test ! -f ./usr/share/gocode/src/example.com/bincraft/hello/go.work
+
+  # Nothing under usr/share/gocode/src may be executable (UNI201).
+  find ./usr/share/gocode/src -type f -perm /111 | NOMATCH .
+
+  # The repo root commits a go.work covering both modules (Shape D). Go's
+  # workspace discovery walks up from source-subdir and would use it in
+  # place of the module graph unless GOWORK is forced off. The dependency
+  # must still be traceable: go version -m must record the greeter at its
+  # pinned version and hash, not (devel).
+  go version -m ./usr/bin/hello | MATCH "dep.*example.com/bincraft/greeter.*v0\.1\.0"
+  # Scope the (devel) check to the dep line: the mod line for the main module
+  # always shows (devel) when there is no VCS version tag.
+  go version -m ./usr/bin/hello | grep "example.com/bincraft/greeter" | NOMATCH "(devel)"
+
+restore: |
+  rm -rf unpacked
+  rm -f go-plugin*tar.xz
+  bincraft clean

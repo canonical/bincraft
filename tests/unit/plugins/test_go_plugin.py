@@ -1,0 +1,349 @@
+# -*- Mode:Python; indent-tabs-mode:nil; tab-width:4 -*-
+#
+# Copyright 2026 Canonical Ltd.
+#
+# This program is free software: you can redistribute it and/or modify
+# it under the terms of the GNU General Public License version 3 as
+# published by the Free Software Foundation.
+#
+# This program is distributed in the hope that it will be useful,
+# but WITHOUT ANY WARRANTY; without even the implied warranty of
+# MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.  See the
+# GNU General Public License for more details.
+#
+# You should have received a copy of the GNU General Public License
+# along with this program.  If not, see <http://www.gnu.org/licenses/>.
+
+"""Unit tests for the Bincraft Go plugin."""
+
+from pathlib import Path
+
+import pytest
+from bincraft.plugins.go.go_plugin import (
+    _LDFLAGS,
+    _SCRATCH,
+    GOCODE_SRC,
+    GoPlugin,
+)
+from bincraft.plugins.go.gomodproxy.zipselect import _is_vendored, lang_version
+from craft_parts import Part, PartInfo, ProjectInfo
+
+
+def _make_plugin(tmp_path, arch="amd64", extra_props=None):
+    """Construct a GoPlugin for the given architecture."""
+    props_raw = {"source": "."}
+    if extra_props:
+        props_raw.update(extra_props)
+    part_info = PartInfo(
+        project_info=ProjectInfo(
+            application_name="test",
+            cache_dir=tmp_path,
+            arch=arch,
+        ),
+        part=Part("my-part", {}),
+    )
+    properties = GoPlugin.properties_class.unmarshal(props_raw)
+    return GoPlugin(properties=properties, part_info=part_info), part_info
+
+
+@pytest.fixture(autouse=True)
+def mock_build_proxy(mocker):
+    """Proxy building shells out to `go mod edit` against a real go.mod.
+
+    Most tests only care about the rest of the command list, so every test
+    gets a no-op proxy by default. Tests exercising proxy behavior itself
+    request this fixture directly to configure or inspect it.
+    """
+    return mocker.patch(
+        "bincraft.plugins.go.go_plugin.build_proxy", return_value=([], [])
+    )
+
+
+# ---------------------------------------------------------------------------
+# Build environment
+# ---------------------------------------------------------------------------
+
+
+def test_build_environment_offline_toolchain(tmp_path):
+    """GOTOOLCHAIN=local prevents any network fetch of a toolchain."""
+    plugin, _ = _make_plugin(tmp_path)
+    env = plugin.get_build_environment()
+    assert env["GOTOOLCHAIN"] == "local"
+
+
+def test_build_environment_gosumdb_off(tmp_path):
+    """GOSUMDB=off: offline builds must not consult the checksum database."""
+    plugin, _ = _make_plugin(tmp_path)
+    env = plugin.get_build_environment()
+    assert env["GOSUMDB"] == "off"
+
+
+def test_build_environment_gowork_off(tmp_path):
+    """GOWORK=off: a go.work above the module root must not bypass GOPROXY."""
+    plugin, _ = _make_plugin(tmp_path)
+    env = plugin.get_build_environment()
+    assert env["GOWORK"] == "off"
+
+
+def test_build_environment_gobin(tmp_path):
+    """GOBIN points into usr/bin under the part install dir."""
+    plugin, part_info = _make_plugin(tmp_path)
+    env = plugin.get_build_environment()
+    assert env["GOBIN"] == str(part_info.part_install_dir / "usr/bin")
+
+
+def test_build_environment_go_dirs_inside_build_dir(tmp_path):
+    """GOCACHE, GOMODCACHE, GOPATH, and GOTMPDIR all live inside the part build dir."""
+    plugin, part_info = _make_plugin(tmp_path)
+    env = plugin.get_build_environment()
+    scratch = part_info.part_build_dir / _SCRATCH
+    assert env["GOCACHE"] == str(scratch / "gocache")
+    assert env["GOMODCACHE"] == str(scratch / "gomodcache")
+    assert env["GOPATH"] == str(scratch / "gopath")
+    assert env["GOTMPDIR"] == str(scratch / "gotmp")
+
+
+# ---------------------------------------------------------------------------
+# GOFLAGS
+# ---------------------------------------------------------------------------
+
+
+def test_goflags_trimpath_and_buildvcs(tmp_path):
+    """GOFLAGS always contains -trimpath and -buildvcs=false."""
+    plugin, _ = _make_plugin(tmp_path)
+    goflags = plugin.get_build_environment()["GOFLAGS"].split()
+    assert "-trimpath" in goflags
+    assert "-buildvcs=false" in goflags
+
+
+def test_ldflags_not_in_goflags(tmp_path):
+    """The multi-word -ldflags value MUST NOT appear in GOFLAGS.
+
+    GOFLAGS splits on whitespace and does not honour quoting; putting a
+    quoted multi-word value there causes ``go`` to fail with "unknown flag".
+    The ldflags therefore travel on the command line only.
+    """
+    plugin, _ = _make_plugin(tmp_path)
+    goflags = plugin.get_build_environment()["GOFLAGS"]
+    assert "-ldflags" not in goflags
+    assert _LDFLAGS not in goflags
+
+
+# ---------------------------------------------------------------------------
+# Build commands — install line
+# ---------------------------------------------------------------------------
+
+
+def test_build_commands_uses_go_install(tmp_path):
+    """go install is used, never 'go build -o dir/ ./...'.
+
+    ``go build -o dir/ ./...`` exits 1 with 'no main packages to build' on a
+    library-only module; ``go install`` works for both libraries and binaries.
+    The plugin does compile the helper with ``go build -o``, but that targets a
+    single source file, never the module's ``./...``.
+    """
+    plugin, _ = _make_plugin(tmp_path)
+    commands = plugin.get_build_commands()
+    # The module itself must be built with go install, not go build -o ... ./...
+    assert not any(cmd.startswith("go build") and "./..." in cmd for cmd in commands)
+    install_cmds = [cmd for cmd in commands if cmd.startswith("go install")]
+    assert len(install_cmds) == 1
+
+
+def test_build_commands_install_ldflags(tmp_path):
+    """The install line carries the exact ldflags on the command line."""
+    plugin, _ = _make_plugin(tmp_path)
+    install_line = next(
+        cmd for cmd in plugin.get_build_commands() if cmd.startswith("go install")
+    )
+    assert f'-ldflags "{_LDFLAGS}"' in install_line
+
+
+# ---------------------------------------------------------------------------
+# Build commands — proxy
+# ---------------------------------------------------------------------------
+
+
+def test_build_environment_goproxy_file_url(tmp_path):
+    """GOPROXY is set to a file:// URL ending in ,off."""
+    plugin, part_info = _make_plugin(tmp_path)
+    env = plugin.get_build_environment()
+    scratch = part_info.part_build_dir / _SCRATCH
+    assert env["GOPROXY"] == f"file://{scratch / 'proxy'},off"
+
+
+def test_proxy_commands_calls_build_proxy_with_ordered_scan_roots(
+    tmp_path, mock_build_proxy
+):
+    """The proxy scan roots are: part install, stage, each with GOCODE_SRC appended.
+
+    Earlier roots must win, so a part's own staged slices take precedence
+    over the shared stage; build_proxy
+    keeps the first module path it sees, so this depends on list order.
+    """
+    plugin, part_info = _make_plugin(tmp_path)
+    plugin.get_build_commands()
+
+    (require_path, out, scan), _kwargs = mock_build_proxy.call_args
+    assert require_path == part_info.part_build_subdir / "go.mod"
+    assert out == part_info.part_build_dir / _SCRATCH / "proxy"
+    assert scan == [
+        part_info.part_install_dir / GOCODE_SRC,
+        part_info.stage_dir / GOCODE_SRC,
+    ]
+
+
+def test_setup_proxy_reports_wired_and_fails_missing(
+    tmp_path,
+    mock_build_proxy,
+    caplog,
+):
+    """Wired dependencies are logged; missing dependencies fail the build."""
+    mock_build_proxy.return_value = (
+        ["example.com/dep v1.0.0"],
+        ["example.com/missing v2.0.0"],
+    )
+    plugin, _ = _make_plugin(tmp_path)
+
+    import logging
+
+    import pytest
+    from craft_parts import errors
+
+    caplog.set_level(logging.DEBUG)
+
+    with pytest.raises(
+        errors.PartsError, match="1 required dependencies are not staged"
+    ):
+        plugin.get_build_commands()
+
+    assert "gomodproxy: wired 1 dependencies" in caplog.text
+    assert "gomodproxy: wired example.com/dep v1.0.0" in caplog.text
+
+
+# ---------------------------------------------------------------------------
+# Build commands — export
+# ---------------------------------------------------------------------------
+
+
+def test_build_commands_export_destination(tmp_path):
+    """The export command writes into <install>/usr/share/gocode/src."""
+    plugin, part_info = _make_plugin(tmp_path)
+    commands = plugin.get_build_commands()
+    export_cmd = next(
+        cmd for cmd in commands if "bincraft.plugins.go.gomodproxy.export" in cmd
+    )
+    expected_to = str(part_info.part_install_dir / GOCODE_SRC)
+    assert f'. "{expected_to}"' in export_cmd
+
+
+def test_build_commands_export_excludes_scratch_dir(tmp_path):
+    """The export command excludes the .bincraft scratch dir.
+
+    Without this exclusion the plugin's own scratch would land in the module
+    payload and change its checksum.
+    """
+    plugin, part_info = _make_plugin(tmp_path)
+    commands = plugin.get_build_commands()
+    scratch = part_info.part_build_dir / _SCRATCH
+    export_cmd = next(
+        cmd for cmd in commands if "bincraft.plugins.go.gomodproxy.export" in cmd
+    )
+    assert export_cmd.endswith(f'"{scratch}"')
+
+
+def test_helper_vendor_rules():
+    """The helper's vendor exclusions match golang.org/x/mod/zip, version gate included.
+
+    A module's h1 is computed over the file set, so selecting one file
+    differently from the toolchain changes the hash and breaks every consumer's
+    go.sum. The expectations were verified against x/mod/zip.CreateFromDir.
+    """
+    cases = [
+        ("cmd/main.go", "go1.24", False),
+        ("vendor/modules.txt", "", False),
+        ("vendor/modules.txt", "go1.21", False),
+        ("vendor/modules.txt", "go1.24", True),
+        ("vendor/foo.go", "go1.21", False),
+        ("vendor/foo/foo.go", "go1.21", True),
+        ("vendor/foo/foo.go", "go1.24", True),
+        ("pkg/vendor/vendor.go", "go1.21", True),
+        ("pkg/vendor/vendor.go", "go1.24", False),
+        ("a/b/vendor/x/y.go", "go1.21", True),
+        ("a/b/vendor/x/y.go", "go1.24", True),
+    ]
+    for name, vers, want in cases:
+        assert _is_vendored(name, vers) is want
+
+
+def test_lang_version(tmp_path):
+    cases = {
+        "module m\n\ngo 1.24\n": "go1.24",
+        "module m\n\ngo 1.25.3\n": "go1.25",
+        "module m\n\ngo 1.21 // trailing\n": "go1.21",
+        "module m\n": "",
+    }
+    for content, want in cases.items():
+        d = tmp_path / f"case_{hash(content)}"
+        d.mkdir()
+        (d / "go.mod").write_text(content)
+        assert lang_version(d) == want
+
+
+# ---------------------------------------------------------------------------
+# Build commands — go_buildtags and go_generate
+# ---------------------------------------------------------------------------
+
+
+def test_build_commands_buildtags_present_when_set(tmp_path):
+    """go_buildtags are forwarded as -tags=... on the install line."""
+    plugin, _ = _make_plugin(
+        tmp_path, extra_props={"go-buildtags": ["osusergo", "netgo"]}
+    )
+    install_line = next(
+        cmd for cmd in plugin.get_build_commands() if cmd.startswith("go install")
+    )
+    assert "-tags=osusergo,netgo" in install_line
+
+
+def test_build_commands_no_tags_when_buildtags_empty(tmp_path):
+    """-tags is absent when go_buildtags is not set."""
+    plugin, _ = _make_plugin(tmp_path)
+    install_line = next(
+        cmd for cmd in plugin.get_build_commands() if cmd.startswith("go install")
+    )
+    assert "-tags" not in install_line
+
+
+def test_build_commands_generate_present_when_set(tmp_path):
+    """go_generate entries expand into 'go generate <command>' commands."""
+    plugin, _ = _make_plugin(
+        tmp_path, extra_props={"go-generate": ["./cmd/gen", "//go:generate"]}
+    )
+    commands = plugin.get_build_commands()
+    assert "go generate ./cmd/gen" in commands
+    assert "go generate //go:generate" in commands
+
+
+def test_build_commands_no_generate_when_empty(tmp_path):
+    """No 'go generate' command is emitted when go_generate is not set."""
+    plugin, _ = _make_plugin(tmp_path)
+    commands = plugin.get_build_commands()
+    assert not any("go generate" in cmd for cmd in commands)
+
+
+# ---------------------------------------------------------------------------
+# Build snaps / packages
+# ---------------------------------------------------------------------------
+
+
+def test_get_build_snaps_empty(tmp_path):
+    """The plugin never declares build snaps; the toolchain is the user's business."""
+    plugin, _ = _make_plugin(tmp_path)
+    assert plugin.get_build_snaps() == set()
+
+
+def test_get_build_packages_empty(tmp_path):
+    """The plugin never declares build packages; the toolchain is the user's business."""
+    plugin, _ = _make_plugin(tmp_path)
+    assert plugin.get_build_packages() == set()

@@ -1,0 +1,33 @@
+name: go-plugin
+version: "0.1"
+summary: Offline dependency resolution via the Go plugin
+description: >
+  Exercises the bincraft Go plugin's offline dependency path: a library
+  module (example.com/bincraft/greeter) is staged by the greeter part, then
+  consumed by the hello part via a file:// module proxy built from the stage
+  directory.  Every dependency is recorded in the built binary so that
+  go version -m can report it.  A go.work committed at the project root
+  covers both modules, exercising GOWORK=off.
+license: GPL-3.0-Only
+
+base: ubuntu@24.04
+
+platforms:
+  amd64:
+
+parts:
+  greeter:
+    plugin: go
+    source: .
+    source-subdir: source-greeter
+    build-snaps:
+      - go
+
+  hello:
+    plugin: go
+    source: .
+    source-subdir: source-hello
+    build-snaps:
+      - go
+    after:
+      - greeter
