@@ -19,7 +19,6 @@
 import textwrap
 
 from craft_parts.plugins import Plugin
-from craft_parts.plugins.python_v2.python_plugin import PythonPluginProperties
 from typing_extensions import override
 
 
@@ -29,8 +28,6 @@ class PythonPlugin(Plugin):
     This intentionally does not override the base Python plugin, as
     we would have to override virtually all behavior anyways.
     """
-
-    properties_class = PythonPluginProperties
 
     @override
     @classmethod
