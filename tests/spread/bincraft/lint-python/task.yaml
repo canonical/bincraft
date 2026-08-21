@@ -16,5 +16,9 @@ execute: |
 
 restore: |
   pushd "cases/${CASE}"
+  if [ -f results.txt ]; then
+    echo "--- EXECUTION LOGS ---"
+    cat results.txt
+  fi
   rm -f *.tar.xz results.txt
   popd
