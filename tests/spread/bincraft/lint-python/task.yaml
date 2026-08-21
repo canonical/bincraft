@@ -1,7 +1,7 @@
 summary: Lint an artifact
 
 environment:
-  CASE/nil-plugin: "nil-plugin"
+  CASE/nil_plugin: "nil-plugin"
   # Note, this is not actually happy yet due to:
   # - https://github.com/canonical/bincraft/issues/66
   # - https://github.com/canonical/bincraft/issues/67
