@@ -213,29 +213,29 @@ class MavenPlugin(Plugin):
 
         # Reproducible builds
         if options.maven_source_date_epoch:
-            mvn_cmd += [
+            mvn_cmd.append(
                 f'-Dproject.build.outputTimestamp="{options.maven_source_date_epoch}"'
-            ]
+            )
 
         # Skip tests - either do not build them altogether
         # or skip running the tests
         if options.maven_skip_test_build:
-            mvn_cmd += ["-Dmaven.test.skip=true"]
+            mvn_cmd.append("-Dmaven.test.skip=true")
         else:
-            mvn_cmd += ["-DskipTests"]
+            mvn_cmd.append("-DskipTests")
 
         # Restrict to specific modules
         if options.maven_modules:
-            mvn_cmd += ["--projects", ",".join(options.maven_modules)]
+            mvn_cmd.extend(["--projects", ",".join(options.maven_modules)])
 
         if options.maven_lax_checksums:
-            mvn_cmd += ["--lax-checksums"]
+            mvn_cmd.append("--lax-checksums")
 
-        mvn_cmd += [
+        mvn_cmd.append(
             f"-DaltDeploymentRepository=local::default::file://{self._deploy_repository_path()}"
-        ]
-        mvn_cmd += ["deploy"]
-        mvn_cmd += options.maven_parameters
+        )
+        mvn_cmd.append("deploy")
+        mvn_cmd.extend(options.maven_parameters)
 
         return [
             *self._create_maven_settings_commands(
