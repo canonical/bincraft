@@ -16,7 +16,6 @@
 """Bincraft Maven Plugin."""
 
 import re
-import shlex
 from collections.abc import Iterator
 from pathlib import Path
 from textwrap import dedent
@@ -247,7 +246,7 @@ class MavenPlugin(Plugin):
             ),
             *self._create_write_poms_commands(options.maven_required_poms),
             *self._prepare_repository_commands(),
-            shlex.join(mvn_cmd),
+            " ".join(mvn_cmd),
             rf"""find "{self._deploy_repository_path()}" -name "*.jar" -exec chmod -x {{}} \;""",
             self._get_move_jars_command(),
             *self._get_compatible_version_commands(
