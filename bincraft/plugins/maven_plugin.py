@@ -47,21 +47,21 @@ SETTINGS_TEMPLATE = dedent("""\
 """)
 
 POM_TEMPLATE = dedent("""\
-                      <?xml version="1.0" encoding="UTF-8"?>
-                        <project>
-                        <modelVersion>4.0.0</modelVersion>
-                        <groupId>{group}</groupId>
-                        <artifactId>{artifact}</artifactId>
-                        <version>{compat_version}</version>
-                        <packaging>pom</packaging>
-                        <distributionManagement>
-                            <relocation>
-                                <groupId>{group}</groupId>
-                                <artifactId>{artifact}</artifactId>
-                                <version>{version}</version>
-                            </relocation>
-                        </distributionManagement>
-                        </project>
+    <?xml version="1.0" encoding="UTF-8"?>
+    <project>
+    <modelVersion>4.0.0</modelVersion>
+    <groupId>{group}</groupId>
+    <artifactId>{artifact}</artifactId>
+    <version>{compat_version}</version>
+    <packaging>pom</packaging>
+    <distributionManagement>
+        <relocation>
+            <groupId>{group}</groupId>
+            <artifactId>{artifact}</artifactId>
+            <version>{version}</version>
+        </relocation>
+    </distributionManagement>
+    </project>
 """)
 
 
