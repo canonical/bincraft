@@ -267,8 +267,8 @@ class MavenPlugin(Plugin):
                                 "{self._mirror_repository_path()}/"
                    """),
             dedent(f"""
-                    [ -d \"$CRAFT_STAGE/usr/share/maven-repo\" ] && \
-                    cp -a -r -L "$CRAFT_STAGE/usr/share/maven-repo/." \
+                    [ -d \"$CRAFT_STAGE/usr/share/maven-repo\" ] && \\
+                    cp -a -r -L "$CRAFT_STAGE/usr/share/maven-repo/." \\
                                 "{self._mirror_repository_path()}/"
                    """),
         ]
