@@ -416,9 +416,9 @@ POM_FILE_EOF
   </distributionManagement>
 </project>
 STUBPOM
-                    md5sum $compat_dir/$art-$compat_ver.pom | cut -d' ' -f1 \
+                    md5sum $compat_dir/$art-$compat_ver.pom | cut -d' ' -f1 \\
                             > $compat_dir/$art-$compat_ver.pom.md5
-                    sha1sum $compat_dir/$art-$compat_ver.pom | cut -d' ' -f1 \
+                    sha1sum $compat_dir/$art-$compat_ver.pom | cut -d' ' -f1 \\
                             > $compat_dir/$art-$compat_ver.pom.sha1
 
                     done
