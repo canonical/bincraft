@@ -314,7 +314,7 @@ SETTINGS_EOF
                     jarname=$(basename "$jar")
                     directory=$(dirname "$jar")
                     mv "{self._deploy_repository_path()}/$jar" "{self._jar_install_path()}/"
-                    (cd "{self._deploy_repository_path()}/$directory" && ln -s $symlink $jarname)
+                    (cd "{self._deploy_repository_path()}/$directory" && ln -s "$symlink" "$jarname")
                 done
             """)
 
