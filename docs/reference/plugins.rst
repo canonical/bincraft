@@ -15,8 +15,8 @@ Bincraft mode plugins
     /common/craft-parts/reference/plugins/autotools_plugin
     /common/craft-parts/reference/plugins/dump_plugin
     /common/craft-parts/reference/plugins/make_plugin
-    /common/craft-parts/reference/plugins/nil_plugin
     bincraft_plugins/maven_plugin
+    /common/craft-parts/reference/plugins/nil_plugin
 
 
 Sourcecraft mode plugins
