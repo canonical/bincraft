@@ -7,6 +7,9 @@ on:
       - hotfix/*
       - work/check-policy # For development
 
+permissions:
+  contents: read
+
 jobs:
   policy:
     permissions:
