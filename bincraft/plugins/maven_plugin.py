@@ -16,6 +16,7 @@
 """Bincraft Maven Plugin."""
 
 import re
+import shlex
 from collections.abc import Iterator
 from pathlib import Path
 from textwrap import dedent
