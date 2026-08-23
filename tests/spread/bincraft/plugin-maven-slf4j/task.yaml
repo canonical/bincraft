@@ -13,15 +13,15 @@ execute: |
 
   # --- Filesystem layout requirements ---
 
+  # Maven repository must exist
+  test -d usr/share/maven-repo
+
   # Jars must be in /usr/share/java/
   test -f usr/share/java/slf4j-api-2.0.18.jar
   test -f usr/share/java/slf4j-api-2.0.18-sources.jar
   # usr/share/maven-repo contains symlinks
   test -h usr/share/maven-repo/org/slf4j/slf4j-api/2.0.18/slf4j-api-2.0.18.jar
   test -h usr/share/maven-repo/org/slf4j/slf4j-api/2.0.18/slf4j-api-2.0.18-sources.jar
-
-  # Maven repository must exist
-  test -d usr/share/maven-repo
 
 restore: |
   rm -f ./plugin-maven*tar.xz
