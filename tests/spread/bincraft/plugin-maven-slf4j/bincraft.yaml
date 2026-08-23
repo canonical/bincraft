@@ -17,7 +17,7 @@ parts:
   # Those should be the build dependencies of the actual project.
   ignored:
     plugin: dump
-    source: stubs/dump
+    source: stubs/maven-build-stubs_1.0_amd64.tar.xz
     prime:
       - "-*"
 

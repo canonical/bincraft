@@ -1,12 +1,9 @@
-summary: Test the bincraft 'maven' plugin filesystem layout and features
-
-prepare: |
-  apt-get update && apt-get install -y maven default-jdk
+summary: bincraft 'maven' plugin should be able to build against Ubuntu packages
 
 execute: |
 
   # build stub jars before packing
-  (cd stubs && mvn deploy -DaltDeploymentRepository=local::default::file://`pwd`/dump/usr/share/maven-repo)
+  (cd stubs && bincraft pack)
 
   bincraft pack
 
