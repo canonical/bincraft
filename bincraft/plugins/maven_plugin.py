@@ -262,7 +262,7 @@ class MavenPlugin(Plugin):
         """
         return [
             dedent(f"""
-                    cp -a -r -L "{self._common_repository_path()}/." \
+                    cp -a -r -L "{self._common_repository_path()}/." \\
                                 "{self._mirror_repository_path()}/"
                    """),
             dedent(f"""
