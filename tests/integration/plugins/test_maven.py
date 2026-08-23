@@ -113,9 +113,11 @@ def test_maven_plugin(new_dir, testing_source_dir, partitions):
     assert output.strip() == "Hello from Maven-built Java"
 
     # The symlink in maven repository is valid and points to the correct jar file
+    repo_dir = "usr/share/maven-repo/sample/HelloWorld/1.0"
+    link = (prime_dir / repo_dir / "HelloWorld-1.0.jar").readlink()
     assert (prime_dir / "usr/share/java/HelloWorld-1.0.jar") == (
-        prime_dir / "usr/share/maven-repo/sample/HelloWorld/1.0/HelloWorld-1.0.jar"
-    ).readlink()
+        prime_dir / repo_dir / link
+    ).resolve()
 
     # Relocation poms were created for the compatible versions
     assert (
