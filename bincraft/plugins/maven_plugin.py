@@ -340,9 +340,9 @@ SETTINGS_EOF
                     cat > "{pom_file}" <<POM_FILE_EOF
 {pom_content}
 POM_FILE_EOF
-                    md5sum "{pom_file}" | cut -d' ' -f1 \
+                    md5sum "{pom_file}" | cut -d' ' -f1 \\
                             > "{pom_file}.md5"
-                    sha1sum "{pom_file}" | cut -d' ' -f1 \
+                    sha1sum "{pom_file}" | cut -d' ' -f1 \\
                             > "{pom_file}.sha1"
 
                 fi
