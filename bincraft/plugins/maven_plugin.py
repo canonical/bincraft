@@ -383,7 +383,7 @@ POM_FILE_EOF
             return []
 
         return [
-            dedent(f"""\
+            f"""\
                 # Publish stub POMs for compatible versions
                 find "{maven_repo_dir}" -name '*.pom' | while read pom; do
                     # Extract groupId, artifactId, version from installed POM path
@@ -424,5 +424,5 @@ STUBPOM
 
                     done
                 done
-            """),
+            """,
         ]
