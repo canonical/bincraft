@@ -103,7 +103,7 @@ def test_maven_plugin(new_dir, testing_source_dir, partitions):
 
     prime_dir = lf.project_info.prime_dir
     java_binary = Path("/usr/bin/java")
-    assert java_binary.is_file()
+    assert java_binary.is_file()  # runner needs java installed
 
     # Jar file was copied to /usr/share/java and is valid
     output = subprocess.check_output(
