@@ -62,7 +62,7 @@ POM_TEMPLATE = dedent("""\
                             </relocation>
                         </distributionManagement>
                         </project>
-                        """)
+""")
 
 
 def _create_compat_pom(
