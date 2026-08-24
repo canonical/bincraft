@@ -382,46 +382,46 @@ POM_FILE_EOF
             return []
 
         return [
-            f"""\
-                # Publish stub POMs for compatible versions
-                find "{maven_repo_dir}" -name '*.pom' | while read pom; do
-                    # Extract groupId, artifactId, version from installed POM path
-                    # Maven layout: .../groupId.path/artifactId/version/artifact-version.pom
-                    ver=$(basename "$(dirname "$pom")")
-                    art=$(basename "$(dirname "$(dirname "$pom")")")
-                    grp_path=$(dirname "$(dirname "$(dirname "$pom")")")
-                    grp_path="${{grp_path#{maven_repo_dir}/}}"
-                    grp="${{grp_path//\\//.}}"
-                    for compat_ver in {" ".join(options.maven_compatible_versions)}; do
-                        compat_dir="{maven_repo_dir}/$grp_path/$art/$compat_ver"
-                        mkdir -p "$compat_dir"
-                        stub="$compat_dir/$art-$compat_ver.pom"
-                        if [ -f "$stub" ]; then
-                            continue
-                        fi
-                        cat > "$stub" <<STUBPOM
-<?xml version="1.0" encoding="UTF-8"?>
-<project>
-  <modelVersion>4.0.0</modelVersion>
-  <groupId>$grp</groupId>
-  <artifactId>$art</artifactId>
-  <version>$compat_ver</version>
-  <packaging>pom</packaging>
-  <distributionManagement>
-    <relocation>
-      <groupId>$grp</groupId>
-      <artifactId>$art</artifactId>
-      <version>$ver</version>
-    </relocation>
-  </distributionManagement>
-</project>
-STUBPOM
-                    md5sum $compat_dir/$art-$compat_ver.pom | cut -d' ' -f1 \\
-                            > $compat_dir/$art-$compat_ver.pom.md5
-                    sha1sum $compat_dir/$art-$compat_ver.pom | cut -d' ' -f1 \\
-                            > $compat_dir/$art-$compat_ver.pom.sha1
+            dedent(f"""\
+                    # Publish stub POMs for compatible versions
+                    find "{maven_repo_dir}" -name '*.pom' | while read pom; do
+                        # Extract groupId, artifactId, version from installed POM path
+                        # Maven layout: .../groupId.path/artifactId/version/artifact-version.pom
+                        ver=$(basename "$(dirname "$pom")")
+                        art=$(basename "$(dirname "$(dirname "$pom")")")
+                        grp_path=$(dirname "$(dirname "$(dirname "$pom")")")
+                        grp_path="${{grp_path#{maven_repo_dir}/}}"
+                        grp="${{grp_path//\\//.}}"
+                        for compat_ver in {" ".join(options.maven_compatible_versions)}; do
+                            compat_dir="{maven_repo_dir}/$grp_path/$art/$compat_ver"
+                            mkdir -p "$compat_dir"
+                            stub="$compat_dir/$art-$compat_ver.pom"
+                            if [ -f "$stub" ]; then
+                                continue
+                            fi
+                            cat > "$stub" <<STUBPOM
+                <?xml version="1.0" encoding="UTF-8"?>
+                <project>
+                <modelVersion>4.0.0</modelVersion>
+                <groupId>$grp</groupId>
+                <artifactId>$art</artifactId>
+                <version>$compat_ver</version>
+                <packaging>pom</packaging>
+                <distributionManagement>
+                    <relocation>
+                    <groupId>$grp</groupId>
+                    <artifactId>$art</artifactId>
+                    <version>$ver</version>
+                    </relocation>
+                </distributionManagement>
+                </project>
+                STUBPOM
+                        md5sum $compat_dir/$art-$compat_ver.pom | cut -d' ' -f1 \\
+                                > $compat_dir/$art-$compat_ver.pom.md5
+                        sha1sum $compat_dir/$art-$compat_ver.pom | cut -d' ' -f1 \\
+                                > $compat_dir/$art-$compat_ver.pom.sha1
 
+                        done
                     done
-                done
-            """,
+            """),
         ]
