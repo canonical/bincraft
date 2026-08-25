@@ -1,10 +1,7 @@
 name: py-add
 version: 0.1
-# The base MUST be ubuntu@24.04 to match the environment of the spread test runner hosts.
-# Since the spread execution runner host operates on Ubuntu 24.04 (Python 3.12),
-# building with the same base ensures the compiled C extension's Python ABI
-# matches the runner host's Python interpreter exactly during execution checks,
-# preventing version and GLIBC mismatches without dynamic linker hacks.
+# The base must match the system that spread runs this test on to avoid dynamic
+# linker errors when smoke testing the output Python scriptlet
 base: ubuntu@24.04
 title: Bincraft Template Package
 summary: A very short one-line summary of the package.
