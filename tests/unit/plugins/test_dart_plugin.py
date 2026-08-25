@@ -15,7 +15,7 @@
 #  with this program.  If not, see <http://www.gnu.org/licenses/>.
 """Tests for the Dart plugin."""
 
-from bincraft.plugins.sourcecraft.dart_plugin import DartPlugin
+from bincraft.plugins.dart_plugin import DartPlugin
 from craft_parts import Part, PartInfo, ProjectInfo
 
 

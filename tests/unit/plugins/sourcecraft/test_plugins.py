@@ -20,7 +20,7 @@ import typing
 import pytest
 from bincraft import const, plugins
 from bincraft.const import ProjectType
-from bincraft.plugins.sourcecraft.dart_plugin import DartPlugin
+from bincraft.plugins.dart_plugin import DartPlugin
 from craft_parts.plugins.python_plugin import PythonPlugin as PythonPluginV1
 from craft_parts.plugins.python_v2.python_plugin import PythonPlugin as PythonPluginV2
 
