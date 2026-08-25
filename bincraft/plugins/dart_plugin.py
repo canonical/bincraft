@@ -43,7 +43,7 @@ class DartPlugin(Plugin):
     @override
     def get_build_packages(self) -> set[str]:
         """Return build-time apt package dependencies for this plugin."""
-        return {"jq"}
+        return set()
 
     @override
     def get_build_environment(self) -> dict[str, str]:
