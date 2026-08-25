@@ -1,6 +1,6 @@
 [project]
 name = "python-add"
-version = "1.0"
+version = "0.1"
 
 [project.scripts]
 python-add = "python_add.__main__:main"
