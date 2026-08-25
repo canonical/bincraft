@@ -62,7 +62,7 @@ def read_mod_file(path: str | Path) -> ModFile:
     module_path = str(module.get("Path", ""))
     requires_data = cast("list[dict[str, Any]]", data.get("Require") or [])
     requires = tuple(
-        Requirement(path=str(r["Path"]), version=str(r.get("Version", "")))
+        Requirement(path=r["Path"], version=r["Version"])
         for r in requires_data
     )
     return ModFile(module_path=module_path, requires=requires)

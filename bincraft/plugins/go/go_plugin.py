@@ -52,7 +52,7 @@ class GoPlugin(Plugin):
     Every ``main`` package is compiled into ``BIN_DIR``. The module's own source
     is published to ``GOCODE_SRC/<module path>``.
 
-    Dependencies are expected to be available at ``GOCODE_SRC`` and ``$CRAFT_STAGE/usr/share/go-code/src``.
+    Dependencies are expected to be available at ``GOCODE_SRC`` and ``$CRAFT_STAGE/usr/share/gocode/src``.
     They are turned into a module proxy inside the build directory and consumed through
     ``GOPROXY``.
     """
