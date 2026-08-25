@@ -74,9 +74,25 @@ def test_get_pubspec_name_missing_name(tmp_path):
 
 
 def test_get_dart_bincraft_version_with_root_pubspec(tmp_path):
+    (tmp_path / "pubspec.yaml").write_text("name: mime\nversion: 0.7.5")
+
+    assert dart.get_dart_bincraft_version("1.2.3", tmp_path) == "0.7.5"
+
+
+def test_get_dart_bincraft_version_without_pubspec_version(tmp_path):
     (tmp_path / "pubspec.yaml").write_text("name: mime")
 
     assert dart.get_dart_bincraft_version("1.2.3", tmp_path) == "1.2.3"
+
+
+def test_get_dart_project_name_with_root_pubspec(tmp_path):
+    (tmp_path / "pubspec.yaml").write_text("name: snapd")
+
+    assert dart.get_dart_project_name("dart-my-project", tmp_path) == "snapd"
+
+
+def test_get_dart_project_name_without_root_pubspec(tmp_path):
+    assert dart.get_dart_project_name("dart-my-project", tmp_path) == "dart-my-project"
 
 
 def test_get_dart_bincraft_version_without_root_pubspec(tmp_path, monkeypatch):
