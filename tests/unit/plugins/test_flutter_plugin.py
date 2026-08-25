@@ -46,7 +46,7 @@ def test_flutter_plugin_build_commands(tmp_path, monkeypatch):
     )
     plugin = FlutterPlugin(properties=properties, part_info=part_info)
 
-    assert plugin.get_build_snaps() == {"flutter"}
+    assert plugin.get_build_snaps() == set()
 
     commands = plugin.get_build_commands()
 

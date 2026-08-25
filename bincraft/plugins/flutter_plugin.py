@@ -39,7 +39,7 @@ class FlutterPlugin(Plugin):
     @override
     def get_build_snaps(self) -> set[str]:
         """Return build-time snap dependencies for this plugin."""
-        return {"flutter"}
+        return set()
 
     @override
     def get_build_packages(self) -> set[str]:
