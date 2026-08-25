@@ -34,7 +34,6 @@ class DartPlugin(Plugin):
     """Build a Dart project by staging its resolved source tree."""
 
     properties_class = DartPluginProperties
-    supports_strict_mode = True
 
     @override
     def get_build_snaps(self) -> set[str]:
