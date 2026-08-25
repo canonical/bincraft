@@ -129,7 +129,7 @@ parts:
     build-snaps:
       - astral-uv
     build-environment:
-      - UV_NO_BINARY: "true"
+      # - UV_NO_BINARY: "true"
       - UV_FROZEN: "true"
       # Parallel make jobs for things like python-apt
       - MAKEOPTS: -j$(nproc --all)

@@ -22,5 +22,8 @@ parts:
     build-attributes:
       - enable-usrmerge
     build-packages:
+      - build-essential
       - python3.14
-      - python3.14-venv
+      - python3.14-dev
+      - python3-build
+      - python3-setuptools-whl
