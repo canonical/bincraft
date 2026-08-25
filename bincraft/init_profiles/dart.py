@@ -19,7 +19,7 @@ from __future__ import annotations
 
 import datetime
 import pathlib
-from typing import Any
+from typing import Any, cast
 
 import craft_cli
 import yaml
@@ -31,10 +31,22 @@ def get_dart_bincraft_version(version: str, project_dir: pathlib.Path) -> str:
 
     If the project root has no ``pubspec.yaml``, use a date-based fallback version.
     """
-    if (project_dir / "pubspec.yaml").is_file():
+    pubspec = project_dir / "pubspec.yaml"
+    if pubspec.is_file():
+        pubspec_version = _load_pubspec(pubspec).get("version")
+        if isinstance(pubspec_version, str) and pubspec_version:
+            return pubspec_version
         return version
 
     return datetime.date.today().strftime("%Y%m%d")
+
+
+def get_dart_project_name(name: str, project_dir: pathlib.Path) -> str:
+    """Get the name to render for a Dart Bincraft project."""
+    if (project_dir / "pubspec.yaml").is_file():
+        return _get_pubspec_name(project_dir)
+
+    return name
 
 
 def get_dart_project_parts(project_dir: pathlib.Path) -> str:
@@ -87,13 +99,7 @@ def _find_pubspec_dirs(project_dir: pathlib.Path) -> list[pathlib.Path]:
 def _get_pubspec_name(pubspec_dir: pathlib.Path) -> str:
     """Get the package name declared in a ``pubspec.yaml`` file."""
     pubspec = pubspec_dir / "pubspec.yaml"
-    try:
-        data: dict[str, Any] = yaml.safe_load(pubspec.read_text()) or {}
-    except yaml.YAMLError as err:
-        raise craft_cli.errors.CraftError(
-            message=f"Failed to parse {str(pubspec)!r}.",
-            resolution="Ensure the pubspec.yaml file is valid YAML.",
-        ) from err
+    data = _load_pubspec(pubspec)
 
     package_name: Any = data.get("name")
     if not isinstance(package_name, str) or not package_name:
@@ -103,6 +109,25 @@ def _get_pubspec_name(pubspec_dir: pathlib.Path) -> str:
         )
 
     return package_name
+
+
+def _load_pubspec(pubspec: pathlib.Path) -> dict[str, Any]:
+    """Load a Dart package manifest."""
+    try:
+        data: Any = yaml.safe_load(pubspec.read_text()) or {}
+    except yaml.YAMLError as err:
+        raise craft_cli.errors.CraftError(
+            message=f"Failed to parse {str(pubspec)!r}.",
+            resolution="Ensure the pubspec.yaml file is valid YAML.",
+        ) from err
+
+    if not isinstance(data, dict):
+        raise craft_cli.errors.CraftError(
+            message=f"Failed to parse {str(pubspec)!r}.",
+            resolution="Ensure the pubspec.yaml file is valid YAML.",
+        )
+
+    return cast(dict[str, Any], data)
 
 
 def _get_parts(
