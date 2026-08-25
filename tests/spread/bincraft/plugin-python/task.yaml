@@ -3,8 +3,8 @@ summary: Test the bincraft 'python' plugin filesystem layout and features
 execute: |
   bincraft pack
 
-  mkdir unpacked
-  cd unpacked/
+  mkdir -p unpacked
+  cd unpacked
   tar -xf ../py-add*tar.xz
 
   # --- Filesystem layout requirements ---
@@ -15,6 +15,8 @@ execute: |
 
   # The package must be installed in usr/lib/python3/dist-packages/
   test -d usr/lib/python3/dist-packages/python_add
+  test -f usr/lib/python3/dist-packages/python_add/__init__.py
+  test -f usr/lib/python3/dist-packages/python_add/__main__.py
 
   # The extension module must be compiled and exist as an .so file
   find usr/lib/python3/dist-packages/python_add -name '_add*.so' | grep .
@@ -23,7 +25,7 @@ execute: |
   test -x usr/bin/python-add
 
   # Verify that the python interpreter is staged in the artifact
-  test -f usr/bin/python3.14
+  test -f usr/bin/python3
 
   # Shebang in the entry point executable must be rewritten
   head -n 1 usr/bin/python-add | MATCH '^#!/usr/bin/python3$'

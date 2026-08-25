@@ -10,9 +10,6 @@ requires = ["setuptools"]
 build-backend = "setuptools.build_meta"
 
 [tool.setuptools]
-ext-modules = [
-  {name = "python_add._add", sources = ["src/python_add/_add.c"]}
-]
 exclude-package-data = { "*" = ["*.c"] }
 
 [tool.setuptools.packages.find]
