@@ -1,0 +1,16 @@
+name: plugin-cargo
+version: "0.1.0"
+base: ubuntu@26.04
+summary: Test the bincraft cargo plugin
+description: Tests building Rust projects using the bincraft cargo plugin.
+license: GPL-3.0-or-later
+
+platforms:
+  amd64:
+
+parts:
+  hello:
+    plugin: cargo
+    source: .
+    build-packages:
+      - cargo
