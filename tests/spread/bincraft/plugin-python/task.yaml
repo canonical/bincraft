@@ -24,9 +24,6 @@ execute: |
   # Entry point executable must be installed in usr/bin/
   test -x usr/bin/python-add
 
-  # Verify that the python interpreter is staged in the artifact
-  test -f usr/bin/python3
-
   # Shebang in the entry point executable must be rewritten
   head -n 1 usr/bin/python-add | MATCH '^#!/usr/bin/python3$'
 

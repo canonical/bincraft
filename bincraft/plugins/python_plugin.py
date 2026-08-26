@@ -58,7 +58,7 @@ class PythonPlugin(Plugin):
 
         # 1) Build the project's sdist, then the wheel from the sdist
         build_commands.append(
-            f'/usr/bin/python3 -m build --outdir="{self._part_info.part_install_dir / "usr/share/python-wheels"}"'
+            f'python3 -m build --outdir="{self._part_info.part_install_dir / "usr/share/python-wheels"}"'
         )
 
         # 2) Install the wheel into the Debian path for Python packages
@@ -69,7 +69,7 @@ class PythonPlugin(Plugin):
             [
                 f'mkdir -p "{self._part_info.part_install_dir / "usr/lib/python3"}"',
                 "mkdir -p .fake-root/usr/lib",
-                """py_ver=$(/usr/bin/python3 -c "import sys; print(f'{sys.version_info.major}.{sys.version_info.minor}')")""",
+                """py_ver=$(python3 -c "import sys; print(f'{sys.version_info.major}.{sys.version_info.minor}')")""",
                 f'[ -L .fake-root/usr/lib/python${{py_ver}} ] || ln -sf "{self._part_info.part_install_dir / "usr/lib/python3/"}" .fake-root/usr/lib/python${{py_ver}}',
                 f'[ -L .fake-root/usr/bin ] || ln -sf "{self._part_info.part_install_dir / "usr/bin/"}" .fake-root/usr/bin',
                 "[ -L .fake-root/local ] || ln -sf usr .fake-root/local",
@@ -78,7 +78,7 @@ class PythonPlugin(Plugin):
 
         # Now actually install
         build_commands.append(
-            "/usr/bin/python3 -m pip install "
+            "pip install "
             f'"{str(self._part_info.part_install_dir / "usr/share/python-wheels")}"/*.whl '
             "--prefix=.fake-root/ "
             "--root-user-action=ignore"

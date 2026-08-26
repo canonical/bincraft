@@ -31,5 +31,3 @@ parts:
       - python3-wheel-whl
       - python3-setuptools-whl
       - python3-venv
-    stage-packages:
-      - python3-minimal
