@@ -3,8 +3,8 @@
 Maven plugin
 ============
 
-The Maven plugin builds and packages Java projects that use the Maven (``mvn``)
-tooling. It is equivalent to running the following command:
+The Maven plugin builds and packages Java projects managed with Maven. It is
+equivalent to running the following command:
 
 .. code-block:: shell
 
