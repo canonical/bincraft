@@ -60,15 +60,43 @@ endif
 ifeq ($(wildcard /usr/share/doc/libgit2-dev/copyright),)
 APT_PACKAGES += libgit2-dev
 endif
-ifeq ($(shell which mvn),)
-APT_PACKAGES += maven
-endif
 ifeq ($(shell which ruby),)
 APT_PACKAGES += ruby
 endif
 ifeq ($(shell which bundler),)
 APT_PACKAGES += ruby-bundler
 endif
+
+# Java
+ifeq ($(wildcard /usr/share/doc/default-jdk),)
+APT_PACKAGES += default-jdk
+endif
+# Maven
+ifeq ($(wildcard /usr/share/doc/maven/copyright),)
+APT_PACKAGES += maven
+endif
+ifeq ($(wildcard /usr/share/doc/libmaven-resources-plugin-java/copyright),)
+APT_PACKAGES += libmaven-resources-plugin-java
+endif
+ifeq ($(wildcard /usr/share/doc/libmaven-compiler-plugin-java/copyright),)
+APT_PACKAGES += libmaven-compiler-plugin-java
+endif
+ifeq ($(wildcard /usr/share/doc/libmaven-jar-plugin-java/copyright),)
+APT_PACKAGES += libmaven-jar-plugin-java
+endif
+ifeq ($(wildcard /usr/share/doc/libmaven-install-plugin-java/copyright),)
+APT_PACKAGES += libmaven-install-plugin-java
+endif
+ifeq ($(wildcard /usr/share/doc/libmaven-deploy-plugin-java/copyright),)
+APT_PACKAGES += libmaven-deploy-plugin-java
+endif
+ifeq ($(wildcard /usr/share/doc/libmaven-shade-plugin-java/copyright),)
+APT_PACKAGES += libmaven-shade-plugin-java
+endif
+ifeq ($(wildcard /usr/share/doc/libsurefire-java/copyright),)
+APT_PACKAGES += libsurefire-java
+endif
+
 
 # Used for installing build dependencies in CI.
 .PHONY: install-build-deps
