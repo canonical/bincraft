@@ -1,0 +1,29 @@
+summary: bincraft 'maven' plugin should be able to build against Ubuntu packages
+
+execute: |
+
+  # build stub jars before packing
+  (cd stubs && bincraft pack)
+
+  bincraft pack
+
+  mkdir unpacked
+  cd unpacked/
+  tar -xf ../plugin-maven*tar.xz
+
+  # --- Filesystem layout requirements ---
+
+  # Maven repository must exist
+  test -d usr/share/maven-repo
+
+  # Jars must be in /usr/share/java/
+  test -f usr/share/java/slf4j-api-2.0.18.jar
+  test -f usr/share/java/slf4j-api-2.0.18-sources.jar
+  # usr/share/maven-repo contains symlinks
+  test -h usr/share/maven-repo/org/slf4j/slf4j-api/2.0.18/slf4j-api-2.0.18.jar
+  test -h usr/share/maven-repo/org/slf4j/slf4j-api/2.0.18/slf4j-api-2.0.18-sources.jar
+
+restore: |
+  rm -f ./plugin-maven*tar.xz
+  rm -rf ./unpacked
+  bincraft clean

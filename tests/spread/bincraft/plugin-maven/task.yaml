@@ -1,0 +1,40 @@
+summary: Test the bincraft 'maven' plugin filesystem layout and features
+
+execute: |
+  bincraft pack
+
+  mkdir unpacked
+  cd unpacked/
+  tar -xf ../plugin-maven*tar.xz
+
+  # --- Filesystem layout requirements ---
+
+  # Jars must be in /usr/share/java/
+  test -f usr/share/java/java-hello-lib-1.0.0.jar
+
+  # Maven repository must exist
+  test -d usr/share/maven-repo
+
+  # POM must be present in the maven repository
+  find usr/share/maven-repo -name '*.pom' | MATCH 'java-hello-lib'
+
+  # Jar entry in maven-repo must be a symlink into /usr/share/java/
+  jar_link=$(find usr/share/maven-repo -name '*.jar' -print -quit)
+  test -L "$jar_link"
+  readlink -f "$jar_link" | MATCH '/usr/share/java/'
+
+  # --- Checksum requirements ---
+  find usr/share/maven-repo -name '*.pom' | while read pom; do
+    test -f "${pom}.md5"
+    test -f "${pom}.sha1"
+  done
+
+  # --- Compatible versions ---
+  # Stub POMs for 0.9.0 and 1.0.0-SNAPSHOT must be present
+  find usr/share/maven-repo -name '*.pom' | MATCH '0\.9\.0'
+  find usr/share/maven-repo -name '*.pom' | MATCH '1\.0\.0-SNAPSHOT'
+
+restore: |
+  rm -f ./plugin-maven*tar.xz
+  rm -rf ./unpacked
+  bincraft clean
