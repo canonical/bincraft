@@ -38,7 +38,7 @@ maven-parameters
 
 **Type:** list of strings
 
-Used to add additional parameters to the ``mvn`` command line. All values are
+Adds additional parameters to the ``mvn`` command line. The declared values are
 passed after the ``deploy`` command.
 
 
