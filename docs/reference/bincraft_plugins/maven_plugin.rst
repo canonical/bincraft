@@ -138,9 +138,9 @@ Example:
 Dependencies
 ------------
 
-The plugin expects Maven to be available on the system as the ``mvn`` executable,
-unless a part named ``maven-deps`` is defined. In this case, the plugin will
-assume that this part will stage the ``mvn`` executable to be used in the build
+The plugin expects Maven to be available on the system as the ``mvn`` executable
+unless a part named ``maven-deps`` is defined. In this case, the plugin
+assumes that this part will stage the ``mvn`` executable to be used in the build
 step.
 
 Note that the Maven plugin does not make a Java runtime available in the target
