@@ -5,34 +5,31 @@ Go plugin
 
 .. admonition:: Bincraft mode only
 
-    This page describes a plugin that is only available when using Bincraft in
-    :ref:`Bincraft mode <explanation-artifact-modes>`, and when working with a
-    ``bincraft.yaml`` project file.
+    The Go plugin is only available when using Bincraft in :ref:`Bincraft mode
+    <explanation-artifact-modes>` and working with a ``bincraft.yaml`` project file.
 
-The Go plugin builds a Go module for packaging as a bin.
+The Go plugin builds Go modules to be packaged as bins.
 
-Every ``main`` package in the module is compiled into ``usr/bin`` using
-``go install``. The module's own source is published to
-``usr/share/gocode/src/<module path>`` so that it can be consumed as a
-dependency by other bins.
+Every ``main`` package in the module is compiled into the ``usr/bin/`` directory with the
+``go install`` command. The module's source is copied to ``usr/share/gocode/src/<module
+path>/`` so it can be accessed by dependent bins.
 
-Dependencies are resolved offline from ``usr/share/gocode/src`` trees .
-They are served through a local ``file://`` module proxy so that the resolved
-version and hash of every dependency are recorded in the built binary where
-``go version -m`` can read them.  The build never fetches from the network; an
-unsatisfied import fails the build instead.
+Dependencies are resolved offline from the ``usr/share/gocode/src/`` directories. They
+are served through a local ``file://`` module proxy so the ``go version -m`` command can
+read the dependency versions and hashes from the built binary. The build never fetches
+from the network, so an unsatisfied import will cause the build to fail.
 
 
 Environment variables
 ---------------------
 
 The plugin sets the following environment variables during the build step.
-Variables set by the plugin can be overridden with a part-level
-``build-environment:`` entry.
+These variables can be overridden by declaring the ``build-environment`` key in the
+part.
 
 ``GOTOOLCHAIN``
-    Set to ``local``.  The build uses the toolchain present in the build
-    environment and never fetches a replacement from the network.
+    Set to ``local`` so the build uses the toolchain present in the build
+    environment.
 
 ``GOSUMDB``
     Set to ``off``.  Offline builds cannot contact the checksum database.
@@ -95,13 +92,13 @@ During the build step the generated script performs the following actions:
    selecting exactly the files that the module's zip archive would
    contain.
 
-Each action above is a command in the part's build script, so the script
-can be re-run on its own and reproduce the build step exactly.
+Each action above is a command in the part's build script, located at
+``parts/<part-name>/run/build.sh`` inside the build environment. It can be
+re-run on its own to reproduce the build step exactly.
 
 
 Layout
 ------
-
 After a successful build the part install directory contains:
 
 * ``usr/bin/<binary>`` for every ``main`` package in the module.
