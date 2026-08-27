@@ -49,9 +49,9 @@ maven-skip-test-build
 
 **Default:** ``true``
 
-When set to ``true``, the tests are not built at all by passing
-``-Dmaven.test.skip=true`` to Maven. When set to ``false``, the tests are still
-built but are not executed, by passing ``-DskipTests`` instead.
+When set to ``true``, the tests are not built by passing the
+``-Dmaven.test.skip=true`` option to Maven. When set to ``false``, the tests are
+built but not executed by passing the ``-DskipTests`` flag.
 
 
 maven-compatible-versions
