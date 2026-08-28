@@ -32,11 +32,10 @@ def get_app_plugins(base: str | None, mode: const.ProjectType) -> dict[str, Plug
     from craft_parts.plugins.python_v2.python_plugin import (
         PythonPlugin as PythonPluginV2,
     )
-    from bincraft.plugins.python_plugin import PythonPlugin
-
 
     from bincraft.plugins.autotools_plugin import AutotoolsPlugin
     from bincraft.plugins.maven_plugin import MavenPlugin as BincraftMavenPlugin
+    from bincraft.plugins.python_plugin import PythonPlugin
     from bincraft.plugins.sourcecraft.maven_plugin import (
         MavenPlugin as SourcecraftMavenPlugin,
     )
