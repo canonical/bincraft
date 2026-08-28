@@ -68,11 +68,11 @@ class PythonPlugin(Plugin):
         build_commands.extend(
             [
                 f'mkdir -p "{self._part_info.part_install_dir / "usr/lib/python3"}"',
-                "mkdir -p .fake-root/usr/lib",
+                f'mkdir -p "{self._part_info.part_build_dir / ".fake-root/usr/lib"}"',
                 """py_ver=$(python3 -c "import sys; print(f'{sys.version_info.major}.{sys.version_info.minor}')")""",
-                f'[ -L .fake-root/usr/lib/python${{py_ver}} ] || ln -sf "{self._part_info.part_install_dir / "usr/lib/python3/"}" .fake-root/usr/lib/python${{py_ver}}',
-                f'[ -L .fake-root/usr/bin ] || ln -sf "{self._part_info.part_install_dir / "usr/bin/"}" .fake-root/usr/bin',
-                "[ -L .fake-root/local ] || ln -sf usr .fake-root/local",
+                f'[ -L "{self._part_info.part_build_dir / ".fake-root/usr/lib"}/python${{py_ver}}" ] || ln -sf "{self._part_info.part_install_dir / "usr/lib/python3/"}" "{self._part_info.part_build_dir / ".fake-root/usr/lib"}/python${{py_ver}}"',
+                f'[ -L "{self._part_info.part_build_dir / ".fake-root/usr/bin"}" ] || ln -sf "{self._part_info.part_install_dir / "usr/bin/"}" "{self._part_info.part_build_dir / ".fake-root/usr/bin"}"',
+                f'[ -L "{self._part_info.part_build_dir / ".fake-root/local"}" ] || ln -sf usr "{self._part_info.part_build_dir / ".fake-root/local"}"',
             ]
         )
 
@@ -80,7 +80,7 @@ class PythonPlugin(Plugin):
         build_commands.append(
             "pip install "
             f'"{str(self._part_info.part_install_dir / "usr/share/python-wheels")}"/*.whl '
-            "--prefix=.fake-root/ "
+            f"--prefix={self._part_info.part_build_dir / '.fake-root'}"
             "--root-user-action=ignore"
         )
 
