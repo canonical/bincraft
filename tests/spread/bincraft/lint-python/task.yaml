@@ -1,8 +1,24 @@
 summary: Lint an artifact
 
+environment:
+  CASE/nil_plugin: "nil-plugin"
+  # Note, this is not actually happy yet due to:
+  # - https://github.com/canonical/bincraft/issues/66
+  # - https://github.com/canonical/bincraft/issues/67
+  CASE/happy: "happy"
+
 execute: |
+  pushd "cases/${CASE}"
   bincraft pack -v >results.txt 2>&1
   grep -Fxf expected.txt results.txt | diff -Z - expected.txt
+  # Clean up files inside the case-dir
+  popd
 
 restore: |
-  rm -f lint_0.1_amd64.tar.xz results.txt
+  pushd "cases/${CASE}"
+  if [ -f results.txt ]; then
+    echo "--- EXECUTION LOGS ---"
+    cat results.txt
+  fi
+  rm -f *.tar.xz results.txt
+  popd
