@@ -9,7 +9,7 @@ execute: |
   # byte-identical to that release, so the archive the proxy serves from them
   # hashes differently. Keep this file: it is what makes the test cover the
   # offline resolution path.
-  MATCH "h1:FiKeMiZSgRrZsPo9qn/7vmr7mCsh5SZyXY4YGYiYwrg=" < sources/go-atomicgo-assert/buildtest/go.sum
+  MATCH "h1:FiKeMiZSgRrZsPo9qn/7vmr7mCsh5SZyXY4YGYiYwrg=" < go-atomicgo-assert/buildtest/go.sum
 
   bincraft pack -v 2>&1 | tee pack.log
 

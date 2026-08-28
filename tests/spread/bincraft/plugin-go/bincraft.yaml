@@ -23,7 +23,7 @@ platforms:
 parts:
   go-atomicgo-assert:
     plugin: go
-    source: sources/go-atomicgo-assert
+    source: go-atomicgo-assert
     build-snaps:
       - go
     override-build: |
@@ -32,7 +32,7 @@ parts:
 
   buildtest:
     plugin: go
-    source: sources/go-atomicgo-assert
+    source: go-atomicgo-assert
     source-subdir: buildtest
     build-snaps:
       - go
