@@ -1,4 +1,4 @@
-module example.com/bincraft/hello
+module example.com/bincraft/greeter/buildtest
 
 go 1.21
 

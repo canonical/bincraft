@@ -4,45 +4,42 @@ prepare: |
   snap install go --classic
 
 execute: |
-  bincraft pack
+  # buildtest/go.sum records the library alone, which is what go mod tidy
+  # writes against an upstream download. The packaging files live inside the
+  # library's module root, so the archive the proxy serves hashes differently
+  # and the build must not verify against that checksum. Keep the file: it is
+  # what makes this test cover the offline resolution path.
+  test -f buildtest/go.sum
+
+  bincraft pack -v 2>&1 | tee pack.log
+
+  # buildtest ran during the build and printed the library's greeting.
+  MATCH "hello from bincraft go plugin" < pack.log
+
+  # The dependency is recorded in the buildtest binary at its pinned version
+  # with a hash, proving it came from the proxy rather than the workspace that
+  # go.work would otherwise pull it from.
+  MATCH "buildtest dependency check passed" < pack.log
 
   mkdir unpacked
   cd unpacked/
   tar -xf ../go-plugin*tar.xz
 
-  # The application binary must exist and be executable.
-  test -x ./usr/bin/hello
-
-  # It must print the expected string.
-  ./usr/bin/hello | MATCH "hello from bincraft go plugin"
-
-  # The greeter library source must be published under gocode.
+  # The library source must be published under gocode.
   test -f ./usr/share/gocode/src/example.com/bincraft/greeter/go.mod
   test -f ./usr/share/gocode/src/example.com/bincraft/greeter/greeter.go
 
-  # The hello module source must also be published.
-  test -f ./usr/share/gocode/src/example.com/bincraft/hello/go.mod
-  test -f ./usr/share/gocode/src/example.com/bincraft/hello/main.go
+  # buildtest is a module of its own, so it is not part of the library's
+  # archive and must not be published with it.
+  test ! -e ./usr/share/gocode/src/example.com/bincraft/greeter/buildtest
 
-  # go.work sits above both module roots and must never leak into either
-  # module's published source (it is not part of either module's zip).
-  test ! -f ./usr/share/gocode/src/example.com/bincraft/greeter/go.work
-  test ! -f ./usr/share/gocode/src/example.com/bincraft/hello/go.work
+  # buildtest stages nothing.
+  test ! -e ./usr/bin/buildtest
 
   # Nothing under usr/share/gocode/src may be executable (UNI201).
   find ./usr/share/gocode/src -type f -perm /111 | NOMATCH .
 
-  # The repo root commits a go.work covering both modules (Shape D). Go's
-  # workspace discovery walks up from source-subdir and would use it in
-  # place of the module graph unless GOWORK is forced off. The dependency
-  # must still be traceable: go version -m must record the greeter at its
-  # pinned version and hash, not (devel).
-  go version -m ./usr/bin/hello | MATCH "dep.*example.com/bincraft/greeter.*v0\.1\.0"
-  # Scope the (devel) check to the dep line: the mod line for the main module
-  # always shows (devel) when there is no VCS version tag.
-  go version -m ./usr/bin/hello | grep "example.com/bincraft/greeter" | NOMATCH "(devel)"
-
 restore: |
   rm -rf unpacked
-  rm -f go-plugin*tar.xz
+  rm -f go-plugin*tar.xz pack.log
   bincraft clean

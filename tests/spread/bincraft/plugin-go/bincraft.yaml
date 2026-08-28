@@ -2,12 +2,14 @@ name: go-plugin
 version: "0.1"
 summary: Offline dependency resolution via the Go plugin
 description: >
-  Exercises the bincraft Go plugin's offline dependency path: a library
-  module (example.com/bincraft/greeter) is staged by the greeter part, then
-  consumed by the hello part via a file:// module proxy built from the stage
-  directory.  Every dependency is recorded in the built binary so that
-  go version -m can report it.  A go.work committed at the project root
-  covers both modules, exercising GOWORK=off.
+  Exercises the bincraft Go plugin's offline dependency path in the layout of
+  a packaged upstream module: the library module at the project root is staged
+  by the greeter part, then consumed by the nested buildtest module through a
+  file:// module proxy built from the stage directory.  The packaging files
+  sit inside the library's module root, so the archive the proxy serves cannot
+  match the checksum buildtest recorded against the library alone.  buildtest
+  is a build-time check and stages nothing.  A go.work covering both modules
+  exercises GOWORK=off.
 license: GPL-3.0-Only
 
 base: ubuntu@24.04
@@ -19,15 +21,22 @@ parts:
   greeter:
     plugin: go
     source: .
-    source-subdir: source-greeter
     build-snaps:
       - go
 
-  hello:
+  buildtest:
     plugin: go
     source: .
-    source-subdir: source-hello
+    source-subdir: buildtest
     build-snaps:
       - go
     after:
       - greeter
+    override-build: |
+      craftctl default
+      "${CRAFT_PART_INSTALL}"/usr/bin/buildtest
+      go version -m "${CRAFT_PART_INSTALL}"/usr/bin/buildtest > version.txt
+      grep -E "dep[[:space:]]+example.com/bincraft/greeter[[:space:]]+v0\.1\.0[[:space:]]+h1:" version.txt
+      echo "buildtest dependency check passed"
+    stage:
+      - "-*"
