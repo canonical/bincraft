@@ -103,6 +103,7 @@ class GoPlugin(Plugin):
         return [
             *self._scratch_setup_commands(),
             *self._proxy_commands(),
+            *self._gosum_commands(),
             f'mkdir -p "{install_dir / BIN_DIR}"',
             (
                 f'go install -p "{self._part_info.parallel_build_count}"'
@@ -124,6 +125,10 @@ class GoPlugin(Plugin):
             "-trimpath",
             # Deterministic, and avoids depending on VCS state in a build copy.
             "-buildvcs=false",
+            # The default -mod=readonly refuses to build once go.sum is gone
+            # (see _gosum_commands()); -mod=mod lets go record the hashes of
+            # the sources it actually built.
+            "-mod=mod",
         ]
 
     def _scratch_setup_commands(self) -> list[str]:
@@ -158,6 +163,19 @@ class GoPlugin(Plugin):
                 f' --require "{require}" --out "{out}" --scan {scan}'
             )
         ]
+
+    def _gosum_commands(self) -> list[str]:
+        """Return the commands that drop the module's go.sum before the build.
+
+        go.sum verification is independent of GOSUMDB: whenever an entry
+        exists, go compares it against what GOPROXY served. The proxy serves
+        archives repacked from staged sources, so their hash cannot match one
+        recorded against an upstream download, and a committed go.sum fails
+        the build. Dropping it lets go record the hashes of the sources that
+        were actually built. GOPROXY's trailing ``off`` remains the guarantee
+        that nothing is fetched to satisfy the missing entries.
+        """
+        return [f'rm -f "{self._part_info.part_build_subdir / "go.sum"}"']
 
     def _export_commands(self) -> list[str]:
         """Return the commands that publish this module's source into the payload."""

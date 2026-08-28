@@ -125,6 +125,17 @@ def test_goflags_trimpath_and_buildvcs(tmp_path):
     assert "-buildvcs=false" in goflags
 
 
+def test_goflags_mod_mod(tmp_path):
+    """GOFLAGS carries -mod=mod.
+
+    The build deletes go.sum, and the default -mod=readonly refuses to build
+    with a missing go.sum entry instead of recording the hash of the source
+    the proxy served.
+    """
+    plugin, _ = _make_plugin(tmp_path)
+    assert "-mod=mod" in plugin.get_build_environment()["GOFLAGS"].split()
+
+
 def test_ldflags_not_in_goflags(tmp_path):
     """The multi-word -ldflags value MUST NOT appear in GOFLAGS.
 
@@ -136,6 +147,25 @@ def test_ldflags_not_in_goflags(tmp_path):
     goflags = plugin.get_build_environment()["GOFLAGS"]
     assert "-ldflags" not in goflags
     assert _LDFLAGS not in goflags
+
+
+def test_build_commands_remove_gosum_before_install(tmp_path):
+    """go.sum is deleted before go install runs.
+
+    go.sum verification does not depend on GOSUMDB. A checksum recorded
+    against an upstream download can never match an archive the proxy
+    repacked from staged sources, so leaving go.sum in place fails the build
+    with a checksum mismatch.
+    """
+    plugin, part_info = _make_plugin(tmp_path)
+    commands = plugin.get_build_commands()
+
+    gosum = part_info.part_build_subdir / "go.sum"
+    rm_at = next(i for i, cmd in enumerate(commands) if cmd == f'rm -f "{gosum}"')
+    install_at = next(
+        i for i, cmd in enumerate(commands) if cmd.startswith("go install")
+    )
+    assert rm_at < install_at
 
 
 # ---------------------------------------------------------------------------

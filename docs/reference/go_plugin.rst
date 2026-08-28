@@ -56,6 +56,7 @@ part.
 
     * ``-trimpath``
     * ``-buildvcs=false``
+    * ``-mod=mod``
 
 
 Dependencies
@@ -84,6 +85,13 @@ During the build step the generated script performs the following actions:
    ``off`` turns an unsatisfied import into a build failure rather than a
    download.  A requirement that no scanned root provides fails the
    build immediately, naming every module that is missing.
+
+#. Deletes the module's ``go.sum``. Verification against ``go.sum`` is
+   independent of ``GOSUMDB``, and the proxy serves archives built from the
+   staged sources, so a checksum recorded against an upstream download never
+   matches. The ``go`` command records the hashes of the sources that were
+   actually built instead, and the trailing ``off`` in ``GOPROXY`` remains
+   the guarantee that nothing is fetched.
 
 #. Creates ``$CRAFT_PART_INSTALL/usr/bin`` and runs ``go install``.
 
