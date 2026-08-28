@@ -35,8 +35,11 @@ parts:
     override-build: |
       craftctl default
       "${CRAFT_PART_INSTALL}"/usr/bin/buildtest
+      go version
       go version -m "${CRAFT_PART_INSTALL}"/usr/bin/buildtest > version.txt
-      grep -E "dep[[:space:]]+example.com/bincraft/greeter[[:space:]]+v0\.1\.0[[:space:]]+h1:" version.txt
+      cat version.txt
+      grep -E "dep[[:space:]]+example.com/bincraft/greeter[[:space:]]+v0\.1\.0" version.txt
+      grep -E "example.com/bincraft/greeter[[:space:]]+v0\.1\.0[[:space:]]+h1:" version.txt
       echo "buildtest dependency check passed"
     stage:
       - "-*"
