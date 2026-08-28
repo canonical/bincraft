@@ -34,6 +34,7 @@ def get_app_plugins(base: str | None, mode: const.ProjectType) -> dict[str, Plug
     )
 
     from bincraft.plugins.autotools_plugin import AutotoolsPlugin
+    from bincraft.plugins.go.go_plugin import GoPlugin
     from bincraft.plugins.maven_plugin import MavenPlugin as BincraftMavenPlugin
     from bincraft.plugins.sourcecraft.maven_plugin import (
         MavenPlugin as SourcecraftMavenPlugin,
@@ -54,7 +55,11 @@ def get_app_plugins(base: str | None, mode: const.ProjectType) -> dict[str, Plug
         if base in const.PYTHON_V1_BASES:
             plugins["python"] = PythonPluginV1
     else:
-        plugins = {"autotools": AutotoolsPlugin, "maven": BincraftMavenPlugin}
+        plugins = {
+            "autotools": AutotoolsPlugin,
+            "maven": BincraftMavenPlugin,
+            "go": GoPlugin,
+        }
 
     return plugins
 
