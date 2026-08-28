@@ -1,0 +1,45 @@
+name: go-atomicgo-assert
+version: "0.0.2"
+summary: Offline dependency resolution via the Go plugin
+description: >
+  Mirrors the go-atomicgo-assert packaging project.  The atomicgo.dev/assert
+  module under sources/ is staged by the go-atomicgo-assert part, and the
+  nested buildtest module then consumes it through the file:// module proxy
+  built from the stage directory.
+
+  buildtest/go.sum holds the checksums that go mod tidy recorded against the
+  upstream download.  They cannot match the archive the proxy serves from the
+  staged sources, which is what this test covers.
+
+  The module files are atomicgo.dev/assert v0.0.2 (MIT), as published on the
+  Go module proxy, without the upstream CI configuration.
+license: MIT
+
+base: ubuntu@24.04
+
+platforms:
+  amd64:
+
+parts:
+  go-atomicgo-assert:
+    plugin: go
+    source: go-atomicgo-assert
+    build-snaps:
+      - go
+    override-build: |
+      craftctl default
+      go test ./... -v
+
+  buildtest:
+    plugin: go
+    source: go-atomicgo-assert
+    source-subdir: buildtest
+    build-snaps:
+      - go
+    after:
+      - go-atomicgo-assert
+    override-build: |
+      craftctl default
+      "${CRAFT_PART_INSTALL}"/usr/bin/buildtest
+    stage:
+      - "-*"
