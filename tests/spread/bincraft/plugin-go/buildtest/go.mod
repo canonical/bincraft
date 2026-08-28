@@ -1,5 +1,5 @@
-module example.com/bincraft/greeter/buildtest
+module atomicgo.dev/assert/buildtest
 
-go 1.21
+go 1.18
 
-require example.com/bincraft/greeter v0.1.0
+require atomicgo.dev/assert v0.0.2

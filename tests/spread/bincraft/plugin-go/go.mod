@@ -1,3 +1,3 @@
-module example.com/bincraft/greeter
+module atomicgo.dev/assert
 
-go 1.21
+go 1.18

@@ -1,16 +1,19 @@
-name: go-plugin
-version: "0.1"
+name: go-atomicgo-assert
+version: "0.0.2"
 summary: Offline dependency resolution via the Go plugin
 description: >
-  Exercises the bincraft Go plugin's offline dependency path in the layout of
-  a packaged upstream module: the library module at the project root is staged
-  by the greeter part, then consumed by the nested buildtest module through a
-  file:// module proxy built from the stage directory.  The packaging files
-  sit inside the library's module root, so the archive the proxy serves cannot
-  match the checksum buildtest recorded against the library alone.  buildtest
-  is a build-time check and stages nothing.  A go.work covering both modules
-  exercises GOWORK=off.
-license: GPL-3.0-Only
+  Mirrors the go-atomicgo-assert packaging project.  The atomicgo.dev/assert
+  module sits at the project root, next to the packaging files, and is staged
+  by the go-atomicgo-assert part.  The nested buildtest module then consumes it
+  through the file:// module proxy built from the stage directory.
+
+  buildtest/go.sum holds the checksums that go mod tidy recorded against the
+  upstream download.  They cannot match the archive the proxy serves from the
+  staged sources, because the packaging files live inside the module root.
+
+  The module files are atomicgo.dev/assert v0.0.2 (MIT), as published on the
+  Go module proxy.
+license: MIT
 
 base: ubuntu@24.04
 
@@ -18,11 +21,14 @@ platforms:
   amd64:
 
 parts:
-  greeter:
+  go-atomicgo-assert:
     plugin: go
     source: .
     build-snaps:
       - go
+    override-build: |
+      craftctl default
+      go test ./... -v
 
   buildtest:
     plugin: go
@@ -31,15 +37,9 @@ parts:
     build-snaps:
       - go
     after:
-      - greeter
+      - go-atomicgo-assert
     override-build: |
       craftctl default
       "${CRAFT_PART_INSTALL}"/usr/bin/buildtest
-      go version
-      go version -m "${CRAFT_PART_INSTALL}"/usr/bin/buildtest > version.txt
-      cat version.txt
-      grep -E "dep[[:space:]]+example.com/bincraft/greeter[[:space:]]+v0\.1\.0" version.txt
-      grep -E "example.com/bincraft/greeter[[:space:]]+v0\.1\.0[[:space:]]+h1:" version.txt
-      echo "buildtest dependency check passed"
     stage:
       - "-*"

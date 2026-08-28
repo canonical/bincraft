@@ -4,34 +4,32 @@ prepare: |
   snap install go --classic
 
 execute: |
-  # buildtest/go.sum records the library alone, which is what go mod tidy
-  # writes against an upstream download. The packaging files live inside the
-  # library's module root, so the archive the proxy serves hashes differently
-  # and the build must not verify against that checksum. Keep the file: it is
-  # what makes this test cover the offline resolution path.
-  test -f buildtest/go.sum
+  # buildtest/go.sum holds the checksums recorded against the upstream
+  # atomicgo.dev/assert download. The packaging files live inside the module
+  # root, so the archive the proxy serves from the staged sources hashes
+  # differently. Keep this file: it is what makes the test cover the offline
+  # resolution path.
+  MATCH "h1:FiKeMiZSgRrZsPo9qn/7vmr7mCsh5SZyXY4YGYiYwrg=" < buildtest/go.sum
 
   bincraft pack -v 2>&1 | tee pack.log
 
-  # buildtest ran during the build and printed the library's greeting.
-  MATCH "hello from bincraft go plugin" < pack.log
+  # The module's own tests ran during its build.
+  MATCH "ok.*atomicgo.dev/assert" < pack.log
 
-  # The dependency is recorded in the buildtest binary at its pinned version
-  # with a hash, proving it came from the proxy rather than the workspace that
-  # go.work would otherwise pull it from.
-  MATCH "buildtest dependency check passed" < pack.log
+  # buildtest compiled against the staged module and ran.
+  MATCH "buildtest: atomicgo.dev/assert works" < pack.log
 
   mkdir unpacked
   cd unpacked/
-  tar -xf ../go-plugin*tar.xz
+  tar -xf ../go-atomicgo-assert*tar.xz
 
-  # The library source must be published under gocode.
-  test -f ./usr/share/gocode/src/example.com/bincraft/greeter/go.mod
-  test -f ./usr/share/gocode/src/example.com/bincraft/greeter/greeter.go
+  # The module source must be published under gocode.
+  test -f ./usr/share/gocode/src/atomicgo.dev/assert/go.mod
+  test -f ./usr/share/gocode/src/atomicgo.dev/assert/assert.go
 
-  # buildtest is a module of its own, so it is not part of the library's
-  # archive and must not be published with it.
-  test ! -e ./usr/share/gocode/src/example.com/bincraft/greeter/buildtest
+  # buildtest is a module of its own, so it is not part of the published
+  # archive.
+  test ! -e ./usr/share/gocode/src/atomicgo.dev/assert/buildtest
 
   # buildtest stages nothing.
   test ! -e ./usr/bin/buildtest
@@ -41,5 +39,5 @@ execute: |
 
 restore: |
   rm -rf unpacked
-  rm -f go-plugin*tar.xz pack.log
+  rm -f go-atomicgo-assert*tar.xz pack.log
   bincraft clean

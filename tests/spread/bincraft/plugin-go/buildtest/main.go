@@ -2,10 +2,16 @@ package main
 
 import (
 	"fmt"
+	"os"
 
-	"example.com/bincraft/greeter"
+	"atomicgo.dev/assert"
 )
 
 func main() {
-	fmt.Println(greeter.Greet())
+	if !assert.Equal(1, 1) || !assert.Contains([]int{1, 2, 3}, 2) {
+		fmt.Println("buildtest: atomicgo.dev/assert misbehaved")
+		os.Exit(1)
+	}
+
+	fmt.Println("buildtest: atomicgo.dev/assert works")
 }
