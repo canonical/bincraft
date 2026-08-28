@@ -80,7 +80,7 @@ class PythonPlugin(Plugin):
         build_commands.append(
             "pip install "
             f'"{str(self._part_info.part_install_dir / "usr/share/python-wheels")}"/*.whl '
-            f"--prefix={self._part_info.part_build_dir / '.fake-root'}"
+            f"--prefix={self._part_info.part_build_dir / '.fake-root'} "
             "--root-user-action=ignore"
         )
 
