@@ -42,10 +42,7 @@ that does not conform.
 Keywords
 --------
 
-This plugin uses the common
-:external+craft-parts:ref:`plugin <reference-part-properties-plugin>` and
-:external+craft-parts:ref:`source <reference-part-properties-source>`
-keywords. This plugin has no unique keys.
+This plugin has no unique keys.
 
 
 Dependencies
