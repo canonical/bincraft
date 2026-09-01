@@ -532,22 +532,10 @@ def test_python_linters_skip_non_python_project(
                     id=_PythonLintCodes.PYT201,
                     message="Wheel filename does not match the expected name. Do not rename wheel files produced by the build.",
                     severity=Severity.WARNING,
-                    filename="/usr/share/python-wheels/foo-1.0-py3-none-any.whl",
+                    filename="/usr/share/python-wheels/bar-1.0-py3-none-any.whl",
                 )
             },
             id="pure-python-wrong-name",
-        ),
-        pytest.param(
-            "pure-python-wrong-version",
-            {
-                LinterIssue(
-                    id=_PythonLintCodes.PYT201,
-                    message="Wheel filename does not match the expected name. Do not rename wheel files produced by the build.",
-                    severity=Severity.WARNING,
-                    filename="/usr/share/python-wheels/py_foo-2.0-py3-none-any.whl",
-                )
-            },
-            id="pure-python-wrong-version",
         ),
         pytest.param(
             "pure-python-wrong-tags",
@@ -556,7 +544,7 @@ def test_python_linters_skip_non_python_project(
                     id=_PythonLintCodes.PYT201,
                     message="Wheel filename does not match the expected name. Do not rename wheel files produced by the build.",
                     severity=Severity.WARNING,
-                    filename="/usr/share/python-wheels/py_foo-1.0-cp312-cp312-linux_x86_64.whl",
+                    filename="/usr/share/python-wheels/foo-1.0-cp312-cp312-linux_x86_64.whl",
                 )
             },
             id="pure-python-wrong-tags",
@@ -569,7 +557,7 @@ def test_python_linters_skip_non_python_project(
                     id=_PythonLintCodes.PYT201,
                     message="Wheel filename does not match the expected name. Do not rename wheel files produced by the build.",
                     severity=Severity.WARNING,
-                    filename="/usr/share/python-wheels/py_foo-1.0-cp312-cp312-linux_aarch64.whl",
+                    filename="/usr/share/python-wheels/foo-1.0-cp312-cp312-linux_aarch64.whl",
                 )
             },
             id="compiled-amd64-wrong-platform",
@@ -581,7 +569,7 @@ def test_python_linters_skip_non_python_project(
                     id=_PythonLintCodes.PYT201,
                     message="Wheel filename does not match the expected name. Do not rename wheel files produced by the build.",
                     severity=Severity.WARNING,
-                    filename="/usr/share/python-wheels/py_foo-1.0-py3-none-any.whl",
+                    filename="/usr/share/python-wheels/foo-1.0-py3-none-any.whl",
                 )
             },
             id="compiled-amd64-pure-tags",
@@ -599,43 +587,49 @@ def test_lint_wheel_filenames(art_case: str, expected: set[LinterIssue]) -> None
     [
         pytest.param(
             "pure-python",
-            ["py_foo-1.0-py3-none-any.whl"],
+            ["foo-1.0-py3-none-any.whl"],
             [
-                "py_foo-1.0-cp312-cp312-linux_x86_64.whl",
-                "py_foo-1.0-py3-none-any.tar.gz",
-                "foo-1.0-py3-none-any.whl",
-                "py_foo-2.0-py3-none-any.whl",
+                "foo-1.0-cp312-cp312-linux_x86_64.whl",
+                "foo-1.0-py3-none-any.tar.gz",
+                "py_foo-1.0-py3-none-any.whl",
             ],
             id="pure-python",
         ),
         pytest.param(
             "pure-python",
-            ["py_foo-1.0-py3-none-any.whl", "py_foo-1.0-1-py3-none-any.whl"],
+            ["foo-1.0-py3-none-any.whl", "foo-1.0-1-py3-none-any.whl"],
             [],
             id="pure-python-build-tag-tolerated",
         ),
+        # The version segment is a wildcard: syncing the upstream project
+        # version with the bincraft version is not this linter's concern.
+        pytest.param(
+            "pure-python",
+            ["foo-2.0-py3-none-any.whl"],
+            [],
+            id="pure-python-version-unchecked",
+        ),
         pytest.param(
             "compiled-amd64",
-            ["py_foo-1.0-cp312-cp312-linux_x86_64.whl"],
+            ["foo-1.0-cp312-cp312-linux_x86_64.whl"],
             [
-                "py_foo-1.0-py3-none-any.whl",
-                "py_foo-1.0-cp312-cp312-linux_aarch64.whl",
-                "py_foo-2.0-cp312-cp312-linux_x86_64.whl",
+                "foo-1.0-py3-none-any.whl",
+                "foo-1.0-cp312-cp312-linux_aarch64.whl",
             ],
             id="compiled-amd64",
         ),
         pytest.param(
             "compiled-amd64",
-            ["py_foo-1.0-1-cp312-cp312-linux_x86_64.whl"],
+            ["foo-1.0-1-cp312-cp312-linux_x86_64.whl"],
             [],
             id="compiled-amd64-build-tag-tolerated",
         ),
         pytest.param(
             "compiled-any",
-            ["py_foo-1.0-cp312-cp312-any.whl"],
+            ["foo-1.0-cp312-cp312-any.whl"],
             [
-                "py_foo-1.0-cp312-cp312-linux_any.whl",
-                "py_foo-1.0-cp312-cp312-linux_x86_64.whl",
+                "foo-1.0-cp312-cp312-linux_any.whl",
+                "foo-1.0-cp312-cp312-linux_x86_64.whl",
             ],
             id="compiled-any",
         ),
