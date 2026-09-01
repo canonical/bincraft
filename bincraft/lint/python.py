@@ -363,9 +363,15 @@ class PythonPostLinter(AbstractLinter):
     def _expected_wheel_pattern(artifact_dir: Path) -> re.Pattern[str]:
         """Return a pattern matching valid wheel filenames for this project.
 
-        Validates the distribution name, version, and platform tag segments.
-        The python and abi tags cannot be reliably derived from the project, and
-        so are left as wildcards. An optional build tag, if present, is tolerated.
+        Validates the distribution name and platform tag segments.  The
+        distribution name is derived from the bincraft package name with its
+        mandatory 'py-' prefix (PYT101) stripped, since the wheel is named
+        after the upstream Python project, not the bincraft package.  The
+        version is left as a wildcard: it belongs to the upstream project
+        metadata, and keeping it in sync with the bincraft version is not this
+        linter's concern.  The python and abi tags cannot be reliably derived
+        from the project, and so are left as wildcards as well.  An optional
+        build tag, if present, is tolerated.
 
         :param artifact_dir: Root of the artifact tree.
 
@@ -374,10 +380,12 @@ class PythonPostLinter(AbstractLinter):
         metadata_file = artifact_dir / "metadata.yaml"
         metadata = SourceMetadata.from_yaml_file(metadata_file)
 
+        upstream_name = metadata.name.removeprefix("py-")
+
         # Per the wheel spec: runs of [-_.] -> "_", then lowercase.
-        distribution = re.escape(re.sub(r"[-_.]+", "_", metadata.name).lower())
-        # PEP 440 normalised versions never contain "-", but guard anyway.
-        version = re.escape(metadata.version.replace("-", "_"))
+        distribution = re.escape(re.sub(r"[-_.]+", "_", upstream_name).lower())
+        # PEP 440 normalised versions never contain "-".
+        version = r"[^-]+"
         # Build tag is optional; must start with a digit if present.
         build_tag = r"(?:-\d\w*)?"
 
