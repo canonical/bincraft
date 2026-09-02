@@ -385,13 +385,18 @@ class PythonPostLinter(AbstractLinter):
         """Return a pattern matching the valid wheel filename for this project.
 
         Validates the distribution name, version, and platform tag segments.
+
         The distribution name is derived from the bincraft package name with
         its mandatory 'py-' prefix (PYT101) stripped, since the wheel is named
-        after the upstream Python project, not the bincraft package.  The
-        version is read from the wheel's own METADATA file, and must be
-        reflected verbatim in the filename.  The python and abi tags cannot be
-        reliably derived from the project, and so are left as wildcards.  An
-        optional build tag, if present, is tolerated.
+        after the upstream Python project, not the bincraft package.
+
+        The version is read from the wheel's own METADATA file, and must be
+        reflected verbatim in the filename.
+
+        The python and abi tags cannot be reliably derived from the project,
+        and so are left as wildcards.
+
+        An optional build tag, if present, is tolerated.
 
         :param artifact_dir: Root of the artifact tree.
         :param whl: Path to the wheel file on-disk.
