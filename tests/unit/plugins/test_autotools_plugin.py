@@ -23,7 +23,7 @@ def test_get_build_commands(tmp_path):
         project_info=ProjectInfo(application_name="test", cache_dir=tmp_path),
         part=Part("my-part", {}),
     )
-    part_info.arch_triplet_build_for = (  # pyright: ignore[reportAttributeAccessIssue]
+    part_info.arch_triplet_build_for = (  # pyright: ignore[reportAttributeAccessIssue]  # ty: ignore[unresolved-attribute]
         "my-arch-triplet"
     )
 
