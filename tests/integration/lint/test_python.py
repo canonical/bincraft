@@ -13,6 +13,7 @@
 # with this program.  If not, see <http://www.gnu.org/licenses/>.
 """Tests for the Python policy linters."""
 
+import zipfile
 from pathlib import Path
 
 import pytest
@@ -24,6 +25,7 @@ from bincraft.lint.python import (
 )
 from bincraft.models import SourceProject
 from craft_application.lint import LintContext, LinterIssue, Severity
+from pytest_mock import MockerFixture
 
 CASE_DIR = Path(__file__).parent / "data" / "python"
 PRE_DIR = CASE_DIR / "projects"
@@ -532,22 +534,10 @@ def test_python_linters_skip_non_python_project(
                     id=_PythonLintCodes.PYT201,
                     message="Wheel filename does not match the expected name. Do not rename wheel files produced by the build.",
                     severity=Severity.WARNING,
-                    filename="/usr/share/python-wheels/foo-1.0-py3-none-any.whl",
+                    filename="/usr/share/python-wheels/bar-1.0-py3-none-any.whl",
                 )
             },
             id="pure-python-wrong-name",
-        ),
-        pytest.param(
-            "pure-python-wrong-version",
-            {
-                LinterIssue(
-                    id=_PythonLintCodes.PYT201,
-                    message="Wheel filename does not match the expected name. Do not rename wheel files produced by the build.",
-                    severity=Severity.WARNING,
-                    filename="/usr/share/python-wheels/py_foo-2.0-py3-none-any.whl",
-                )
-            },
-            id="pure-python-wrong-version",
         ),
         pytest.param(
             "pure-python-wrong-tags",
@@ -556,7 +546,7 @@ def test_python_linters_skip_non_python_project(
                     id=_PythonLintCodes.PYT201,
                     message="Wheel filename does not match the expected name. Do not rename wheel files produced by the build.",
                     severity=Severity.WARNING,
-                    filename="/usr/share/python-wheels/py_foo-1.0-cp312-cp312-linux_x86_64.whl",
+                    filename="/usr/share/python-wheels/foo-1.0-cp312-cp312-linux_x86_64.whl",
                 )
             },
             id="pure-python-wrong-tags",
@@ -569,7 +559,7 @@ def test_python_linters_skip_non_python_project(
                     id=_PythonLintCodes.PYT201,
                     message="Wheel filename does not match the expected name. Do not rename wheel files produced by the build.",
                     severity=Severity.WARNING,
-                    filename="/usr/share/python-wheels/py_foo-1.0-cp312-cp312-linux_aarch64.whl",
+                    filename="/usr/share/python-wheels/foo-1.0-cp312-cp312-linux_aarch64.whl",
                 )
             },
             id="compiled-amd64-wrong-platform",
@@ -581,63 +571,88 @@ def test_python_linters_skip_non_python_project(
                     id=_PythonLintCodes.PYT201,
                     message="Wheel filename does not match the expected name. Do not rename wheel files produced by the build.",
                     severity=Severity.WARNING,
-                    filename="/usr/share/python-wheels/py_foo-1.0-py3-none-any.whl",
+                    filename="/usr/share/python-wheels/foo-1.0-py3-none-any.whl",
                 )
             },
             id="compiled-amd64-pure-tags",
         ),
     ],
 )
-def test_lint_wheel_filenames(art_case: str, expected: set[LinterIssue]) -> None:
+def test_lint_wheel_filenames(
+    art_case: str, expected: set[LinterIssue], mocker: MockerFixture
+) -> None:
+    # Wheel version segments are read from each wheel's METADATA; mock the
+    # helper so empty placeholder files can stand in for real wheels.
+    mocker.patch.object(PythonPostLinter, "_wheel_version", return_value="1.0")
     art_dir = POST_DIR / "wheel_filenames" / art_case
     issues = PythonPostLinter._lint_wheel_filenames(art_dir)
     assert set(issues) == expected
 
 
 @pytest.mark.parametrize(
-    ("case", "matches", "no_matches"),
+    ("case", "matches", "no_matches", "wheel_version"),
     [
         pytest.param(
             "pure-python",
-            ["py_foo-1.0-py3-none-any.whl"],
+            ["foo-1.0-py3-none-any.whl"],
             [
-                "py_foo-1.0-cp312-cp312-linux_x86_64.whl",
-                "py_foo-1.0-py3-none-any.tar.gz",
-                "foo-1.0-py3-none-any.whl",
-                "py_foo-2.0-py3-none-any.whl",
+                "foo-1.0-cp312-cp312-linux_x86_64.whl",
+                "foo-1.0-py3-none-any.tar.gz",
+                "py_foo-1.0-py3-none-any.whl",
             ],
+            "1.0",
             id="pure-python",
         ),
         pytest.param(
             "pure-python",
-            ["py_foo-1.0-py3-none-any.whl", "py_foo-1.0-1-py3-none-any.whl"],
+            ["foo-1.0-py3-none-any.whl", "foo-1.0-1-py3-none-any.whl"],
             [],
+            "1.0",
             id="pure-python-build-tag-tolerated",
+        ),
+        # The version segment must match the wheel's METADATA version.
+        pytest.param(
+            "pure-python",
+            ["foo-2.0-py3-none-any.whl"],
+            ["foo-1.0-py3-none-any.whl"],
+            "2.0",
+            id="pure-python-version-mismatch",
         ),
         pytest.param(
             "compiled-amd64",
-            ["py_foo-1.0-cp312-cp312-linux_x86_64.whl"],
+            ["foo-1.0-cp312-cp312-linux_x86_64.whl"],
             [
-                "py_foo-1.0-py3-none-any.whl",
-                "py_foo-1.0-cp312-cp312-linux_aarch64.whl",
-                "py_foo-2.0-cp312-cp312-linux_x86_64.whl",
+                "foo-1.0-py3-none-any.whl",
+                "foo-1.0-cp312-cp312-linux_aarch64.whl",
             ],
+            "1.0",
             id="compiled-amd64",
         ),
         pytest.param(
             "compiled-amd64",
-            ["py_foo-1.0-1-cp312-cp312-linux_x86_64.whl"],
+            ["foo-1.0-1-cp312-cp312-linux_x86_64.whl"],
             [],
+            "1.0",
             id="compiled-amd64-build-tag-tolerated",
         ),
         pytest.param(
             "compiled-any",
-            ["py_foo-1.0-cp312-cp312-any.whl"],
+            ["foo-1.0-cp312-cp312-any.whl"],
             [
-                "py_foo-1.0-cp312-cp312-linux_any.whl",
-                "py_foo-1.0-cp312-cp312-linux_x86_64.whl",
+                "foo-1.0-cp312-cp312-linux_any.whl",
+                "foo-1.0-cp312-cp312-linux_x86_64.whl",
             ],
+            "1.0",
             id="compiled-any",
+        ),
+        # An unreadable wheel (no METADATA) leaves the version segment as a
+        # wildcard.
+        pytest.param(
+            "pure-python",
+            ["foo-1.0-py3-none-any.whl", "foo-2.0-py3-none-any.whl"],
+            [],
+            None,
+            id="version-unreadable",
         ),
     ],
 )
@@ -645,11 +660,65 @@ def test_expected_wheel_pattern(
     case: str,
     matches: list[str],
     no_matches: list[str],
+    wheel_version: str | None,
+    mocker: MockerFixture,
 ) -> None:
+    # Wheel version segments are read from each wheel's METADATA; mock the
+    # helper to avoid bundling real wheels as test inputs.
+    mocker.patch.object(PythonPostLinter, "_wheel_version", return_value=wheel_version)
     art_dir = POST_DIR / "wheel_pattern" / case
-    pattern = PythonPostLinter._expected_wheel_pattern(art_dir)
+    pattern = PythonPostLinter._expected_wheel_pattern(art_dir, art_dir / "mock.whl")
 
     for name in matches:
         assert pattern.match(name), f"{name!r} should match {pattern.pattern!r}"
     for name in no_matches:
         assert not pattern.match(name), f"{name!r} should not match {pattern.pattern!r}"
+
+
+@pytest.mark.parametrize(
+    ("files", "expected"),
+    [
+        pytest.param(
+            {"foo-1.0.dist-info/METADATA": b"Metadata-Version: 2.4\nVersion: 1.0\n"},
+            "1.0",
+            id="happy",
+        ),
+        pytest.param(
+            {
+                "foo/module.py": b"",
+                "foo-2.0.dist-info/METADATA": b"Metadata-Version: 2.4\nVersion: 2.0\n",
+            },
+            "2.0",
+            id="nested-dist-info",
+        ),
+        pytest.param({"foo/module.py": b""}, None, id="no-metadata"),
+        pytest.param(
+            {"foo-1.0.dist-info/METADATA": b"Metadata-Version: 2.4\n"},
+            None,
+            id="no-version-field",
+        ),
+    ],
+)
+def test_wheel_version(
+    tmp_path: Path, files: dict[str, bytes], expected: str | None
+) -> None:
+    """The version is read from the wheel's top-level dist-info METADATA."""
+    wheel = tmp_path / "foo-1.0-py3-none-any.whl"
+    with zipfile.ZipFile(wheel, "w") as zf:
+        for arcname, content in files.items():
+            zf.writestr(arcname, content)
+    assert PythonPostLinter._wheel_version(wheel) == expected
+
+
+@pytest.mark.parametrize(
+    "content",
+    [
+        pytest.param(b"", id="empty-file"),
+        pytest.param(b"not a zip archive", id="corrupt-wheel"),
+    ],
+)
+def test_wheel_version_unreadable(tmp_path: Path, content: bytes) -> None:
+    """Unreadable wheels return None rather than raising."""
+    wheel = tmp_path / "foo-1.0-py3-none-any.whl"
+    wheel.write_bytes(content)
+    assert PythonPostLinter._wheel_version(wheel) is None
