@@ -16,9 +16,11 @@
 
 """The Python linter."""
 
+import email
 import enum
 import itertools
 import re
+import zipfile
 from collections.abc import Iterable
 from pathlib import Path
 from typing import cast
@@ -177,10 +179,10 @@ class PythonPostLinter(AbstractLinter):
         wheels_dir = artifact_dir / "usr" / "share" / "python-wheels"
         if not wheels_dir.is_dir():
             return
-        pattern = cls._expected_wheel_pattern(artifact_dir)
         for whl in wheels_dir.glob("*.whl"):
             if not whl.is_file():
                 continue
+            pattern = cls._expected_wheel_pattern(artifact_dir, whl)
             if not pattern.match(whl.name):
                 yield LinterIssue(
                     id=_PythonLintCodes.PYT201,
@@ -360,24 +362,61 @@ class PythonPostLinter(AbstractLinter):
             )
 
     @staticmethod
-    def _expected_wheel_pattern(artifact_dir: Path) -> re.Pattern[str]:
-        """Return a pattern matching valid wheel filenames for this project.
+    def _wheel_version(whl: Path) -> str | None:
+        """Read the upstream version from a wheel's METADATA file.
+
+        :param whl: Path to the wheel file on-disk.
+
+        :returns: The wheel's ``Version`` metadata, or ``None`` if the wheel
+            is unreadable or the version cannot be found.
+        """
+        try:
+            with zipfile.ZipFile(whl) as zf:
+                for name in zf.namelist():
+                    if name.count("/") == 1 and name.endswith(".dist-info/METADATA"):
+                        message = email.message_from_bytes(zf.read(name))
+                        return message.get("Version")
+        except (OSError, zipfile.BadZipFile):
+            pass
+        return None
+
+    @classmethod
+    def _expected_wheel_pattern(cls, artifact_dir: Path, whl: Path) -> re.Pattern[str]:
+        """Return a pattern matching the valid wheel filename for this project.
 
         Validates the distribution name, version, and platform tag segments.
-        The python and abi tags cannot be reliably derived from the project, and
-        so are left as wildcards. An optional build tag, if present, is tolerated.
+
+        The distribution name is derived from the bincraft package name with
+        its mandatory 'py-' prefix (PYT101) stripped, since the wheel is named
+        after the upstream Python project, not the bincraft package.
+
+        The version is read from the wheel's own METADATA file, and must be
+        reflected verbatim in the filename.
+
+        The python and abi tags cannot be reliably derived from the project,
+        and so are left as wildcards.
+
+        An optional build tag, if present, is tolerated.
 
         :param artifact_dir: Root of the artifact tree.
+        :param whl: Path to the wheel file on-disk.
 
-        :returns: A regex pattern that the output wheel file(s) must match.
+        :returns: A regex pattern that the wheel filename must match.
         """
         metadata_file = artifact_dir / "metadata.yaml"
         metadata = SourceMetadata.from_yaml_file(metadata_file)
 
+        upstream_name = metadata.name.removeprefix("py-")
+
         # Per the wheel spec: runs of [-_.] -> "_", then lowercase.
-        distribution = re.escape(re.sub(r"[-_.]+", "_", metadata.name).lower())
-        # PEP 440 normalised versions never contain "-", but guard anyway.
-        version = re.escape(metadata.version.replace("-", "_"))
+        distribution = re.escape(re.sub(r"[-_.]+", "_", upstream_name).lower())
+        # The version must match the wheel's METADATA; if the wheel cannot be
+        # read, fall back to a wildcard to avoid spurious issues.
+        version = (
+            r"[^-]+"
+            if (wheel_version := cls._wheel_version(whl)) is None
+            else re.escape(wheel_version)
+        )
         # Build tag is optional; must start with a digit if present.
         build_tag = r"(?:-\d\w*)?"
 
