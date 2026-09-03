@@ -100,7 +100,7 @@ def test_bin_pack_runs_post_lint(
     packed = package_service_with_configured_project.pack_artifacts()
 
     assert packed == {None: True}
-    linter.post.assert_called_once_with([lifecycle.prime_dir])  # type: ignore[union-attr]
+    linter.post.assert_called_once_with([lifecycle.prime_dir])  # type: ignore[union-attr]  # ty: ignore[unresolved-attribute]
 
 
 def test_pack_skips_when_metadata_unchanged(

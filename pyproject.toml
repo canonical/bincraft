@@ -185,6 +185,9 @@ strict = ["bincraft"]
 pythonVersion = "3.10"
 pythonPlatform = "Linux"
 
+[tool.ty.src]
+exclude = ["tests/spread"]
+
 [tool.mypy]
 python_version = "3.10"
 exclude = [
