@@ -111,7 +111,7 @@ def write_proxy(plan: ProxyPlan, out: str | Path) -> None:
 
 def _main() -> int:
     parser = argparse.ArgumentParser(
-        prog=f"{Path(sys.executable).name} -m {__spec__.name}",
+        prog=f"{Path(sys.executable).name} -m {__spec__.name}",  # ty: ignore[unresolved-attribute]
         description="Build a file:// Go module proxy from local sources.",
     )
     parser.add_argument(
