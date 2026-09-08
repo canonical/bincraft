@@ -90,7 +90,6 @@ PNG
 popd
 PR
 prepend(ed)?
-pubspec
 pushd
 Pygments
 pymarkdown
