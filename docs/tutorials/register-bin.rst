@@ -62,7 +62,7 @@ All new bins must be reviewed and approved by the Store team. Submit yours to th
     * - Upstream version
       - **8.14.0**
     * - Track Name
-      - **8.14-26.04**
+      - **8.14**
     * - Publisher (SSO username)
       - The Canonical SSO you registered with the store
     * - Plane

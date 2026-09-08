@@ -76,7 +76,7 @@ Maintainers can use this command to check if their local bin registered successf
 
     Inferring name from project file.
     Track      Arch    Channel    Version    Revision    Commit    Progress    Expires at
-    1.5-24.04  amd64   stable     -          -           -         -           -
+    1.5        amd64   stable     -          -           -         -           -
                        candidate  -          -           -         -           -
                        beta       1.5.2      2           755c001   -           -
                        edge       1.5.3      3           6a226a4   -           -
@@ -126,5 +126,5 @@ Queries all the buildsets of the given channel.
     bincraft buildsets --channel 1.5/edge
 
     Buildset    Commit    When                  Base          Arch    Version    Revision  Channel         Status     Completed at
-    a5bad1a     6a226a4   2025-08-29T20:54:20Z  ubuntu@24.04  amd64   -          3         1.5-24.04/edge  succeeded  2025-02-13T20:06:36Z
-    a8967e7     384fcd1   2025-08-29T20:54:20Z  ubuntu@24.04  amd64   -          1         1.5-24.04/edge  succeeded  2025-02-13T19:28:21Z
+    a5bad1a     6a226a4   2025-08-29T20:54:20Z  ubuntu@24.04  amd64   -          3         1.5/edge        succeeded  2025-02-13T20:06:36Z
+    a8967e7     384fcd1   2025-08-29T20:54:20Z  ubuntu@24.04  amd64   -          1         1.5/edge        succeeded  2025-02-13T19:28:21Z
