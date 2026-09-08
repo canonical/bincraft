@@ -70,7 +70,7 @@ def fake_project_service_class(
 ) -> type[services.ProjectService]:
     class FakeProjectService(services.ProjectService):
         @override
-        def _load_raw_project(self) -> dict[str, Any]:  # type: ignore[reportIncompatibleMethodOverride]
+        def _load_raw_project(self) -> dict[str, Any]:  # type: ignore[reportIncompatibleMethodOverride]  # ty: ignore[override-of-final-method]
             return default_project_raw
 
         @override
