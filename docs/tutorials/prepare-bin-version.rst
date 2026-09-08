@@ -163,7 +163,7 @@ The branch will start from tag ``curl-8_14_0`` in the upstream history:
     :end-at: git switch -c 8.14-26.04 curl-8_14_0
     :dedent: 2
 
-The branch is named after the track we registered with the project, ``8.14``, followed by the Ubuntu base it targets, ``26.04``. The store track itself carries no base suffix: the base is a separate dimension of the store, so the same track can hold builds for several bases. All versions are tied to branches, and every branch *must* be tied to a track.
+The branch is named after the track we registered with the store, ``8.14``, followed by the Ubuntu base it targets, ``26.04``. The store track itself carries no base suffix: the base is a separate dimension of the store, so the same track can hold builds for several bases. All versions are tied to branches, and every branch *must* be tied to a track.
 
 There are many names and histories at play here, so it would be understandable if you're feeling confused. Here's what we've encountered so far:
 

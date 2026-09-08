@@ -47,7 +47,7 @@ We want the store to take the ``8.14`` track we registered, build the ``8.14-26.
     :end-at: bincraft commit 8.14-26.04 --channel 8.14/edge --plane ubuntu/sandbox
     :dedent: 2
 
-Committing being assembling the artifacts in the store, one for each platform we defined in ``bincraft.yaml``. The bundle of artifacts is called a *buildset*. This version only has one platform, so the buildset will only contain an AMD64 artifact. When all the artifacts are built, the version is published.
+Committing makes the store assemble the artifacts, one for each platform we defined in ``bincraft.yaml``. The bundle of artifacts is called a *buildset*. This version only has one platform, so the buildset will only contain an AMD64 artifact. When all the artifacts are built, the version is published.
 
 When we committed, Bincraft returned the unique ID of the buildset. Copy it for the next step.
 
