@@ -1,3 +1,0 @@
-Lint results:
-   /usr/lib/python3/dist-packages/add/_add.cpython-314-x86_64-linux-gnu.so: [UNI201] Packages must not create executable files outside of '/usr/bin', '/usr/libexec', or '/usr/sbin'. (Warning)
-Possible issues found while linting.

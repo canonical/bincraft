@@ -2,8 +2,6 @@ summary: Lint an artifact
 
 environment:
   CASE/nil_plugin: "nil-plugin"
-  # Note, this is not actually happy yet due to:
-  # - https://github.com/canonical/bincraft/issues/67
   CASE/happy: "happy"
 
 execute: |
