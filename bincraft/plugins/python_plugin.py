@@ -106,7 +106,7 @@ class PythonPlugin(Plugin):
 
         # 5) Clean up file permissions
         build_commands.append(
-            f'find "{self._part_info.part_install_dir}" -type f -name "*.so*" -exec chmod -x {{}} +'
+            f'find "{self._part_info.part_install_dir}" -type f -name "*.so.*" -exec chmod -x {{}} +'
         )
 
         return build_commands
