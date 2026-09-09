@@ -18,11 +18,13 @@
 
 import textwrap
 
-from craft_parts.plugins import Plugin, PluginProperties
+from craft_parts.plugins import PluginProperties
 from typing_extensions import override
 
+from bincraft.plugins.base_plugin import BincraftPlugin
 
-class PythonPlugin(Plugin):
+
+class PythonPlugin(BincraftPlugin):
     """Python plugin for Bincraft.
 
     This intentionally does not override the base Python plugin, as

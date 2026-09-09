@@ -19,8 +19,10 @@
 from craft_parts import infos
 from craft_parts.plugins import PluginProperties, autotools_plugin
 
+from bincraft.plugins.base_plugin import BincraftPlugin
 
-class AutotoolsPlugin(autotools_plugin.AutotoolsPlugin):
+
+class AutotoolsPlugin(BincraftPlugin, autotools_plugin.AutotoolsPlugin):
     """Autotools plugin for bincraft."""
 
     def __init__(

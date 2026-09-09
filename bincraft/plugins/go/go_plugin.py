@@ -20,10 +20,11 @@ import sys
 from pathlib import Path
 from typing import Literal
 
-from craft_parts.plugins.base import Plugin
 from craft_parts.plugins.go_plugin import GoPluginEnvironmentValidator
 from craft_parts.plugins.properties import PluginProperties
 from overrides import override  # type: ignore[reportUnknownVariableType]
+
+from bincraft.plugins.base_plugin import BincraftPlugin
 
 # Filesystem hierarchy locations owned by this plugin.
 GOCODE_SRC = "usr/share/gocode/src"
@@ -46,7 +47,7 @@ class GoPluginProperties(PluginProperties, frozen=True):
     source: str  # pyright: ignore[reportGeneralTypeIssues]
 
 
-class GoPlugin(Plugin):
+class GoPlugin(BincraftPlugin):
     """Build a Go module into a bin.
 
     Every ``main`` package is compiled into ``BIN_DIR``. The module's own source

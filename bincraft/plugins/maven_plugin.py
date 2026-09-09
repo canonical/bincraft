@@ -23,10 +23,11 @@ from typing import Literal, cast
 
 from craft_parts import errors
 from craft_parts.plugins import validator
-from craft_parts.plugins.base import Plugin
 from craft_parts.plugins.properties import PluginProperties
 from overrides import override  # type: ignore[reportUnknownVariableType]
 from pydantic import BaseModel
+
+from bincraft.plugins.base_plugin import BincraftPlugin
 
 SETTINGS_TEMPLATE = dedent("""\
     <?xml version="1.0" encoding="UTF-8"?>
@@ -175,7 +176,7 @@ class MavenPluginEnvironmentValidator(validator.PluginEnvironmentValidator):
             )
 
 
-class MavenPlugin(Plugin):
+class MavenPlugin(BincraftPlugin):
     """A plugin to build and publish Maven projects per the bincraft filesystem layout.
 
     Publishes jars to /usr/share/java/ and the Maven repository to

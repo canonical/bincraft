@@ -18,9 +18,10 @@
 
 from typing import Literal
 
-from craft_parts.plugins import Plugin
 from craft_parts.plugins.properties import PluginProperties
 from typing_extensions import override
+
+from bincraft.plugins.base_plugin import BincraftPlugin
 
 # Both scripts are passed to `node -e` inside single quotes, so they must not
 # contain any single-quote character.
@@ -125,7 +126,7 @@ class JsPluginProperties(PluginProperties, frozen=True):
     source: str  # pyright: ignore[reportGeneralTypeIssues]
 
 
-class JsPlugin(Plugin):
+class JsPlugin(BincraftPlugin):
     """Build an npm package into a bin.
 
     The published file set (what `npm pack` produces) is installed to
