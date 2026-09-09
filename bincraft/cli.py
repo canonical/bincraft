@@ -36,6 +36,7 @@ _BIN_SERVICES: dict[str, str] = {
     "package": "BinPackageService",
     "lifecycle": "BinLifecycleService",
     "linter": "LinterService",
+    "slice": "SliceService",
 }
 """Services only used by Bincraft for Bincraft projects."""
 

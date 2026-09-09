@@ -101,4 +101,10 @@ class BinPackageService(BasePackageService):
         linter_svc.pre([prime_dir])
         linter_svc.post([prime_dir])
 
-        super()._pack(path=path)
+        project_name = self._services.get("project").get().name
+        slice_service = cast(
+            "bincraft.services.SliceService", self._services.get("slice")
+        )
+        slice_service.generate_psd(self.output_dir / f"{project_name}-generated.yaml")
+
+        super()._pack(name=name, path=path)
