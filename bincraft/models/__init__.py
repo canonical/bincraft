@@ -17,8 +17,12 @@
 
 from .metadata import SourceMetadata
 from .project import SourceProject
+from .slice import PackageSliceDefinition, Slice, SlicePath
 
 __all__ = [
+    "PackageSliceDefinition",
+    "Slice",
+    "SlicePath",
     "SourceMetadata",
     "SourceProject",
 ]
