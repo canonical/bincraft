@@ -16,10 +16,19 @@
 
 """The Bincraft autotools plugin."""
 
+from __future__ import annotations
+
+import pathlib
+from typing import TYPE_CHECKING
+
 from craft_parts import infos
 from craft_parts.plugins import PluginProperties, autotools_plugin
+from typing_extensions import override
 
 from bincraft.plugins.base_plugin import BincraftPlugin
+
+if TYPE_CHECKING:
+    from bincraft import models
 
 
 class AutotoolsPlugin(BincraftPlugin, autotools_plugin.AutotoolsPlugin):
@@ -41,3 +50,10 @@ class AutotoolsPlugin(BincraftPlugin, autotools_plugin.AutotoolsPlugin):
             "--sysconfdir=/etc",
             "--localstatedir=/var",
         ]
+
+    @override
+    @classmethod
+    def get_slices(
+        cls, primed_files: set[pathlib.Path], part_name: str, *, is_multi_part: bool
+    ) -> dict[str, models.Slice]:
+        return {}

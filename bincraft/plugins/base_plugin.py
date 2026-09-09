@@ -17,8 +17,22 @@
 
 from __future__ import annotations
 
+import abc
+import pathlib
+from typing import TYPE_CHECKING
+
 from craft_parts.plugins.base import Plugin
+
+if TYPE_CHECKING:
+    from bincraft import models
 
 
 class BincraftPlugin(Plugin):
     """Base class for Bincraft plugins."""
+
+    @classmethod
+    @abc.abstractmethod
+    def get_slices(
+        cls, primed_files: set[pathlib.Path], part_name: str, *, is_multi_part: bool
+    ) -> dict[str, models.Slice]:
+        """Generate slice definitions for a part."""
