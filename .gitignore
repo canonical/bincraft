@@ -3,6 +3,9 @@ __pycache__/
 *.py[cod]
 *$py.class
 
+# But not the ones used in tests
+!/tests/integration/lint/data/python/artifacts/**/__pycache__/
+
 # C extensions
 *.so
 

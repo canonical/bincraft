@@ -20,6 +20,14 @@ endif
 
 include common.mk
 
+# Override `clean` from common.mk: keep the git-tracked .pyc test fixtures under
+# the lint artifacts directory (required by the no_bytecode and post_run tests)
+# while pycleaning everything else like the upstream target does.
+.PHONY: clean
+clean:  ## Clean up the development environment
+	uv tool run pyclean -i tests/integration/lint/data/python/artifacts .
+	rm -rf dist build docs/_build docs/_linkcheck docs/reference/gen *.snap .coverage* .venv
+
 .PHONY: format
 format: format-ruff format-codespell format-prettier format-pre-commit  ## Run all automatic formatters
 
