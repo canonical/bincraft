@@ -1,0 +1,15 @@
+summary: Package slice definition generation for multi-part project
+
+prepare: |
+  snap install go --classic
+
+execute: |
+  bincraft pack -v
+
+  # Validate package slice definition file
+  test -f hello-multi-generated.yaml
+  diff -u hello-multi-generated.yaml hello-multi-generated-expected.yaml
+
+restore: |
+  rm -f hello-multi*tar.xz hello-multi-generated.yaml
+  bincraft clean

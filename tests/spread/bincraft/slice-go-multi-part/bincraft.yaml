@@ -1,0 +1,25 @@
+name: hello-multi
+version: "0.1.0"
+summary: Multi-part Go slice generation test
+description: Test package slice definition generation for multiple Go parts and non-bincraft part.
+license: Apache-2.0
+base: ubuntu@24.04
+
+platforms:
+  amd64:
+
+parts:
+  go-part-1:
+    plugin: go
+    source: part1
+    build-snaps:
+      - go
+
+  go-part-2:
+    plugin: go
+    source: part2
+    build-snaps:
+      - go
+
+  helper-nil:
+    plugin: nil
