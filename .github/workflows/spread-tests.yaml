@@ -63,6 +63,7 @@ jobs:
         run: spread openstack
       - name: Discard spread workers
         if: always()
+        continue-on-error: true
         run: |
           shopt -s nullglob
           for r in .spread-reuse.*.yaml; do
