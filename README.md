@@ -30,7 +30,7 @@ Conduct](https://ubuntu.com/community/ethos/code-of-conduct).
 
 Bincraft is open source and part of the Canonical family. We would love your help.
 
-If you're interested, start with the [contribution guide](HACKING.md).
+If you're interested, start with the [contribution guide](HACKING.rst).
 
 We welcome any suggestions and help with the docs. The [Canonical Open Documentation
 Academy](https://github.com/canonical/open-documentation-academy) is the hub for doc
