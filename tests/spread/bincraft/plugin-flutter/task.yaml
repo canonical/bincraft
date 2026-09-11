@@ -1,0 +1,19 @@
+summary: Flutter plugin
+
+prepare: |
+  snap install flutter --classic
+  flutter create --platforms=linux --project-name=hello src
+
+execute: |
+  bincraft pack
+
+  mkdir unpacked
+  cd unpacked/
+  tar -xf ../flutter-plugin-flutter_0.1*.tar.xz
+
+  test -x usr/bin/hello
+  test -f usr/lib/*/hello/hello
+
+restore: |
+  rm -rf ./unpacked ./src
+  rm -f ./flutter-plugin-flutter_0.1*.tar.xz
