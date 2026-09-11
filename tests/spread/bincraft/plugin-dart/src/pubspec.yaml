@@ -1,0 +1,6 @@
+name: hello
+description: A minimal Dart package used by the Dart plugin spread test.
+version: 0.1.0
+
+environment:
+  sdk: ">=3.0.0 <4.0.0"

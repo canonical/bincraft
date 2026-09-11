@@ -1,0 +1,14 @@
+summary: Dart plugin
+
+execute: |
+  bincraft pack
+
+  mkdir unpacked
+  cd unpacked/
+  tar -xf ../dart-plugin-dart_0.1*.tar.xz
+
+  cmp ../src/bin/hello.dart usr/share/src/pub/hosted/pub.dev/hello-0.1.0/bin/hello.dart
+
+restore: |
+  rm -rf ./unpacked
+  rm -f ./dart-plugin-dart_0.1*.tar.xz

@@ -30,6 +30,8 @@ from bincraft.init_profiles import fill_init_context
 class SourceInitService(services.InitService):
     """Init service subclass for Bincraft."""
 
+    _init_profile: str = "simple"
+
     @override
     def initialise_project(
         self,
@@ -38,6 +40,8 @@ class SourceInitService(services.InitService):
         project_name: str,
         template_dir: pathlib.Path,
     ) -> None:
+        self._init_profile = template_dir.name
+
         super().initialise_project(
             project_dir=project_dir,
             project_name=project_name,
@@ -56,6 +60,7 @@ class SourceInitService(services.InitService):
     @override
     def _get_context(self, name: str, *, project_dir: pathlib.Path) -> dict[str, Any]:
         context = super()._get_context(name, project_dir=project_dir)
+        context["init_profile"] = self._init_profile
         context["project_dir"] = project_dir
         fill_init_context(context)
         return context
