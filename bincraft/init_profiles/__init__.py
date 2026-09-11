@@ -17,6 +17,11 @@
 
 from typing import Any
 
+from .dart import (
+    get_pubspec_bincraft_version,
+    get_pubspec_project_name,
+    get_pubspec_project_parts,
+)
 from .go import get_go_project_parts
 from .gradle import get_gradle_project_parts
 from .maven import get_maven_project_parts
@@ -30,6 +35,9 @@ __all__ = ["fill_init_context"]
 
 def fill_init_context(context: dict[str, Any]) -> None:
     """Fill ``context`` with profile-specific functions."""
+    context["get_pubspec_bincraft_version"] = get_pubspec_bincraft_version
+    context["get_pubspec_project_name"] = get_pubspec_project_name
+    context["get_pubspec_project_parts"] = get_pubspec_project_parts
     context["get_go_project_parts"] = get_go_project_parts
     context["get_gradle_project_parts"] = get_gradle_project_parts
     context["get_maven_project_parts"] = get_maven_project_parts
