@@ -5,18 +5,39 @@
 The output of Bincraft is a *bin*, a tastefully-organized archive ready for consumption through [Chisel](https://github.com/canonical/chisel).
 
 
+## Basic usage
+
+A bin's build configuration is stored in simple language as a project file called
+`bincraft.yaml`. From the root of the code base of any software project, Bincraft
+creates a minimal `bincraft.yaml` with:
+
+```bash
+bincraft init
+```
+
+After you add all your project's build details to the project file, bundle
+    your project into a bin with:
+
+```bash
+bincraft pack
+```
+
+
 ## Installation
 
-Install the latest development version with:
+Bincraft is distributed as a [snap](https://snapcraft.io/bincraft). On snap-ready systems, you can install it on the command line with:
 
 ```bash
 snap install bincraft --classic --edge
 ```
 
+For complete installation, you need an additional Linux container tool, such as [LXD](https://canonical.com/lxd).
+
+
 ## Documentation
 
-[Bincraft documentation](https://documentation.ubuntu.com/bincraft/latest/) is built from reStructuredText (`.rst`) files,
-most of them under the `docs/` folder in the source tree.
+The [Bincraft documentation](https://documentation.ubuntu.com/bincraft/latest/) contains guidance and reference information for building and publishing bins, `bincraft.yaml`, the CLI, and the plugins.
+
 
 ## Community and support
 
