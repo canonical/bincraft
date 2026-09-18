@@ -15,8 +15,8 @@ creates a minimal `bincraft.yaml` with:
 bincraft init
 ```
 
-After you add all your project's build details to the project file, bundle
-    your project into a bin with:
+After you add all your project's build details to the project file, bundle your 
+project into a bin with:
 
 ```bash
 bincraft pack
