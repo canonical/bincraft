@@ -1,7 +1,7 @@
 [project]
 name = "bincraft"
 version = "0.0.0"
-readme = "README.rst"
+readme = "README.md"
 dependencies = [
     "craft-application>=7.1.0",
     "craft-cli>=3.4.0",
