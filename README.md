@@ -2,8 +2,7 @@
 
 **Bincraft** is the command-line tool for adapting software sources and their dependencies to be buildable from scratch.
 
-The output of Bincraft is a *bin*, a tastefully-organized archive ready for consumption through [Chisel](https://github.com/canonical/chisel).
-
+The output of Bincraft is a _bin_, a tastefully-organized archive ready for consumption through [Chisel](https://github.com/canonical/chisel).
 
 ## Basic usage
 
@@ -15,13 +14,12 @@ creates a minimal `bincraft.yaml` with:
 bincraft init
 ```
 
-After you add all your project's build details to the project file, bundle your 
+After you add all your project's build details to the project file, bundle your
 project into a bin with:
 
 ```bash
 bincraft pack
 ```
-
 
 ## Installation
 
@@ -33,11 +31,9 @@ snap install bincraft --classic --edge
 
 For complete installation, you need an additional Linux container tool, such as [LXD](https://canonical.com/lxd).
 
-
 ## Documentation
 
 The [Bincraft documentation](https://documentation.ubuntu.com/bincraft/latest/) contains guidance and reference information for building and publishing bins, `bincraft.yaml`, the CLI, and the plugins.
-
 
 ## Community and support
 
