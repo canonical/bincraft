@@ -16,6 +16,7 @@ permissions:
 
 jobs:
   filter:
+    permissions:
     runs-on: ubuntu-slim
     outputs:
       source-files: ${{ steps.filter.outputs.source-files }}
@@ -34,7 +35,7 @@ jobs:
             source-files:
               - '!({docs/**,*.md,**/*.md,.readthedocs.yaml})'
   lint:
-    uses: canonical/starflow/.github/workflows/lint-python.yaml@main
+    uses: canonical/starflow/.github/workflows/lint-python.yaml@work/filter-permissions-fix
     needs: filter
     with:
       source-files: ${{ needs.filter.outputs.source-files }}
