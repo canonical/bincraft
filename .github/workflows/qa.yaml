@@ -16,7 +16,6 @@ permissions:
 
 jobs:
   filter:
-    permissions:
     runs-on: ubuntu-slim
     outputs:
       source-files: ${{ steps.filter.outputs.source-files }}
