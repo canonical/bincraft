@@ -420,7 +420,7 @@ class CargoPlugin(Plugin):
         commands += [
             "# Package the crate for the registry",
             'rm -rf "$CARGO_TARGET_DIR"/package',
-            f"cargo package --allow-dirty {self._get_package_flags()} {self._get_feature_flags()}".rstrip(),
+            f"cargo package --allow-dirty --registry=crates-io {self._get_package_flags()} {self._get_feature_flags()}".rstrip(),
         ]
 
         out_registry_dir = shlex.quote(str(self._out_registry_dir))
