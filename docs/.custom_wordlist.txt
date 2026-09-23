@@ -56,6 +56,7 @@ ing
 Intersphinx
 io
 ip
+JARs
 jemalloc
 JLink
 landscape
@@ -87,6 +88,7 @@ otf
 PDF
 plantuml
 PNG
+POMs
 popd
 PR
 prepend(ed)?
@@ -98,6 +100,7 @@ qmake
 rackup
 Read the Docs
 readthedocs
+recrafting
 reStructuredText
 retrigger(ing)?
 Rockcraft
