@@ -770,35 +770,6 @@ def test_no_verify_skips_tests_and_disables_package_verification(tmp_path):
 
 
 # ---------------------------------------------------------------------------
-# Manifest path
-# ---------------------------------------------------------------------------
-
-
-@requires_rust
-def test_custom_manifest_path(tmp_path):
-    part_info = _make_part_info(tmp_path)
-    _write_crate(
-        part_info,
-        BINARY_CARGO_TOML,
-        src_files={"sub/src/main.rs": "fn main() {}\n"},
-    )
-    # move the manifest into the subdirectory
-    build_dir = part_info.part_build_subdir
-    (build_dir / "Cargo.toml").rename(build_dir / "sub" / "Cargo.toml")
-    plugin = _make_plugin(
-        part_info,
-        {"source": ".", "cargo-manifest-path": "sub/Cargo.toml"},
-    )
-
-    commands = plugin.get_build_commands()
-
-    manifest = shlex.quote(str(build_dir / "sub" / "Cargo.toml"))
-    for prefix in ("cargo generate-lockfile", "cargo test", "cargo package"):
-        cmd = next(c for c in commands if c.startswith(prefix))
-        assert f"--manifest-path {manifest}" in cmd
-
-
-# ---------------------------------------------------------------------------
 # Shell escaping
 # ---------------------------------------------------------------------------
 
@@ -809,9 +780,9 @@ def test_commands_survive_paths_with_shell_metacharacters(tmp_path, monkeypatch)
 
     Every directory the plugin interpolates derives from the working
     directory, so generate the commands from a directory whose name
-    contains an apostrophe and a space, with a ``cargo-manifest-path``
-    containing an apostrophe. Improperly escaped commands would either
-    split words or let the metacharacters alter the generated shell.
+    contains an apostrophe and a space. Improperly escaped commands
+    would either split words or let the metacharacters alter the
+    generated shell.
     """
     build_root = tmp_path / "crystal's workspace"
     build_root.mkdir()
@@ -824,15 +795,13 @@ def test_commands_survive_paths_with_shell_metacharacters(tmp_path, monkeypatch)
     assert "crystal's workspace" in str(part_info.part_install_dir)
     assert "crystal's workspace" in str(part_info.part_cache_dir)
 
-    manifest_dir = build_dir / "it's"
+    manifest_dir = build_dir
     manifest_dir.mkdir(parents=True)
     (manifest_dir / "Cargo.toml").write_text(BINARY_CARGO_TOML)
     (manifest_dir / "src").mkdir()
     (manifest_dir / "src" / "main.rs").write_text("fn main() {}\n")
 
-    plugin = _make_plugin(
-        part_info, {"source": ".", "cargo-manifest-path": "it's/Cargo.toml"}
-    )
+    plugin = _make_plugin(part_info, {"source": "."})
     commands = plugin.get_build_commands()
 
     # the full script is syntactically valid shell

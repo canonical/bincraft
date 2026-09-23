@@ -85,7 +85,6 @@ class CargoPluginProperties(PluginProperties, frozen=True):
 
     plugin: Literal["cargo"] = "cargo"
 
-    cargo_manifest_path: Path = Path("Cargo.toml")
     cargo_features: UniqueList[CargoFeature | Literal["*"]] = []
     cargo_no_default_features: bool = False
     cargo_allow_dirty: bool = False
@@ -282,7 +281,7 @@ class CargoPlugin(Plugin):
     @cached_property
     def _manifest_path(self) -> Path:
         """The Cargo.toml manifest of the Cargo workspace."""
-        return self._part_info.part_build_subdir / self._options.cargo_manifest_path
+        return self._part_info.part_build_subdir / "Cargo.toml"
 
     @cached_property
     def _lockfile_path(self) -> Path:
