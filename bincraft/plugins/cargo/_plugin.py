@@ -88,7 +88,6 @@ class CargoPluginProperties(PluginProperties, frozen=True):
     cargo_features: UniqueList[CargoFeature | Literal["*"]] = []
     cargo_no_default_features: bool = False
     cargo_allow_dirty: bool = False
-    cargo_no_verify: bool = False
     cargo_packages: UniqueList[CargoIdent | Literal["*"]] = []
     cargo_bins: UniqueList[CargoIdent | Literal["*"]] = ["*"]
 
@@ -337,8 +336,7 @@ class CargoPlugin(Plugin):
         commands += [f"rm -f {lockfile}"]
         commands += [f"cargo generate-lockfile --manifest-path {manifest}"]
 
-        if not self._options.cargo_no_verify:
-            commands += self._get_test_commands()
+        commands += self._get_test_commands()
         commands += self._get_package_commands()
         commands += self._get_install_commands()
 
@@ -429,16 +427,7 @@ class CargoPlugin(Plugin):
         commands += [
             "# Package the crate for the registry",
             'rm -rf "$CARGO_TARGET_DIR"/package',
-            " ".join(
-                part
-                for part in (
-                    "cargo package --allow-dirty",
-                    self._get_feature_flags(),
-                    self._get_package_flags(),
-                    "--no-verify" if self._options.cargo_no_verify else "",
-                )
-                if part
-            ),
+            f"cargo package --allow-dirty {self._get_package_flags()} {self._get_feature_flags()}".rstrip(),
         ]
 
         out_registry_dir = shlex.quote(str(self._out_registry_dir))

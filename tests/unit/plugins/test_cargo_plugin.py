@@ -742,34 +742,6 @@ def test_feature_flags_on_package_command(tmp_path):
 
 
 # ---------------------------------------------------------------------------
-# Verification toggle
-# ---------------------------------------------------------------------------
-
-
-@requires_rust
-def test_no_verify_skips_tests_and_disables_package_verification(tmp_path):
-    part_info = _make_part_info(tmp_path)
-    _write_crate(
-        part_info,
-        BINARY_CARGO_TOML,
-        src_files={"src/main.rs": "fn main() {}\n"},
-    )
-    plugin = _make_plugin(
-        part_info,
-        {"source": ".", "cargo-no-verify": True},
-    )
-
-    commands = plugin.get_build_commands()
-
-    assert not any(c.startswith("cargo test") for c in commands)
-    package_cmd = next(c for c in commands if c.startswith("cargo package"))
-    assert package_cmd.endswith("--no-verify")
-    # lockfile generation and installation still happen
-    assert any(c.startswith("cargo generate-lockfile") for c in commands)
-    assert _install_commands(commands)
-
-
-# ---------------------------------------------------------------------------
 # Shell escaping
 # ---------------------------------------------------------------------------
 
