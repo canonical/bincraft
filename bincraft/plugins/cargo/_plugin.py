@@ -87,7 +87,6 @@ class CargoPluginProperties(PluginProperties, frozen=True):
 
     cargo_features: UniqueList[CargoFeature | Literal["*"]] = []
     cargo_no_default_features: bool = False
-    cargo_allow_dirty: bool = False
     cargo_packages: UniqueList[CargoIdent | Literal["*"]] = []
     cargo_bins: UniqueList[CargoIdent | Literal["*"]] = ["*"]
 
@@ -351,12 +350,6 @@ class CargoPlugin(Plugin):
         default crates.io registry source with it.
         """
         commands: list[str] = []
-
-        if not self._options.cargo_allow_dirty:
-            commands += [
-                "# Ensure git status is clean",
-                'test -z "$(git status --porcelain 2>/dev/null)"',
-            ]
 
         commands += [
             "# Set up the registry replacement directory source",
