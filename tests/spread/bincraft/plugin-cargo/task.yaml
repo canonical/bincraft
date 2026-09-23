@@ -5,13 +5,13 @@ execute: |
 
   mkdir unpacked
   cd unpacked/
-  tar -xf ../hello_0.1.0.tar.xz
+  tar -xf ../plugin-cargo_0.1.0_amd64.tar.xz
 
   test -x usr/bin/hello-bin
-  test -f usr/share/cargo/registry/hello-lib/.cargo_checksum.json
-  test -f usr/share/cargo/registry/hello-bin/.cargo_checksum.json
+  test -f usr/share/cargo/registry/hello-lib-0.1.0/.cargo-checksum.json
+  test -f usr/share/cargo/registry/hello-bin-0.1.0/.cargo-checksum.json
 
 restore: |
   rm -rf ./unpacked
-  rm -f ./hello_0.1.0.tar.xz
+  rm -f ./plugin-cargo_0.1.0_amd64.tar.xz
   bincraft clean
