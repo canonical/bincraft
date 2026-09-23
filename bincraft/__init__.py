@@ -15,8 +15,6 @@
 #  with this program.  If not, see <http://www.gnu.org/licenses/>.
 """Bincraft: Verify your sources."""
 
-from craft_parts.features import Features
-
 from . import models
 from .application import Bincraft
 from .services import BasePackageService
@@ -34,7 +32,4 @@ except ImportError:  # pragma: no cover
         __version__ = version("bincraft")
     except PackageNotFoundError:
         __version__ = "dev"
-
-Features(enable_overlay=False)
-
 __all__ = ["__version__", "models", "Bincraft", "BasePackageService"]
