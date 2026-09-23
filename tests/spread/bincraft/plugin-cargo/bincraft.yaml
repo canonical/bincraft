@@ -9,8 +9,19 @@ platforms:
   amd64:
 
 parts:
-  hello:
+  hello-lib:
     plugin: cargo
     source: .
+    cargo-packages:
+      - hello-lib
     build-packages:
       - cargo
+  hello-bin:
+    plugin: cargo
+    source: .
+    cargo-packages:
+      - hello-bin
+    build-packages:
+      - cargo
+    after:
+      - hello-lib
