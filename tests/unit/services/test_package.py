@@ -60,6 +60,11 @@ def package_service_with_configured_project(
     mocker,
 ) -> BinPackageService:
     project_service.configure(platform=None, build_for=None)
+    project_service.set(
+        project_service.get().model_copy(
+            update={"parts": {"test-part": {"plugin": "nil"}}}
+        )
+    )
     prime_dir = tmp_path / "prime"
     prime_dir.mkdir()
     package_service._services._services["lifecycle"] = FakeLifecycleService(
