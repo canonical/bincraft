@@ -7,5 +7,5 @@ backends:
           workers: 1
 
 suites:
-  tests/spread/craft-test/:
+  spread/craft-test/:
     summary: basic tests

@@ -1,0 +1,5 @@
+summary: test the 'craft-test' project
+
+execute: |
+  tar -xf "$CRAFT_ARTIFACT"
+  ./usr/bin/hello | MATCH "Hello, world!"
