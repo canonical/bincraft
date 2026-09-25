@@ -41,17 +41,14 @@ Language and build system support
 
 .. domain::
 
-    .. slice:: Languages
+    .. slice:: Sourcecraft mode languages
 
       :doc:`how-to/onboard-python-project`
       :doc:`how-to/onboard-go-project`
       :doc:`how-to/onboard-rust-project`
-
-    .. slice:: Build systems
-
       :doc:`how-to/onboard-maven-project`
 
-    .. slice:: Init profiles
+    .. slice:: Sourcecraft mode init profiles
 
       :doc:`reference/init-profiles/python`
       :doc:`reference/init-profiles/go`
