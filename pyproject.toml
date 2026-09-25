@@ -3,9 +3,11 @@ name = "bincraft"
 version = "0.0.0"
 readme = "README.md"
 dependencies = [
-    "craft-application>=7.3.0",
+    # To use a dev version of a craft library:
+    # craft-lib @ git+https://github.com/canonical/craft-lib@<ref>
+    "craft-application>=7.4.0",
     "craft-cli>=3.4.1",
-    "craft-parts>=2.37.0",
+    "craft-parts>=2.37.1",
     "craft-providers>=3.6.0",
     "craft-platforms>=0.12.0",
     "craft-store>=3.4.0",
