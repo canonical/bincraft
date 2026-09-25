@@ -44,7 +44,13 @@ def extra_project_params():
 def default_project_raw(
     extra_project_params: dict[str, Any], host_architecture: str
 ) -> dict[str, Any]:
-    parts = extra_project_params.pop("parts", {})
+    # Need at least one part otherwise the packing is skipped altogether
+    single_part = {
+        "my-part": {
+            "plugin": "nil",
+        }
+    }
+    parts = extra_project_params.pop("parts", single_part)
 
     return {
         "name": "fake-project",
