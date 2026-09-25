@@ -211,21 +211,24 @@ class GoPlugin(BincraftPlugin):
               /usr/share/gocode/src/go-lib.dev/**:
         """
         slices: dict[str, models.Slice] = {}
-        bin_slice = f"bin-{part_name}" if is_multi_part else "bin"
-        source_slice = f"source-{part_name}" if is_multi_part else "source"
 
+        # add bin slices
+        bin_slice = f"bin-{part_name}" if is_multi_part else "bin"
         bin_contents: dict[str, Any] = {
             f"/{f}": None for f in sorted(primed_files) if f.is_relative_to(BIN_DIR)
         }
-        # if `usr/share/gocode/src/<module-path>/go.mod` was primed, then add `/usr/share/gocode/src/<module-path>`
+        if bin_contents:
+            slices[bin_slice] = models.Slice(contents=bin_contents)
+
+        # add source slices
+        source_slice = f"source-{part_name}" if is_multi_part else "source"
+        # if `usr/share/gocode/src/<module-path>/go.mod` was primed, then add
+        #   `/usr/share/gocode/src/<module-path>`
         source_contents: dict[str, Any] = {
             f"/{f.parent}/**": None
             for f in sorted(primed_files)
             if f.is_relative_to(GOCODE_SRC) and f.name == "go.mod"
         }
-
-        if bin_contents:
-            slices[bin_slice] = models.Slice(contents=bin_contents)
         if source_contents:
             slices[source_slice] = models.Slice(contents=source_contents)
 

@@ -26,9 +26,8 @@ from typing import TYPE_CHECKING, Literal, cast
 from craft_parts import errors
 from craft_parts.plugins import validator
 from craft_parts.plugins.properties import PluginProperties
-from overrides import override  # type: ignore[reportUnknownVariableType]
 from pydantic import BaseModel
-from typing_extensions import override as typing_override
+from typing_extensions import override
 
 from bincraft.plugins.base_plugin import BincraftPlugin
 
@@ -433,7 +432,7 @@ POM_FILE_EOF
             """),
         ]
 
-    @typing_override
+    @override
     @classmethod
     def get_slices(
         cls, primed_files: set[Path], part_name: str, *, is_multi_part: bool

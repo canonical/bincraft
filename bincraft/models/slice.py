@@ -28,7 +28,7 @@ from typing_extensions import override
 
 _PSD_HEADER = textwrap.dedent(
     """\
-    # This is an automatically generated package slice definition file for Chisel.
+    # This is an automatically generated package slice definition file for use with Chisel.
     # In order to finalize it, you need to verify the contents, add dependencies as 'essential' keys, and test the slices.
     # See https://ubuntu.com/chisel/docs/latest/ for information on slicing a package.
     """
@@ -50,44 +50,26 @@ def _represent_none(dumper: yaml.SafeDumper, _data: object) -> yaml.Node:
 _SliceYamlDumper.add_representer(type(None), _represent_none)
 
 
-class SlicePath(CraftBaseModel):
-    """Specification for a path within a slice definition."""
-
-    make: bool | None = None
-    mode: str | int | None = None
-    copy: str | None = None
-    text: str | None = None
-    symlink: str | None = None
-    mutable: bool | None = None
-    until: str | None = None
-    arch: str | list[str] | None = None
-    generate: str | None = None
-    prefer: str | None = None
-
-
 class Slice(CraftBaseModel):
-    """Definition of a single chisel slice."""
+    """Definition of a single chisel slice.
 
-    hint: str | None = None
-    essential: list[str] | dict[str, Any] = pydantic.Field(default_factory=list)
+    Note that this is not a comprehensive model. It only has keys used by Bincraft.
+    """
+
     contents: dict[str, Any] = pydantic.Field(default_factory=dict)
-    mutate: str | None = None
-    v3_essential: dict[str, Any] | None = None
 
 
 class PackageSliceDefinition(CraftBaseModel):
     """Chisel package slice definition.
 
+    Note that this is not a comprehensive model. It only has keys used by Bincraft.
+
     Source: https://github.com/canonical/chisel/blob/4cad4107c78a3f78695a7e4f8b698144e61dea73/internal/setup/yaml.go
     """
 
     package: str
-    archive: str | None = None
-    store: str | None = None
-    default_track: str | None = None
-    essential: list[str] | dict[str, Any] = pydantic.Field(default_factory=list)
+    essential: list[str] = pydantic.Field(default_factory=list)
     slices: dict[str, Slice] = pydantic.Field(default_factory=dict)
-    v3_essential: dict[str, Any] | None = None
 
     @override
     def to_yaml_string(self) -> str:
@@ -102,15 +84,10 @@ class PackageSliceDefinition(CraftBaseModel):
             data.pop("essential", None)
 
         yaml_content = yaml.dump(data, Dumper=_SliceYamlDumper, sort_keys=False)
-        yaml_content = yaml_content.replace(
-            "TODO:\n",
-            "TODO: # change this to the copyright file for the source\n",
-        )
 
         return f"{_PSD_HEADER}{yaml_content}"
 
     @override
     def to_yaml_file(self, path: pathlib.Path) -> None:
         """Write the PSD to a YAML file."""
-        path.parent.mkdir(parents=True, exist_ok=True)
         path.write_text(self.to_yaml_string())

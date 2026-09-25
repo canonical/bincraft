@@ -17,11 +17,16 @@
 
 from __future__ import annotations
 
-from typing import Literal
+import pathlib
+from typing import TYPE_CHECKING, Literal
 
-from craft_parts.plugins.base import Plugin
 from craft_parts.plugins.properties import PluginProperties
-from overrides import override  # type: ignore[reportUnknownVariableType]
+from typing_extensions import override
+
+from bincraft.plugins.base_plugin import BincraftPlugin
+
+if TYPE_CHECKING:
+    from bincraft import models
 
 
 class DartPluginProperties(PluginProperties, frozen=True):
@@ -30,7 +35,7 @@ class DartPluginProperties(PluginProperties, frozen=True):
     plugin: Literal["dart"] = "dart"
 
 
-class DartPlugin(Plugin):
+class DartPlugin(BincraftPlugin):
     """Build a Dart project by staging its resolved source tree."""
 
     properties_class = DartPluginProperties
@@ -61,3 +66,10 @@ class DartPlugin(Plugin):
             'mkdir --parents "${target}"',
             'cp --archive "${CRAFT_PART_SRC_WORK}"/. "${target}"',
         ]
+
+    @override
+    @classmethod
+    def get_slices(
+        cls, primed_files: set[pathlib.Path], part_name: str, *, is_multi_part: bool
+    ) -> dict[str, models.Slice]:
+        return {}
