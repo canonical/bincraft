@@ -28,6 +28,7 @@ APP_METADATA = AppMetadata(
     ProjectClass=models.SourceProject,
     source_ignore_patterns=["*.tar.xz"],
     always_repack=False,
+    enable_build_slices=True,
     # replace 'latest' with '{version}' once bincraft is versioned (#181)
     docs_url="https://canonical-bincraft.readthedocs-hosted.com/en/latest",
 )
