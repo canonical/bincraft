@@ -196,6 +196,7 @@ extensions = [
     # Custom Craft extensions
     "sphinx-pydantic",
     "pydantic_kitbash",
+    "sphinx_structured_toc",
     "sphinx.ext.autodoc",
     "sphinx.ext.doctest",
     "sphinx.ext.viewcode",

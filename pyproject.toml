@@ -51,6 +51,7 @@ docs = [
     "sphinx-lint==1.0.2",
     "sphinx-pydantic==0.1.1",
     "pydantic-kitbash~=1.0",
+    "sphinx-structured-toc>=0.2.0",
     {include-group = "docs-sphinx-stack"},
 ]
 docs-sphinx-stack = [
