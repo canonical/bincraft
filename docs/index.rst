@@ -1,5 +1,4 @@
 .. meta::
-
     :description: Bincraft is the command-line tool for making bins, which are well-formed software packages for use in artifacts like snaps, charms, and rocks.
 
 
@@ -10,30 +9,76 @@ Bincraft
 
 When Bincraft produces a bin, it's matched by one or more accompanying `Chisel slices <https://ubuntu.com/chisel/docs/latest/explanation/slices/>`__ for the bin. Each slice is a grouping of the files in the bin that have a shared purpose. When bins are put inside an artifact, only the necessary slices are included, saving space.
 
-This tool is the standard interface for building and uploading bins. With its unified build lifecycle and testing, it reduces the complexity of working with different build systems.
+Bins can be built out of any programming language and build system. This tool provides a single syntax and lifecycle for packaging any Linux software.
 
-Bincraft is for software developers and maintainers looking to modernize their packages for use in artifacts like snaps, charms, and rocks.
+Bincraft is for developers and package maintainers in the open source community and enterprises.
 
 
 In this documentation
 ---------------------
 
-.. list-table::
-    :widths: 35 65
-    :header-rows: 0
+.. domain::
 
-    * - **Tutorial**
-      - :ref:`tutorial-register-bin` • :ref:`tutorial-prepare-bin-version` • :ref:`tutorial-publish-bin-version`
-    * - **Installation and setup**
-      - :ref:`tutorial-prepare-install` • :ref:`how-to-work-different-infrastructures`
-    * - **Software integration**
-      - :ref:`how-to-onboard-python` • :ref:`how-to-onboard-go` • :ref:`how-to-onboard-rust` • :ref:`how-to-onboard-maven` • :ref:`reference-init-profiles`
-    * - **Dependency management**
-      - :ref:`how-to-pull-dependencies-store` • :ref:`how-to-validate-dependency-origins`
-    * - **Vocabulary and syntax**
-      - :ref:`reference-commands` • :ref:`reference-bincraft-yaml` • :ref:`explanation-bin-lifecycle-commands`
-    * - **Bin migration**
-      - :ref:`how-to-change-ubuntu-26-04`
+    .. slice:: Get started
+
+      :doc:`tutorials/register-bin`
+      :doc:`tutorials/prepare-bin-version`
+      :doc:`tutorials/publish-bin-version`
+
+    .. slice:: Bin definition
+
+      :doc:`reference/bincraft-yaml`
+
+    .. slice:: CLI
+
+      :doc:`reference/commands`
+      :doc:`explanation/bin-lifecycle-commands`
+      :doc:`how-to/work-different-infrastructures`
+
+
+Language and build system support
+~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+
+.. domain::
+
+    .. slice:: Languages
+
+      :doc:`how-to/onboard-python-project`
+      :doc:`how-to/onboard-go-project`
+      :doc:`how-to/onboard-rust-project`
+
+    .. slice:: Build systems
+
+      :doc:`how-to/onboard-maven-project`
+
+    .. slice:: Init profiles
+
+      :doc:`reference/init-profiles/python`
+      :doc:`reference/init-profiles/go`
+      :doc:`reference/init-profiles/rust`
+      :doc:`reference/init-profiles/maven`
+      :doc:`reference/init-profiles/ruby`
+
+
+Bin development
+~~~~~~~~~~~~~~~
+
+.. domain::
+
+    .. slice:: Software dependencies
+
+      :doc:`how-to/pull-dependencies-from-the-source-store`
+      :doc:`how-to/validate-dependency-origins`
+
+
+Bin support
+~~~~~~~~~~~
+
+.. domain::
+
+    .. slice:: Upgrading
+
+      :doc:`how-to/change-from-ubuntu2404-to-ubuntu2604`
 
 
 How the documentation is organized
