@@ -153,6 +153,7 @@ linkcheck_ignore = [
     r"^https://www.npmjs.com/",
     r"^https://matrix.to/#",
     r"^https://gitlab.gnome.org",
+    r"^https://library.canonical.com",
 ]
 
 # Anchor strings to ignore
