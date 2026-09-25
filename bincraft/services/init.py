@@ -39,6 +39,7 @@ class SourceInitService(services.InitService):
         project_dir: pathlib.Path,
         project_name: str,
         template_dir: pathlib.Path,
+        vcs: str = "git",
     ) -> None:
         self._init_profile = template_dir.name
 
@@ -46,6 +47,7 @@ class SourceInitService(services.InitService):
             project_dir=project_dir,
             project_name=project_name,
             template_dir=template_dir,
+            vcs=vcs,
         )
 
         init_profile = template_dir.name
