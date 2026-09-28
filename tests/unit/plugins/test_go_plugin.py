@@ -19,6 +19,7 @@
 import sys
 from pathlib import Path
 
+import pytest
 from bincraft.plugins.go.go_plugin import (
     _LDFLAGS,
     _SCRATCH,
@@ -477,3 +478,71 @@ def test_proxy_cli_names_every_missing_dependency(tmp_path, mocker, capsys):
     assert "example.com/gone v2.0.0" in err
     assert "example.com/absent v3.1.0" in err
     assert not (tmp_path / "proxy").exists()
+
+
+# ---------------------------------------------------------------------------
+# Slice generation
+# ---------------------------------------------------------------------------
+
+
+@pytest.mark.parametrize(
+    ("primed_files", "is_multi_part", "expected_slices"),
+    [
+        pytest.param(set(), False, {}, id="empty"),
+        pytest.param(
+            {Path("usr/share/doc/other-pkg/copyright")},
+            False,
+            {},
+            id="unrelated-files-do-not-generate-slices",
+        ),
+        pytest.param(
+            {
+                Path("usr/bin/tool-a"),
+                Path("usr/bin/tool-b"),
+                Path("usr/share/gocode/src/example.com/mod/go.mod"),
+                Path("usr/share/gocode/src/example.com/mod/main.go"),
+                Path("usr/share/doc/my-pkg/copyright"),
+            },
+            False,
+            {
+                "bin": {
+                    "/usr/bin/tool-a": None,
+                    "/usr/bin/tool-b": None,
+                },
+                "source": {
+                    "/usr/share/gocode/src/example.com/mod/**": None,
+                },
+            },
+            id="single-part",
+        ),
+        pytest.param(
+            {
+                Path("usr/bin/tool-a"),
+                Path("usr/bin/tool-b"),
+                Path("usr/share/gocode/src/example.com/mod/go.mod"),
+                Path("usr/share/gocode/src/example.com/mod/main.go"),
+                Path("usr/share/doc/my-pkg/copyright"),
+            },
+            True,
+            {
+                # part name is appended to the slice names for multi-part projects
+                "bin-my-part": {
+                    "/usr/bin/tool-a": None,
+                    "/usr/bin/tool-b": None,
+                },
+                "source-my-part": {"/usr/share/gocode/src/example.com/mod/**": None},
+            },
+            id="multi-part",
+        ),
+    ],
+)
+def test_go_plugin_get_slices(
+    primed_files: set[Path],
+    is_multi_part: bool,
+    expected_slices: dict[str, dict[str, None]],
+) -> None:
+    slices = GoPlugin.get_slices(primed_files, "my-part", is_multi_part=is_multi_part)
+
+    assert set(slices.keys()) == set(expected_slices.keys())
+    for name, expected_contents in expected_slices.items():
+        assert slices[name].contents == expected_contents
