@@ -1,0 +1,22 @@
+name: dart-plugin-dart
+version: "0.1"
+base: ubuntu@26.04
+summary: A very short one-line summary of the package.
+description: A longer multi-line description of the package.
+platforms:
+  amd64:
+
+parts:
+  dart:
+    plugin: nil
+    build-packages: [jq]
+    build-snaps: [flutter]
+    override-build: |
+      flutter doctor --disable-analytics
+
+  hello:
+    plugin: dart
+    source: .
+    after:
+    - dart
+    source-subdir: src

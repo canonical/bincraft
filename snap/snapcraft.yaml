@@ -173,6 +173,15 @@ parts:
       python3 -m craft_cli.completion $CRAFT_PROJECT_NAME bincraft.cli:get_app_info \
         > $CRAFT_PART_INSTALL/completion.sh
 
+  chisel:
+    plugin: nil
+    stage-snaps:
+      - chisel
+    organize:
+      bin/chisel: libexec/bincraft/chisel
+    stage:
+      - libexec/bincraft/chisel
+
   spread:
     plugin: go
     source: https://github.com/canonical/spread.git
