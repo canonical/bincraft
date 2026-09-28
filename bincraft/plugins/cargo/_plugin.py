@@ -180,11 +180,6 @@ class CargoPlugin(Plugin):
     'sources' topic for the latter.
 
     Additionally, this plugin uses the following plugin-specific keys:
-        - cargo-manifest-path
-          (string, default "Cargo.toml")
-          The relative path of the workspace's Cargo.toml file.
-          Equivalent to passing ``--manifest-path`` to cargo.
-
         - cargo-features
           (list of strings)
           Cargo features to activate.
@@ -194,16 +189,6 @@ class CargoPlugin(Plugin):
         - cargo-no-default-features
           (boolean, default False)
           Equivalent to passing ``--no-default-features`` to cargo.
-
-        - cargo-allow-dirty
-          (boolean, default False)
-          Allow working directories with uncommitted VCS changes to be packaged.
-          Equivalent to passing ``--allow-dirty`` to cargo.
-
-        - cargo-no-verify
-          (boolean, default False)
-          Don't verify the package contents successfully build/test.
-          Equivalent to passing ``--no-verify`` to cargo.
 
         - cargo-packages
           (list of strings)
