@@ -95,7 +95,11 @@ class PythonPlugin(Plugin):
             "--root-user-action=ignore"
         )
 
-        # 3) Remove __pycache__ or *.pyc files
+        # 3) Run unit tests (before cleanup, as running the tests re-imports the
+        # installed package and regenerates __pycache__ / *.pyc files)
+        build_commands.append(self._options.python_test_command)
+
+        # 4) Remove __pycache__ or *.pyc files
         build_commands.extend(
             [
                 f'find "{self._part_info.part_install_dir}" -depth -name "__pycache__" -type d -exec rm -rf {{}} \\;',
@@ -103,7 +107,7 @@ class PythonPlugin(Plugin):
             ]
         )
 
-        # 4) Rewrite shebangs
+        # 5) Rewrite shebangs
         build_commands.append(
             textwrap.dedent(f"""\
                 if [ -d "{self._part_info.part_install_dir}/usr/bin" ]; then
@@ -115,12 +119,9 @@ class PythonPlugin(Plugin):
                 fi""")
         )
 
-        # 5) Clean up file permissions
+        # 6) Clean up file permissions
         build_commands.append(
             f'find "{self._part_info.part_install_dir}" -type f \\( -name "*.so.*" -o -name "*.so" \\) -exec chmod -x {{}} +'
         )
-
-        # 6) Run unit tests
-        build_commands.append(self._options.python_test_command)
 
         return build_commands
