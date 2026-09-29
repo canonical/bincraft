@@ -17,9 +17,19 @@
 """The Bincraft Python plugin."""
 
 import textwrap
+from typing import Literal
 
 from craft_parts.plugins import Plugin, PluginProperties
 from typing_extensions import override
+
+
+class PythonPluginProperties(PluginProperties, frozen=True):
+    """The part properties used by the Python plugin."""
+
+    plugin: Literal["python"] = "python"
+
+    python_test_command: str = "pytest"
+    """The command to execute in order to run unit tests."""
 
 
 class PythonPlugin(Plugin):
@@ -29,7 +39,8 @@ class PythonPlugin(Plugin):
     we would have to override virtually all behavior anyways.
     """
 
-    properties_class = PluginProperties
+    properties_class = PythonPluginProperties
+    _options: PythonPluginProperties
 
     @override
     @classmethod
@@ -108,5 +119,8 @@ class PythonPlugin(Plugin):
         build_commands.append(
             f'find "{self._part_info.part_install_dir}" -type f \\( -name "*.so.*" -o -name "*.so" \\) -exec chmod -x {{}} +'
         )
+
+        # 6) Run unit tests
+        build_commands.append(self._options.python_test_command)
 
         return build_commands

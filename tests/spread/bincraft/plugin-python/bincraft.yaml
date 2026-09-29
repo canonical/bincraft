@@ -30,4 +30,5 @@ parts:
       - python3-build
       - python3-wheel-whl
       - python3-setuptools-whl
+      - python3-pytest
       - python3-venv
