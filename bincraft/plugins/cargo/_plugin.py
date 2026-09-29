@@ -16,9 +16,8 @@
 
 """The Bincraft Cargo plugin.
 
-This plugin builds Rust crates for bincraft.  Unlike the upstream
-craft-parts :class:`RustPlugin`, this is a standalone plugin whose build
-workflow is tailored to bincraft's requirements (see FR-14160):
+This plugin builds Rust crates for bincraft. Unlike the craft-parts plugin,
+this plugin's build workflow is tailored to bincraft's requirements:
 
 - ``cargo test --release`` is run to validate the crate.
 - The crate is packaged with ``cargo package`` and the packaged copy is
@@ -36,7 +35,7 @@ Dependency crates are resolved from a merged directory source: a
 part-local registry that combines the system registry at
 ``/usr/share/cargo/registry`` (populated by ``librust-*-dev`` build
 packages), the registry staged by prerequisite parts, and this part's
-own published crates.  Cargo is pointed at the merged source by a
+own published crates. Cargo is pointed at the merged source by a
 registry replacement written to ``$CARGO_HOME/config.toml`` during the
 build, so dependencies are resolved offline.
 
@@ -63,14 +62,11 @@ from craft_parts.constraints import UniqueList
 from craft_parts.plugins.base import Plugin
 from craft_parts.plugins.properties import PluginProperties
 from craft_parts.plugins.validator import PluginEnvironmentValidator
-from overrides import override  # type: ignore[reportUnknownVariableType]
 from pydantic import model_validator
-from typing_extensions import Self
-
-from ._constraints import CargoFeature, CargoIdent
+from typing_extensions import Self, override
 
 # The system location where library crate sources are published so that
-# other crates can resolve them as vendored dependencies.  On the build
+# other crates can resolve them as vendored dependencies. On the build
 # system this registry is populated by bincraft-level dependencies.
 SYSTEM_CARGO_REGISTRY_DIR = Path("/usr/share/cargo/registry")
 
@@ -85,27 +81,33 @@ class CargoPluginProperties(PluginProperties, frozen=True):
 
     plugin: Literal["cargo"] = "cargo"
 
-    cargo_features: UniqueList[CargoFeature | Literal["*"]] = []
+    cargo_features: UniqueList[str] = []
     cargo_no_default_features: bool = False
-    cargo_packages: UniqueList[CargoIdent | Literal["*"]] = []
-    cargo_bins: UniqueList[CargoIdent | Literal["*"]] = ["*"]
+    cargo_packages: UniqueList[str] = []
+    cargo_bins: UniqueList[str] = ["*"]
 
     @model_validator(mode="after")
     def _validate_cargo_features(self) -> Self:
         if "*" in self.cargo_features and len(self.cargo_features) > 1:
-            raise ValueError("wildcard feature `*` must be the only feature specified")
+            raise ValueError(
+                "If present, wildcard feature '*' must be the only feature specified"
+            )
         return self
 
     @model_validator(mode="after")
     def _validate_cargo_packages(self) -> Self:
         if "*" in self.cargo_packages and len(self.cargo_packages) > 1:
-            raise ValueError("wildcard package `*` must be the only package specified")
+            raise ValueError(
+                "If present, wildcard package '*' must be the only package specified"
+            )
         return self
 
     @model_validator(mode="after")
     def _validate_cargo_bins(self) -> Self:
         if "*" in self.cargo_bins and len(self.cargo_bins) > 1:
-            raise ValueError("wildcard bin `*` must be the only bin specified")
+            raise ValueError(
+                "If present, wildcard bin '*' must be the only bin specified"
+            )
         return self
 
 
@@ -116,7 +118,9 @@ def _validate_cargo_features_in(
     if "*" not in props.cargo_features:
         for feature_name in props.cargo_features:
             if not any(_feature_in_package(feature_name, pkg) for pkg in packages):
-                raise ValueError(f"feature `{feature_name}` not found in the workspace")
+                raise ValueError(
+                    f"None of the selected packages contains this feature: {feature_name}"
+                )
 
 
 def _validate_cargo_packages_in(
@@ -126,7 +130,7 @@ def _validate_cargo_packages_in(
     if "*" not in props.cargo_packages:
         for package_name in props.cargo_packages:
             if package_name not in package_names:
-                raise ValueError(f"package `{package_name}` not found in the workspace")
+                raise ValueError(f"Package '{package_name}' did not match any packages")
 
 
 def _validate_cargo_bins_in(
@@ -139,7 +143,9 @@ def _validate_cargo_bins_in(
         }
         for bin_name in props.cargo_bins:
             if bin_name not in target_names:
-                raise ValueError(f"bin `{bin_name}` not found in selected packages")
+                raise ValueError(
+                    f"No bin target named '{bin_name}' in selected packages"
+                )
 
 
 class CargoPluginEnvironmentValidator(PluginEnvironmentValidator):
@@ -171,7 +177,7 @@ class CargoPlugin(Plugin):
     """Rust Cargo plugin for bincraft.
 
     Builds Rust binary and library crates, running the crate's test suite
-    first.  Binary crates are installed to ``/usr/bin``; library crates
+    first. Binary crates are installed to ``/usr/bin``; library crates
     are published to the part's registry so they can be reused as
     vendored dependencies by later parts and downstream builds.
 
@@ -312,19 +318,20 @@ class CargoPlugin(Plugin):
         _validate_cargo_features_in(self._options, self._workspace_packages.values())
         _validate_cargo_bins_in(self._options, self._workspace_packages.values())
 
-        commands = self._get_config_commands()
-
-        # regenerate lock file --- use local registry versions
         manifest = shlex.quote(str(self._manifest_path))
         lockfile = shlex.quote(str(self._lockfile_path))
-        commands += [f"rm -f {lockfile}"]
-        commands += [f"cargo generate-lockfile --manifest-path {manifest}"]
 
-        commands += self._get_test_commands()
-        commands += self._get_package_commands()
-        commands += self._get_install_commands()
-
-        return commands
+        return [
+            # setup Cargo environment
+            *self._get_config_commands(),
+            # regenerate lockfile
+            f"rm -f {lockfile}",
+            f"cargo generate-lockfile --manifest-path {manifest}",
+            # test/package/install
+            *self._get_test_commands(),
+            *self._get_package_commands(),
+            *self._get_install_commands(),
+        ]
 
     # ------------------------------------------------------------------
 
@@ -334,9 +341,16 @@ class CargoPlugin(Plugin):
         Configures the part-specific registry directory source and replaces the
         default crates.io registry source with it.
         """
-        commands: list[str] = []
+        config = tomlkit.dumps(
+            {
+                "source": {
+                    "local": {"directory": str(self._merged_registry_dir)},
+                    "crates-io": {"replace-with": "local"},
+                },
+            }
+        )
 
-        commands += [
+        return [
             "# Set up the registry replacement directory source",
             f"rm -rf {shlex.quote(str(self._merged_registry_dir))}",
             f"mkdir -p {shlex.quote(str(self._merged_registry_dir))}",
@@ -351,23 +365,10 @@ class CargoPlugin(Plugin):
             f'        ln -sfn -t {shlex.quote(str(self._merged_registry_dir))} "$pkg"',
             "    done",
             "done",
-        ]
-
-        config = tomlkit.dumps(
-            {
-                "source": {
-                    "local": {"directory": str(self._merged_registry_dir)},
-                    "crates-io": {"replace-with": "local"},
-                },
-            }
-        )
-        commands += [
             "# Configure cargo to use the registry replacement directory source",
             'mkdir -p "$CARGO_HOME"',
             f'echo {shlex.quote(config)} > "$CARGO_HOME"/config.toml',
         ]
-
-        return commands
 
     def _get_test_commands(self) -> list[str]:
         """Return commands that run the crate's test suite.
@@ -375,17 +376,10 @@ class CargoPlugin(Plugin):
         The test command mirrors the same feature/parameter options used
         by the build so tests run under the same configuration.
         """
-        cmd = " ".join(
-            part
-            for part in (
-                "cargo test --release",
-                self._get_feature_flags(),
-                self._get_package_flags(),
-            )
-            if part
-        )
-
-        return ["# Run the test suite before packaging", cmd]
+        return [
+            "# Run the test suite before packaging",
+            f"cargo test --release {self._get_package_flags()} {self._get_feature_flags()}".rstrip(),
+        ]
 
     def _get_package_commands(self) -> list[str]:
         """Return commands that package the crate and publish it.
@@ -395,22 +389,18 @@ class CargoPlugin(Plugin):
         ``cargo install`` builds against the packaged copy of the crate
         and intra-workspace dependencies resolve.
         """
-        commands: list[str] = []
+        out_registry_dir = shlex.quote(str(self._out_registry_dir))
+        part_registry_dir = shlex.quote(str(self._merged_registry_dir))
 
         # YES, we deliberately allow `cargo package` to test building the package again,
         # even though we just tested it. This is because we test against the source tree
         # and `cargo package`'s verification step checks the crate after it's packaged.
         # The non-local crates' build work can be reused from the cache.
 
-        commands += [
+        return [
             "# Package the crate for the registry",
             'rm -rf "$CARGO_TARGET_DIR"/package',
             f"cargo package --allow-dirty --registry=crates-io {self._get_package_flags()} {self._get_feature_flags()}".rstrip(),
-        ]
-
-        out_registry_dir = shlex.quote(str(self._out_registry_dir))
-        part_registry_dir = shlex.quote(str(self._merged_registry_dir))
-        commands += [
             "# Copy the packaged crate into the registry",
             f"mkdir -p {out_registry_dir}",
             'for crate in "$CARGO_TARGET_DIR"/package/*.crate; do',
@@ -424,17 +414,14 @@ class CargoPlugin(Plugin):
             "done",
         ]
 
-        return commands
-
     def _get_install_commands(self) -> list[str]:
         """Return commands that install the crate.
 
         Binaries are installed from the packaged copy of the crate in
-        the registry, and not from the local source tree.  Installing by
-        name from the registry is deliberately avoided: ``cargo install
-        <name>`` fails to download packages without dependencies when
-        ``crates-io`` is replaced by a directory source (cargo >= 1.96),
-        so the packaged copy is selected with ``--path`` instead.
+        the registry, and not from the local source tree. We install by
+        ``--path`` instead of name; ``cargo install <name>`` currently
+        fails to download packages without dependencies when the registry
+        is replaced by a directory source.
         Ref: <https://github.com/rust-lang/cargo/issues/17458>
         """
         workspace_packages = {p.name: p for p in self._workspace.workspace_packages()}

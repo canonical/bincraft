@@ -666,7 +666,7 @@ def test_unknown_package_name_raises(tmp_path):
         {"source": ".", "cargo-packages": ["missing"]},
     )
 
-    with pytest.raises(ValueError, match="package `missing` not found"):
+    with pytest.raises(ValueError, match="did not match any packages"):
         plugin.get_build_commands()
 
 
