@@ -444,7 +444,7 @@ class CargoPlugin(Plugin):
             if not to_install:
                 continue
 
-            path = self._out_registry_dir / f"{p.name}-{p.version}"
+            path = self._merged_registry_dir / f"{p.name}-{p.version}"
             path_flag = f"--path {shlex.quote(str(path))}"
             feature_flags = self._get_feature_flags(package=p)
             bin_flags = (

@@ -187,7 +187,7 @@ def _expected_install_cmd(
     features: list[str] | None = None,
 ) -> str:
     """Return the expected install command for a packaged crate."""
-    registry = part_info.part_install_dir / CARGO_REGISTRY_DIR
+    registry = part_info.part_cache_dir / "cargo/registry"
     flags = f"--locked --no-track --path {shlex.quote(str(registry / f'{crate}-{version}'))} "
     flags += "--bins" if not bins else shlex.join(f"--bin={name}" for name in bins)
     if features:
