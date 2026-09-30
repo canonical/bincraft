@@ -97,7 +97,10 @@ class PythonPlugin(Plugin):
 
         # 3) Run unit tests (before cleanup, as running the tests re-imports the
         # installed package and regenerates __pycache__ / *.pyc files)
-        build_commands.append(self._options.python_test_command)
+        # PYTHONSAFEPATH=1 keeps the source root off sys.path so that a
+        # flat-layout package (e.g. aiohttp) imports the installed wheel
+        # (with its compiled extensions) rather than the un-built source tree.
+        build_commands.append(f"PYTHONSAFEPATH=1 {self._options.python_test_command}")
 
         # 4) Remove __pycache__ or *.pyc files
         build_commands.extend(
