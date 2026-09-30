@@ -102,6 +102,7 @@ name = "bincraft"
 version = "0.0.0"
 source = { editable = "." }
 dependencies = [
+    { name = "cargo-metadata" },
     { name = "craft-application" },
     { name = "craft-cli" },
     { name = "craft-parts" },
@@ -113,6 +114,7 @@ dependencies = [
     { name = "pydantic" },
     { name = "pyyaml" },
     { name = "tabulate" },
+    { name = "tomlkit" },
 ]
 
 [package.dev-dependencies]
@@ -193,6 +195,7 @@ types = [
 
 [package.metadata]
 requires-dist = [
+    { name = "cargo-metadata", specifier = ">=1.1.0" },
     { name = "craft-application", specifier = ">=7.4.0" },
     { name = "craft-cli", specifier = ">=3.4.1" },
     { name = "craft-parts", specifier = ">=2.37.1" },
@@ -204,6 +207,7 @@ requires-dist = [
     { name = "pydantic", specifier = "~=2.8" },
     { name = "pyyaml", specifier = "~=6.0" },
     { name = "tabulate", specifier = "~=0.9" },
+    { name = "tomlkit", specifier = ">=0.15.1" },
 ]
 
 [package.metadata.requires-dev]
@@ -290,6 +294,18 @@ dependencies = [
 sdist = { url = "https://files.pythonhosted.org/packages/8c/ea/9300b45a69d8191e31258e9526e93a917b196f035f91021e3c80ff4612bd/canonical_sphinx-0.7.1.tar.gz", hash = "sha256:d1fe3ae96ea238a4c4ff3d5844e296686e9a1a225fd57442503d5d5f463c82e9", size = 1050183, upload-time = "2026-09-15T22:39:08.092Z" }
 wheels = [
     { url = "https://files.pythonhosted.org/packages/01/8e/fa0598fe3bcf5e4cb1a6bf8f1a2b30d364affb1ccf225c6c49d1fd287f06/canonical_sphinx-0.7.1-py3-none-any.whl", hash = "sha256:8c22a7fa579a1760f105acf7e039af3c4d9faa2d5f2f4a11bb5154950f29cf24", size = 1026990, upload-time = "2026-09-15T22:39:06.35Z" },
+]
+
+[[package]]
+name = "cargo-metadata"
+version = "1.1.0"
+source = { registry = "https://pypi.org/simple" }
+dependencies = [
+    { name = "pydantic" },
+]
+sdist = { url = "https://files.pythonhosted.org/packages/4c/a7/404db48e1e79819fbb6c59096fc1503a1daa25cd3a8f5ddd278fc911e846/cargo_metadata-1.1.0.tar.gz", hash = "sha256:12c42fa02b44641dfe5ba336bfd816183af687a3507843105854d424f4508ac7", size = 9420, upload-time = "2026-09-03T16:58:32.096Z" }
+wheels = [
+    { url = "https://files.pythonhosted.org/packages/e5/f3/7f8e2c0c7030e5f4245080db645d72c2611004372eb337d9211d3a07a723/cargo_metadata-1.1.0-py3-none-any.whl", hash = "sha256:4fb091408af398dfef5a1de3537e5c54208887bbf03c2008334d7eb8b807045b", size = 11189, upload-time = "2026-09-03T16:58:30.96Z" },
 ]
 
 [[package]]
@@ -3201,6 +3217,15 @@ wheels = [
     { url = "https://files.pythonhosted.org/packages/12/64/da524626d3b9cc40c168a13da8335fe1c51be12c0a63685cc6db7308daae/tomli-2.4.1-cp314-cp314t-win_amd64.whl", hash = "sha256:2c1c351919aca02858f740c6d33adea0c5deea37f9ecca1cc1ef9e884a619d26", size = 121196, upload-time = "2026-03-25T20:22:01.169Z" },
     { url = "https://files.pythonhosted.org/packages/5a/cd/e80b62269fc78fc36c9af5a6b89c835baa8af28ff5ad28c7028d60860320/tomli-2.4.1-cp314-cp314t-win_arm64.whl", hash = "sha256:eab21f45c7f66c13f2a9e0e1535309cee140182a9cdae1e041d02e47291e8396", size = 100393, upload-time = "2026-03-25T20:22:02.137Z" },
     { url = "https://files.pythonhosted.org/packages/7b/61/cceae43728b7de99d9b847560c262873a1f6c98202171fd5ed62640b494b/tomli-2.4.1-py3-none-any.whl", hash = "sha256:0d85819802132122da43cb86656f8d1f8c6587d54ae7dcaf30e90533028b49fe", size = 14583, upload-time = "2026-03-25T20:22:03.012Z" },
+]
+
+[[package]]
+name = "tomlkit"
+version = "0.15.1"
+source = { registry = "https://pypi.org/simple" }
+sdist = { url = "https://files.pythonhosted.org/packages/94/96/e07752635b98536177fa1f37671c8f3cdde2e724c6bcf6034b2cfb571565/tomlkit-0.15.1.tar.gz", hash = "sha256:e25bbf38843005246210a12982776f27f99cb9be67160e14434d0c0d21ee1e97", size = 180129, upload-time = "2026-07-17T01:48:04.562Z" }
+wheels = [
+    { url = "https://files.pythonhosted.org/packages/13/bc/8c13eb66537dce1d2bd3a57132902f38d0e7f5bb46fa9f4daed9fe9d76ee/tomlkit-0.15.1-py3-none-any.whl", hash = "sha256:177a05aece5a8ca5266fd3c448abb47b8d352f09d477d3ca8332db4d89b24304", size = 49449, upload-time = "2026-07-17T01:48:05.728Z" },
 ]
 
 [[package]]

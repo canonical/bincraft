@@ -1,0 +1,3 @@
+[workspace]
+members = ["hello-bin", "hello-lib"]
+resolver = "3"
