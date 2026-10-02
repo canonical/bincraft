@@ -17,8 +17,10 @@ conflicts = [[
 [manifest]
 constraints = [
     { name = "cryptography", specifier = ">=48.0.1" },
+    { name = "oauthlib", specifier = ">=4.0.0" },
     { name = "protobuf", specifier = "==6.32.*" },
     { name = "starlette", specifier = ">=1.1.0" },
+    { name = "urllib3", specifier = ">=2.8" },
 ]
 build-constraints = [{ name = "setuptools-scm", specifier = "!=10.0.2,!=10.0.3" }]
 
@@ -196,7 +198,7 @@ types = [
 [package.metadata]
 requires-dist = [
     { name = "cargo-metadata", specifier = ">=1.1.0" },
-    { name = "craft-application", specifier = ">=7.4.0" },
+    { name = "craft-application", specifier = ">=7.5.0" },
     { name = "craft-cli", specifier = ">=3.4.1" },
     { name = "craft-parts", specifier = ">=2.37.1" },
     { name = "craft-platforms", specifier = ">=0.12.0" },
@@ -757,7 +759,7 @@ toml = [
 
 [[package]]
 name = "craft-application"
-version = "7.4.0"
+version = "7.5.0"
 source = { registry = "https://pypi.org/simple" }
 dependencies = [
     { name = "annotated-types" },
@@ -780,9 +782,9 @@ dependencies = [
     { name = "snap-http" },
     { name = "typing-extensions" },
 ]
-sdist = { url = "https://files.pythonhosted.org/packages/94/6b/e88135816ccfa9fbd2442e6dcd563eda3ef5f45ad9cf7ae1789ae477134b/craft_application-7.4.0.tar.gz", hash = "sha256:1b654755e993a70997f1a9ef5c8b272c267806b1e5cc9ddf8303162b0ffff384", size = 726712, upload-time = "2026-09-25T16:30:54.798Z" }
+sdist = { url = "https://files.pythonhosted.org/packages/76/29/f20207aec16d26a5d0a433b2be9f49349870c9e4523ec2486816121c56e2/craft_application-7.5.0.tar.gz", hash = "sha256:6a2b33d4760815442d6e4cab8491960dc8da5e2c8b8111b32695a563a3282620", size = 732793, upload-time = "2026-10-02T16:42:09.473Z" }
 wheels = [
-    { url = "https://files.pythonhosted.org/packages/96/d0/dbe72fb5a02449ed67646ab5e05c65e73eba21fad4f4623e8ac0b7950229/craft_application-7.4.0-py3-none-any.whl", hash = "sha256:02dd6a8d7eb7b82655176a12617ac069ca907e77d9c62bb58cabc6fd8820b447", size = 218339, upload-time = "2026-09-25T16:30:52.508Z" },
+    { url = "https://files.pythonhosted.org/packages/97/71/023fcb4c238961b5d0a6c61a04df4a06aa70cefd56e3fef2e90a4ffb4f40/craft_application-7.5.0-py3-none-any.whl", hash = "sha256:3c70e46906b9b7bbba510ebed9ee29c76b1e95a47401d50b44a14f1b9b4727b8", size = 218209, upload-time = "2026-10-02T16:42:06.017Z" },
 ]
 
 [[package]]
@@ -1778,11 +1780,11 @@ wheels = [
 
 [[package]]
 name = "oauthlib"
-version = "3.3.1"
+version = "4.0.0"
 source = { registry = "https://pypi.org/simple" }
-sdist = { url = "https://files.pythonhosted.org/packages/0b/5f/19930f824ffeb0ad4372da4812c50edbd1434f678c90c2733e1188edfc63/oauthlib-3.3.1.tar.gz", hash = "sha256:0f0f8aa759826a193cf66c12ea1af1637f87b9b4622d46e866952bb022e538c9", size = 185918, upload-time = "2025-06-19T22:48:08.269Z" }
+sdist = { url = "https://files.pythonhosted.org/packages/7a/d8/a1bcc8ba112a627f8ffbdc212a78ce18d3ac07e91a5ca65d27918eee25a1/oauthlib-4.0.0.tar.gz", hash = "sha256:efb274799819440f95b4ab3b818869f1ce9ae26c5beacba0201d1a1b76b54f86", size = 187232, upload-time = "2026-09-28T06:01:18.77Z" }
 wheels = [
-    { url = "https://files.pythonhosted.org/packages/be/9c/92789c596b8df838baa98fa71844d84283302f7604ed565dafe5a6b5041a/oauthlib-3.3.1-py3-none-any.whl", hash = "sha256:88119c938d2b8fb88561af5f6ee0eec8cc8d552b7bb1f712743136eb7523b7a1", size = 160065, upload-time = "2025-06-19T22:48:06.508Z" },
+    { url = "https://files.pythonhosted.org/packages/d9/f4/78229a1066068ca14fc60fb26cf7381cabe4382261392b90e5f9552722d4/oauthlib-4.0.0-py3-none-any.whl", hash = "sha256:624c28c13a0a59cabf9747dfa52af63be3e512a7f2714df16e91b5b3a145e6cd", size = 159715, upload-time = "2026-09-28T06:01:17.008Z" },
 ]
 
 [[package]]
