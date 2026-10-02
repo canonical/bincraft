@@ -68,7 +68,6 @@ class PackageSliceDefinition(CraftBaseModel):
     """
 
     package: str
-    essential: list[str] = pydantic.Field(default_factory=list)
     slices: dict[str, Slice] = pydantic.Field(default_factory=dict)
 
     @override
@@ -78,10 +77,6 @@ class PackageSliceDefinition(CraftBaseModel):
         Adds comments on how to finalize the PSD.
         """
         data = self.marshal()
-
-        # Remove empty essential list if it wasn't populated
-        if not data.get("essential"):
-            data.pop("essential", None)
 
         yaml_content = yaml.dump(data, Dumper=_SliceYamlDumper, sort_keys=False)
 

@@ -31,12 +31,7 @@ from bincraft.models.slice import (
         pytest.param(
             PackageSliceDefinition(
                 package="empty-pkg",
-                essential=[],
-                slices={
-                    "copyright": Slice(
-                        contents={"/usr/share/doc/empty-pkg/copyright": None}
-                    ),
-                },
+                slices={},
             ),
             textwrap.dedent(
                 """\
@@ -44,10 +39,7 @@ from bincraft.models.slice import (
                 # In order to finalize it, you need to verify the contents, add dependencies as 'essential' keys, and test the slices.
                 # See https://ubuntu.com/chisel/docs/latest/ for information on slicing a package.
                 package: empty-pkg
-                slices:
-                  copyright:
-                    contents:
-                      /usr/share/doc/empty-pkg/copyright:
+                slices: {}
                 """
             ),
             id="empty",
@@ -55,12 +47,8 @@ from bincraft.models.slice import (
         pytest.param(
             PackageSliceDefinition(
                 package="my-pkg",
-                essential=["my-pkg_copyright"],
                 slices={
                     "bin": Slice(contents={"/usr/bin/my-bin": None}),
-                    "copyright": Slice(
-                        contents={"/usr/share/doc/my-pkg/copyright": None}
-                    ),
                 },
             ),
             textwrap.dedent(
@@ -69,15 +57,10 @@ from bincraft.models.slice import (
                 # In order to finalize it, you need to verify the contents, add dependencies as 'essential' keys, and test the slices.
                 # See https://ubuntu.com/chisel/docs/latest/ for information on slicing a package.
                 package: my-pkg
-                essential:
-                - my-pkg_copyright
                 slices:
                   bin:
                     contents:
                       /usr/bin/my-bin:
-                  copyright:
-                    contents:
-                      /usr/share/doc/my-pkg/copyright:
                 """
             ),
             id="simple",
@@ -95,10 +78,9 @@ def test_to_yaml_string(psd: PackageSliceDefinition, expected_yaml: str) -> None
 def test_to_yaml_file(tmp_path: Path) -> None:
     psd = PackageSliceDefinition(
         package="test-pkg",
-        essential=["test-pkg_copyright"],
         slices={
-            "copyright": Slice(
-                contents={"/usr/share/doc/test-pkg/copyright": None},
+            "bin": Slice(
+                contents={"/usr/bin/test-bin": None},
             )
         },
     )

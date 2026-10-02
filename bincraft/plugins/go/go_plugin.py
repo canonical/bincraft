@@ -213,7 +213,7 @@ class GoPlugin(BincraftPlugin):
         slices: dict[str, models.Slice] = {}
 
         # add bin slices
-        bin_slice = f"bin-{part_name}" if is_multi_part else "bin"
+        bin_slice = f"bins-{part_name}" if is_multi_part else "bins"
         bin_contents: dict[str, Any] = {
             f"/{f}": None for f in sorted(primed_files) if f.is_relative_to(BIN_DIR)
         }

@@ -505,7 +505,7 @@ def test_proxy_cli_names_every_missing_dependency(tmp_path, mocker, capsys):
             },
             False,
             {
-                "bin": {
+                "bins": {
                     "/usr/bin/tool-a": None,
                     "/usr/bin/tool-b": None,
                 },
@@ -526,7 +526,7 @@ def test_proxy_cli_names_every_missing_dependency(tmp_path, mocker, capsys):
             True,
             {
                 # part name is appended to the slice names for multi-part projects
-                "bin-my-part": {
+                "bins-my-part": {
                     "/usr/bin/tool-a": None,
                     "/usr/bin/tool-b": None,
                 },

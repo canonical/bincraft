@@ -103,13 +103,9 @@ class SliceService(craft_application.services.base.AppService):
 
         bincraft_parts = self._get_bincraft_parts(project.parts, plugin_group)
         slices = self._collect_slices(bincraft_parts)
-        slices["copyright"] = models.Slice(
-            contents={f"/usr/share/doc/{project.name}/copyright": None}
-        )
 
         psd = models.PackageSliceDefinition(
             package=project.name,
-            essential=[f"{project.name}_copyright"],
             slices=slices,
         )
         psd.to_yaml_file(output_path)

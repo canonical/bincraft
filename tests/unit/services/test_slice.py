@@ -32,14 +32,7 @@ from pytest_mock import MockerFixture
             {"nil-part": {Path("usr/bin/tool")}},
             {
                 "package": "fake-project",
-                "essential": ["fake-project_copyright"],
-                "slices": {
-                    "copyright": {
-                        "contents": {
-                            "/usr/share/doc/fake-project/copyright": None,
-                        }
-                    }
-                },
+                "slices": {},
             },
             id="non-bincraft-plugin-ignored",
         ),
@@ -48,14 +41,7 @@ from pytest_mock import MockerFixture
             {"go-part": set()},
             {
                 "package": "fake-project",
-                "essential": ["fake-project_copyright"],
-                "slices": {
-                    "copyright": {
-                        "contents": {
-                            "/usr/share/doc/fake-project/copyright": None,
-                        }
-                    }
-                },
+                "slices": {},
             },
             id="ignore-bincraft-plugin-with-no-primed-files",
         ),
@@ -64,16 +50,10 @@ from pytest_mock import MockerFixture
             {"go-part": {Path("usr/bin/tool")}},
             {
                 "package": "fake-project",
-                "essential": ["fake-project_copyright"],
                 "slices": {
-                    "bin": {
+                    "bins": {
                         "contents": {
                             "/usr/bin/tool": None,
-                        }
-                    },
-                    "copyright": {
-                        "contents": {
-                            "/usr/share/doc/fake-project/copyright": None,
                         }
                     },
                 },
@@ -91,21 +71,15 @@ from pytest_mock import MockerFixture
             },
             {
                 "package": "fake-project",
-                "essential": ["fake-project_copyright"],
                 "slices": {
-                    "bin-part-a": {
+                    "bins-part-a": {
                         "contents": {
                             "/usr/bin/tool-a": None,
                         }
                     },
-                    "bin-part-b": {
+                    "bins-part-b": {
                         "contents": {
                             "/usr/bin/tool-b": None,
-                        }
-                    },
-                    "copyright": {
-                        "contents": {
-                            "/usr/share/doc/fake-project/copyright": None,
                         }
                     },
                 },
