@@ -28,3 +28,12 @@ def pytest_collection_modifyitems(items: list[pytest.Item]) -> None:
 def host_architecture() -> str:
     """Architecture of the host that runs tests."""
     return craft_platforms.DebianArchitecture.from_host().value
+
+
+@pytest.fixture(autouse=True)
+def reset_features():
+    from craft_parts import Features
+
+    Features.reset()
+    yield
+    Features.reset()
