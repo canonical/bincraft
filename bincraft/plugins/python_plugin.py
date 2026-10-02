@@ -61,6 +61,10 @@ class PythonPlugin(Plugin):
             "PIP_NO_INDEX": "1",
             "PIP_FIND_LINKS": "/usr/share/python-wheels",
             "PYTHONPATH": f"{self._part_info.part_install_dir / 'usr/lib/python3/dist-packages'}",
+            # Keep the source root off sys.path for the whole build, so a
+            # flat-layout package imports the installed wheel (with its compiled
+            # extensions) rather than the un-built source tree.
+            "PYTHONSAFEPATH": "1",
         }
 
     @override
@@ -97,10 +101,7 @@ class PythonPlugin(Plugin):
 
         # 3) Run unit tests (before cleanup, as running the tests re-imports the
         # installed package and regenerates __pycache__ / *.pyc files)
-        # PYTHONSAFEPATH=1 keeps the source root off sys.path so that a
-        # flat-layout package (e.g. aiohttp) imports the installed wheel
-        # (with its compiled extensions) rather than the un-built source tree.
-        build_commands.append(f"PYTHONSAFEPATH=1 {self._options.python_test_command}")
+        build_commands.append(self._options.python_test_command)
 
         # 4) Remove __pycache__ or *.pyc files
         build_commands.extend(

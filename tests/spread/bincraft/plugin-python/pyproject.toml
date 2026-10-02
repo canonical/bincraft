@@ -13,7 +13,7 @@ build-backend = "setuptools.build_meta"
 exclude-package-data = { "*" = ["*.c"] }
 
 [tool.setuptools.packages.find]
-where = ["src"]
+include = ["python_add*"]
 
 [tool.pytest]
 testpaths = [
