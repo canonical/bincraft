@@ -16,6 +16,8 @@ dependencies = [
     "pydantic~=2.8",
     "pyyaml~=6.0",
     "tabulate~=0.9",
+    "cargo-metadata>=1.1.0",
+    "tomlkit>=0.15.1",
 ]
 classifiers = [
     "Development Status :: 2 - Pre-Alpha",
