@@ -174,9 +174,17 @@ parts:
         > $CRAFT_PART_INSTALL/completion.sh
 
   chisel:
-    plugin: nil
-    stage-snaps:
-      - chisel
+    plugin: go
+    source: https://github.com/upils/chisel.git
+    source-commit: 6dccc72ba6bf5ff9507b1bc67977191f897f4415 # 'feat/bin-preview' as of 02-Oct-2026
+    build-snaps:
+      - go
+    build-environment:
+      # from https://github.com/canonical/chisel/blob/main/snap/snapcraft.yaml
+      - CGO_ENABLED: 0
+      - GOFLAGS: -trimpath -ldflags=-w -ldflags=-s
+    go-generate:
+      - "./cmd"
     organize:
       bin/chisel: libexec/bincraft/chisel
     stage:
