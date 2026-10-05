@@ -26,7 +26,7 @@ import craft_application
 import pytest
 import yaml
 from bincraft import application, models
-from bincraft.services import BinPackageService, LinterService
+from bincraft.services import BinPackageService, LinterService, SliceService
 from craft_platforms import DebianArchitecture
 
 from tests.integration.conftest import noble_only, source_directories
@@ -81,6 +81,7 @@ def test_bincraft_pack_clean(
     monkeypatch.chdir(project_dir)
     craft_application.ServiceFactory.register("package", BinPackageService)
     craft_application.ServiceFactory.register("linter", LinterService)
+    craft_application.ServiceFactory.register("slice", SliceService)
     services = craft_application.ServiceFactory(app=app_metadata)
 
     app = application.Bincraft(app_metadata, services)
@@ -108,6 +109,8 @@ def test_bincraft_pack_clean(
         project_dir / f"{metadata.name}_{metadata.version}_{host_architecture}.tar.xz"
     )
     check.is_true(source_file.exists())
+    slice_file = project_dir / f"{metadata.name}-generated.yaml"
+    check.is_true(slice_file.exists())
     with tarfile.open(source_file) as tar:
         raw_tar_metadata = tar.extractfile("./metadata.yaml")
         assert raw_tar_metadata is not None

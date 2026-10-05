@@ -1,0 +1,8 @@
+# This is an automatically generated package slice definition file for use with Chisel.
+# In order to finalize it, you need to verify the contents, add dependencies as 'essential' keys, and test the slices.
+# See https://ubuntu.com/chisel/docs/latest/ for information on slicing a package.
+package: go-atomicgo-assert
+slices:
+  source:
+    contents:
+      /usr/share/gocode/src/atomicgo.dev/assert/**:

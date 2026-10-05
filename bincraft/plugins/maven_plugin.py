@@ -15,18 +15,24 @@
 #  with this program.  If not, see <http://www.gnu.org/licenses/>.
 """Bincraft Maven Plugin."""
 
+from __future__ import annotations
+
 import re
 from collections.abc import Iterator
 from pathlib import Path
 from textwrap import dedent
-from typing import Literal, cast
+from typing import TYPE_CHECKING, Literal, cast
 
 from craft_parts import errors
 from craft_parts.plugins import validator
-from craft_parts.plugins.base import Plugin
 from craft_parts.plugins.properties import PluginProperties
-from overrides import override  # type: ignore[reportUnknownVariableType]
 from pydantic import BaseModel
+from typing_extensions import override
+
+from bincraft.plugins.base_plugin import BincraftPlugin
+
+if TYPE_CHECKING:
+    from bincraft import models
 
 SETTINGS_TEMPLATE = dedent("""\
     <?xml version="1.0" encoding="UTF-8"?>
@@ -175,7 +181,7 @@ class MavenPluginEnvironmentValidator(validator.PluginEnvironmentValidator):
             )
 
 
-class MavenPlugin(Plugin):
+class MavenPlugin(BincraftPlugin):
     """A plugin to build and publish Maven projects per the bincraft filesystem layout.
 
     Publishes jars to /usr/share/java/ and the Maven repository to
@@ -425,3 +431,10 @@ POM_FILE_EOF
                     done
             """),
         ]
+
+    @override
+    @classmethod
+    def get_slices(
+        cls, primed_files: set[Path], part_name: str, *, is_multi_part: bool
+    ) -> dict[str, models.Slice]:
+        return {}
