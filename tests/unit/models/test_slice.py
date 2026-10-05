@@ -48,7 +48,7 @@ from bincraft.models.slice import (
             PackageSliceDefinition(
                 package="my-pkg",
                 slices={
-                    "bin": Slice(contents={"/usr/bin/my-bin": None}),
+                    "bins": Slice(contents={"/usr/bin/my-bin": None}),
                 },
             ),
             textwrap.dedent(
@@ -58,7 +58,7 @@ from bincraft.models.slice import (
                 # See https://ubuntu.com/chisel/docs/latest/ for information on slicing a package.
                 package: my-pkg
                 slices:
-                  bin:
+                  bins:
                     contents:
                       /usr/bin/my-bin:
                 """
@@ -79,7 +79,7 @@ def test_to_yaml_file(tmp_path: Path) -> None:
     psd = PackageSliceDefinition(
         package="test-pkg",
         slices={
-            "bin": Slice(
+            "bins": Slice(
                 contents={"/usr/bin/test-bin": None},
             )
         },
