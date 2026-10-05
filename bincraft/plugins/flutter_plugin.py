@@ -17,11 +17,16 @@
 
 from __future__ import annotations
 
-from typing import Literal
+import pathlib
+from typing import TYPE_CHECKING, Literal
 
-from craft_parts.plugins.base import Plugin
 from craft_parts.plugins.properties import PluginProperties
-from overrides import override  # type: ignore[reportUnknownVariableType]
+from typing_extensions import override
+
+from bincraft.plugins.base_plugin import BincraftPlugin
+
+if TYPE_CHECKING:
+    from bincraft import models
 
 
 class FlutterPluginProperties(PluginProperties, frozen=True):
@@ -30,7 +35,7 @@ class FlutterPluginProperties(PluginProperties, frozen=True):
     plugin: Literal["flutter"] = "flutter"
 
 
-class FlutterPlugin(Plugin):
+class FlutterPlugin(BincraftPlugin):
     """Build a Flutter project and install the Linux bundle output."""
 
     properties_class = FlutterPluginProperties
@@ -62,3 +67,10 @@ class FlutterPlugin(Plugin):
             'mkdir --parents "${CRAFT_PART_INSTALL}/usr/bin"',
             'ln --symbolic "../lib/${CRAFT_ARCH_TRIPLET_BUILD_FOR}/${CRAFT_PART_NAME}/${CRAFT_PART_NAME}" "${CRAFT_PART_INSTALL}/usr/bin/${CRAFT_PART_NAME}"',
         ]
+
+    @override
+    @classmethod
+    def get_slices(
+        cls, primed_files: set[pathlib.Path], part_name: str, *, is_multi_part: bool
+    ) -> dict[str, models.Slice]:
+        return {}

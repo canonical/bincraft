@@ -16,13 +16,22 @@
 
 """The Bincraft Python plugin."""
 
-import textwrap
+from __future__ import annotations
 
-from craft_parts.plugins import Plugin, PluginProperties
+import pathlib
+import textwrap
+from typing import TYPE_CHECKING
+
+from craft_parts.plugins import PluginProperties
 from typing_extensions import override
 
+from bincraft.plugins.base_plugin import BincraftPlugin
 
-class PythonPlugin(Plugin):
+if TYPE_CHECKING:
+    from bincraft import models
+
+
+class PythonPlugin(BincraftPlugin):
     """Python plugin for Bincraft.
 
     This intentionally does not override the base Python plugin, as
@@ -110,3 +119,10 @@ class PythonPlugin(Plugin):
         )
 
         return build_commands
+
+    @override
+    @classmethod
+    def get_slices(
+        cls, primed_files: set[pathlib.Path], part_name: str, *, is_multi_part: bool
+    ) -> dict[str, models.Slice]:
+        return {}
