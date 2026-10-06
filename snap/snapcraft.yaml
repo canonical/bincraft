@@ -185,7 +185,7 @@ parts:
   spread:
     plugin: go
     source: https://github.com/canonical/spread.git
-    source-tag: '2026.07.12'
+    source-tag: "2026.07.12"
     build-snaps:
       - go
     build-attributes:
