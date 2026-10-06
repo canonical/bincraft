@@ -6,7 +6,7 @@ environment:
 
 execute: |
   pushd "cases/${CASE}"
-  bincraft pack -v >results.txt 2>&1
+  bincraft pack -v 2>&1 | tee results.txt
   grep -Fxf expected.txt results.txt | diff -Z - expected.txt
   # Clean up files inside the case-dir
   popd
