@@ -38,10 +38,18 @@ class BasePackageService(services.PackageService):
         """Return the output artifact path for the current build."""
         return {None: self.output_dir / self._binary_package_name()}
 
-    @package_file("metadata.yaml")
+    @package_file("metadata.yaml", partition_re="default")
     def _get_metadata_yaml(self, partition: str | None = None) -> str:  # noqa: ARG002
         """Generate the package metadata file."""
         return self.metadata.to_yaml_string()
+
+    @override
+    def _prime_dir_for(self, partition_name: str | None) -> pathlib.Path:
+        # Craft application assumes that when an app makes multiple artifacts, each
+        # artifact will be associated with a partition. Bincraft doesn't use partitions
+        # and the slice file isn't associated with one, so we have to override this
+        # function to always return the default prime dir.
+        return self._services.get("lifecycle").prime_dir
 
     def _pack(self, *, name: str | None = None, path: pathlib.Path) -> None:  # noqa: ARG002
         """Pack the primed contents into a compressed tarball."""
@@ -92,7 +100,25 @@ class BinPackageService(BasePackageService):
     """Package service class for Bincraft projects."""
 
     @override
+    def get_artifacts(self) -> dict[str | None, pathlib.Path]:
+        """Return the output artifact paths for the current build."""
+        artifacts = super().get_artifacts()
+        project_name = self._services.get("project").get().name
+
+        # This is a mapping of partition names to artifacts. Since the default (None)
+        # partition is already used, we use an arbitrary key name for the slice file.
+        artifacts["slice"] = self.output_dir / f"{project_name}-generated.yaml"
+        return artifacts
+
+    @override
     def _pack(self, *, name: str | None = None, path: pathlib.Path) -> None:
+        if name == "slice":
+            slice_service = cast(
+                "bincraft.services.SliceService", self._services.get("slice")
+            )
+            slice_service.generate_psd(path)
+            return
+
         # Lint the primed contents before packing.
         linter_svc = cast(
             "bincraft.services.LinterService", self._services.get("linter")
@@ -101,4 +127,4 @@ class BinPackageService(BasePackageService):
         linter_svc.pre([prime_dir])
         linter_svc.post([prime_dir])
 
-        super()._pack(path=path)
+        super()._pack(name=name, path=path)

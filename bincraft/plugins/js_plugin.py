@@ -16,11 +16,18 @@
 
 """The Bincraft JS plugin."""
 
-from typing import Literal
+from __future__ import annotations
 
-from craft_parts.plugins import Plugin
+import pathlib
+from typing import TYPE_CHECKING, Literal
+
 from craft_parts.plugins.properties import PluginProperties
 from typing_extensions import override
+
+from bincraft.plugins.base_plugin import BincraftPlugin
+
+if TYPE_CHECKING:
+    from bincraft import models
 
 # Both scripts are passed to `node -e` inside single quotes, so they must not
 # contain any single-quote character.
@@ -125,7 +132,7 @@ class JsPluginProperties(PluginProperties, frozen=True):
     source: str  # pyright: ignore[reportGeneralTypeIssues]
 
 
-class JsPlugin(Plugin):
+class JsPlugin(BincraftPlugin):
     """Build an npm package into a bin.
 
     The published file set (what `npm pack` produces) is installed to
@@ -206,3 +213,10 @@ class JsPlugin(Plugin):
         binaries are rejected.
         """
         return f"node -e '{_BIN_WRAPPERS_SCRIPT}'"
+
+    @override
+    @classmethod
+    def get_slices(
+        cls, primed_files: set[pathlib.Path], part_name: str, *, is_multi_part: bool
+    ) -> dict[str, models.Slice]:
+        return {}

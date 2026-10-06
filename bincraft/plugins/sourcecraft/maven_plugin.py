@@ -18,7 +18,7 @@
 import pathlib
 
 from craft_parts.plugins.maven_plugin import MavenPlugin as PartsMavenPlugin
-from overrides import override  # type: ignore[reportUnknownVariableType]
+from typing_extensions import override
 
 
 class MavenPlugin(PartsMavenPlugin):

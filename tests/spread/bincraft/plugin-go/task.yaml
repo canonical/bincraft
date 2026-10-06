@@ -19,6 +19,10 @@ execute: |
   # buildtest compiled against the staged module and ran.
   MATCH "buildtest: atomicgo.dev/assert works" < pack.log
 
+  # Validate package slice definition file
+  test -f go-atomicgo-assert-generated.yaml
+  diff -u go-atomicgo-assert-generated.yaml go-atomicgo-assert-generated-expected.yaml
+
   mkdir unpacked
   cd unpacked/
   tar -xf ../go-atomicgo-assert*tar.xz
@@ -39,5 +43,5 @@ execute: |
 
 restore: |
   rm -rf unpacked
-  rm -f go-atomicgo-assert*tar.xz pack.log
+  rm -f go-atomicgo-assert*tar.xz pack.log go-atomicgo-assert-generated.yaml
   bincraft clean
