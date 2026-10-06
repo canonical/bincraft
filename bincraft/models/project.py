@@ -35,7 +35,7 @@ from bincraft import const
 class SourceProject(craft_application.models.Project):
     """Bincraft project definition."""
 
-    base: const.BaseStr = pydantic.Field(  # type: ignore[reportGeneralTypeIssues]
+    base: const.BaseStr = pydantic.Field(
         description="The base system image to be used as the run-time environment",
         examples=["ubuntu@22.04", "ubuntu@24.04"],
     )
@@ -46,7 +46,7 @@ class SourceProject(craft_application.models.Project):
     24.04 environment if ``build-base`` is unset.
     """
 
-    build_base: const.BuildBaseStr | None = pydantic.Field(  # type: ignore[reportIncompatibleVariableOverride]
+    build_base: const.BuildBaseStr | None = pydantic.Field(
         default=None,
         description="The build environment to use when building the source.",
         examples=["ubuntu@24.04", "devel"],
@@ -55,9 +55,9 @@ class SourceProject(craft_application.models.Project):
 
     license: constraints.LicenseStr | None = None
 
-    summary: constraints.SummaryStr  # type: ignore[reportGeneralTypeIssues]
+    summary: constraints.SummaryStr
 
-    description: str  # type: ignore[reportGeneralTypeIssues]
+    description: str
     """The full description of the project.
 
     This is a free-form field, but it is typically assigned a few brief paragraphs
@@ -65,7 +65,7 @@ class SourceProject(craft_application.models.Project):
     useful for.
     """
 
-    contact: constraints.UniqueStrList | None = pydantic.Field(  # type: ignore[reportGeneralTypeIssues]
+    contact: constraints.UniqueStrList | None = pydantic.Field(
         default=None,
         description="The author's contact links and email addresses.",
         examples=["[contact@example.com, https://example.com/contact]"],

@@ -44,7 +44,7 @@ def _represent_none(dumper: yaml.SafeDumper, _data: object) -> yaml.Node:
 
     This follows Chisel's documented YAML style.
     """
-    return dumper.represent_scalar("tag:yaml.org,2002:null", "")  # pyright: ignore[reportUnknownMemberType]
+    return dumper.represent_scalar("tag:yaml.org,2002:null", "")
 
 
 _SliceYamlDumper.add_representer(type(None), _represent_none)

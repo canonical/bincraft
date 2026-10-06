@@ -129,7 +129,7 @@ class JsPluginProperties(PluginProperties, frozen=True):
 
     plugin: Literal["js"] = "js"
 
-    source: str  # pyright: ignore[reportGeneralTypeIssues]
+    source: str
 
 
 class JsPlugin(BincraftPlugin):
