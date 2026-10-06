@@ -5,6 +5,7 @@ environment:
   CASE/happy: "happy"
 
 execute: |
+  set -o pipefail
   pushd "cases/${CASE}"
   bincraft pack -v 2>&1 | tee results.txt
   grep -Fxf expected.txt results.txt | diff -Z - expected.txt
