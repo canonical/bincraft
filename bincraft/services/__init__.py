@@ -18,8 +18,9 @@
 from .init import SourceInitService
 from .lifecycle import BinLifecycleService, SourceLifecycleService
 from .lint import LinterService
-from .package import BasePackageService, SourcePackageService, BinPackageService
+from .package import BasePackageService, BinPackageService, SourcePackageService
 from .project import SourceProjectService
+from .slice import SliceService
 
 __all__ = [
     "BasePackageService",
@@ -27,6 +28,7 @@ __all__ = [
     "BinPackageService",
     "LinterService",
     "SourceProjectService",
+    "SliceService",
     "SourceInitService",
     "SourceLifecycleService",
     "SourcePackageService",
