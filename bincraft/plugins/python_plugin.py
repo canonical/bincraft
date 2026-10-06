@@ -20,7 +20,7 @@ from __future__ import annotations
 
 import pathlib
 import textwrap
-from typing import Literal, TYPE_CHECKING
+from typing import TYPE_CHECKING, Literal
 
 from craft_parts.plugins import PluginProperties
 from typing_extensions import override
