@@ -192,8 +192,8 @@ parts:
 
   spread:
     plugin: go
-    source: https://github.com/canonical/spread.git
-    source-tag: "2026.07.12"
+    source: https://github.com/cmatsuoka/spread.git
+    source-branch: experimental/goose-application-credentials
     build-snaps:
       - go
     build-attributes:
