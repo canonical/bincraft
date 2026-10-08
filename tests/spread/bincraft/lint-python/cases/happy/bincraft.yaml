@@ -27,3 +27,4 @@ parts:
       - python3.14-dev
       - python3-build
       - python3-setuptools-whl
+      - python3-pytest
