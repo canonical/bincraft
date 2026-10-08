@@ -1,7 +1,14 @@
 summary: Test the bincraft 'python' plugin filesystem layout and features
 
 execute: |
-  bincraft pack
+  bincraft pack 2>&1 | tee pack.log
+
+  # --- Unit test execution requirements ---
+
+  # The plugin runs unit tests during the build; the pytest run must appear
+  # in the build output and report the single passing test
+  MATCH "test_add.py" < pack.log
+  MATCH "1 passed" < pack.log
 
   mkdir -p unpacked
   cd unpacked
@@ -35,6 +42,6 @@ execute: |
   PYTHONPATH=usr/lib/python3/dist-packages usr/bin/python-add | MATCH "hi main: 3"
 
 restore: |
-  rm -f ./py-add*tar.xz
+  rm -f ./py-add*tar.xz ./pack.log
   rm -rf ./unpacked
   bincraft clean

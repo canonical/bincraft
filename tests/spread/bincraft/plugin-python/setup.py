@@ -3,6 +3,6 @@ from setuptools import Extension, setup
 
 setup(
     ext_modules=[
-        Extension("python_add._add", ["src/python_add/_add.c"]),
+        Extension("python_add._add", ["python_add/_add.c"]),
     ],
 )
