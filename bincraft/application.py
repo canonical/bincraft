@@ -18,7 +18,7 @@
 from __future__ import annotations
 
 from craft_application import Application, AppMetadata, errors
-from overrides import override  # type: ignore[reportUnknownVariableType]
+from overrides import override
 
 from bincraft import lint, models
 

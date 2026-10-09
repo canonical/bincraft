@@ -47,7 +47,7 @@ class GoPluginProperties(PluginProperties, frozen=True):
 
     plugin: Literal["go"] = "go"
 
-    source: str  # pyright: ignore[reportGeneralTypeIssues]
+    source: str
 
 
 class GoPlugin(BincraftPlugin):

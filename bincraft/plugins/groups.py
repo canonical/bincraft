@@ -84,7 +84,7 @@ def get_plugin_group(
         # Baseline Craft Parts plugins that work on the base
         group = _BINCRAFT_DEFAULT.copy()
     else:
-        group = _SOURCECRAFT_DEFAULT.copy()  # type: ignore[reportUnknownVariableType]  # ty: ignore[invalid-assignment]
+        group = _SOURCECRAFT_DEFAULT.copy()  # ty: ignore[invalid-assignment]
 
     # Bincraft-specific overrides/additions
     group |= get_app_plugins(build_base, mode)
@@ -101,4 +101,4 @@ _BINCRAFT_DEFAULT: dict[str, type[Plugin]] = {
 }
 
 # Legacy sourcecraft "supports" all plugins.
-_SOURCECRAFT_DEFAULT = PluginGroup.DEFAULT.value  # type: ignore[reportUnknownVariableType]
+_SOURCECRAFT_DEFAULT = PluginGroup.DEFAULT.value
