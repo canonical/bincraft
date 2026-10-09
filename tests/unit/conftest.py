@@ -76,7 +76,7 @@ def fake_project_service_class(
 ) -> type[services.ProjectService]:
     class FakeProjectService(services.ProjectService):
         @override
-        def _load_raw_project(self) -> dict[str, Any]:  # type: ignore[reportIncompatibleMethodOverride]  # ty: ignore[override-of-final-method]
+        def _load_raw_project(self) -> dict[str, Any]:  # ty: ignore[override-of-final-method]
             return default_project_raw
 
         @override
@@ -87,7 +87,7 @@ def fake_project_service_class(
             """Set the project model. Only for use during testing!"""
             self._project_model = value
             self._platform = next(iter(value.platforms))
-            self._build_for = value.platforms[self._platform].build_for[0]  # type: ignore[reportOptionalSubscript]
+            self._build_for = value.platforms[self._platform].build_for[0]
 
     return FakeProjectService
 

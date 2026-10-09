@@ -91,7 +91,7 @@ class BinLifecycleService(BaseLifecycleService):
 
         This should be moved to craft-parts, alongside get_primed_staged_packages().
         """
-        part = part_by_name(part_name, self._lcm._part_list)  # noqa: SLF001  # pyright: ignore[reportPrivateUsage]
+        part = part_by_name(part_name, self._lcm._part_list)  # noqa: SLF001
         state = cast(PrimeState, states.load_step_state(part, Step.PRIME))
         if not state:
             return set()
