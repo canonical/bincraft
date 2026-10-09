@@ -16,20 +16,39 @@
 
 """The Bincraft Python plugin."""
 
-import textwrap
+from __future__ import annotations
 
-from craft_parts.plugins import Plugin, PluginProperties
+import pathlib
+import textwrap
+from typing import TYPE_CHECKING, Literal
+
+from craft_parts.plugins import PluginProperties
 from typing_extensions import override
 
+from bincraft.plugins.base_plugin import BincraftPlugin
 
-class PythonPlugin(Plugin):
+if TYPE_CHECKING:
+    from bincraft import models
+
+
+class PythonPluginProperties(PluginProperties, frozen=True):
+    """The part properties used by the Python plugin."""
+
+    plugin: Literal["python"] = "python"
+
+    python_test_command: str = "pytest"
+    """The command to execute in order to run unit tests."""
+
+
+class PythonPlugin(BincraftPlugin):
     """Python plugin for Bincraft.
 
     This intentionally does not override the base Python plugin, as
     we would have to override virtually all behavior anyways.
     """
 
-    properties_class = PluginProperties
+    properties_class = PythonPluginProperties
+    _options: PythonPluginProperties
 
     @override
     @classmethod
@@ -50,6 +69,10 @@ class PythonPlugin(Plugin):
             "PIP_NO_INDEX": "1",
             "PIP_FIND_LINKS": "/usr/share/python-wheels",
             "PYTHONPATH": f"{self._part_info.part_install_dir / 'usr/lib/python3/dist-packages'}",
+            # Keep the source root off sys.path for the whole build, so a
+            # flat-layout package imports the installed wheel (with its compiled
+            # extensions) rather than the un-built source tree.
+            "PYTHONSAFEPATH": "1",
         }
 
     @override
@@ -84,7 +107,11 @@ class PythonPlugin(Plugin):
             "--root-user-action=ignore"
         )
 
-        # 3) Remove __pycache__ or *.pyc files
+        # 3) Run unit tests (before cleanup, as running the tests re-imports the
+        # installed package and regenerates __pycache__ / *.pyc files)
+        build_commands.append(self._options.python_test_command)
+
+        # 4) Remove __pycache__ or *.pyc files
         build_commands.extend(
             [
                 f'find "{self._part_info.part_install_dir}" -depth -name "__pycache__" -type d -exec rm -rf {{}} \\;',
@@ -92,7 +119,7 @@ class PythonPlugin(Plugin):
             ]
         )
 
-        # 4) Rewrite shebangs
+        # 5) Rewrite shebangs
         build_commands.append(
             textwrap.dedent(f"""\
                 if [ -d "{self._part_info.part_install_dir}/usr/bin" ]; then
@@ -104,9 +131,16 @@ class PythonPlugin(Plugin):
                 fi""")
         )
 
-        # 5) Clean up file permissions
+        # 6) Clean up file permissions
         build_commands.append(
             f'find "{self._part_info.part_install_dir}" -type f \\( -name "*.so.*" -o -name "*.so" \\) -exec chmod -x {{}} +'
         )
 
         return build_commands
+
+    @override
+    @classmethod
+    def get_slices(
+        cls, primed_files: set[pathlib.Path], part_name: str, *, is_multi_part: bool
+    ) -> dict[str, models.Slice]:
+        return {}

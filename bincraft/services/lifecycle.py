@@ -17,13 +17,19 @@
 
 from __future__ import annotations
 
+import pathlib
 import subprocess
 from collections.abc import Generator
+from typing import cast
 
 import craft_platforms
 from craft_application import services
 from craft_cli import errors
+from craft_parts.parts import part_by_name
 from craft_parts.plugins import Plugin
+from craft_parts.state_manager import states
+from craft_parts.state_manager.prime_state import PrimeState
+from craft_parts.steps import Step
 from typing_extensions import override
 
 from bincraft import plugins
@@ -79,6 +85,18 @@ class BinLifecycleService(BaseLifecycleService):
         return plugins.get_plugin_group(
             str(build_info.build_base), mode=ProjectType.BINCRAFT
         )
+
+    def get_primed_files(self, part_name: str) -> set[pathlib.Path]:
+        """Get the set of primed files for a given part as relative paths.
+
+        This should be moved to craft-parts, alongside get_primed_staged_packages().
+        """
+        part = part_by_name(part_name, self._lcm._part_list)  # noqa: SLF001
+        state = cast(PrimeState, states.load_step_state(part, Step.PRIME))
+        if not state:
+            return set()
+
+        return state.files
 
 
 def _get_dpkg_buildflags() -> Generator[str]:

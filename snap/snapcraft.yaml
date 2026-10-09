@@ -173,10 +173,27 @@ parts:
       python3 -m craft_cli.completion $CRAFT_PROJECT_NAME bincraft.cli:get_app_info \
         > $CRAFT_PART_INSTALL/completion.sh
 
+  chisel:
+    plugin: go
+    source: https://github.com/upils/chisel.git
+    source-commit: 6dccc72ba6bf5ff9507b1bc67977191f897f4415 # 'feat/bin-preview' as of 02-Oct-2026
+    build-snaps:
+      - go
+    build-environment:
+      # from https://github.com/canonical/chisel/blob/main/snap/snapcraft.yaml
+      - CGO_ENABLED: 0
+      - GOFLAGS: -trimpath -ldflags=-w -ldflags=-s
+    go-generate:
+      - "./cmd"
+    organize:
+      bin/chisel: libexec/bincraft/chisel
+    stage:
+      - libexec/bincraft/chisel
+
   spread:
     plugin: go
     source: https://github.com/canonical/spread.git
-    source-commit: d6447c43754c8ca0741901e9db73d5fdb4d21c93 # 'main' as of 28-March-2025
+    source-tag: "2026.07.12"
     build-snaps:
       - go
     build-attributes:

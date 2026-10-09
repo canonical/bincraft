@@ -16,14 +16,18 @@
 
 """The Bincraft Go plugin."""
 
+from __future__ import annotations
+
 import sys
 from pathlib import Path
-from typing import Literal
+from typing import Any, Literal
 
-from craft_parts.plugins.base import Plugin
 from craft_parts.plugins.go_plugin import GoPluginEnvironmentValidator
 from craft_parts.plugins.properties import PluginProperties
-from overrides import override  # type: ignore[reportUnknownVariableType]
+from typing_extensions import override
+
+from bincraft import models
+from bincraft.plugins.base_plugin import BincraftPlugin
 
 # Filesystem hierarchy locations owned by this plugin.
 GOCODE_SRC = "usr/share/gocode/src"
@@ -43,10 +47,10 @@ class GoPluginProperties(PluginProperties, frozen=True):
 
     plugin: Literal["go"] = "go"
 
-    source: str  # pyright: ignore[reportGeneralTypeIssues]
+    source: str
 
 
-class GoPlugin(Plugin):
+class GoPlugin(BincraftPlugin):
     """Build a Go module into a bin.
 
     Every ``main`` package is compiled into ``BIN_DIR``. The module's own source
@@ -187,3 +191,45 @@ class GoPlugin(Plugin):
                 f' . "{src_root}" "{self._scratch_dir}"'
             ),
         ]
+
+    @override
+    @classmethod
+    def get_slices(
+        cls, primed_files: set[Path], part_name: str, *, is_multi_part: bool
+    ) -> dict[str, models.Slice]:
+        """Generate slice definitions for a Go part.
+
+        Go parts generate bin and source slices, such as:
+
+        slices:
+          bin:
+            contents:
+              /usr/bin/go-lib:
+
+          source:
+            contents:
+              /usr/share/gocode/src/go-lib.dev/**:
+        """
+        slices: dict[str, models.Slice] = {}
+
+        # add bin slices
+        bin_slice = f"bins-{part_name}" if is_multi_part else "bins"
+        bin_contents: dict[str, Any] = {
+            f"/{f}": None for f in sorted(primed_files) if f.is_relative_to(BIN_DIR)
+        }
+        if bin_contents:
+            slices[bin_slice] = models.Slice(contents=bin_contents)
+
+        # add source slices
+        source_slice = f"source-{part_name}" if is_multi_part else "source"
+        # if `usr/share/gocode/src/<module-path>/go.mod` was primed, then add
+        #   `/usr/share/gocode/src/<module-path>`
+        source_contents: dict[str, Any] = {
+            f"/{f.parent}/**": None
+            for f in sorted(primed_files)
+            if f.is_relative_to(GOCODE_SRC) and f.name == "go.mod"
+        }
+        if source_contents:
+            slices[source_slice] = models.Slice(contents=source_contents)
+
+        return slices

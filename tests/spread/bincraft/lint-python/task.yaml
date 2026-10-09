@@ -5,9 +5,15 @@ environment:
   CASE/happy: "happy"
 
 execute: |
+  set -o pipefail
   pushd "cases/${CASE}"
-  bincraft pack -v >results.txt 2>&1
-  grep -Fxf expected.txt results.txt | diff -Z - expected.txt
+  bincraft pack -v 2>&1 | tee results.txt
+  if [ -f expected.txt ]; then
+    grep -Fxf expected.txt results.txt | diff -Z - expected.txt
+  elif grep -qF "Lint results:" results.txt; then
+    echo "expected.txt is absent, but lint findings were reported"
+    exit 1
+  fi
   # Clean up files inside the case-dir
   popd
 

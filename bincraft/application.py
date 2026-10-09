@@ -18,7 +18,7 @@
 from __future__ import annotations
 
 from craft_application import Application, AppMetadata, errors
-from overrides import override  # type: ignore[reportUnknownVariableType]
+from overrides import override
 
 from bincraft import lint, models
 
@@ -26,8 +26,9 @@ APP_METADATA = AppMetadata(
     name="bincraft",
     summary="Verify your sources",
     ProjectClass=models.SourceProject,
-    source_ignore_patterns=["*.tar.xz"],
+    source_ignore_patterns=["*.tar.xz", "*-generated.yaml"],
     always_repack=False,
+    enable_build_slices=True,
     # replace 'latest' with '{version}' once bincraft is versioned (#181)
     docs_url="https://canonical-bincraft.readthedocs-hosted.com/en/latest",
 )

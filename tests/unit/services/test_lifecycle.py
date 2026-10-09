@@ -15,6 +15,8 @@
 #  with this program.  If not, see <http://www.gnu.org/licenses/>.
 """Tests for bincraft's lifecycle service."""
 
+from pathlib import Path
+
 import pytest
 from craft_parts import LifecycleManager
 
@@ -73,3 +75,47 @@ def test_build_environment(mocker, default_factory):
         "CXXFLAGS='-O2 -g'",
         "LDFLAGS='-Wl,-Bsymbolic-functions'",
     ]
+
+
+@pytest.mark.usefixtures("default_project", "extra_project_params")
+@pytest.mark.parametrize(
+    ("files", "expected"),
+    [
+        pytest.param(
+            None,
+            set(),
+            id="no-state",
+        ),
+        pytest.param(
+            set(),
+            set(),
+            id="empty-files",
+        ),
+        pytest.param(
+            {Path("foo"), Path("bar/baz")},
+            {Path("foo"), Path("bar/baz")},
+            id="files",
+        ),
+    ],
+)
+def test_get_primed_files(mocker, default_factory, files, expected):
+    """Test '_get_primed_files()'.
+
+    This function belongs in craft-parts, which is why testing it here requires so many mocks.
+    """
+    default_factory.get("project").configure(platform=None, build_for=None)
+
+    lifecycle = default_factory.get("lifecycle")
+    mock_part = mocker.Mock()
+
+    lifecycle._lcm = mocker.Mock(_part_list=[mock_part])
+    mocker.patch("bincraft.services.lifecycle.part_by_name", return_value=mock_part)
+
+    state = mocker.Mock(files=files) if files is not None else None
+    mocker.patch(
+        "bincraft.services.lifecycle.states.load_step_state", return_value=state
+    )
+
+    primed_files = lifecycle.get_primed_files("my-part")
+
+    assert primed_files == expected

@@ -85,8 +85,10 @@ def test_pack(
         tmp_path
         / f"{default_project.name}_{default_project.version}_{host_architecture}.tar.xz"
     )
-    assert packed == {None: True}
+    generated_psd = tmp_path / f"{default_project.name}-generated.yaml"
+    assert packed == {None: True, "slice": True}
     assert source_tarball.exists()
+    assert generated_psd.exists()
 
 
 def test_bin_pack_runs_post_lint(
@@ -99,8 +101,8 @@ def test_bin_pack_runs_post_lint(
 
     packed = package_service_with_configured_project.pack_artifacts()
 
-    assert packed == {None: True}
-    linter.post.assert_called_once_with([lifecycle.prime_dir])  # type: ignore[union-attr]  # ty: ignore[unresolved-attribute]
+    assert packed == {None: True, "slice": True}
+    linter.post.assert_called_once_with([lifecycle.prime_dir])  # ty: ignore[unresolved-attribute]
 
 
 def test_pack_skips_when_metadata_unchanged(
@@ -111,8 +113,8 @@ def test_pack_skips_when_metadata_unchanged(
     first_pack = package_service_with_configured_project.pack_artifacts()
     second_pack = package_service_with_configured_project.pack_artifacts()
 
-    assert first_pack == {None: True}
-    assert second_pack == {None: False}
+    assert first_pack == {None: True, "slice": True}
+    assert second_pack == {None: False, "slice": False}
 
 
 def test_metadata_file_in_package_file(

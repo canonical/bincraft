@@ -36,6 +36,7 @@ _BIN_SERVICES: dict[str, str] = {
     "package": "BinPackageService",
     "lifecycle": "BinLifecycleService",
     "linter": "LinterService",
+    "slice": "SliceService",
 }
 """Services only used by Bincraft for Bincraft projects."""
 
@@ -75,9 +76,7 @@ def _create_app() -> Bincraft:
     """Create a Bincraft application instance."""
     mode = const.ProjectType.from_path(Path.cwd())
     _register_services(mode)
-    services = craft_application.ServiceFactory(
-        app=APP_METADATA  # type: ignore[call-arg]
-    )
+    services = craft_application.ServiceFactory(app=APP_METADATA)
 
     app = Bincraft(app=APP_METADATA, services=services)
     register_commands(app, mode)
@@ -87,8 +86,8 @@ def _create_app() -> Bincraft:
 def get_app_info() -> tuple[Dispatcher, dict[str, Any]]:
     """Retrieve application info. Used by craft-cli's completion module."""
     app = _create_app()
-    app._load_plugins()  # pyright: ignore[reportPrivateUsage]  # noqa: SLF001
-    dispatcher = app._create_dispatcher()  # pyright: ignore[reportPrivateUsage]  # noqa: SLF001
+    app._load_plugins()  # noqa: SLF001
+    dispatcher = app._create_dispatcher()  # noqa: SLF001
 
     return dispatcher, app.app_config
 

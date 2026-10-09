@@ -15,8 +15,6 @@
 #  with this program.  If not, see <http://www.gnu.org/licenses/>.
 """Bincraft: Verify your sources."""
 
-from craft_parts.features import Features
-
 from . import models
 from .application import Bincraft
 from .services import BasePackageService
@@ -24,9 +22,7 @@ from .services import BasePackageService
 try:
     # This only gets created at wheel-creation time, so we're ignoring all of
     # it for type checking purposes.
-    from ._version import (  # type: ignore[import]  # ty: ignore[unresolved-import]
-        __version__,  # pyright: ignore[reportUnknownVariableType]
-    )
+    from ._version import __version__  # ty: ignore[unresolved-import]
 except ImportError:  # pragma: no cover
     from importlib.metadata import version, PackageNotFoundError
 
@@ -34,7 +30,4 @@ except ImportError:  # pragma: no cover
         __version__ = version("bincraft")
     except PackageNotFoundError:
         __version__ = "dev"
-
-Features(enable_overlay=False)
-
 __all__ = ["__version__", "models", "Bincraft", "BasePackageService"]

@@ -44,7 +44,13 @@ def extra_project_params():
 def default_project_raw(
     extra_project_params: dict[str, Any], host_architecture: str
 ) -> dict[str, Any]:
-    parts = extra_project_params.pop("parts", {})
+    # Need at least one part otherwise the packing is skipped altogether
+    single_part = {
+        "my-part": {
+            "plugin": "nil",
+        }
+    }
+    parts = extra_project_params.pop("parts", single_part)
 
     return {
         "name": "fake-project",
@@ -70,7 +76,7 @@ def fake_project_service_class(
 ) -> type[services.ProjectService]:
     class FakeProjectService(services.ProjectService):
         @override
-        def _load_raw_project(self) -> dict[str, Any]:  # type: ignore[reportIncompatibleMethodOverride]  # ty: ignore[override-of-final-method]
+        def _load_raw_project(self) -> dict[str, Any]:  # ty: ignore[override-of-final-method]
             return default_project_raw
 
         @override
@@ -81,7 +87,7 @@ def fake_project_service_class(
             """Set the project model. Only for use during testing!"""
             self._project_model = value
             self._platform = next(iter(value.platforms))
-            self._build_for = value.platforms[self._platform].build_for[0]  # type: ignore[reportOptionalSubscript]
+            self._build_for = value.platforms[self._platform].build_for[0]
 
     return FakeProjectService
 
