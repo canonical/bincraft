@@ -43,7 +43,8 @@ HTTP response of a URL, and save a resource to disk. So, the equivalent of:
 
 .. code-block:: bash
 
-    curl -I https://ubuntu.com curl -L https://example.com -o example.txt
+    curl -I https://example.com
+    curl -LO https://example.com/file.ext
 
 Those two commands would cover essential operations of querying the response of a
 resource over SSL, and downloading a resource to a local file.
@@ -56,7 +57,7 @@ little benefit. Full system testing is better left to the curl project itself.
 Add the test definition
 -----------------------
 
-Add the minimum test files requied to your bin project:
+Add the minimum test files required to your bin project:
 
 .. code-block:: bash
 
@@ -69,8 +70,7 @@ In ``bincraft-test.yaml``, edit the ``systems`` key to be the target distributio
 your bin. If your bin isn't intended for Ubuntu 24.04 LTS, remove that default key.
 
 It's best practice for each test to have a singular purpose and test one thing. Copy the
-default ``task.yaml`` for each test, and place it each in its own directory in
-``spread/``.
+default ``task.yaml`` for each test, and place each in its own directory in ``spread/``.
 
 You can add more layers of organization in ``spread/``, split by purpose or theme. The
 default is ``spread/general/``, which is a placeholder. Spread has no opinion on your
@@ -117,7 +117,9 @@ and Bincraft, before being added to the corresponding task file:
 
 .. code-block:: bash
 
-    bincraft pack tar -xf curl_8.18.0_amd64.tar.xz --one-top-level cd curl_8.18.0_amd64
+    bincraft pack
+    tar -xf curl_8.18.0_amd64.tar.xz --one-top-level
+    cd curl_8.18.0_amd64
     ./usr/bin/curl -I https://ubuntu.com | grep -e "HTTP/2 200"
 
 For the curl example, here's the final definition for the HTTP header test:
