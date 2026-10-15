@@ -46,9 +46,14 @@ noble_only = pytest.mark.skipif(
     not is_ubuntu_series("24.04"), reason="platform must be ubuntu 24.04"
 )
 
+resolute_only = pytest.mark.skipif(
+    not is_ubuntu_series("26.04"), reason="platform must be ubuntu 26.04"
+)
+
 _DISTRO_TO_MARK = {
     "22.04": jammy_only,
     "24.04": noble_only,
+    "26.04": resolute_only,
     "devel": noble_only,
 }
 
