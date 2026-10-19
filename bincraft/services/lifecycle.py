@@ -53,7 +53,7 @@ class BaseLifecycleService(services.LifecycleService):
 
         self._manager_kwargs.update(
             usrmerged_by_default=usrmerged_by_default,
-            build_environment=_get_dpkg_buildflags(),
+            build_environment=list(_get_dpkg_buildflags()),
         )
 
         super().setup()
