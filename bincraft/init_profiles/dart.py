@@ -17,7 +17,7 @@
 
 from __future__ import annotations
 
-import datetime
+import datetime as dt
 import pathlib
 from typing import Any, cast
 
@@ -35,7 +35,7 @@ def get_pubspec_bincraft_version(version: str, project_dir: pathlib.Path) -> str
             return pubspec_version
         return version
 
-    return datetime.date.today().strftime("%Y%m%d")
+    return dt.date.today().strftime("%Y%m%d")
 
 
 def get_pubspec_project_name(name: str, project_dir: pathlib.Path) -> str:

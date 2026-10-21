@@ -17,7 +17,7 @@
 
 from __future__ import annotations
 
-import datetime
+import datetime as dt
 import pathlib
 
 import bincraft
@@ -100,12 +100,12 @@ def test_get_pubspec_project_name_without_root_pubspec(tmp_path):
 
 
 def test_get_pubspec_bincraft_version_without_root_pubspec(tmp_path, monkeypatch):
-    class _FakeDate(datetime.date):
+    class _FakeDate(dt.date):
         @classmethod
         def today(cls):
             return cls(2026, 8, 5)
 
-    monkeypatch.setattr(dart.datetime, "date", _FakeDate)
+    monkeypatch.setattr(dart.dt, "date", _FakeDate)
 
     assert dart.get_pubspec_bincraft_version("1.2.3", tmp_path) == "20260805"
 
