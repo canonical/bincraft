@@ -38,7 +38,7 @@ dev = [
     "pytest>=9.0.3,<10.0.0",
     "pytest-check>=2.1.0",
     "pytest-cov==7.1.0",
-    "pytest-mock==3.15.1",
+    "pytest-mock==3.17.0",
 ]
 lint = [
     "codespell[toml]==2.4.3",
