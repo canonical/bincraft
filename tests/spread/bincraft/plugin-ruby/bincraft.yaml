@@ -1,0 +1,27 @@
+name: fhp-ruby
+version: "1.0"
+base: ubuntu@24.04
+title: Ruby plugin test package
+summary: A gem built with the ruby plugin
+description: A gem built with the ruby plugin.
+license: Apache-2.0
+
+platforms:
+  amd64:
+
+parts:
+  # producer: a library gem another part depends on
+  greeter-dep:
+    plugin: ruby
+    source: greeter-dep
+    # the plugin never provisions the toolchain, the project declares it
+    build-packages:
+      - ruby
+  # consumer: a CLI gem that requires greeter_dep at build and run time
+  greeter:
+    plugin: ruby
+    source: greeter
+    build-packages:
+      - ruby
+    after:
+      - greeter-dep

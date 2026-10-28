@@ -1,0 +1,51 @@
+summary: test ruby plugin FHS layout
+
+prepare: |
+  apt install --yes ruby
+  bincraft clean
+
+execute: |
+  bincraft pack
+
+  mkdir unpacked
+  cd unpacked/
+  tar -xf ../fhp-ruby*.tar.xz
+
+  GEMS=./usr/share/rubygems-integration/all
+
+  # gems land in the distribution's layout: sources under gems/<name>-<version>,
+  # a generated gemspec under specifications/
+  test -f "$GEMS/gems/greeter_dep-1.0.0/lib/greeter_dep.rb"
+  test -f "$GEMS/specifications/greeter_dep-1.0.0.gemspec"
+  test -f "$GEMS/gems/greeter-1.0.0/exe/greet"
+  test -f "$GEMS/specifications/greeter-1.0.0.gemspec"
+
+  # no gem archive copies or other RubyGems bookkeeping
+  test ! -e "$GEMS/cache"
+  test ! -e "$GEMS/doc"
+  test ! -e "$GEMS/build_info"
+  test ! -e "$GEMS/extensions"
+
+  # no executables outside /usr/bin
+  test -z "$(find ./usr/share -type f -perm /111)"
+
+  # gemspec executables become RubyGems stubs in /usr/bin with a stable
+  # interpreter path; a library without executables gets none
+  test -x ./usr/bin/greet
+  head -n 1 ./usr/bin/greet | MATCH '^#!/usr/bin/ruby$'
+  test ! -e ./usr/bin/greeter_dep
+
+  # the stub works against an installed bin, and the consumer resolves the
+  # producer's gem from the distribution's gem directory at runtime
+  cd ..
+  tar -xf fhp-ruby*.tar.xz -C / --exclude=metadata.yaml
+  greet | MATCH "hello from greeter via greeter_dep"
+
+restore: |
+  rm -rf ./unpacked
+  rm -f /usr/bin/greet
+  rm -rf /usr/share/rubygems-integration/all/gems/greeter-1.0.0
+  rm -rf /usr/share/rubygems-integration/all/gems/greeter_dep-1.0.0
+  rm -f /usr/share/rubygems-integration/all/specifications/greeter-1.0.0.gemspec
+  rm -f /usr/share/rubygems-integration/all/specifications/greeter_dep-1.0.0.gemspec
+  bincraft clean
