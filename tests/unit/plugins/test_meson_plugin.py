@@ -56,7 +56,7 @@ def test_build_packages_without_dependency_resolution(part_info):
 
 SETUP_LINE = (
     'meson setup "${CRAFT_PART_BUILD}/_meson" "${CRAFT_PART_SRC_WORK}" '
-    "--backend=ninja --prefix=/usr --bindir=bin --sbindir=sbin "
+    "--backend=ninja --wrap-mode=nofallback --prefix=/usr --bindir=bin --sbindir=sbin "
     "--libdir=lib/my-arch-triplet --libexecdir=libexec "
     "--includedir=include --datadir=share --sysconfdir=/etc "
     "--localstatedir=/var"

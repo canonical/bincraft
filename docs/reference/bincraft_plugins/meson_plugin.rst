@@ -14,6 +14,11 @@ The project is configured with the filesystem hierarchy paths used by the
 libraries go to ``/usr/lib/<triplet>``, and the system configuration and variable
 data to ``/etc`` and ``/var``.
 
+Subprojects are never used in place of a dependency: meson runs with
+``--wrap-mode=nofallback``, so a dependency comes from the archive even when the
+project ships a wrap file or the sources of a subproject for it, and it is
+never downloaded nor vendored.
+
 
 Dependencies
 ------------

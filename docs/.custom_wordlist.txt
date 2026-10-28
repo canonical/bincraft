@@ -141,6 +141,7 @@ usermod
 usrmerge
 utils
 uv
+vendored
 vendoring
 venv
 VMs

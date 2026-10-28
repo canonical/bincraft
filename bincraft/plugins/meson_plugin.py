@@ -54,6 +54,7 @@ class MesonPlugin(BincraftPlugin):
         super().__init__(properties=properties, part_info=part_info)
         self.default_setup_parameters = [
             "--backend=ninja",
+            "--wrap-mode=nofallback",
             "--prefix=/usr",
             "--bindir=bin",
             "--sbindir=sbin",
