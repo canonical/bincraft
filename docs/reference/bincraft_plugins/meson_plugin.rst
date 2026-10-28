@@ -33,8 +33,10 @@ listed in ``build-packages``. The packages come from the following:
   environment, such as ``CC``, and the package of the first candidate that has
   one is installed. The plugin does not choose the compiler.
 - Each ``dependency()``, searched according to how Meson finds it: a pkg-config
-  module, a CMake package or a ``<name>-config`` tool. Dependencies provided
-  by the compiler or the C library need no package.
+  module, a CMake package or a ``<name>-config`` tool. For the dependencies that
+  Meson finds with its own logic, such as ``pcap`` or ``sdl2``, the names and
+  methods that Meson registers for them are used. Dependencies provided by the
+  compiler or the C library, such as ``threads`` or ``dl``, need no package.
 - Each library looked up with ``find_library()``.
 - Each program looked up with ``find_program()``.
 

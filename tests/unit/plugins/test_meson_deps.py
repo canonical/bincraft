@@ -44,6 +44,14 @@ def _project(**kwargs):
 
 
 @pytest.fixture(autouse=True)
+def dependency_data(mocker):
+    """Provide what meson knows about the dependencies, nothing by default."""
+    data = {}
+    mocker.patch("bincraft.plugins.meson_data.meson_dependency_data", return_value=data)
+    return data
+
+
+@pytest.fixture(autouse=True)
 def contents_index(mocker):
     return mocker.patch("bincraft.debian.ensure_contents_index")
 
@@ -285,3 +293,63 @@ def test_main_reports_index_failures(mocker, contents_index, capsys):
     assert meson_deps.main(["."]) == 1
 
     assert "Cannot update the apt-file index" in capsys.readouterr().err
+
+
+def test_dependencies_provided_by_the_toolchain_need_nothing(
+    mocker, packages, dependency_data, find_packages
+):
+    dependency_data["threads"] = []
+
+    resolution = _resolve(mocker, _project(dependencies=(MesonDependency("threads"),)))
+
+    assert resolution.unresolved == []
+    find_packages.assert_not_called()
+
+
+def test_dependencies_are_looked_for_as_meson_does(
+    mocker, packages, dependency_data, find_packages
+):
+    dependency_data["pcap"] = [("pkgconfig", "libpcap"), ("program", "pcap-config")]
+    packages[("program", "pcap-config")] = ["libpcap-dev"]
+
+    resolution = _resolve(mocker, _project(dependencies=(MesonDependency("pcap"),)))
+
+    assert resolution.packages == ["libpcap-dev"]
+    assert [c.args[:2] for c in find_packages.call_args_list] == [
+        ("libpcap", "pkgconfig"),
+        ("pcap-config", "program"),
+    ]
+
+
+def test_a_requested_method_restricts_the_lookups(
+    mocker, packages, dependency_data, find_packages
+):
+    dependency_data["sdl2"] = [
+        ("pkgconfig", "sdl2"),
+        ("program", "sdl2-config"),
+        ("cmake", "SDL2"),
+    ]
+    packages[("program", "sdl2-config")] = ["libsdl2-dev"]
+
+    resolution = _resolve(
+        mocker, _project(dependencies=(MesonDependency("sdl2", kind="config-tool"),))
+    )
+
+    assert resolution.packages == ["libsdl2-dev"]
+    assert [c.args[:2] for c in find_packages.call_args_list] == [
+        ("sdl2-config", "program")
+    ]
+
+
+def test_a_requested_method_that_meson_does_not_list_uses_the_name(
+    mocker, packages, dependency_data
+):
+    dependency_data["zlib"] = [("pkgconfig", "zlib")]
+    packages[("library", "z")] = ["unused"]
+    packages[("cmake", "zlib")] = ["zlib1g-dev"]
+
+    resolution = _resolve(
+        mocker, _project(dependencies=(MesonDependency("zlib", kind="cmake"),))
+    )
+
+    assert resolution.packages == ["zlib1g-dev"]

@@ -138,3 +138,22 @@ def test_compiler_data_is_empty_if_meson_cannot_be_read(mocker, failure):
         mocker.patch("subprocess.run", return_value=_completed(failure))
 
     assert meson_data.meson_compiler_data() == ({}, {})
+
+
+def test_dependency_data(mocker):
+    mocker.patch(
+        "bincraft.plugins.meson_data._read_meson",
+        return_value={"dl": [], "pcap": [["pkgconfig", "libpcap"]]},
+    )
+
+    assert meson_data.meson_dependency_data() == {
+        "dl": [],
+        "pcap": [("pkgconfig", "libpcap")],
+    }
+
+
+@pytest.mark.parametrize("data", [None, [], {"pcap": [["pkgconfig"]]}])
+def test_dependency_data_is_empty_if_meson_cannot_be_read(mocker, data):
+    mocker.patch("bincraft.plugins.meson_data._read_meson", return_value=data)
+
+    assert meson_data.meson_dependency_data() == {}

@@ -52,3 +52,13 @@ def test_compiler_data_without_the_environment_variables(tmp_path, monkeypatch):
     monkeypatch.setenv("PYTHONPATH", str(tmp_path))
 
     assert meson_data.meson_compiler_data() == ({"c": ["cc"]}, {})
+
+
+def test_dependency_data_of_meson():
+    data = meson_data.meson_dependency_data()
+
+    assert data["threads"] == []
+    assert data["dl"] == []
+    assert data["pcap"][0] == ("pkgconfig", "libpcap")
+    assert ("program", "sdl2-config") in data["sdl2"]
+    assert "boost" not in data

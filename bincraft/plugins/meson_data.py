@@ -40,6 +40,79 @@ print(json.dumps({"defaults": defaults, "env": ENV_VAR_COMPILER_MAP}))
 """
 
 
+# How meson looks for the dependencies it knows about, from the factories that
+# it registers in mesonbuild.dependencies, in the order it tries them. The
+# config tools are programs. Those that meson first looks for in the compiler
+# or the C library, such as threads or dl, need nothing.
+_DEPENDENCIES_SCRIPT = """\
+import functools
+import json
+from mesonbuild.dependencies import packages
+
+KINDS = {"pkg-config": "pkgconfig", "cmake": "cmake", "config-tool": "program"}
+
+
+def lookups(method, factory):
+    kind = KINDS.get(method)
+    if kind is None or not isinstance(factory, functools.partial):
+        return []
+    if kind == "program":
+        return [["program", tool] for tool in getattr(factory.func, "tools", None) or []]
+    if factory.args and isinstance(factory.args[0], str):
+        return [[kind, factory.args[0]]]
+    return []
+
+
+data = {}
+for name in sorted(set(packages.defaults) | set(packages.data)):
+    try:
+        entry = packages[name]
+    except Exception:
+        continue
+    methods = getattr(entry, "methods", None)
+    classes = getattr(entry, "classes", None)
+    if not methods or classes is None:
+        continue
+    values = [getattr(method, "value", method) for method in methods]
+    if values[0] in ("system", "builtin") or "builtin" in values:
+        data[name] = []
+        continue
+    found = [
+        item
+        for method, value in zip(methods, values)
+        for item in lookups(value, classes.get(method))
+    ]
+    if found:
+        data[name] = found
+print(json.dumps(data))
+"""
+
+
+def meson_dependency_data() -> dict[str, list[tuple[str, str]]]:
+    """Get how meson looks for the dependencies that it knows by name.
+
+    Meson finds some dependencies with its own logic rather than by their
+    name, such as "threads", "curses" or "sdl2", and it registers how in
+    mesonbuild.dependencies.
+
+    :returns: For each such dependency, the ways to look for it, as kinds and
+        names such as ("pkgconfig", "libpcap") or ("program", "sdl2-config"),
+        in the order meson tries them. The list is empty when the compiler or
+        the C library provides it. The mapping is empty if meson cannot be
+        read.
+    """
+    data = _read_meson(_DEPENDENCIES_SCRIPT)
+    if not isinstance(data, dict):
+        return {}
+    try:
+        return {
+            name: [(kind, value) for kind, value in lookups]
+            for name, lookups in data.items()
+        }
+    except (TypeError, ValueError):
+        return {}
+
+
 def meson_compiler_data() -> tuple[dict[str, list[str]], dict[str, str]]:
     """Get the compilers that meson tries for each language.
 

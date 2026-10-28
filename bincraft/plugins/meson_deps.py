@@ -37,11 +37,20 @@ _WORKERS = min(8, os.cpu_count() or 1)
 _TOOLCHAIN_KINDS = {"system", "builtin", "internal"}
 
 
+# The kinds of lookups that meson's dependency methods map to.
+_METHOD_LOOKUPS = {"config-tool": "program"}
+
+
 @dataclasses.dataclass(frozen=True)
 class _Lookup:
+    """Something to find a package for.
+
+    :param alternatives: The kinds and names to look for, in order, until
+        one has a package.
+    """
+
     label: str
-    names: tuple[str, ...]
-    kind: str
+    alternatives: tuple[tuple[str, str], ...]
     has_fallback: bool = False
 
 
@@ -78,26 +87,29 @@ def resolve_build_packages(
     candidates: list[str] = []
 
     lookups: list[_Lookup] = [
-        _Lookup(f"compiler for {language!r}", tuple(names), "program")
+        _Lookup(
+            f"compiler for {language!r}", tuple(("program", name) for name in names)
+        )
         for language, names in meson_data.missing_compilers(project.languages).items()
     ]
+    known = meson_data.meson_dependency_data()
     for dep in project.dependencies:
-        if dep.kind in _TOOLCHAIN_KINDS:
-            continue
-        if not dep.name:
+        if dep.kind in _TOOLCHAIN_KINDS or not dep.name:
             continue
         if dep.name == "unknown":
             resolution.unresolved.append("dependency with a name not known statically")
             continue
-        lookups.append(
-            _Lookup(f"dependency {dep.name!r}", (dep.name,), dep.kind, dep.has_fallback)
-        )
+        alternatives = _dependency_alternatives(dep, known)
+        if alternatives:
+            lookups.append(
+                _Lookup(f"dependency {dep.name!r}", alternatives, dep.has_fallback)
+            )
     lookups.extend(
-        _Lookup(f"library {lib.name!r}", (lib.name,), "library")
+        _Lookup(f"library {lib.name!r}", (("library", lib.name),))
         for lib in project.libraries
     )
     lookups.extend(
-        _Lookup(f"program {prog.name!r}", (prog.name,), "program")
+        _Lookup(f"program {prog.name!r}", (("program", prog.name),))
         for prog in project.programs
     )
 
@@ -120,12 +132,29 @@ def resolve_build_packages(
     return resolution
 
 
+def _dependency_alternatives(
+    dep: meson_introspect.MesonDependency,
+    known: dict[str, list[tuple[str, str]]],
+) -> tuple[tuple[str, str], ...]:
+    """Return how to look for a dependency, as meson does.
+
+    For the dependencies that meson knows by name, this is how it looks for
+    them, restricted to the method that the project requests, if any. None
+    is needed for those that the compiler or the C library provide.
+    """
+    if dep.name not in known:
+        return ((dep.kind, dep.name),)
+    alternatives = tuple(known[dep.name])
+    if not alternatives or dep.kind == "unknown":
+        return alternatives
+    kind = _METHOD_LOOKUPS.get(dep.kind, dep.kind)
+    return tuple(a for a in alternatives if a[0] == kind) or ((dep.kind, dep.name),)
+
+
 def _find_packages(lookup: _Lookup, arch_triplet: str | None) -> list[str]:
     """Find the packages for the first of the alternatives that has some."""
-    for name in lookup.names:
-        if packages := debian.find_packages(
-            name, lookup.kind, arch_triplet=arch_triplet
-        ):
+    for kind, name in lookup.alternatives:
+        if packages := debian.find_packages(name, kind, arch_triplet=arch_triplet):
             return packages
     return []
 
