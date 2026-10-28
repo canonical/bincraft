@@ -28,7 +28,7 @@ from collections.abc import Sequence
 from craft_cli import CraftError
 
 from bincraft import debian
-from bincraft.plugins import meson_introspect
+from bincraft.plugins import meson_data, meson_introspect
 
 _WORKERS = min(8, os.cpu_count() or 1)
 
@@ -39,7 +39,7 @@ _TOOLCHAIN_KINDS = {"system", "builtin", "internal"}
 @dataclasses.dataclass(frozen=True)
 class _Lookup:
     label: str
-    name: str
+    names: tuple[str, ...]
     kind: str
     has_fallback: bool = False
 
@@ -58,13 +58,14 @@ def resolve_build_packages(
 ) -> Resolution:
     """Find the packages to install before configuring a Meson project.
 
-    The dependencies, libraries and programs that the sources ask for are
-    mapped to Debian packages. Those that cannot be installed together are
+    The compilers, dependencies, libraries and programs that the sources ask
+    for are mapped to Debian packages. Those that cannot be installed together are
     left out, in order of preference.
 
-    The compilers are not looked for here: which one meson uses depends on its
-    own logic and on the environment, so it is left to meson_configure to
-    install what meson reports as missing.
+    Which compiler meson uses depends on its own logic and on the environment,
+    so those of the languages of the project are the candidates that meson
+    tries, as meson itself lists them, and the first one that has a package is
+    chosen. Nothing is needed when one of them is already installed.
 
     :param project_dir: The directory containing the top-level meson.build.
     :param arch_triplet: The multiarch triplet of the target.
@@ -75,7 +76,10 @@ def resolve_build_packages(
     resolution = Resolution()
     candidates: list[str] = []
 
-    lookups: list[_Lookup] = []
+    lookups: list[_Lookup] = [
+        _Lookup(f"compiler for {language!r}", tuple(names), "program")
+        for language, names in meson_data.missing_compilers(project.languages).items()
+    ]
     for dep in project.dependencies:
         if dep.kind in _TOOLCHAIN_KINDS:
             continue
@@ -85,14 +89,14 @@ def resolve_build_packages(
             resolution.unresolved.append("dependency with a name not known statically")
             continue
         lookups.append(
-            _Lookup(f"dependency {dep.name!r}", dep.name, dep.kind, dep.has_fallback)
+            _Lookup(f"dependency {dep.name!r}", (dep.name,), dep.kind, dep.has_fallback)
         )
     lookups.extend(
-        _Lookup(f"library {lib.name!r}", lib.name, "library")
+        _Lookup(f"library {lib.name!r}", (lib.name,), "library")
         for lib in project.libraries
     )
     lookups.extend(
-        _Lookup(f"program {prog.name!r}", prog.name, "program")
+        _Lookup(f"program {prog.name!r}", (prog.name,), "program")
         for prog in project.programs
     )
 
@@ -100,9 +104,7 @@ def resolve_build_packages(
     # their indexes, so run them in parallel.
     with concurrent.futures.ThreadPoolExecutor(max_workers=_WORKERS) as pool:
         results = pool.map(
-            lambda lookup: debian.find_packages(
-                lookup.name, lookup.kind, arch_triplet=arch_triplet
-            ),
+            lambda lookup: _find_packages(lookup, arch_triplet),
             lookups,
         )
         for lookup, packages in zip(lookups, results, strict=True):
@@ -115,6 +117,16 @@ def resolve_build_packages(
     resolution.packages = selection.selected
     resolution.rejected = selection.rejected
     return resolution
+
+
+def _find_packages(lookup: _Lookup, arch_triplet: str | None) -> list[str]:
+    """Find the packages for the first of the alternatives that has some."""
+    for name in lookup.names:
+        if packages := debian.find_packages(
+            name, lookup.kind, arch_triplet=arch_triplet
+        ):
+            return packages
+    return []
 
 
 def main(argv: Sequence[str] | None = None) -> int:

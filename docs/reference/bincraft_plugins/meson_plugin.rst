@@ -27,6 +27,11 @@ Before configuring, the plugin reads the sources with ``meson introspect`` and
 installs the Debian packages the project needs, so they don't have to be
 listed in ``build-packages``. The packages come from the following:
 
+- The compiler of each language of the project, unless one that Meson would use
+  is already installed. Meson's own list of candidates for the language is
+  used, such as ``cc``, ``gcc`` and ``clang`` for C, or the compiler set in the
+  environment, such as ``CC``, and the package of the first candidate that has
+  one is installed. The plugin does not choose the compiler.
 - Each ``dependency()``, searched according to how Meson finds it: a pkg-config
   module, a CMake package or a ``<name>-config`` tool. Dependencies provided
   by the compiler or the C library need no package.
@@ -42,7 +47,8 @@ names that cannot be mapped to a package, are reported in the build output.
 
 The sources are scanned statically, so every branch of a ``meson.build`` file is
 considered, and dependencies whose names are only known when the project is
-configured are not installed. List those in ``build-packages``.
+configured are not installed. The programs that Meson modules run on their own, such
+as ``itstool``, are not detected either. List those in ``build-packages``.
 
 
 Slices

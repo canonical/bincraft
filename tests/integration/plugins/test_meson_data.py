@@ -1,0 +1,54 @@
+#  This file is part of bincraft.
+#
+#  Copyright 2026 Canonical Ltd.
+#
+#  This program is free software: you can redistribute it and/or modify it
+#  under the terms of the GNU General Public License version 3, as
+#  published by the Free Software Foundation.
+#
+#  This program is distributed in the hope that it will be useful, but WITHOUT
+#  ANY WARRANTY; without even the implied warranties of MERCHANTABILITY,
+#  SATISFACTORY QUALITY, or FITNESS FOR A PARTICULAR PURPOSE.
+#  See the GNU General Public License for more details.
+#
+#  You should have received a copy of the GNU General Public License along
+#  with this program.  If not, see <http://www.gnu.org/licenses/>.
+"""Integration tests for reading what meson knows."""
+
+import shutil
+
+import pytest
+from bincraft.plugins import meson_data
+
+pytestmark = pytest.mark.skipif(
+    shutil.which("meson") is None, reason="meson is not installed"
+)
+
+
+def test_compiler_data_of_meson():
+    defaults, env = meson_data.meson_compiler_data()
+
+    assert "gcc" in defaults["c"]
+    assert env["c"] == "CC"
+
+
+def test_nothing_is_missing_when_the_environment_names_an_installed_compiler():
+    assert meson_data.missing_compilers(["c"], {"CC": "sh"}) == {}
+
+
+def test_every_candidate_is_missing_when_none_is_installed():
+    missing = meson_data.missing_compilers(["vala"], {"VALAC": "no-such-valac"})
+
+    assert missing == {"vala": ["no-such-valac"]}
+
+
+def test_compiler_data_without_the_environment_variables(tmp_path, monkeypatch):
+    package = tmp_path / "mesonbuild"
+    (package / "compilers").mkdir(parents=True)
+    (package / "__init__.py").write_text("")
+    (package / "envconfig.py").write_text("")
+    (package / "compilers" / "__init__.py").write_text("")
+    (package / "compilers" / "detect.py").write_text("defaults = {'c': ['cc']}\n")
+    monkeypatch.setenv("PYTHONPATH", str(tmp_path))
+
+    assert meson_data.meson_compiler_data() == ({"c": ["cc"]}, {})

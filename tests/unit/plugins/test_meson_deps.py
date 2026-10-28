@@ -65,9 +65,13 @@ def find_packages(packages) -> MagicMock:
     return cast(MagicMock, debian.find_packages)
 
 
-def _resolve(mocker, project, arch_triplet="x86_64-linux-gnu"):
+def _resolve(mocker, project, arch_triplet="x86_64-linux-gnu", compilers=None):
     mocker.patch(
         "bincraft.plugins.meson_introspect.introspect_source", return_value=project
+    )
+    mocker.patch(
+        "bincraft.plugins.meson_data.missing_compilers",
+        return_value=compilers or {},
     )
     return meson_deps.resolve_build_packages(pathlib.Path(), arch_triplet)
 
@@ -183,12 +187,69 @@ def test_main_reports_introspection_errors(mocker, capsys):
     assert "meson introspect failed.\nboom" in capsys.readouterr().err
 
 
-def test_compilers_are_not_guessed_from_the_languages(mocker, packages, find_packages):
-    resolution = _resolve(mocker, _project(languages=("c", "vala", "cobol")))
+def test_the_first_compiler_that_has_a_package_is_installed(mocker, packages):
+    packages[("program", "gcc")] = ["gcc"]
+    packages[("program", "clang")] = ["clang"]
+
+    resolution = _resolve(
+        mocker,
+        _project(languages=("c",)),
+        compilers={"c": ["cc", "gcc", "clang"]},
+    )
+
+    assert resolution.packages == ["gcc"]
+    assert resolution.unresolved == []
+
+
+def test_another_compiler_is_installed_when_the_first_has_no_package(mocker, packages):
+    packages[("program", "clang")] = ["clang"]
+
+    resolution = _resolve(
+        mocker,
+        _project(languages=("c",)),
+        compilers={"c": ["cc", "gcc", "clang"]},
+    )
+
+    assert resolution.packages == ["clang"]
+
+
+def test_compilers_without_a_package_are_reported(mocker, packages):
+    resolution = _resolve(
+        mocker, _project(languages=("c",)), compilers={"c": ["cc", "gcc"]}
+    )
 
     assert resolution.packages == []
-    assert resolution.unresolved == []
-    find_packages.assert_not_called()
+    assert resolution.unresolved == ["compiler for 'c'"]
+
+
+def test_compilers_come_first(mocker, packages):
+    packages[("program", "valac")] = ["valac"]
+    packages[("pkgconfig", "zlib")] = ["zlib1g-dev"]
+
+    resolution = _resolve(
+        mocker,
+        _project(
+            languages=("vala",),
+            dependencies=(MesonDependency("zlib", kind="pkgconfig"),),
+        ),
+        compilers={"vala": ["valac"]},
+    )
+
+    assert resolution.packages == ["valac", "zlib1g-dev"]
+
+
+def test_compilers_are_looked_for_by_the_languages_of_the_project(mocker, packages):
+    mocker.patch(
+        "bincraft.plugins.meson_introspect.introspect_source",
+        return_value=_project(languages=("c", "vala")),
+    )
+    missing = mocker.patch(
+        "bincraft.plugins.meson_data.missing_compilers", return_value={}
+    )
+
+    meson_deps.resolve_build_packages(pathlib.Path())
+
+    missing.assert_called_once_with(("c", "vala"))
 
 
 def test_not_found_dependencies_are_skipped(mocker, packages, find_packages):
