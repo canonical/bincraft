@@ -198,3 +198,9 @@ def test_subdirectories_from_variables(tmp_path):
         ("b-dep", "cmake", False),
         ("last", "config-tool", False),
     ]
+
+
+def test_source_languages():
+    result = meson_introspect.introspect_source(KINDS_PROJECT)
+
+    assert result.languages == ("c", "vala", "cpp")

@@ -1,4 +1,6 @@
 project('kinds', 'c', version: '1.0')
+add_languages('vala', required: false)
+add_languages(['cpp'], required: false)
 
 cc = meson.get_compiler('c')
 

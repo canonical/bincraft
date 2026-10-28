@@ -92,6 +92,7 @@ class MesonIntrospection:
     options: tuple[MesonOption, ...]
     libraries: tuple[MesonLibrary, ...] = ()
     programs: tuple[MesonProgram, ...] = ()
+    languages: tuple[str, ...] = ()
 
     @property
     def user_options(self) -> tuple[MesonOption, ...]:
@@ -118,6 +119,7 @@ def introspect_source(project_dir: pathlib.Path) -> MesonIntrospection:
             MesonLibrary(name) for name in dict.fromkeys(lookups.libraries)
         ),
         programs=tuple(MesonProgram(name) for name in dict.fromkeys(lookups.programs)),
+        languages=tuple(dict.fromkeys(lookups.languages)),
     )
 
 
@@ -197,6 +199,7 @@ class _AstLookups:
     dependencies: list[_DependencyCall] = dataclasses.field(default_factory=list)
     libraries: list[str] = dataclasses.field(default_factory=list)
     programs: list[str] = dataclasses.field(default_factory=list)
+    languages: list[str] = dataclasses.field(default_factory=list)
 
     def apply_to(
         self, dependencies: tuple[MesonDependency, ...]
@@ -352,6 +355,11 @@ def _record_call(
     elif kind == "FunctionNode" and name == "find_program":
         if program := _first_string_arg(node):
             lookups.programs.append(program)
+    elif kind == "FunctionNode" and name in ("project", "add_languages"):
+        positional = node.get("args", {}).get("positional", [])
+        skip = 1 if name == "project" else 0
+        for arg in positional[skip:]:
+            lookups.languages.extend(_strings(arg, scope) or [])
     elif kind == "FunctionNode" and name == "subdir":
         for subdir in (_strings(positional[0], scope) if positional else None) or []:
             on_subdir(subdir, scope)
