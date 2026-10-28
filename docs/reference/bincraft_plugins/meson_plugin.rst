@@ -38,7 +38,9 @@ listed in ``build-packages``. The packages come from the following:
 - Each library looked up with ``find_library()``.
 - Each program looked up with ``find_program()``.
 
-Dependencies are found with ``dpkg-query`` and ``apt-file``. Only the packages
+Dependencies are found with ``dpkg-query`` and ``apt-file``, whose index is
+downloaded the first time only, as ``apt-get update`` keeps it current
+afterwards. Only the packages
 that ship the file where the target architecture expects it are considered,
 which leaves out the 32-bit and cross-compilation packages. Those left are
 installed together, unless apt reports that they conflict or cannot be installed,

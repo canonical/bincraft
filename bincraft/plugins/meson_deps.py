@@ -22,6 +22,7 @@ import concurrent.futures
 import dataclasses
 import os
 import pathlib
+import subprocess
 import sys
 from collections.abc import Sequence
 
@@ -140,9 +141,13 @@ def main(argv: Sequence[str] | None = None) -> int:
     args = parser.parse_args(argv)
 
     try:
+        debian.ensure_contents_index()
         resolution = resolve_build_packages(args.project_dir, args.arch_triplet)
     except CraftError as err:
         print(f"{err}\n{err.details or ''}".strip(), file=sys.stderr)
+        return 1
+    except subprocess.CalledProcessError as err:
+        print(f"Cannot update the apt-file index: {err}", file=sys.stderr)
         return 1
 
     for item in resolution.unresolved:

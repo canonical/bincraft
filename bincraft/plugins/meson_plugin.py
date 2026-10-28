@@ -210,7 +210,6 @@ class MesonPlugin(BincraftPlugin):
             f'"${{CRAFT_PART_SRC_WORK}}" --arch-triplet {triplet})'
         )
         return [
-            "apt-file update",
             resolve,
             (
                 '[ -z "${packages}" ] || '

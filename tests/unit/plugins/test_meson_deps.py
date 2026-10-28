@@ -16,6 +16,7 @@
 """Unit tests for the resolution of the packages needed by a Meson project."""
 
 import pathlib
+import subprocess
 from typing import cast
 from unittest.mock import MagicMock
 
@@ -40,6 +41,11 @@ def _project(**kwargs):
         programs=kwargs.get("programs", ()),
         languages=kwargs.get("languages", ()),
     )
+
+
+@pytest.fixture(autouse=True)
+def contents_index(mocker):
+    return mocker.patch("bincraft.debian.ensure_contents_index")
 
 
 @pytest.fixture
@@ -257,3 +263,25 @@ def test_not_found_dependencies_are_skipped(mocker, packages, find_packages):
 
     assert resolution.unresolved == []
     find_packages.assert_not_called()
+
+
+def test_main_fetches_the_contents_index_first(mocker, packages, contents_index):
+    order = []
+    contents_index.side_effect = lambda: order.append("index")
+    mocker.patch(
+        "bincraft.plugins.meson_introspect.introspect_source",
+        side_effect=lambda _: order.append("introspect") or _project(),
+    )
+    mocker.patch("bincraft.plugins.meson_data.missing_compilers", return_value={})
+
+    assert meson_deps.main(["."]) == 0
+
+    assert order == ["index", "introspect"]
+
+
+def test_main_reports_index_failures(mocker, contents_index, capsys):
+    contents_index.side_effect = subprocess.CalledProcessError(1, "apt-file")
+
+    assert meson_deps.main(["."]) == 1
+
+    assert "Cannot update the apt-file index" in capsys.readouterr().err

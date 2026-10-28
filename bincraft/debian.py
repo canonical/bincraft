@@ -23,6 +23,7 @@ import posixpath
 import re
 import shutil
 import subprocess
+import sys
 from collections.abc import Iterable
 
 _NAME_RE = re.compile(r"^[A-Za-z0-9_.+-]+$")
@@ -240,3 +241,21 @@ def _simulate_install(packages: list[str]) -> str | None:
                 return line.strip()
         return "apt-get cannot install it"
     return None
+
+
+def ensure_contents_index() -> None:
+    """Download the contents index that apt-file searches, if it is missing.
+
+    Once apt-file is installed, every "apt-get update" also fetches the
+    contents index, so it only needs to be fetched here the first time, such
+    as in a new build environment. Repositories that do not publish one are
+    not waited for.
+    """
+    if shutil.which("apt-file") is None:
+        return
+    targets = _run(["apt-get", "indextargets", "--format", "$(CREATED_BY)"])
+    if any(line.startswith("Contents-deb") for line in (targets or "").splitlines()):
+        return
+    # Its progress goes to the standard error, as the standard output of the
+    # resolution is the list of packages to install.
+    subprocess.run(["apt-file", "update"], check=True, stdout=sys.stderr)

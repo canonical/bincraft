@@ -67,7 +67,6 @@ SETUP_LINE = (
 
 def test_get_build_commands(part_info):
     assert _plugin(part_info).get_build_commands() == [
-        "apt-file update",
         (
             f'packages=$("{sys.executable}" -m bincraft.plugins.meson_deps '
             '"${CRAFT_PART_SRC_WORK}" --arch-triplet my-arch-triplet)'

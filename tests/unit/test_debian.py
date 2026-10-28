@@ -16,6 +16,7 @@
 """Tests for the dependency to Debian package resolver."""
 
 import subprocess
+import sys
 
 import pytest
 from bincraft import debian
@@ -384,3 +385,35 @@ def test_select_installable_without_candidates(mocker):
 
     assert debian.select_installable([]) == debian.Selection([], {})
     assert calls == []
+
+
+@pytest.mark.parametrize(
+    ("targets", "updated"),
+    [
+        ("Packages\nTranslations\n", True),
+        ("Packages\nContents-deb\n", False),
+        ("Packages\nContents-deb-legacy\n", False),
+    ],
+)
+def test_contents_index_is_fetched_only_when_missing(mocker, targets, updated):
+    mocker.patch("shutil.which", return_value="/usr/bin/apt-file")
+    run = mocker.patch(
+        "subprocess.run",
+        return_value=subprocess.CompletedProcess([], 0, stdout=targets, stderr=""),
+    )
+
+    debian.ensure_contents_index()
+
+    calls = [c.args[0] for c in run.call_args_list]
+    assert calls[0][:2] == ["apt-get", "indextargets"]
+    assert (["apt-file", "update"] in calls) is updated
+    if updated:
+        assert run.call_args_list[-1].kwargs["stdout"] is sys.stderr
+
+
+def test_contents_index_without_apt_file(mocker):
+    run = mocker.patch("subprocess.run")
+
+    debian.ensure_contents_index()
+
+    run.assert_not_called()
