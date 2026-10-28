@@ -48,8 +48,9 @@ configured are not installed. List those in ``build-packages``.
 Slices
 ------
 
-The files that the project installs are sorted into slices by location when
-the slice definitions are generated. The slices that would be empty are left
+The files that the project installs are sorted into slices when the slice
+definitions are generated, by their install tag when Meson gives one and by
+location otherwise. The slices that would be empty are left
 out, and the slice names get the part name as a suffix, such as ``bins-my-part``,
 when the project has several parts.
 
@@ -72,6 +73,16 @@ when the project has several parts.
       - Manual pages, documentation and help.
     * - ``config``
       - The files in ``/etc``.
+    * - ``tests``
+      - The files that Meson tags as ``tests``, such as the installed tests.
+
+Meson tags what it installs, with the ``install_tag`` keyword of the project and
+its own defaults. A file tagged ``devel`` goes into ``dev``, ``doc`` and ``man``
+into ``doc``, ``i18n`` into ``data`` and ``tests`` into ``tests``, wherever it is
+installed, which sorts out the files that a project installs outside the usual
+directories. Files tagged ``runtime`` stay where their location puts them,
+except for the shared libraries and modules, which go into ``libs``. The
+tags come from the install plan that Meson keeps in the build directory.
 
 Directories with many files are listed once, with a glob. Dependencies between
 slices are not generated: add them as ``essential`` keys.

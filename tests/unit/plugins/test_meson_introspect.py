@@ -199,3 +199,16 @@ def test_unknown_names_do_not_take_literal_calls():
         ("b", False),
         ("c", False),
     ]
+
+
+def test_read_build_info(tmp_path):
+    info = tmp_path / "meson-info"
+    info.mkdir()
+    (info / "intro-installed.json").write_text('{"/b/app": "/usr/bin/app"}')
+    (info / "intro-install_plan.json").write_text("not json")
+
+    result = meson_introspect.read_build_info(
+        tmp_path, "installed", "install_plan", "dependencies"
+    )
+
+    assert result == {"installed": {"/b/app": "/usr/bin/app"}}

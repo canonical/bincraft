@@ -28,9 +28,22 @@ from craft_parts.plugins import PluginProperties
 from typing_extensions import override
 
 from bincraft import models
+from bincraft.plugins import meson_introspect
 from bincraft.plugins.base_plugin import BincraftPlugin
 
-_SLICE_NAMES = ("bins", "libs", "dev", "data", "doc", "config")
+_BUILD_SUBDIR = "_meson"
+_BUILD_DIR = f'"${{CRAFT_PART_BUILD}}/{_BUILD_SUBDIR}"'
+
+_SLICE_NAMES = ("bins", "libs", "dev", "data", "doc", "config", "tests")
+
+# The slice for the files that meson tags at install time, whatever their location.
+_TAG_SLICES = {
+    "devel": "dev",
+    "doc": "doc",
+    "man": "doc",
+    "i18n": "data",
+    "tests": "tests",
+}
 
 _DOC_DIRS = {"doc", "man", "help", "devhelp", "info", "gtk-doc"}
 _DEV_SHARE_DIRS = {"gir-1.0", "vala", "aclocal"}
@@ -95,6 +108,24 @@ def _classify_share(parts: tuple[str, ...]) -> tuple[str, str]:
     return "data", glob
 
 
+def _slice_for_tag(
+    tag: str | None, slice_name: str, file: pathlib.PurePosixPath
+) -> str:
+    """Return the slice of a file, given its install tag and the one from its path."""
+    if tag == "runtime":
+        is_library = file.name.endswith(".so") or ".so." in file.name
+        return "libs" if slice_name == "dev" and is_library else slice_name
+    return _TAG_SLICES.get(tag or "", slice_name)
+
+
+def _tag_of(file: pathlib.PurePosixPath, tags: dict[str, str | None]) -> str | None:
+    """Return the install tag of a file, or of the directory it was installed in."""
+    for candidate in (file, *file.parents):
+        if (path := f"/{candidate}") in tags:
+            return tags[path]
+    return None
+
+
 class MesonPluginProperties(PluginProperties, frozen=True):
     """The part properties used by the meson plugin."""
 
@@ -155,7 +186,7 @@ class MesonPlugin(BincraftPlugin):
         setup = [
             "meson",
             "setup",
-            '"${CRAFT_PART_BUILD}/_meson"',
+            _BUILD_DIR,
             '"${CRAFT_PART_SRC_WORK}"',
             *self.default_setup_parameters,
             *(shlex.quote(parameter) for parameter in options.meson_parameters),
@@ -163,8 +194,8 @@ class MesonPlugin(BincraftPlugin):
         return [
             *self._dependency_commands(),
             " ".join(setup),
-            'meson compile -C "${CRAFT_PART_BUILD}/_meson"',
-            'meson install -C "${CRAFT_PART_BUILD}/_meson" --destdir "${CRAFT_PART_INSTALL}"',
+            f"meson compile -C {_BUILD_DIR}",
+            f'meson install -C {_BUILD_DIR} --destdir "${{CRAFT_PART_INSTALL}}"',
         ]
 
     def _dependency_commands(self) -> list[str]:
@@ -206,10 +237,81 @@ class MesonPlugin(BincraftPlugin):
 
         The slices that would be empty are left out.
         """
-        contents: dict[str, dict[str, Any]] = {name: {} for name in _SLICE_NAMES}
+        return cls._get_slices(primed_files, part_name, is_multi_part, {})
+
+    @override
+    @classmethod
+    def get_slices_from_build(
+        cls,
+        primed_files: set[pathlib.Path],
+        part_name: str,
+        *,
+        is_multi_part: bool,
+        build_dir: pathlib.Path,
+    ) -> dict[str, models.Slice]:
+        """Generate slice definitions for a Meson part, using its install tags.
+
+        Meson tags what it installs, such as "runtime" for the executables and
+        libraries, "devel" for the headers, "doc", "man", "i18n" and "tests".
+        The tags are more reliable than the location, so they take precedence:
+        a file tagged "devel" goes into the dev slice wherever it is, and one
+        tagged "tests" goes into the tests slice. Files that meson does not tag,
+        and the tags that have no slice, are sorted by location.
+        """
+        tags = cls._read_install_tags(build_dir)
+        return cls._get_slices(primed_files, part_name, is_multi_part, tags)
+
+    @staticmethod
+    def _read_install_tags(build_dir: pathlib.Path) -> dict[str, str | None]:
+        """Read the install tag of each installed file or directory.
+
+        The install plan has the tags, and the list of installed files tells
+        where each source ends up. Both are in the build directory.
+
+        :returns: The tag of each destination, or an empty mapping if the build
+            directory has no usable data.
+        """
+        info = meson_introspect.read_build_info(
+            build_dir / _BUILD_SUBDIR, "installed", "install_plan"
+        )
+        installed = info.get("installed", {})
+        try:
+            return {
+                installed[source]: item.get("tag")
+                for entries in info.get("install_plan", {}).values()
+                for source, item in entries.items()
+                if source in installed
+            }
+        except (AttributeError, TypeError):
+            return {}
+
+    @classmethod
+    def _get_slices(
+        cls,
+        primed_files: set[pathlib.Path],
+        part_name: str,
+        is_multi_part: bool,  # noqa: FBT001
+        tags: dict[str, str | None],
+    ) -> dict[str, models.Slice]:
+        entries = []
         for file in sorted(primed_files):
-            slice_name, path = _classify(pathlib.PurePosixPath(file))
-            contents[slice_name][path] = None
+            pure = pathlib.PurePosixPath(file)
+            base_slice, base_path = _classify(pure)
+            tag = _tag_of(pure, tags)
+            entries.append(
+                (pure, base_slice, base_path, _slice_for_tag(tag, base_slice, pure))
+            )
+
+        # A glob must not cover files that belong in another slice.
+        split = {
+            base_path
+            for _, base_slice, base_path, slice_name in entries
+            if base_path.endswith("/**") and slice_name != base_slice
+        }
+        contents: dict[str, dict[str, Any]] = {name: {} for name in _SLICE_NAMES}
+        for pure, base_slice, base_path, slice_name in entries:
+            exact = slice_name != base_slice or base_path in split
+            contents[slice_name][f"/{pure}" if exact else base_path] = None
 
         return {
             (f"{name}-{part_name}" if is_multi_part else name): models.Slice(

@@ -123,6 +123,28 @@ def introspect_source(project_dir: pathlib.Path) -> MesonIntrospection:
     )
 
 
+def read_build_info(build_dir: pathlib.Path, *sections: str) -> dict[str, Any]:
+    """Read what meson knows about a configured build directory.
+
+    Meson writes the introspection data of a build directory when configuring
+    it, as "meson-info/intro-<section>.json", the same data as "meson
+    introspect" reports. Reading it does not need meson, nor configuring again.
+
+    :param build_dir: The build directory that meson configured.
+    :param sections: The sections to read, such as "installed".
+
+    :returns: The data of each section that could be read.
+    """
+    info: dict[str, Any] = {}
+    for section in sections:
+        path = build_dir / "meson-info" / f"intro-{section}.json"
+        try:
+            info[section] = json.loads(path.read_text(encoding="utf-8"))
+        except (OSError, ValueError):
+            continue
+    return info
+
+
 def _run_introspect(target: pathlib.Path, *flags: str) -> dict[str, Any]:
     try:
         result = subprocess.run(

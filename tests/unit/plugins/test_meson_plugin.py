@@ -15,6 +15,7 @@
 #  with this program.  If not, see <http://www.gnu.org/licenses/>.
 """Unit tests for the Bincraft meson plugin."""
 
+import json
 import pathlib
 import sys
 
@@ -200,3 +201,149 @@ def test_get_slices_leaves_out_empty_slices():
     slices = MesonPlugin.get_slices(primed, "my-part", is_multi_part=False)
 
     assert list(slices) == ["bins"]
+
+
+LIBDIR = "usr/lib/x86_64-linux-gnu"
+
+
+def _write_install_plan(build_dir, files):
+    """Write the introspection data of an install, given {destination: tag}."""
+    info = build_dir / "_meson" / "meson-info"
+    info.mkdir(parents=True)
+    installed = {f"/build/{i}": dest for i, dest in enumerate(files)}
+    plan = {
+        "targets": {
+            f"/build/{i}": {"destination": dest, "tag": tag}
+            for i, (dest, tag) in enumerate(files.items())
+        }
+    }
+    (info / "intro-installed.json").write_text(json.dumps(installed))
+    (info / "intro-install_plan.json").write_text(json.dumps(plan))
+
+
+def _slices_with_tags(tmp_path, tags):
+    _write_install_plan(tmp_path, {f"/{path}": tag for path, tag in tags.items()})
+    return MesonPlugin.get_slices_from_build(
+        _paths(tags), "my-part", is_multi_part=False, build_dir=tmp_path
+    )
+
+
+def test_install_tags(tmp_path):
+    _write_install_plan(
+        tmp_path, {"/usr/bin/tool": "runtime", "/usr/share/x": None, "/usr/y": "doc"}
+    )
+
+    tags = MesonPlugin._read_install_tags(tmp_path)
+
+    assert tags == {"/usr/bin/tool": "runtime", "/usr/share/x": None, "/usr/y": "doc"}
+
+
+def test_install_tags_without_build_data(tmp_path):
+    assert MesonPlugin._read_install_tags(tmp_path) == {}
+
+
+def test_install_tags_with_invalid_build_data(tmp_path):
+    info = tmp_path / "_meson" / "meson-info"
+    info.mkdir(parents=True)
+    (info / "intro-installed.json").write_text("not json")
+    (info / "intro-install_plan.json").write_text("{}")
+
+    assert MesonPlugin._read_install_tags(tmp_path) == {}
+
+
+def test_slices_from_build_without_build_data(tmp_path):
+    slices = MesonPlugin.get_slices_from_build(
+        _paths(PRIMED), "my-part", is_multi_part=False, build_dir=tmp_path
+    )
+
+    assert {name: sorted(s.contents) for name, s in slices.items()} == EXPECTED_SLICES
+
+
+def test_runtime_modules_are_libs_even_if_they_look_like_dev_links(tmp_path):
+    slices = _slices_with_tags(
+        tmp_path,
+        {f"{LIBDIR}/libplugin.so": "runtime", f"{LIBDIR}/libx.so.1": "runtime"},
+    )
+
+    assert {n: sorted(s.contents) for n, s in slices.items()} == {
+        "libs": [f"/{LIBDIR}/libplugin.so", f"/{LIBDIR}/libx.so.1"]
+    }
+
+
+def test_links_that_meson_does_not_tag_are_dev_files(tmp_path):
+    slices = _slices_with_tags(
+        tmp_path, {f"{LIBDIR}/libx.so.1.0": "runtime", f"{LIBDIR}/libx.so": None}
+    )
+
+    assert {n: sorted(s.contents) for n, s in slices.items()} == {
+        "libs": [f"/{LIBDIR}/libx.so.1.0"],
+        "dev": [f"/{LIBDIR}/libx.so"],
+    }
+
+
+def test_devel_files_are_dev_wherever_they_are(tmp_path):
+    slices = _slices_with_tags(
+        tmp_path,
+        {
+            "usr/share/odd/generated.txt": "devel",
+            "usr/share/odd/other.txt": None,
+            "usr/share/applications/a.desktop": "runtime",
+        },
+    )
+
+    assert {n: sorted(s.contents) for n, s in slices.items()} == {
+        "dev": ["/usr/share/odd/generated.txt"],
+        "data": ["/usr/share/applications/**", "/usr/share/odd/other.txt"],
+    }
+
+
+@pytest.mark.parametrize(
+    ("tag", "path", "expected"),
+    [
+        ("doc", "usr/share/odd/README", "doc"),
+        ("man", "usr/share/odd/page.1", "doc"),
+        ("i18n", f"{LIBDIR}/foo/messages.mo", "data"),
+        ("tests", "usr/libexec/installed-tests/foo/test-a", "tests"),
+        ("devel", f"{LIBDIR}/foo/extra.h", "dev"),
+        ("systemtap", "usr/share/systemtap/tapset/a.stp", "data"),
+    ],
+)
+def test_tags_choose_the_slice(tmp_path, tag, path, expected):
+    slices = _slices_with_tags(tmp_path, {path: tag})
+
+    assert list(slices) == [expected]
+
+
+def test_tagged_slices_in_a_multi_part_project(tmp_path):
+    _write_install_plan(tmp_path, {"/usr/libexec/installed-tests/a": "tests"})
+
+    slices = MesonPlugin.get_slices_from_build(
+        _paths({"usr/libexec/installed-tests/a"}),
+        "my-part",
+        is_multi_part=True,
+        build_dir=tmp_path,
+    )
+
+    assert list(slices) == ["tests-my-part"]
+
+
+def test_tag_of_a_directory_applies_to_its_files(tmp_path):
+    info = tmp_path / "_meson" / "meson-info"
+    info.mkdir(parents=True)
+    (info / "intro-installed.json").write_text(
+        json.dumps({"/src/subdir": "/usr/share/odd"})
+    )
+    (info / "intro-install_plan.json").write_text(
+        json.dumps({"install_subdirs": {"/src/subdir": {"tag": "doc"}}})
+    )
+
+    slices = MesonPlugin.get_slices_from_build(
+        _paths({"usr/share/odd/a", "usr/share/odd/deep/b"}),
+        "my-part",
+        is_multi_part=False,
+        build_dir=tmp_path,
+    )
+
+    assert {n: sorted(s.contents) for n, s in slices.items()} == {
+        "doc": ["/usr/share/odd/a", "/usr/share/odd/deep/b"]
+    }
