@@ -133,14 +133,17 @@ toctree
 toolchains?
 trimpath
 txt
+typelibs
 unbuilt
 uncomment(ing)?
+unversioned
 URIs?
 URL
 usermod
 usrmerge
 utils
 uv
+Vala
 vendored
 vendoring
 venv

@@ -45,6 +45,38 @@ considered, and dependencies whose names are only known when the project is
 configured are not installed. List those in ``build-packages``.
 
 
+Slices
+------
+
+The files that the project installs are sorted into slices by location when
+the slice definitions are generated. The slices that would be empty are left
+out, and the slice names get the part name as a suffix, such as ``bins-my-part``,
+when the project has several parts.
+
+.. list-table::
+    :header-rows: 1
+
+    * - Slice
+      - Contents
+    * - ``bins``
+      - Executables in ``/usr/bin``, ``/usr/sbin`` and ``/usr/libexec``.
+    * - ``libs``
+      - Shared libraries, typelibs, and the modules in subdirectories of the library
+        directory.
+    * - ``dev``
+      - Headers, unversioned library links, static libraries, pkg-config and CMake
+        files, and the GIR and Vala bindings.
+    * - ``data``
+      - The rest of ``/usr/share``, and any other file.
+    * - ``doc``
+      - Manual pages, documentation and help.
+    * - ``config``
+      - The files in ``/etc``.
+
+Directories with many files are listed once, with a glob. Dependencies between
+slices are not generated: add them as ``essential`` keys.
+
+
 Keywords
 --------
 

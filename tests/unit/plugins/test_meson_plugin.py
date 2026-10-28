@@ -15,6 +15,7 @@
 #  with this program.  If not, see <http://www.gnu.org/licenses/>.
 """Unit tests for the Bincraft meson plugin."""
 
+import pathlib
 import sys
 
 import pytest
@@ -104,5 +105,98 @@ def test_meson_parameters_are_quoted(part_info):
     assert setup.endswith("--localstatedir=/var '-Dname=a b' '-Dx=$HOME'")
 
 
-def test_get_slices(part_info):
-    assert MesonPlugin.get_slices(set(), "my-part", is_multi_part=False) == {}
+PRIMED = {
+    "usr/bin/gnome-calculator",
+    "usr/bin/gcalccmd",
+    "usr/sbin/admin-tool",
+    "usr/libexec/gnome-calculator-search-provider",
+    "usr/lib/x86_64-linux-gnu/libgcalc-2.so.1",
+    "usr/lib/x86_64-linux-gnu/libgcalc-2.so.1.0.0",
+    "usr/lib/x86_64-linux-gnu/libgcalc-2.so",
+    "usr/lib/x86_64-linux-gnu/libstatic.a",
+    "usr/lib/x86_64-linux-gnu/girepository-1.0/GCalc-2.typelib",
+    "usr/lib/x86_64-linux-gnu/libweston-15/drm-backend.so",
+    "usr/lib/x86_64-linux-gnu/pkgconfig/gcalc-2.pc",
+    "usr/lib/x86_64-linux-gnu/cmake/GCalc/GCalcConfig.cmake",
+    "usr/include/gcalc-2/gcalc.h",
+    "usr/include/gcalc-2/sub/more.h",
+    "usr/share/pkgconfig/other.pc",
+    "usr/share/gir-1.0/GCalc-2.gir",
+    "usr/share/vala/vapi/gcalc-2.vapi",
+    "usr/share/applications/org.gnome.Calculator.desktop",
+    "usr/share/icons/hicolor/scalable/apps/org.gnome.Calculator.svg",
+    "usr/share/locale/fr/LC_MESSAGES/gnome-calculator.mo",
+    "usr/share/glib-2.0/schemas/org.gnome.calculator.gschema.xml",
+    "usr/share/standalone-file",
+    "usr/share/help/C/gnome-calculator/index.page",
+    "usr/share/man/man1/gcalccmd.1",
+    "usr/share/doc/gnome-calculator/README",
+    "usr/share/devhelp/books/GCalc-2/GCalc.html",
+    "etc/gnome-calculator/calculator.conf",
+    "opt/vendor/tool",
+}
+
+EXPECTED_SLICES = {
+    "bins": [
+        "/usr/bin/gcalccmd",
+        "/usr/bin/gnome-calculator",
+        "/usr/libexec/gnome-calculator-search-provider",
+        "/usr/sbin/admin-tool",
+    ],
+    "libs": [
+        "/usr/lib/x86_64-linux-gnu/girepository-1.0/GCalc-2.typelib",
+        "/usr/lib/x86_64-linux-gnu/libgcalc-2.so.1",
+        "/usr/lib/x86_64-linux-gnu/libgcalc-2.so.1.0.0",
+        "/usr/lib/x86_64-linux-gnu/libweston-15/drm-backend.so",
+    ],
+    "dev": [
+        "/usr/include/**",
+        "/usr/lib/x86_64-linux-gnu/cmake/**",
+        "/usr/lib/x86_64-linux-gnu/libgcalc-2.so",
+        "/usr/lib/x86_64-linux-gnu/libstatic.a",
+        "/usr/lib/x86_64-linux-gnu/pkgconfig/gcalc-2.pc",
+        "/usr/share/gir-1.0/**",
+        "/usr/share/pkgconfig/other.pc",
+        "/usr/share/vala/**",
+    ],
+    "data": [
+        "/opt/vendor/tool",
+        "/usr/share/applications/**",
+        "/usr/share/glib-2.0/**",
+        "/usr/share/icons/**",
+        "/usr/share/locale/**",
+        "/usr/share/standalone-file",
+    ],
+    "doc": [
+        "/usr/share/devhelp/**",
+        "/usr/share/doc/**",
+        "/usr/share/help/**",
+        "/usr/share/man/**",
+    ],
+    "config": ["/etc/**"],
+}
+
+
+def _paths(files):
+    return {pathlib.PurePosixPath(f) for f in files}
+
+
+def test_get_slices():
+    slices = MesonPlugin.get_slices(_paths(PRIMED), "my-part", is_multi_part=False)
+
+    assert {name: sorted(s.contents) for name, s in slices.items()} == EXPECTED_SLICES
+    assert all(value is None for s in slices.values() for value in s.contents.values())
+
+
+def test_get_slices_of_a_part_in_a_multi_part_project():
+    slices = MesonPlugin.get_slices(_paths(PRIMED), "my-part", is_multi_part=True)
+
+    assert set(slices) == {f"{name}-my-part" for name in EXPECTED_SLICES}
+
+
+def test_get_slices_leaves_out_empty_slices():
+    primed = _paths({"usr/bin/tool"})
+
+    slices = MesonPlugin.get_slices(primed, "my-part", is_multi_part=False)
+
+    assert list(slices) == ["bins"]

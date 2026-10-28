@@ -18,18 +18,81 @@
 from __future__ import annotations
 
 import pathlib
+import re
 import shlex
 import sys
-from typing import TYPE_CHECKING, Literal, cast
+from typing import Any, Literal, cast
 
 from craft_parts import infos
 from craft_parts.plugins import PluginProperties
 from typing_extensions import override
 
+from bincraft import models
 from bincraft.plugins.base_plugin import BincraftPlugin
 
-if TYPE_CHECKING:
-    from bincraft import models
+_SLICE_NAMES = ("bins", "libs", "dev", "data", "doc", "config")
+
+_DOC_DIRS = {"doc", "man", "help", "devhelp", "info", "gtk-doc"}
+_DEV_SHARE_DIRS = {"gir-1.0", "vala", "aclocal"}
+_TRIPLET_RE = re.compile(r"^[a-z0-9_]+-linux-[a-z0-9]+$")
+
+
+def _classify(file: pathlib.PurePosixPath) -> tuple[str, str]:
+    """Return the slice that a file belongs in, and the path to list for it.
+
+    Directories that hold many files are listed once, with a glob.
+    """
+    parts = file.parts
+    path = f"/{file}"
+
+    match parts:
+        case ("etc", *_):
+            return "config", "/etc/**"
+        case ("usr", "bin" | "sbin" | "libexec", *_) | ("bin" | "sbin", _, *_):
+            return "bins", path
+        case ("usr", "include", *_):
+            return "dev", "/usr/include/**"
+        case ("usr", "lib", _, *_):
+            return _classify_lib(parts)
+        case ("usr", "share", _, *_):
+            return _classify_share(parts)
+    return "data", path
+
+
+def _classify_lib(parts: tuple[str, ...]) -> tuple[str, str]:
+    match parts:
+        case ("usr", "lib", triplet, _, *_) if _TRIPLET_RE.match(triplet):
+            root = parts[:3]
+        case _:
+            root = parts[:2]
+    relative = parts[len(root) :]
+    path = "/" + "/".join(parts)
+
+    if relative[0] == "pkgconfig":
+        return "dev", path
+    if relative[0] == "cmake":
+        return "dev", f"/{'/'.join(root)}/cmake/**"
+    if len(relative) == 1:
+        name = relative[0]
+        if name.endswith((".a", ".la", ".so")):
+            return "dev", path
+    return "libs", path
+
+
+def _classify_share(parts: tuple[str, ...]) -> tuple[str, str]:
+    path = "/" + "/".join(parts)
+    match parts:
+        case ("usr", "share", _):
+            return "data", path
+    directory = parts[2]
+    if directory == "pkgconfig":
+        return "dev", path
+    glob = f"/usr/share/{directory}/**"
+    if directory in _DOC_DIRS:
+        return "doc", glob
+    if directory in _DEV_SHARE_DIRS:
+        return "dev", glob
+    return "data", glob
 
 
 class MesonPluginProperties(PluginProperties, frozen=True):
@@ -129,4 +192,29 @@ class MesonPlugin(BincraftPlugin):
     def get_slices(
         cls, primed_files: set[pathlib.Path], part_name: str, *, is_multi_part: bool
     ) -> dict[str, models.Slice]:
-        return {}
+        """Generate slice definitions for a Meson part.
+
+        The files are sorted into slices by where Meson installs them:
+
+        bins:   executables in the bin, sbin and libexec directories
+        libs:   shared libraries, GObject typelibs and loadable modules
+        dev:    headers, unversioned library links, static libraries,
+                pkg-config and CMake files, GIR and Vala bindings
+        data:   the rest of the architecture-independent data and files
+        doc:    manual pages, documentation and help
+        config: the files in /etc
+
+        The slices that would be empty are left out.
+        """
+        contents: dict[str, dict[str, Any]] = {name: {} for name in _SLICE_NAMES}
+        for file in sorted(primed_files):
+            slice_name, path = _classify(pathlib.PurePosixPath(file))
+            contents[slice_name][path] = None
+
+        return {
+            (f"{name}-{part_name}" if is_multi_part else name): models.Slice(
+                contents=dict(sorted(paths.items()))
+            )
+            for name, paths in contents.items()
+            if paths
+        }
