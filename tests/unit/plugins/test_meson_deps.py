@@ -132,8 +132,8 @@ def test_unresolved_items_are_reported(mocker, packages):
     resolution = _resolve(mocker, project)
 
     assert resolution.unresolved == [
-        "dependency 'nope'",
         "dependency with a name not known statically",
+        "dependency 'nope'",
         "library 'nolib'",
         "program 'notool'",
     ]

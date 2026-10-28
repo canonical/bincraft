@@ -18,7 +18,9 @@
 from __future__ import annotations
 
 import argparse
+import concurrent.futures
 import dataclasses
+import os
 import pathlib
 import sys
 from collections.abc import Sequence
@@ -28,8 +30,18 @@ from craft_cli import CraftError
 from bincraft import debian
 from bincraft.plugins import meson_introspect
 
+_WORKERS = min(8, os.cpu_count() or 1)
+
 # Kinds of dependencies that the compiler or the C library provides.
 _TOOLCHAIN_KINDS = {"system", "builtin", "internal"}
+
+
+@dataclasses.dataclass(frozen=True)
+class _Lookup:
+    label: str
+    name: str
+    kind: str
+    has_fallback: bool = False
 
 
 @dataclasses.dataclass
@@ -63,38 +75,41 @@ def resolve_build_packages(
     resolution = Resolution()
     candidates: list[str] = []
 
+    lookups: list[_Lookup] = []
     for dep in project.dependencies:
         if dep.kind in _TOOLCHAIN_KINDS:
             continue
         if not dep.name:
             continue
-        label = f"dependency {dep.name!r}"
         if dep.name == "unknown":
             resolution.unresolved.append("dependency with a name not known statically")
             continue
-        packages = debian.find_packages(dep.name, dep.kind, arch_triplet=arch_triplet)
-        if packages:
-            candidates.extend(packages)
-        elif not dep.has_fallback:
-            resolution.unresolved.append(label)
-
-    for library in project.libraries:
-        packages = debian.find_packages(
-            library.name, "library", arch_triplet=arch_triplet
+        lookups.append(
+            _Lookup(f"dependency {dep.name!r}", dep.name, dep.kind, dep.has_fallback)
         )
-        if packages:
-            candidates.extend(packages)
-        else:
-            resolution.unresolved.append(f"library {library.name!r}")
+    lookups.extend(
+        _Lookup(f"library {lib.name!r}", lib.name, "library")
+        for lib in project.libraries
+    )
+    lookups.extend(
+        _Lookup(f"program {prog.name!r}", prog.name, "program")
+        for prog in project.programs
+    )
 
-    for program in project.programs:
-        packages = debian.find_packages(
-            program.name, "program", arch_triplet=arch_triplet
+    # Every lookup runs dpkg-query and apt-file, which take a while to scan
+    # their indexes, so run them in parallel.
+    with concurrent.futures.ThreadPoolExecutor(max_workers=_WORKERS) as pool:
+        results = pool.map(
+            lambda lookup: debian.find_packages(
+                lookup.name, lookup.kind, arch_triplet=arch_triplet
+            ),
+            lookups,
         )
-        if packages:
-            candidates.extend(packages)
-        else:
-            resolution.unresolved.append(f"program {program.name!r}")
+        for lookup, packages in zip(lookups, results, strict=True):
+            if packages:
+                candidates.extend(packages)
+            elif not lookup.has_fallback:
+                resolution.unresolved.append(lookup.label)
 
     selection = debian.select_installable(candidates)
     resolution.packages = selection.selected
