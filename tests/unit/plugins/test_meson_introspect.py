@@ -96,3 +96,17 @@ def test_invalid_json(mocker, tmp_path):
 
     with pytest.raises(CraftError, match="invalid JSON"):
         meson_introspect.introspect_source(tmp_path)
+
+
+def test_required_unknown(mocker, tmp_path):
+    output = {
+        "dependencies": [
+            {"name": "sdl2", "required": "unknown"},
+            {"name": "zlib", "required": False},
+        ]
+    }
+    mocker.patch("subprocess.run", return_value=_completed(json.dumps(output)))
+
+    deps = meson_introspect.introspect_source(tmp_path).dependencies
+
+    assert [(d.name, d.required) for d in deps] == [("sdl2", None), ("zlib", False)]

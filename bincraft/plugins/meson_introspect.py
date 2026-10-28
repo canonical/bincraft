@@ -28,10 +28,14 @@ from craft_cli import CraftError
 
 @dataclasses.dataclass(frozen=True)
 class MesonDependency:
-    """A dependency declared in a meson.build file."""
+    """A dependency declared in a meson.build file.
+
+    :param required: None when it depends on a value only known at configure
+        time, such as a feature option.
+    """
 
     name: str
-    required: bool = True
+    required: bool | None = True
     version: tuple[str, ...] = ()
     has_fallback: bool = False
     conditional: bool = False
@@ -111,6 +115,10 @@ def _run_introspect(target: pathlib.Path, *flags: str) -> dict[str, Any]:
     return data
 
 
+def _parse_required(value: object) -> bool | None:
+    return value if isinstance(value, bool) else None
+
+
 def _parse(data: dict[str, Any]) -> MesonIntrospection:
     info = data.get("projectinfo", {})
     return MesonIntrospection(
@@ -123,7 +131,7 @@ def _parse(data: dict[str, Any]) -> MesonIntrospection:
         dependencies=tuple(
             MesonDependency(
                 name=d["name"],
-                required=d.get("required", True),
+                required=_parse_required(d.get("required", True)),
                 version=tuple(d.get("version", ())),
                 has_fallback=d.get("has_fallback", False),
                 conditional=d.get("conditional", False),
