@@ -92,8 +92,9 @@ def find_packages(
         in a location used for that target are returned, which leaves out the
         32-bit, cross-compilation and vendor-specific ones.
 
-    :returns: The sorted package names, or an empty list if no package could
-        be found.
+    :returns: The package names, or an empty list if no package could
+        be found. The packages that ship the file in the directories of the
+        target triplet come first.
     """
     if not _NAME_RE.match(name):
         return []
@@ -105,14 +106,23 @@ def find_packages(
     for candidate in kinds:
         patterns = [p.format(name=name) for p in _PATTERNS.get(candidate, [])]
         owners = _dpkg_search(patterns) + _apt_file_search(patterns)
-        packages = {
-            package
-            for package, path in owners
-            if _is_in_location(path, candidate, arch_triplet)
-        }
-        if packages:
-            return sorted(packages)
+        ranks: dict[str, int] = {}
+        for package, path in owners:
+            if _is_in_location(path, candidate, arch_triplet):
+                rank = _rank(path, arch_triplet)
+                ranks[package] = min(rank, ranks.get(package, rank))
+        if ranks:
+            return sorted(ranks, key=lambda package: (ranks[package], package))
     return []
+
+
+def _rank(path: str, arch_triplet: str | None) -> int:
+    """Rank 0 a file in the directories of the target triplet, 1 any other."""
+    if arch_triplet is not None and path.startswith(
+        (f"/usr/lib/{arch_triplet}/", f"/lib/{arch_triplet}/")
+    ):
+        return 0
+    return 1
 
 
 def _is_in_location(path: str, kind: str, arch_triplet: str | None) -> bool:

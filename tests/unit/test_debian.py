@@ -258,7 +258,7 @@ TRIPLET = "x86_64-linux-gnu"
                 "libz-mingw-w64-dev": "/usr/x86_64-w64-mingw32/lib/libz.so",
                 "vendor-sysdeps": "/opt/rocm/lib/libz.so",
             },
-            ["libc-merged-dev", "libplain-dev", "zlib1g-dev"],
+            ["libc-merged-dev", "zlib1g-dev", "libplain-dev"],
         ),
         (
             "pkgconfig",
@@ -270,7 +270,7 @@ TRIPLET = "x86_64-linux-gnu"
                 "libz-i386-dev": "/usr/lib/i386-linux-gnu/pkgconfig/zlib.pc",
                 "libz-mingw-w64-dev": "/usr/x86_64-w64-mingw32/lib/pkgconfig/zlib.pc",
             },
-            ["zlib-data", "zlib1g-dev"],
+            ["zlib1g-dev", "zlib-data"],
         ),
         (
             "program",
@@ -292,7 +292,7 @@ TRIPLET = "x86_64-linux-gnu"
                 "foo-data": "/usr/share/Foo/FooConfig.cmake",
                 "libfoo-i386-dev": "/usr/lib/i386-linux-gnu/cmake/Foo/FooConfig.cmake",
             },
-            ["foo-data", "libfoo-dev"],
+            ["libfoo-dev", "foo-data"],
         ),
     ],
 )
@@ -351,3 +351,21 @@ def test_apt_file_results_are_limited_to_the_target_triplet(mocker, fake_run):
     )
 
     assert debian.find_packages("z", "library", arch_triplet=TRIPLET) == ["zlib1g-dev"]
+
+
+def test_target_triplet_directories_are_preferred(fake_run):
+    fake_run(
+        {
+            (
+                "dpkg-query",
+                "*/libz.so",
+            ): "a-dev: /usr/lib/libz.so\nb-dev: /lib/x86_64-linux-gnu/libz.so\nc-dev: /usr/lib/x86_64-linux-gnu/libz.so\nd-dev: /usr/lib/libz.so\n"
+        }
+    )
+
+    assert debian.find_packages("z", "library", arch_triplet=TRIPLET) == [
+        "b-dev",
+        "c-dev",
+        "a-dev",
+        "d-dev",
+    ]
