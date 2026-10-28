@@ -1,0 +1,198 @@
+#  This file is part of bincraft.
+#
+#  Copyright 2026 Canonical Ltd.
+#
+#  This program is free software: you can redistribute it and/or modify it
+#  under the terms of the GNU General Public License version 3, as
+#  published by the Free Software Foundation.
+#
+#  This program is distributed in the hope that it will be useful, but WITHOUT
+#  ANY WARRANTY; without even the implied warranties of MERCHANTABILITY,
+#  SATISFACTORY QUALITY, or FITNESS FOR A PARTICULAR PURPOSE.
+#  See the GNU General Public License for more details.
+#
+#  You should have received a copy of the GNU General Public License along
+#  with this program.  If not, see <http://www.gnu.org/licenses/>.
+"""Unit tests for the resolution of the packages needed by a Meson project."""
+
+import pathlib
+from typing import cast
+from unittest.mock import MagicMock
+
+import pytest
+from bincraft import debian
+from bincraft.plugins import meson_deps
+from bincraft.plugins.meson_introspect import (
+    MesonDependency,
+    MesonIntrospection,
+    MesonLibrary,
+    MesonProgram,
+    MesonProjectInfo,
+)
+
+
+def _project(**kwargs):
+    return MesonIntrospection(
+        project=MesonProjectInfo("demo", "1", (), ()),
+        dependencies=kwargs.get("dependencies", ()),
+        options=(),
+        libraries=kwargs.get("libraries", ()),
+        programs=kwargs.get("programs", ()),
+        languages=kwargs.get("languages", ()),
+    )
+
+
+@pytest.fixture
+def packages(mocker):
+    """Provide the packages found for each (kind, name) lookup."""
+    found = {}
+    mocker.patch(
+        "bincraft.debian.find_packages",
+        side_effect=lambda name, kind="unknown", **_: found.get((kind, name), []),
+    )
+    mocker.patch(
+        "bincraft.debian.select_installable",
+        side_effect=lambda candidates: debian.Selection(
+            list(dict.fromkeys(candidates)), {}
+        ),
+    )
+    return found
+
+
+@pytest.fixture
+def find_packages(packages) -> MagicMock:
+    """Return the mock that the packages fixture puts in place of find_packages."""
+    return cast(MagicMock, debian.find_packages)
+
+
+def _resolve(mocker, project, arch_triplet="x86_64-linux-gnu"):
+    mocker.patch(
+        "bincraft.plugins.meson_introspect.introspect_source", return_value=project
+    )
+    return meson_deps.resolve_build_packages(pathlib.Path(), arch_triplet)
+
+
+def test_dependencies_libraries_and_programs(mocker, packages):
+    packages[("pkgconfig", "zlib")] = ["zlib1g-dev"]
+    packages[("unknown", "gtk4")] = ["libgtk-4-dev"]
+    packages[("library", "mpfr")] = ["libmpfr-dev"]
+    packages[("program", "appstreamcli")] = ["appstream"]
+    project = _project(
+        dependencies=(
+            MesonDependency("zlib", kind="pkgconfig"),
+            MesonDependency("gtk4"),
+        ),
+        libraries=(MesonLibrary("mpfr"),),
+        programs=(MesonProgram("appstreamcli"),),
+    )
+
+    resolution = _resolve(mocker, project)
+
+    assert resolution.packages == [
+        "zlib1g-dev",
+        "libgtk-4-dev",
+        "libmpfr-dev",
+        "appstream",
+    ]
+    assert resolution.unresolved == []
+
+
+def test_arch_triplet_is_passed_on(mocker, packages, find_packages):
+    _resolve(mocker, _project(dependencies=(MesonDependency("zlib"),)))
+
+    assert find_packages.call_args.kwargs == {"arch_triplet": "x86_64-linux-gnu"}
+
+
+def test_toolchain_dependencies_need_no_package(mocker, packages, find_packages):
+    project = _project(
+        dependencies=(
+            MesonDependency("threads", kind="system"),
+            MesonDependency("dl", kind="builtin"),
+        )
+    )
+
+    resolution = _resolve(mocker, project)
+
+    assert resolution.packages == []
+    assert resolution.unresolved == []
+    find_packages.assert_not_called()
+
+
+def test_unresolved_items_are_reported(mocker, packages):
+    project = _project(
+        dependencies=(
+            MesonDependency("nope"),
+            MesonDependency("unknown"),
+            MesonDependency("vendored", has_fallback=True),
+        ),
+        libraries=(MesonLibrary("nolib"),),
+        programs=(MesonProgram("notool"),),
+    )
+
+    resolution = _resolve(mocker, project)
+
+    assert resolution.unresolved == [
+        "dependency 'nope'",
+        "dependency with a name not known statically",
+        "library 'nolib'",
+        "program 'notool'",
+    ]
+
+
+def test_rejected_packages_are_reported(mocker, packages):
+    packages[("pkgconfig", "sdl2")] = ["libsdl2-compat-dev", "libsdl2-dev"]
+    mocker.patch(
+        "bincraft.debian.select_installable",
+        return_value=debian.Selection(
+            ["libsdl2-compat-dev"], {"libsdl2-dev": "conflict"}
+        ),
+    )
+
+    resolution = _resolve(
+        mocker, _project(dependencies=(MesonDependency("sdl2", kind="pkgconfig"),))
+    )
+
+    assert resolution.packages == ["libsdl2-compat-dev"]
+    assert resolution.rejected == {"libsdl2-dev": "conflict"}
+
+
+def test_main_prints_packages_and_warnings(mocker, packages, capsys):
+    packages[("library", "z")] = ["zlib1g-dev"]
+    mocker.patch(
+        "bincraft.plugins.meson_introspect.introspect_source",
+        return_value=_project(libraries=(MesonLibrary("z"), MesonLibrary("nolib"))),
+    )
+
+    assert meson_deps.main([".", "--arch-triplet", "x86_64-linux-gnu"]) == 0
+
+    out, err = capsys.readouterr()
+    assert out == "zlib1g-dev\n"
+    assert "No package found for library 'nolib'." in err
+
+
+def test_main_reports_introspection_errors(mocker, capsys):
+    from craft_cli import CraftError
+
+    mocker.patch(
+        "bincraft.plugins.meson_introspect.introspect_source",
+        side_effect=CraftError("meson introspect failed.", details="boom"),
+    )
+
+    assert meson_deps.main(["."]) == 1
+
+    assert "meson introspect failed.\nboom" in capsys.readouterr().err
+
+
+def test_compilers_are_not_guessed_from_the_languages(mocker, packages, find_packages):
+    resolution = _resolve(mocker, _project(languages=("c", "vala", "cobol")))
+
+    assert resolution.packages == []
+    assert resolution.unresolved == []
+    find_packages.assert_not_called()
+
+
+def test_not_found_dependencies_are_skipped(mocker, packages, find_packages):
+    resolution = _resolve(mocker, _project(dependencies=(MesonDependency(""),)))
+
+    assert resolution.unresolved == []
+    find_packages.assert_not_called()
