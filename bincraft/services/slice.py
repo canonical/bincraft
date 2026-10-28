@@ -86,8 +86,11 @@ class SliceService(craft_application.services.base.AppService):
 
         for part_name, plugin_cls in bincraft_parts.items():
             primed_files = lifecycle_service.get_primed_files(part_name)
-            part_slices = plugin_cls.get_slices(
-                primed_files, part_name, is_multi_part=is_multi_part
+            part_slices = plugin_cls.get_slices_from_build(
+                primed_files,
+                part_name,
+                is_multi_part=is_multi_part,
+                build_dir=lifecycle_service.get_part_build_dir(part_name),
             )
             slices.update(part_slices)
 

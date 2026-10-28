@@ -98,6 +98,11 @@ class BinLifecycleService(BaseLifecycleService):
 
         return state.files
 
+    def get_part_build_dir(self, part_name: str) -> pathlib.Path:
+        """Get the build directory of a given part."""
+        part = part_by_name(part_name, self._lcm._part_list)  # noqa: SLF001
+        return part.part_build_dir
+
 
 def _get_dpkg_buildflags() -> Generator[str]:
     try:

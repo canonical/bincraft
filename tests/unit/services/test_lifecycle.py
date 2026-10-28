@@ -119,3 +119,14 @@ def test_get_primed_files(mocker, default_factory, files, expected):
     primed_files = lifecycle.get_primed_files("my-part")
 
     assert primed_files == expected
+
+
+def test_get_part_build_dir(mocker, default_factory, tmp_path):
+    default_factory.get("project").configure(platform=None, build_for=None)
+
+    lifecycle = default_factory.get("lifecycle")
+    mock_part = mocker.Mock(part_build_dir=tmp_path / "parts/my-part/build")
+    lifecycle._lcm = mocker.Mock(_part_list=[mock_part])
+    mocker.patch("bincraft.services.lifecycle.part_by_name", return_value=mock_part)
+
+    assert lifecycle.get_part_build_dir("my-part") == tmp_path / "parts/my-part/build"
