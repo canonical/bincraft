@@ -157,3 +157,74 @@ def test_installed_and_archive_packages_are_merged(mocker, fake_run):
     )
 
     assert debian.find_packages("mpfr", "library") == ["libmpfr-dev", "libother-dev"]
+
+
+def _simulate(mocker, conflicts):
+    """Make apt-get fail when it is asked to install a conflicting set."""
+    calls = []
+
+    def run(cmd, **kwargs):
+        calls.append(cmd)
+        requested = set(cmd[cmd.index("install") + 1 :])
+        failed = [c for c in conflicts if c <= requested]
+        if failed:
+            raise subprocess.CalledProcessError(
+                100, cmd, stderr="Error: Unable to satisfy dependencies.\n"
+            )
+        return subprocess.CompletedProcess(cmd, 0, stdout="", stderr="")
+
+    mocker.patch("subprocess.run", run)
+    return calls
+
+
+def test_select_installable_keeps_everything_without_conflicts(mocker):
+    calls = _simulate(mocker, [])
+
+    selection = debian.select_installable(["b-dev", "a-dev"])
+
+    assert selection.selected == ["b-dev", "a-dev"]
+    assert selection.rejected == {}
+    assert calls[-1] == [
+        "apt-get",
+        "--simulate",
+        "--quiet",
+        "--no-install-recommends",
+        "install",
+        "b-dev",
+        "a-dev",
+    ]
+
+
+def test_select_installable_rejects_uninstallable_package(mocker):
+    _simulate(mocker, [{"broken-dev"}])
+
+    selection = debian.select_installable(["a-dev", "broken-dev", "c-dev"])
+
+    assert selection.selected == ["a-dev", "c-dev"]
+    assert selection.rejected == {
+        "broken-dev": "Error: Unable to satisfy dependencies."
+    }
+
+
+def test_select_installable_rejects_conflicting_package(mocker):
+    _simulate(mocker, [{"a-dev", "b-dev"}])
+
+    selection = debian.select_installable(["a-dev", "b-dev", "c-dev"])
+
+    assert selection.selected == ["a-dev", "c-dev"]
+    assert list(selection.rejected) == ["b-dev"]
+
+
+def test_select_installable_ignores_duplicates(mocker):
+    _simulate(mocker, [])
+
+    assert debian.select_installable(["a-dev", "a-dev"]).selected == ["a-dev"]
+
+
+def test_select_installable_without_apt_get(mocker):
+    mocker.patch("subprocess.run", side_effect=FileNotFoundError)
+
+    selection = debian.select_installable(["a-dev"])
+
+    assert selection.selected == []
+    assert list(selection.rejected) == ["a-dev"]

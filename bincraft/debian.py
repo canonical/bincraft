@@ -17,9 +17,12 @@
 
 from __future__ import annotations
 
+import dataclasses
+import os
 import re
 import shutil
 import subprocess
+from collections.abc import Iterable
 
 _NAME_RE = re.compile(r"^[A-Za-z0-9_.+-]+$")
 
@@ -106,3 +109,61 @@ def _run(cmd: list[str]) -> str | None:
     except (FileNotFoundError, subprocess.CalledProcessError):
         return None
     return result.stdout
+
+
+@dataclasses.dataclass(frozen=True)
+class Selection:
+    """The result of choosing which candidate packages to install together."""
+
+    selected: list[str]
+    rejected: dict[str, str]
+
+
+def select_installable(packages: Iterable[str]) -> Selection:
+    """Choose the packages that can be installed together.
+
+    Each package is added in turn to the set that has been accepted so far,
+    and kept only if apt can still resolve the whole set. This rules out
+    packages that conflict with another one or whose dependencies cannot be
+    satisfied, according to the apt configuration of this system.
+
+    :param packages: The candidate package names, in order of preference.
+
+    :returns: The selected packages and, for each rejected one, the reason.
+    """
+    selected: list[str] = []
+    rejected: dict[str, str] = {}
+    for package in dict.fromkeys(packages):
+        error = _simulate_install([*selected, package])
+        if error is None:
+            selected.append(package)
+        else:
+            rejected[package] = error
+    return Selection(selected, rejected)
+
+
+def _simulate_install(packages: list[str]) -> str | None:
+    cmd = [
+        "apt-get",
+        "--simulate",
+        "--quiet",
+        "--no-install-recommends",
+        "install",
+        *packages,
+    ]
+    try:
+        subprocess.run(
+            cmd,
+            capture_output=True,
+            text=True,
+            check=True,
+            env={**os.environ, "LC_ALL": "C"},
+        )
+    except FileNotFoundError:
+        return "apt-get is not installed"
+    except subprocess.CalledProcessError as err:
+        for line in (err.stderr or "").splitlines():
+            if line.startswith(("E:", "Error:")):
+                return line.strip()
+        return "apt-get cannot install it"
+    return None
