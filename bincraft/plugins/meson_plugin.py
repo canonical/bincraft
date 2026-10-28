@@ -91,7 +91,7 @@ class MesonPlugin(BincraftPlugin):
         setup = [
             "meson",
             "setup",
-            '"${CRAFT_PART_BUILD}"',
+            '"${CRAFT_PART_BUILD}/_meson"',
             '"${CRAFT_PART_SRC_WORK}"',
             *self.default_setup_parameters,
             *(shlex.quote(parameter) for parameter in options.meson_parameters),
@@ -99,8 +99,8 @@ class MesonPlugin(BincraftPlugin):
         return [
             *self._dependency_commands(),
             " ".join(setup),
-            'meson compile -C "${CRAFT_PART_BUILD}"',
-            'meson install -C "${CRAFT_PART_BUILD}" --destdir "${CRAFT_PART_INSTALL}"',
+            'meson compile -C "${CRAFT_PART_BUILD}/_meson"',
+            'meson install -C "${CRAFT_PART_BUILD}/_meson" --destdir "${CRAFT_PART_INSTALL}"',
         ]
 
     def _dependency_commands(self) -> list[str]:

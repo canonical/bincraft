@@ -55,7 +55,7 @@ def test_build_packages_without_dependency_resolution(part_info):
 
 
 SETUP_LINE = (
-    'meson setup "${CRAFT_PART_BUILD}" "${CRAFT_PART_SRC_WORK}" '
+    'meson setup "${CRAFT_PART_BUILD}/_meson" "${CRAFT_PART_SRC_WORK}" '
     "--backend=ninja --prefix=/usr --bindir=bin --sbindir=sbin "
     "--libdir=lib/my-arch-triplet --libexecdir=libexec "
     "--includedir=include --datadir=share --sysconfdir=/etc "
@@ -75,8 +75,8 @@ def test_get_build_commands(part_info):
             "apt-get install --yes --no-install-recommends ${packages}"
         ),
         SETUP_LINE,
-        'meson compile -C "${CRAFT_PART_BUILD}"',
-        'meson install -C "${CRAFT_PART_BUILD}" --destdir "${CRAFT_PART_INSTALL}"',
+        'meson compile -C "${CRAFT_PART_BUILD}/_meson"',
+        'meson install -C "${CRAFT_PART_BUILD}/_meson" --destdir "${CRAFT_PART_INSTALL}"',
     ]
 
 
@@ -85,8 +85,8 @@ def test_get_build_commands_without_dependency_resolution(part_info):
 
     assert plugin.get_build_commands() == [
         SETUP_LINE,
-        'meson compile -C "${CRAFT_PART_BUILD}"',
-        'meson install -C "${CRAFT_PART_BUILD}" --destdir "${CRAFT_PART_INSTALL}"',
+        'meson compile -C "${CRAFT_PART_BUILD}/_meson"',
+        'meson install -C "${CRAFT_PART_BUILD}/_meson" --destdir "${CRAFT_PART_INSTALL}"',
     ]
 
 
