@@ -55,7 +55,7 @@ def test_introspect_source(mocker, tmp_path):
 
     result = meson_introspect.introspect_source(tmp_path)
 
-    assert run.call_args.args[0] == [
+    assert run.call_args_list[0].args[0] == [
         "meson",
         "introspect",
         str(tmp_path / "meson.build"),
@@ -110,3 +110,92 @@ def test_required_unknown(mocker, tmp_path):
     deps = meson_introspect.introspect_source(tmp_path).dependencies
 
     assert [(d.name, d.required) for d in deps] == [("sdl2", None), ("zlib", False)]
+
+
+def test_kind_only_comes_from_the_sources(mocker, tmp_path):
+    output = {"dependencies": [{"name": "zlib", "type": "pkg-config"}]}
+    mocker.patch("subprocess.run", return_value=_completed(json.dumps(output)))
+    mocker.patch(
+        "bincraft.plugins.meson_introspect._scan_ast",
+        return_value=meson_introspect._AstLookups(),
+    )
+
+    deps = meson_introspect.introspect_source(tmp_path).dependencies
+
+    assert [(d.name, d.kind) for d in deps] == [("zlib", "unknown")]
+
+
+def _call(names, kind="unknown", *, literal=True, required=True):
+    return meson_introspect._DependencyCall(
+        names=tuple(names), kind=kind, required=required, literal=literal
+    )
+
+
+def _lookups(*calls):
+    return meson_introspect._AstLookups(dependencies=list(calls))
+
+
+def test_calls_complete_the_dependencies_in_order():
+    lookups = _lookups(
+        _call(["a"], "cmake"),
+        _call(["x", "y"], literal=False),
+        _call(["b"], "config-tool"),
+    )
+    deps = (
+        meson_introspect.MesonDependency("a"),
+        meson_introspect.MesonDependency("unknown", required=False),
+        meson_introspect.MesonDependency("b"),
+    )
+
+    result = lookups.apply_to(deps)
+
+    assert [(d.name, d.kind, d.required) for d in result] == [
+        ("a", "cmake", True),
+        ("x", "unknown", False),
+        ("y", "unknown", False),
+        ("b", "config-tool", True),
+    ]
+
+
+def test_calls_that_meson_did_not_report_are_added():
+    lookups = _lookups(
+        _call(["skipped"], "cmake", required=None),
+        _call(["a"]),
+        _call([], literal=False),
+        _call(["tail"]),
+    )
+
+    result = lookups.apply_to((meson_introspect.MesonDependency("a"),))
+
+    assert [(d.name, d.kind, d.required, d.conditional) for d in result] == [
+        ("skipped", "cmake", None, True),
+        ("a", "unknown", True, False),
+        ("tail", "unknown", True, True),
+    ]
+
+
+def test_dependencies_without_a_matching_call_are_kept():
+    lookups = _lookups(_call(["a"], "cmake"))
+    deps = (
+        meson_introspect.MesonDependency("pre-solo"),
+        meson_introspect.MesonDependency("a"),
+    )
+
+    result = lookups.apply_to(deps)
+
+    assert [(d.name, d.kind) for d in result] == [
+        ("pre-solo", "unknown"),
+        ("a", "cmake"),
+    ]
+
+
+def test_unknown_names_do_not_take_literal_calls():
+    lookups = _lookups(_call(["a"], "cmake"), _call(["b", "c"], literal=False))
+
+    result = lookups.apply_to((meson_introspect.MesonDependency("unknown"),))
+
+    assert [(d.name, d.conditional) for d in result] == [
+        ("a", True),
+        ("b", False),
+        ("c", False),
+    ]

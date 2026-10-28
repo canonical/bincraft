@@ -22,6 +22,16 @@ dependency('gtest', required: false)
 dependency('sdl2', required: get_option('sdl'), version: '>=2.0')
 # fallback subproject
 dependency('foo-missing', required: false, fallback: ['foo', 'foo_dep'])
+# names only known to a loop, through a variable and directly
+loop_deps = ['gio-2.0', 'gmodule-2.0']
+foreach name : loop_deps
+  dependency(name, required: false)
+endforeach
+foreach name, method : {'ZLIB': 'cmake'}
+  dependency(name, method: method, required: false)
+endforeach
+# a name that cannot be known statically
+dependency(meson.project_name(), required: false)
 # only reached when a feature is enabled
 if get_option('sdl').enabled()
   dependency('libpng', required: false)
@@ -31,4 +41,4 @@ cc.find_library('m', required: false)
 cc.find_library('z', required: false, has_headers: ['zlib.h'])
 cc.find_library('nonexistent', required: false)
 find_program('sh')
-find_program('nonexistent-tool', required: false)
+subdir('extra')
