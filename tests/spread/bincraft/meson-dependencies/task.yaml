@@ -1,0 +1,16 @@
+summary: test that the meson plugin installs the dependencies of a project
+
+execute: |
+  # libyaml-dev is not a build package: the plugin finds it from the sources
+  bincraft pack
+
+  ARTIFACT_NAME="$(ls meson-dependencies_0.1_*.tar.xz)"
+  mkdir unpacked
+  tar -xJf "${ARTIFACT_NAME}" -C unpacked
+
+  test -x ./unpacked/usr/bin/hello-yaml
+  ldd ./unpacked/usr/bin/hello-yaml | MATCH libyaml
+
+restore: |
+  rm -rf unpacked ./*.tar.xz
+  bincraft clean
