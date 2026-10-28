@@ -73,7 +73,13 @@ def test_multiple_owners_are_sorted(fake_run):
 
 def test_apt_file(mocker, fake_run):
     mocker.patch("shutil.which", return_value="/usr/bin/apt-file")
-    fake_run({("apt-file", r".*/pkgconfig/gtk4\.pc$"): "libgtk-4-dev\n"})
+    fake_run(
+        {
+            ("apt-file", r".*/pkgconfig/gtk4\.pc$"): (
+                "libgtk-4-dev: /usr/lib/x86_64-linux-gnu/pkgconfig/gtk4.pc\n"
+            )
+        }
+    )
 
     assert debian.find_packages("gtk4", "pkgconfig") == ["libgtk-4-dev"]
 
@@ -152,7 +158,9 @@ def test_installed_and_archive_packages_are_merged(mocker, fake_run):
         {
             ("dpkg-query", "*/libmpfr.so"): "libother-dev: /usr/lib/libmpfr.so\n",
             ("dpkg-query", "*/libmpfr.a"): "",
-            ("apt-file", r".*/libmpfr\.so$"): "libmpfr-dev\n",
+            ("apt-file", r".*/libmpfr\.so$"): (
+                "libmpfr-dev: /usr/lib/x86_64-linux-gnu/libmpfr.so\n"
+            ),
         }
     )
 
@@ -228,3 +236,118 @@ def test_select_installable_without_apt_get(mocker):
 
     assert selection.selected == []
     assert list(selection.rejected) == ["a-dev"]
+
+
+TRIPLET = "x86_64-linux-gnu"
+
+
+@pytest.mark.parametrize(
+    ("kind", "name", "pattern", "files", "expected"),
+    [
+        (
+            "library",
+            "z",
+            "*/libz.so",
+            {
+                "zlib1g-dev": "/usr/lib/x86_64-linux-gnu/libz.so",
+                "libc-merged-dev": "/lib/x86_64-linux-gnu/libz.so",
+                "libplain-dev": "/usr/lib/libz.so",
+                "lib32z1-dev": "/usr/lib32/libz.so",
+                "libx32z1-dev": "/usr/libx32/libz.so",
+                "libz-i386-dev": "/usr/lib/i386-linux-gnu/libz.so",
+                "libz-mingw-w64-dev": "/usr/x86_64-w64-mingw32/lib/libz.so",
+                "vendor-sysdeps": "/opt/rocm/lib/libz.so",
+            },
+            ["libc-merged-dev", "libplain-dev", "zlib1g-dev"],
+        ),
+        (
+            "pkgconfig",
+            "zlib",
+            "*/pkgconfig/zlib.pc",
+            {
+                "zlib1g-dev": "/usr/lib/x86_64-linux-gnu/pkgconfig/zlib.pc",
+                "zlib-data": "/usr/share/pkgconfig/zlib.pc",
+                "libz-i386-dev": "/usr/lib/i386-linux-gnu/pkgconfig/zlib.pc",
+                "libz-mingw-w64-dev": "/usr/x86_64-w64-mingw32/lib/pkgconfig/zlib.pc",
+            },
+            ["zlib-data", "zlib1g-dev"],
+        ),
+        (
+            "program",
+            "sh",
+            "*/bin/sh",
+            {
+                "dash": "/usr/bin/sh",
+                "bash": "/bin/sh",
+                "klibc-utils": "/usr/lib/klibc/bin/sh",
+            },
+            ["bash", "dash"],
+        ),
+        (
+            "cmake",
+            "Foo",
+            "*/FooConfig.cmake",
+            {
+                "libfoo-dev": "/usr/lib/x86_64-linux-gnu/cmake/Foo/FooConfig.cmake",
+                "foo-data": "/usr/share/Foo/FooConfig.cmake",
+                "libfoo-i386-dev": "/usr/lib/i386-linux-gnu/cmake/Foo/FooConfig.cmake",
+            },
+            ["foo-data", "libfoo-dev"],
+        ),
+    ],
+)
+def test_results_are_limited_to_the_target_triplet(
+    fake_run, kind, name, pattern, files, expected
+):
+    fake_run(
+        {
+            (
+                "dpkg-query",
+                pattern,
+            ): "".join(f"{pkg}: {path}\n" for pkg, path in files.items())
+        }
+    )
+
+    assert debian.find_packages(name, kind, arch_triplet=TRIPLET) == expected
+
+
+def test_foreign_results_do_not_stop_the_search(fake_run):
+    fake_run(
+        {
+            (
+                "dpkg-query",
+                "*/pkgconfig/sdl2.pc",
+            ): "libsdl2-i386-dev: /usr/lib/i386-linux-gnu/pkgconfig/sdl2.pc\n",
+            ("dpkg-query", "*/bin/sdl2-config"): "libsdl2-dev: /usr/bin/sdl2-config\n",
+        }
+    )
+
+    assert debian.find_packages("sdl2", arch_triplet=TRIPLET) == ["libsdl2-dev"]
+
+
+def test_diversions_are_not_packages(fake_run):
+    fake_run(
+        {
+            ("dpkg-query", "*/bin/sh"): (
+                "diversion by dash from: /usr/bin/sh\n"
+                "diversion by dash to: /usr/bin/sh.distrib\n"
+                "dash: /usr/bin/sh\n"
+            )
+        }
+    )
+
+    assert debian.find_packages("sh", "program", arch_triplet=TRIPLET) == ["dash"]
+
+
+def test_apt_file_results_are_limited_to_the_target_triplet(mocker, fake_run):
+    mocker.patch("shutil.which", return_value="/usr/bin/apt-file")
+    fake_run(
+        {
+            ("apt-file", r".*/libz\.so$"): (
+                "zlib1g-dev: /usr/lib/x86_64-linux-gnu/libz.so\n"
+                "lib32z1-dev: /usr/lib32/libz.so\n"
+            ),
+        }
+    )
+
+    assert debian.find_packages("z", "library", arch_triplet=TRIPLET) == ["zlib1g-dev"]

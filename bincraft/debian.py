@@ -19,12 +19,14 @@ from __future__ import annotations
 
 import dataclasses
 import os
+import posixpath
 import re
 import shutil
 import subprocess
 from collections.abc import Iterable
 
 _NAME_RE = re.compile(r"^[A-Za-z0-9_.+-]+$")
+_PACKAGE_RE = re.compile(r"^[a-z0-9][a-z0-9+.-]+$")
 
 # File patterns, as globs, that identify the package providing a dependency.
 # The names are those used by meson for the dependency kinds.
@@ -36,6 +38,32 @@ _PATTERNS = {
     "program": ["*/bin/{name}", "*/sbin/{name}"],
 }
 
+# Where the files found for each kind may be, so that packages shipping the
+# same file for another architecture or toolchain are left out. The entries are
+# directories that must contain the file, or that must be a parent of it when
+# the second item is True. "{triplet}" is the multiarch triplet of the target.
+_LOCATIONS = {
+    "pkgconfig": (
+        [
+            "/usr/lib/{triplet}/pkgconfig",
+            "/lib/{triplet}/pkgconfig",
+            "/usr/lib/pkgconfig",
+            "/usr/share/pkgconfig",
+        ],
+        False,
+    ),
+    "cmake": (
+        ["/usr/lib/{triplet}/", "/lib/{triplet}/", "/usr/lib/cmake/", "/usr/share/"],
+        True,
+    ),
+    "config-tool": (["/usr/bin", "/usr/sbin", "/bin", "/sbin"], False),
+    "library": (
+        ["/usr/lib/{triplet}", "/lib/{triplet}", "/usr/lib", "/lib"],
+        False,
+    ),
+    "program": (["/usr/bin", "/usr/sbin", "/bin", "/sbin"], False),
+}
+
 # Kinds provided by the toolchain or the C library rather than by a package.
 _NO_PACKAGE = {"system", "builtin", "internal"}
 
@@ -43,7 +71,9 @@ _NO_PACKAGE = {"system", "builtin", "internal"}
 _GUESS_ORDER = ["pkgconfig", "cmake", "config-tool"]
 
 
-def find_packages(name: str, kind: str = "unknown") -> list[str]:
+def find_packages(
+    name: str, kind: str = "unknown", *, arch_triplet: str | None = None
+) -> list[str]:
     """Find the Debian packages providing a dependency.
 
     Installed packages are searched with dpkg, and the archive contents with
@@ -57,6 +87,10 @@ def find_packages(name: str, kind: str = "unknown") -> list[str]:
         toolchain ("system", "builtin" and "internal") have no package.
         With "unknown", the pkg-config, cmake and config-tool kinds are tried
         in that order.
+    :param arch_triplet: The multiarch triplet of the target, such as
+        "x86_64-linux-gnu". When given, only the packages that ship the file
+        in a location used for that target are returned, which leaves out the
+        32-bit, cross-compilation and vendor-specific ones.
 
     :returns: The sorted package names, or an empty list if no package could
         be found.
@@ -70,37 +104,61 @@ def find_packages(name: str, kind: str = "unknown") -> list[str]:
     kinds = _GUESS_ORDER if kind == "unknown" else [kind]
     for candidate in kinds:
         patterns = [p.format(name=name) for p in _PATTERNS.get(candidate, [])]
-        if packages := _search(patterns):
-            return packages
+        owners = _dpkg_search(patterns) + _apt_file_search(patterns)
+        packages = {
+            package
+            for package, path in owners
+            if _is_in_location(path, candidate, arch_triplet)
+        }
+        if packages:
+            return sorted(packages)
     return []
 
 
-def _search(patterns: list[str]) -> list[str]:
-    return sorted({*_dpkg_search(patterns), *_apt_file_search(patterns)})
+def _is_in_location(path: str, kind: str, arch_triplet: str | None) -> bool:
+    if arch_triplet is None:
+        return True
+
+    templates, is_parent = _LOCATIONS[kind]
+    for template in templates:
+        directory = template.format(triplet=arch_triplet)
+        if is_parent:
+            if path.startswith(directory.rstrip("/") + "/"):
+                return True
+        elif posixpath.dirname(path) == directory:
+            return True
+    return False
 
 
-def _dpkg_search(patterns: list[str]) -> list[str]:
-    packages: set[str] = set()
+def _parse_owners(output: str | None) -> list[tuple[str, str]]:
+    """Parse "package[:arch], package: /path" lines into (package, path) pairs."""
+    owners = []
+    for line in (output or "").splitlines():
+        packages, sep, path = line.partition(": /")
+        if not sep:
+            continue
+        names = [package.strip().split(":")[0] for package in packages.split(",")]
+        # dpkg-query also lists diversions, as "diversion by <package> from".
+        if all(_PACKAGE_RE.match(name) for name in names):
+            owners.extend((name, "/" + path.strip()) for name in names)
+    return owners
+
+
+def _dpkg_search(patterns: list[str]) -> list[tuple[str, str]]:
+    owners: list[tuple[str, str]] = []
     for pattern in patterns:
-        result = _run(["dpkg-query", "--search", pattern])
-        for line in (result or "").splitlines():
-            owners, sep, _ = line.partition(": /")
-            if not sep:
-                continue
-            packages.update(owner.strip().split(":")[0] for owner in owners.split(","))
-    return sorted(packages)
+        owners.extend(_parse_owners(_run(["dpkg-query", "--search", pattern])))
+    return owners
 
 
-def _apt_file_search(patterns: list[str]) -> list[str]:
+def _apt_file_search(patterns: list[str]) -> list[tuple[str, str]]:
     if shutil.which("apt-file") is None:
         return []
-    packages: set[str] = set()
+    owners: list[tuple[str, str]] = []
     for pattern in patterns:
         regexp = ".*".join(re.escape(part) for part in pattern.split("*")) + "$"
-        result = _run(["apt-file", "search", "--regexp", "--package-only", regexp])
-        packages.update(line.strip() for line in (result or "").splitlines())
-    packages.discard("")
-    return sorted(packages)
+        owners.extend(_parse_owners(_run(["apt-file", "search", "--regexp", regexp])))
+    return owners
 
 
 def _run(cmd: list[str]) -> str | None:
