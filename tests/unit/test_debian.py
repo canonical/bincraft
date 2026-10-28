@@ -369,3 +369,18 @@ def test_target_triplet_directories_are_preferred(fake_run):
         "a-dev",
         "d-dev",
     ]
+
+
+def test_select_installable_tries_everything_at_once_first(mocker):
+    calls = _simulate(mocker, [])
+
+    debian.select_installable(["a-dev", "b-dev", "c-dev"])
+
+    assert len(calls) == 1
+
+
+def test_select_installable_without_candidates(mocker):
+    calls = _simulate(mocker, [])
+
+    assert debian.select_installable([]) == debian.Selection([], {})
+    assert calls == []

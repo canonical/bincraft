@@ -190,8 +190,9 @@ class Selection:
 def select_installable(packages: Iterable[str]) -> Selection:
     """Choose the packages that can be installed together.
 
-    Each package is added in turn to the set that has been accepted so far,
-    and kept only if apt can still resolve the whole set. This rules out
+    If apt can resolve all the packages at once, they are all selected.
+    Otherwise each one is added in turn to the set that has been accepted so
+    far, and kept only if apt can still resolve the whole set. This rules out
     packages that conflict with another one or whose dependencies cannot be
     satisfied, according to the apt configuration of this system.
 
@@ -199,9 +200,13 @@ def select_installable(packages: Iterable[str]) -> Selection:
 
     :returns: The selected packages and, for each rejected one, the reason.
     """
+    candidates = list(dict.fromkeys(packages))
+    if candidates and _simulate_install(candidates) is None:
+        return Selection(candidates, {})
+
     selected: list[str] = []
     rejected: dict[str, str] = {}
-    for package in dict.fromkeys(packages):
+    for package in candidates:
         error = _simulate_install([*selected, package])
         if error is None:
             selected.append(package)
