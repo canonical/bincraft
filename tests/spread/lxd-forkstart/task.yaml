@@ -18,6 +18,81 @@ execute: |
   TARGET_DIR="/var/snap/lxd/common/lxd/storage-pools/default/stressio"
   mkdir -p "$TARGET_DIR"
 
+  # Function to dump the complete set of LXD and system logs on failure
+  dump_all_lxd_logs() {
+      local name="$1"
+      local cycle="$2"
+      local rc="$3"
+      local out="$4"
+
+      echo "================================================================================"
+      echo "[$(date -Is)] FORKSTART FAILURE DETECTED: container=$name cycle=$cycle rc=$rc"
+      echo "Command output: $out"
+      echo "================================================================================"
+
+      echo ""
+      echo "===== LXD Server Info (lxc info) ====="
+      lxc info 2>&1 || true
+
+      echo ""
+      echo "===== Container Start Log (lxc info --show-log $name) ====="
+      lxc info --show-log "$name" 2>&1 || true
+
+      echo ""
+      echo "===== Expanded Container Config (lxc config show $name --expanded) ====="
+      lxc config show "$name" --expanded 2>&1 || true
+
+      local log_dir="/var/snap/lxd/common/lxd/logs/$name"
+      if [ -d "$log_dir" ]; then
+          echo ""
+          echo "===== Files in $log_dir ====="
+          ls -la "$log_dir" 2>&1 || true
+          for logfile in "$log_dir"/*; do
+              if [ -f "$logfile" ]; then
+                  echo ""
+                  echo "===== File: $logfile ====="
+                  cat "$logfile" 2>&1 || true
+              fi
+          done
+      fi
+
+      echo ""
+      echo "===== Background LXD Monitor Log (/tmp/lxc_monitor.log) ====="
+      if [ -f /tmp/lxc_monitor.log ]; then
+          cat /tmp/lxc_monitor.log 2>&1 || true
+      fi
+
+      echo ""
+      echo "===== Full LXD Daemon Log (/var/snap/lxd/common/lxd/logs/lxd.log) ====="
+      if [ -f /var/snap/lxd/common/lxd/logs/lxd.log ]; then
+          cat /var/snap/lxd/common/lxd/logs/lxd.log 2>&1 || true
+      fi
+
+      echo ""
+      echo "===== LXD Systemd Journal (journalctl -u snap.lxd.daemon) ====="
+      journalctl -u snap.lxd.daemon --no-pager 2>&1 || true
+
+      echo ""
+      echo "===== Kernel Ring Buffer (dmesg -T) ====="
+      dmesg -T 2>&1 || true
+
+      echo ""
+      echo "===== Memory & System State ====="
+      free -h || true
+      uptime || true
+
+      echo ""
+      echo "===== Stressor Logs ====="
+      [ -f /tmp/fio_stress.log ] && echo "--- fio ---" && cat /tmp/fio_stress.log || true
+      [ -f /tmp/stress_ng.log ] && echo "--- stress-ng hdd ---" && cat /tmp/stress_ng.log || true
+      [ -f /tmp/stress_vm.log ] && echo "--- stress-ng vm ---" && cat /tmp/stress_vm.log || true
+      echo "================================================================================"
+  }
+
+  # Start background lxc monitor to stream live daemon events and logs
+  lxc monitor --type=logging --pretty > /tmp/lxc_monitor.log 2>&1 &
+  MONITOR_PID=$!
+
   # 1. Disk I/O stressor: fio with random writes and fsync
   fio --name=randwrite \
       --directory="$TARGET_DIR" \
@@ -80,13 +155,7 @@ execute: |
               OUT=$(lxc start "$NAME" 2>&1)
               RC=$?
               if [ $RC -ne 0 ]; then
-                  echo "[$(date -Is)] cycle=$cycle container=$NAME FAILED rc=$RC: $OUT"
-                  echo "===== lxc info --show-log $NAME ====="
-                  lxc info --show-log "$NAME" 2>&1 || true
-                  echo "===== dmesg (last 50 lines) ====="
-                  dmesg | tail -n 50 || true
-                  echo "===== /var/snap/lxd/common/lxd/logs/lxd.log (last 100 lines) ====="
-                  tail -n 100 /var/snap/lxd/common/lxd/logs/lxd.log 2>&1 || true
+                  dump_all_lxd_logs "$NAME" "$cycle" "$RC" "$OUT"
                   exit 1
               fi
               exit 0
@@ -118,8 +187,9 @@ execute: |
 
 restore: |
   killall fio stress-ng 2>/dev/null || true
+  pkill -f "lxc monitor" 2>/dev/null || true
   PREFIX="repro-${SPREAD_VARIANT}-"
   for i in $(seq 1 8); do
       lxc delete "${PREFIX}${i}" --force 2>/dev/null || true
   done
-  rm -rf /var/snap/lxd/common/lxd/storage-pools/default/stressio /tmp/fio_stress.log /tmp/stress_ng.log /tmp/stress_vm.log
+  rm -rf /var/snap/lxd/common/lxd/storage-pools/default/stressio /tmp/fio_stress.log /tmp/stress_ng.log /tmp/stress_vm.log /tmp/lxc_monitor.log
