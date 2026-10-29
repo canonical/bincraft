@@ -9,84 +9,67 @@ variants:
   - run-3
   - run-4
 
+artifacts:
+  - lxd-logs
+
 prepare: |
   apt-get update
   apt-get install --yes fio stress-ng bc
 
 execute: |
+  mkdir -p lxd-logs
+
   # Target the filesystem LXD uses for its default storage pool
   TARGET_DIR="/var/snap/lxd/common/lxd/storage-pools/default/stressio"
   mkdir -p "$TARGET_DIR"
 
-  # Function to dump the complete set of LXD and system logs on failure
-  dump_all_lxd_logs() {
-      local name="$1"
-      local cycle="$2"
-      local rc="$3"
-      local out="$4"
+  # Function to dump and preserve the complete set of LXD and system logs
+  collect_logs() {
+      local name="${1:-none}"
+      local cycle="${2:-0}"
+      local rc="${3:-0}"
+      local out="${4:-none}"
 
-      echo "================================================================================"
-      echo "[$(date -Is)] FORKSTART FAILURE DETECTED: container=$name cycle=$cycle rc=$rc"
-      echo "Command output: $out"
-      echo "================================================================================"
+      echo "container=$name" > lxd-logs/summary.txt
+      echo "cycle=$cycle" >> lxd-logs/summary.txt
+      echo "rc=$rc" >> lxd-logs/summary.txt
+      echo "command_output=$out" >> lxd-logs/summary.txt
 
-      echo ""
-      echo "===== LXD Server Info (lxc info) ====="
-      lxc info 2>&1 || true
+      lxc info > lxd-logs/lxc-info.txt 2>&1 || true
+      if [ "$name" != "none" ]; then
+          lxc info --show-log "$name" > lxd-logs/lxc-show-log.txt 2>&1 || true
+          lxc config show "$name" --expanded > lxd-logs/lxc-config-expanded.yaml 2>&1 || true
+          if [ -d "/var/snap/lxd/common/lxd/logs/$name" ]; then
+              mkdir -p lxd-logs/container-logs
+              cp -r "/var/snap/lxd/common/lxd/logs/$name"/* lxd-logs/container-logs/ 2>/dev/null || true
+          fi
+      fi
 
-      echo ""
-      echo "===== Container Start Log (lxc info --show-log $name) ====="
-      lxc info --show-log "$name" 2>&1 || true
+      [ -f /tmp/lxc_monitor.log ] && cp /tmp/lxc_monitor.log lxd-logs/lxc-monitor.log || true
+      [ -f /var/snap/lxd/common/lxd/logs/lxd.log ] && cp /var/snap/lxd/common/lxd/logs/lxd.log lxd-logs/lxd.log || true
+      journalctl -u snap.lxd.daemon --no-pager > lxd-logs/journal-snap-lxd-daemon.log 2>&1 || true
+      dmesg -T > lxd-logs/dmesg.log 2>&1 || true
 
-      echo ""
-      echo "===== Expanded Container Config (lxc config show $name --expanded) ====="
-      lxc config show "$name" --expanded 2>&1 || true
-
-      local log_dir="/var/snap/lxd/common/lxd/logs/$name"
-      if [ -d "$log_dir" ]; then
+      {
+          free -h
           echo ""
-          echo "===== Files in $log_dir ====="
-          ls -la "$log_dir" 2>&1 || true
-          for logfile in "$log_dir"/*; do
-              if [ -f "$logfile" ]; then
-                  echo ""
-                  echo "===== File: $logfile ====="
-                  cat "$logfile" 2>&1 || true
-              fi
-          done
-      fi
+          uptime
+          echo ""
+          ps aux
+      } > lxd-logs/system-state.txt 2>&1 || true
 
-      echo ""
-      echo "===== Background LXD Monitor Log (/tmp/lxc_monitor.log) ====="
-      if [ -f /tmp/lxc_monitor.log ]; then
-          cat /tmp/lxc_monitor.log 2>&1 || true
-      fi
+      [ -f /tmp/fio_stress.log ] && cp /tmp/fio_stress.log lxd-logs/fio_stress.log || true
+      [ -f /tmp/stress_ng.log ] && cp /tmp/stress_ng.log lxd-logs/stress_ng.log || true
+      [ -f /tmp/stress_vm.log ] && cp /tmp/stress_vm.log lxd-logs/stress_vm.log || true
 
-      echo ""
-      echo "===== Full LXD Daemon Log (/var/snap/lxd/common/lxd/logs/lxd.log) ====="
-      if [ -f /var/snap/lxd/common/lxd/logs/lxd.log ]; then
-          cat /var/snap/lxd/common/lxd/logs/lxd.log 2>&1 || true
-      fi
-
-      echo ""
-      echo "===== LXD Systemd Journal (journalctl -u snap.lxd.daemon) ====="
-      journalctl -u snap.lxd.daemon --no-pager 2>&1 || true
-
-      echo ""
-      echo "===== Kernel Ring Buffer (dmesg -T) ====="
-      dmesg -T 2>&1 || true
-
-      echo ""
-      echo "===== Memory & System State ====="
-      free -h || true
-      uptime || true
-
-      echo ""
-      echo "===== Stressor Logs ====="
-      [ -f /tmp/fio_stress.log ] && echo "--- fio ---" && cat /tmp/fio_stress.log || true
-      [ -f /tmp/stress_ng.log ] && echo "--- stress-ng hdd ---" && cat /tmp/stress_ng.log || true
-      [ -f /tmp/stress_vm.log ] && echo "--- stress-ng vm ---" && cat /tmp/stress_vm.log || true
+      # Print key logs to stdout for console visibility
       echo "================================================================================"
+      cat lxd-logs/summary.txt
+      echo "================================================================================"
+      if [ -f lxd-logs/lxc-show-log.txt ]; then
+          echo "===== lxc info --show-log $name ====="
+          cat lxd-logs/lxc-show-log.txt
+      fi
   }
 
   # Start background lxc monitor to stream live daemon events and logs
@@ -155,7 +138,7 @@ execute: |
               OUT=$(lxc start "$NAME" 2>&1)
               RC=$?
               if [ $RC -ne 0 ]; then
-                  dump_all_lxd_logs "$NAME" "$cycle" "$RC" "$OUT"
+                  collect_logs "$NAME" "$cycle" "$RC" "$OUT"
                   exit 1
               fi
               exit 0
@@ -184,6 +167,7 @@ execute: |
   done
 
   echo "Completed all $NUM_CYCLES cycles without forkstart failure."
+  collect_logs "all-passed" "$NUM_CYCLES" "0" "success"
 
 restore: |
   killall fio stress-ng 2>/dev/null || true
