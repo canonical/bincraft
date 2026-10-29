@@ -136,25 +136,53 @@ def test_toolchain_dependencies_need_no_package(mocker, packages, find_packages)
     find_packages.assert_not_called()
 
 
-def test_unresolved_items_are_reported(mocker, packages):
+def test_required_items_without_a_package_are_missing(mocker, packages):
     project = _project(
         dependencies=(
             MesonDependency("nope"),
-            MesonDependency("unknown"),
             MesonDependency("vendored", has_fallback=True),
+            MesonDependency("optional", required=False),
+            MesonDependency("feature", required=None),
+            MesonDependency("in-branch", conditional=True),
+            MesonDependency("unknown"),
         ),
-        libraries=(MesonLibrary("nolib"),),
-        programs=(MesonProgram("notool"),),
+        libraries=(MesonLibrary("nolib"), MesonLibrary("optlib", required=False)),
+        programs=(MesonProgram("notool"), MesonProgram("opttool", required=None)),
     )
 
     resolution = _resolve(mocker, project)
 
-    assert resolution.unresolved == [
-        "dependency with a name not known statically",
+    assert resolution.missing == [
         "dependency 'nope'",
+        "dependency 'vendored'",
         "library 'nolib'",
         "program 'notool'",
     ]
+    assert resolution.unnamed == 1
+    assert resolution.unresolved == [
+        "dependency 'optional'",
+        "dependency 'feature'",
+        "dependency 'in-branch'",
+        "library 'optlib'",
+        "program 'opttool'",
+    ]
+
+
+def test_main_fails_when_required_items_are_missing(mocker, packages, capsys):
+    packages[("library", "z")] = ["zlib1g-dev"]
+    mocker.patch(
+        "bincraft.plugins.meson_introspect.introspect_source",
+        return_value=_project(
+            libraries=(MesonLibrary("z"),),
+            dependencies=(MesonDependency("nope"),),
+        ),
+    )
+
+    assert meson_deps.main(["."]) == 1
+
+    out, err = capsys.readouterr()
+    assert out == ""
+    assert "No package provides the required dependency 'nope'." in err
 
 
 def test_rejected_packages_are_reported(mocker, packages):
@@ -178,14 +206,16 @@ def test_main_prints_packages_and_warnings(mocker, packages, capsys):
     packages[("library", "z")] = ["zlib1g-dev"]
     mocker.patch(
         "bincraft.plugins.meson_introspect.introspect_source",
-        return_value=_project(libraries=(MesonLibrary("z"), MesonLibrary("nolib"))),
+        return_value=_project(
+            libraries=(MesonLibrary("z"), MesonLibrary("nolib", required=False))
+        ),
     )
 
     assert meson_deps.main([".", "--arch-triplet", "x86_64-linux-gnu"]) == 0
 
     out, err = capsys.readouterr()
     assert out == "zlib1g-dev\n"
-    assert "No package found for library 'nolib'." in err
+    assert "Skipping the optional library 'nolib': no package provides it." in err
 
 
 def test_main_reports_introspection_errors(mocker, capsys):
@@ -233,7 +263,7 @@ def test_compilers_without_a_package_are_reported(mocker, packages):
     )
 
     assert resolution.packages == []
-    assert resolution.unresolved == ["compiler for 'c'"]
+    assert resolution.missing == ["compiler for 'c'"]
 
 
 def test_compilers_come_first(mocker, packages):
@@ -353,3 +383,13 @@ def test_a_requested_method_that_meson_does_not_list_uses_the_name(
     )
 
     assert resolution.packages == ["zlib1g-dev"]
+
+
+def test_vala_libraries_are_vapis(mocker, packages):
+    packages[("vapi", "posix")] = ["valac-0.56-vapi"]
+
+    resolution = _resolve(
+        mocker, _project(libraries=(MesonLibrary("posix", language="vala"),))
+    )
+
+    assert resolution.packages == ["valac-0.56-vapi"]

@@ -51,7 +51,7 @@ class _Lookup:
 
     label: str
     alternatives: tuple[tuple[str, str], ...]
-    has_fallback: bool = False
+    required: bool = True
 
 
 @dataclasses.dataclass
@@ -60,7 +60,9 @@ class Resolution:
 
     packages: list[str] = dataclasses.field(default_factory=list)
     rejected: dict[str, str] = dataclasses.field(default_factory=dict)
+    missing: list[str] = dataclasses.field(default_factory=list)
     unresolved: list[str] = dataclasses.field(default_factory=list)
+    unnamed: int = 0
 
 
 def resolve_build_packages(
@@ -97,19 +99,29 @@ def resolve_build_packages(
         if dep.kind in _TOOLCHAIN_KINDS or not dep.name:
             continue
         if dep.name == "unknown":
-            resolution.unresolved.append("dependency with a name not known statically")
+            resolution.unnamed += 1
             continue
         alternatives = _dependency_alternatives(dep, known)
         if alternatives:
             lookups.append(
-                _Lookup(f"dependency {dep.name!r}", alternatives, dep.has_fallback)
+                _Lookup(
+                    f"dependency {dep.name!r}",
+                    alternatives,
+                    dep.required is True and not dep.conditional,
+                )
             )
     lookups.extend(
-        _Lookup(f"library {lib.name!r}", (("library", lib.name),))
+        _Lookup(
+            f"library {lib.name!r}",
+            (("vapi" if lib.language == "vala" else "library", lib.name),),
+            lib.required is True,
+        )
         for lib in project.libraries
     )
     lookups.extend(
-        _Lookup(f"program {prog.name!r}", (("program", prog.name),))
+        _Lookup(
+            f"program {prog.name!r}", (("program", prog.name),), prog.required is True
+        )
         for prog in project.programs
     )
 
@@ -123,7 +135,9 @@ def resolve_build_packages(
         for lookup, packages in zip(lookups, results, strict=True):
             if packages:
                 candidates.extend(packages)
-            elif not lookup.has_fallback:
+            elif lookup.required:
+                resolution.missing.append(lookup.label)
+            else:
                 resolution.unresolved.append(lookup.label)
 
     selection = debian.select_installable(candidates)
@@ -179,10 +193,20 @@ def main(argv: Sequence[str] | None = None) -> int:
         print(f"Cannot update the apt-file index: {err}", file=sys.stderr)
         return 1
 
+    if resolution.unnamed:
+        print(
+            f"Cannot look for {resolution.unnamed} dependencies whose name is "
+            "only known when configuring: list them in build-packages.",
+            file=sys.stderr,
+        )
     for item in resolution.unresolved:
-        print(f"No package found for {item}.", file=sys.stderr)
+        print(f"Skipping the optional {item}: no package provides it.", file=sys.stderr)
     for package, reason in resolution.rejected.items():
         print(f"Not installing {package!r}: {reason}", file=sys.stderr)
+    if resolution.missing:
+        for item in resolution.missing:
+            print(f"No package provides the required {item}.", file=sys.stderr)
+        return 1
     print("\n".join(resolution.packages))
     return 0
 
