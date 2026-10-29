@@ -62,3 +62,42 @@ def test_dependency_data_of_meson():
     assert data["pcap"][0] == ("pkgconfig", "libpcap")
     assert ("program", "sdl2-config") in data["sdl2"]
     assert "boost" not in data
+
+
+def test_subprojects_of_a_project(tmp_path):
+    subprojects = tmp_path / "subprojects"
+    (subprojects / "copylib").mkdir(parents=True)
+    (subprojects / "copylib" / "meson.build").write_text("project('copylib')\n")
+    (subprojects / "fetched").mkdir()
+    (subprojects / "fetched" / "meson.build").write_text("project('fetched')\n")
+    (subprojects / "remote.wrap").write_text(
+        "[wrap-git]\n"
+        "url = https://example.com/remote.git\n"
+        "revision = v1\n"
+        "diff_files = remote.patch\n"
+        "\n"
+        "[provide]\n"
+        "dependency_names = remote-1.0\n"
+        "program_names = remote-tool\n"
+    )
+    (subprojects / "fetched.wrap").write_text(
+        "[wrap-git]\nurl = https://example.com/fetched.git\nrevision = main\n"
+    )
+    (tmp_path / "meson.build").write_text("project('main')\n")
+
+    found = meson_data.meson_subprojects(tmp_path)
+
+    assert set(found) == {"copylib", "fetched", "remote"}
+    assert (found["copylib"].is_remote, found["copylib"].present) == (False, True)
+    assert found["copylib"].directory == "subprojects/copylib"
+    assert (found["fetched"].is_remote, found["fetched"].present) == (True, True)
+    remote = found["remote"]
+    assert (remote.type, remote.source, remote.revision) == (
+        "git",
+        "https://example.com/remote.git",
+        "v1",
+    )
+    assert remote.patched
+    assert not remote.present
+    assert "remote-1.0" in remote.dependencies
+    assert remote.programs == ("remote-tool",)

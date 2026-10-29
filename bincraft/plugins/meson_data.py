@@ -17,6 +17,7 @@
 
 from __future__ import annotations
 
+import dataclasses
 import json
 import os
 import pathlib
@@ -88,6 +89,118 @@ print(json.dumps(data))
 """
 
 
+# The subprojects of a project, as meson's own wrap resolver finds them: those
+# that a wrap file describes, and the directories under "subprojects" without
+# one. The source and the patches tell where they come from.
+_SUBPROJECTS_SCRIPT = """\
+import json
+import os
+import sys
+from mesonbuild.wrap.wrap import Resolver
+
+source_dir, subdir = sys.argv[1:3]
+root = os.path.join(source_dir, subdir)
+data = {}
+for name, wrap in Resolver(source_dir, subdir).wraps.items():
+    values = dict(wrap.values)
+    directory = os.path.join(root, values.get("directory", wrap.directory))
+    cached = values.get("source_filename")
+    data[name] = {
+        "type": wrap.type,
+        "directory": os.path.relpath(directory, source_dir),
+        "source": values.get("url") or values.get("source_url"),
+        "revision": values.get("revision"),
+        "patched": any(
+            key in values
+            for key in ("diff_files", "patch_directory", "patch_url", "patch_filename")
+        ),
+        "present": os.path.isfile(os.path.join(directory, "meson.build"))
+        or bool(cached and os.path.isfile(os.path.join(root, "packagecache", cached))),
+        "dependencies": sorted(wrap.provided_deps),
+        "programs": sorted(wrap.provided_programs),
+    }
+print(json.dumps(data))
+"""
+
+
+@dataclasses.dataclass(frozen=True)
+class MesonSubproject:
+    """A subproject of a Meson project.
+
+    :param type: The type of its wrap file, such as "git" or "file", or None
+        for a directory under "subprojects" that has no wrap file.
+    :param directory: Where its source is, relative to the project.
+    :param source: Where its wrap file fetches it from, if it has one.
+    :param revision: The revision that its wrap file fetches, if any.
+    :param patched: Whether its wrap file patches the source it fetches.
+    :param present: Whether its source is in the source tree, so that meson
+        would not need to fetch it.
+    :param dependencies: The dependencies that it provides.
+    :param programs: The programs that it provides.
+    """
+
+    name: str
+    type: str | None
+    directory: str = ""
+    source: str | None = None
+    revision: str | None = None
+    patched: bool = False
+    present: bool = False
+    dependencies: tuple[str, ...] = ()
+    programs: tuple[str, ...] = ()
+
+    @property
+    def is_remote(self) -> bool:
+        """Whether it comes from elsewhere, rather than being part of the project.
+
+        That is the case of every subproject that a wrap file describes, even
+        when its source is in the tree, as it was fetched or released with it.
+        """
+        return self.type is not None
+
+    def describe(self) -> str:
+        """Describe where it comes from, for messages."""
+        if not self.is_remote:
+            return f"subproject {self.name!r}, shipped in the source tree"
+        origin = self.source or "an unknown source"
+        if self.revision:
+            origin += f" at {self.revision}"
+        patches = ", patched" if self.patched else ""
+        return f"subproject {self.name!r} ({self.type} wrap of {origin}{patches})"
+
+
+def meson_subprojects(
+    project_dir: pathlib.Path, subprojects_dir: str = "subprojects"
+) -> dict[str, MesonSubproject]:
+    """Get the subprojects of a Meson project, as meson finds them.
+
+    :param project_dir: The directory containing the top-level meson.build.
+    :param subprojects_dir: The directory of the subprojects, relative to it.
+
+    :returns: The subprojects by name, or nothing if meson cannot be read.
+    """
+    data = _read_meson(_SUBPROJECTS_SCRIPT, str(project_dir), subprojects_dir)
+    if not isinstance(data, dict):
+        return {}
+    try:
+        return {
+            name: MesonSubproject(
+                name=name,
+                type=item["type"],
+                directory=item["directory"],
+                source=item["source"],
+                revision=item["revision"],
+                patched=item["patched"],
+                present=item["present"],
+                dependencies=tuple(item["dependencies"]),
+                programs=tuple(item["programs"]),
+            )
+            for name, item in data.items()
+        }
+    except (TypeError, KeyError):
+        return {}
+
+
 def meson_dependency_data() -> dict[str, list[tuple[str, str]]]:
     """Get how meson looks for the dependencies that it knows by name.
 
@@ -132,14 +245,14 @@ def meson_compiler_data() -> tuple[dict[str, list[str]], dict[str, str]]:
         return {}, {}
 
 
-def _read_meson(script: str) -> object:
+def _read_meson(script: str, *args: str) -> object:
     """Run a script that prints JSON with the Python interpreter of meson.
 
     :returns: The data that the script printed, or None if it failed.
     """
     try:
         result = subprocess.run(
-            [*_meson_interpreter(), "-c", script],
+            [*_meson_interpreter(), "-c", script, *args],
             capture_output=True,
             text=True,
             check=True,

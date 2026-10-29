@@ -157,3 +157,50 @@ def test_dependency_data_is_empty_if_meson_cannot_be_read(mocker, data):
     mocker.patch("bincraft.plugins.meson_data._read_meson", return_value=data)
 
     assert meson_data.meson_dependency_data() == {}
+
+
+def test_subprojects(mocker, tmp_path):
+    read = mocker.patch(
+        "bincraft.plugins.meson_data._read_meson",
+        return_value={
+            "lib": {
+                "type": "git",
+                "directory": "subprojects/lib",
+                "source": "https://example.com/lib.git",
+                "revision": "v1",
+                "patched": True,
+                "present": False,
+                "dependencies": ["lib"],
+                "programs": ["lib-tool"],
+            },
+            "copylib": {
+                "type": None,
+                "directory": "subprojects/copylib",
+                "source": None,
+                "revision": None,
+                "patched": False,
+                "present": True,
+                "dependencies": ["copylib"],
+                "programs": [],
+            },
+        },
+    )
+
+    subprojects = meson_data.meson_subprojects(tmp_path)
+
+    assert read.call_args.args[1:] == (str(tmp_path), "subprojects")
+    lib, copylib = subprojects["lib"], subprojects["copylib"]
+    assert lib.is_remote
+    assert lib.programs == ("lib-tool",)
+    assert lib.describe() == (
+        "subproject 'lib' (git wrap of https://example.com/lib.git at v1, patched)"
+    )
+    assert not copylib.is_remote
+    assert copylib.describe() == "subproject 'copylib', shipped in the source tree"
+
+
+@pytest.mark.parametrize("data", [None, {"lib": {"type": "git"}}])
+def test_subprojects_are_empty_if_meson_cannot_be_read(mocker, tmp_path, data):
+    mocker.patch("bincraft.plugins.meson_data._read_meson", return_value=data)
+
+    assert meson_data.meson_subprojects(tmp_path) == {}
