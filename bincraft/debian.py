@@ -79,9 +79,9 @@ def find_packages(
 ) -> list[str]:
     """Find the Debian packages providing a dependency.
 
-    Installed packages are searched with dpkg, and the archive contents with
-    apt-file, when available. The results are merged, because an installed
-    package may provide a file that the package a build needs also provides.
+    Installed packages are searched with dpkg first: when one provides the
+    file, it is the answer, as nothing else needs to be installed. Otherwise
+    the archive contents are searched with apt-file, when available.
 
     :param name: The dependency name, such as "glib-2.0" for a pkg-config
         module, "m" for a library or "sh" for a program.
@@ -109,15 +109,27 @@ def find_packages(
     kinds = _GUESS_ORDER if kind == "unknown" else [kind]
     for candidate in kinds:
         patterns = [p.format(name=name) for p in _PATTERNS.get(candidate, [])]
-        owners = _dpkg_search(patterns) + _apt_file_search(patterns)
-        ranks: dict[str, int] = {}
-        for package, path in owners:
-            if _is_in_location(path, candidate, arch_triplet):
-                rank = _rank(path, arch_triplet)
-                ranks[package] = min(rank, ranks.get(package, rank))
-        if ranks:
-            return sorted(ranks, key=lambda package: (ranks[package], package))
+        # What an installed package provides needs nothing else, and the
+        # others that provide it, such as alternatives, may conflict with it.
+        if packages := _rank_owners(_dpkg_search(patterns), candidate, arch_triplet):
+            return packages
+        if packages := _rank_owners(
+            _apt_file_search(patterns), candidate, arch_triplet
+        ):
+            return packages
     return []
+
+
+def _rank_owners(
+    owners: list[tuple[str, str]], kind: str, arch_triplet: str | None
+) -> list[str]:
+    """Return the owners of the files in the expected locations, best first."""
+    ranks: dict[str, int] = {}
+    for package, path in owners:
+        if _is_in_location(path, kind, arch_triplet):
+            rank = _rank(path, arch_triplet)
+            ranks[package] = min(rank, ranks.get(package, rank))
+    return sorted(ranks, key=lambda package: (ranks[package], package))
 
 
 def _rank(path: str, arch_triplet: str | None) -> int:

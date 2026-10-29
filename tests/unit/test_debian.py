@@ -154,19 +154,20 @@ def test_apt_file_regexp_for_glob(mocker, fake_run):
     assert regexps == [r".*/libc\+\+\.so$", r".*/libc\+\+\.a$"]
 
 
-def test_installed_and_archive_packages_are_merged(mocker, fake_run):
+def test_installed_packages_elsewhere_are_not_enough(mocker, fake_run):
     mocker.patch("shutil.which", return_value="/usr/bin/apt-file")
     fake_run(
         {
-            ("dpkg-query", "*/libmpfr.so"): "libother-dev: /usr/lib/libmpfr.so\n",
-            ("dpkg-query", "*/libmpfr.a"): "",
+            ("dpkg-query", "*/libmpfr.so"): "vendor-sdk: /opt/vendor/lib/libmpfr.so\n",
             ("apt-file", r".*/libmpfr\.so$"): (
                 "libmpfr-dev: /usr/lib/x86_64-linux-gnu/libmpfr.so\n"
             ),
         }
     )
 
-    assert debian.find_packages("mpfr", "library") == ["libmpfr-dev", "libother-dev"]
+    assert debian.find_packages("mpfr", "library", arch_triplet=TRIPLET) == [
+        "libmpfr-dev"
+    ]
 
 
 def _simulate(mocker, conflicts):
@@ -418,3 +419,20 @@ def test_contents_index_without_apt_file(mocker):
     debian.ensure_contents_index()
 
     run.assert_not_called()
+
+
+def test_installed_packages_are_enough(mocker, fake_run):
+    mocker.patch("shutil.which", return_value="/usr/bin/apt-file")
+    calls = fake_run(
+        {
+            ("dpkg-query", "*/bin/cp"): "coreutils-from-gnu: /usr/bin/cp\n",
+            ("apt-file", r".*/bin/cp$"): (
+                "coreutils-from-gnu: /usr/bin/cp\ncoreutils-from-uutils: /usr/bin/cp\n"
+            ),
+        }
+    )
+
+    assert debian.find_packages("cp", "program", arch_triplet=TRIPLET) == [
+        "coreutils-from-gnu"
+    ]
+    assert not any(c[0] == "apt-file" for c in calls)
