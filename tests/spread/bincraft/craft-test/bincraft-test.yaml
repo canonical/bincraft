@@ -1,9 +1,0 @@
-backends:
-  craft:
-    systems:
-      - ubuntu-24.04:
-          workers: 1
-
-suites:
-  spread/craft-test/:
-    summary: basic tests
