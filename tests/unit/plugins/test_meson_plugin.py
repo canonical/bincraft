@@ -81,6 +81,14 @@ def test_get_build_commands(part_info):
     ]
 
 
+def test_vendored_subprojects_are_passed_on(part_info):
+    plugin = _plugin(part_info, **{"meson-vendored-subprojects": ["a", "b c"]})
+
+    assert plugin.get_build_commands()[0].endswith(
+        "--arch-triplet my-arch-triplet --vendor a --vendor 'b c')"
+    )
+
+
 def test_get_build_commands_without_dependency_resolution(part_info):
     plugin = _plugin(part_info, **{"meson-resolve-dependencies": False})
 

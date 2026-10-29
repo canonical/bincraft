@@ -108,6 +108,8 @@ class MesonIntrospection:
     libraries: tuple[MesonLibrary, ...] = ()
     programs: tuple[MesonProgram, ...] = ()
     languages: tuple[str, ...] = ()
+    subproject_calls: tuple[str, ...] = ()
+    unnamed_subproject_calls: int = 0
 
     @property
     def user_options(self) -> tuple[MesonOption, ...]:
@@ -139,6 +141,10 @@ def introspect_source(project_dir: pathlib.Path) -> MesonIntrospection:
             for name, required in _merge_lookups(lookups.programs).items()
         ),
         languages=tuple(dict.fromkeys(lookups.languages)),
+        subproject_calls=tuple(
+            dict.fromkeys(name for names in lookups.subprojects for name in names)
+        ),
+        unnamed_subproject_calls=sum(1 for names in lookups.subprojects if not names),
     )
 
 
@@ -243,6 +249,7 @@ class _AstLookups:
     )
     programs: list[tuple[str, bool | None]] = dataclasses.field(default_factory=list)
     compilers: dict[str, str] = dataclasses.field(default_factory=dict)
+    subprojects: list[tuple[str, ...]] = dataclasses.field(default_factory=list)
     branches: int = 0
     languages: list[str] = dataclasses.field(default_factory=list)
 
@@ -424,6 +431,10 @@ def _record_call(
         skip = 1 if name == "project" else 0
         for arg in positional[skip:]:
             lookups.languages.extend(_strings(arg, scope) or [])
+    elif kind == "FunctionNode" and name == "subproject":
+        positional = node.get("args", {}).get("positional", [])
+        names = (_strings(positional[0], scope) if positional else None) or []
+        lookups.subprojects.append(tuple(names))
     elif kind == "FunctionNode" and name == "subdir":
         for subdir in (_strings(positional[0], scope) if positional else None) or []:
             on_subdir(subdir, scope)

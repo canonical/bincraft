@@ -133,6 +133,7 @@ class MesonPluginProperties(PluginProperties, frozen=True):
 
     meson_parameters: list[str] = []
     meson_resolve_dependencies: bool = True
+    meson_vendored_subprojects: list[str] = []
 
     source: str
 
@@ -205,9 +206,13 @@ class MesonPlugin(BincraftPlugin):
             return []
 
         triplet = self._part_info.arch_triplet_build_for
+        vendor = "".join(
+            f" --vendor {shlex.quote(name)}"
+            for name in options.meson_vendored_subprojects
+        )
         resolve = (
             f'packages=$("{sys.executable}" -m bincraft.plugins.meson_deps '
-            f'"${{CRAFT_PART_SRC_WORK}}" --arch-triplet {triplet})'
+            f'"${{CRAFT_PART_SRC_WORK}}" --arch-triplet {triplet}{vendor})'
         )
         return [
             resolve,

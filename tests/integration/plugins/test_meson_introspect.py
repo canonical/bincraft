@@ -243,3 +243,20 @@ def test_lookups_in_branches_and_with_other_compilers(tmp_path):
         ("m", "c", True),
     ]
     assert [(p.name, p.required) for p in result.programs] == [("in-branch", None)]
+
+
+def test_subproject_calls(tmp_path):
+    (tmp_path / "meson.build").write_text(
+        "project('calls')\n"
+        "subproject('direct')\n"
+        "foreach name, options : {'a': ['x=1'], 'b': []}\n"
+        "  subproject(name, default_options: options)\n"
+        "endforeach\n"
+        "subproject(meson.project_name())\n"
+        "subproject('direct')\n"
+    )
+
+    result = meson_introspect.introspect_source(tmp_path)
+
+    assert result.subproject_calls == ("direct", "a", "b")
+    assert result.unnamed_subproject_calls == 1

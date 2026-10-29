@@ -23,6 +23,7 @@ from unittest.mock import MagicMock
 import pytest
 from bincraft import debian
 from bincraft.plugins import meson_deps
+from bincraft.plugins.meson_data import MesonSubproject
 from bincraft.plugins.meson_introspect import (
     MesonDependency,
     MesonIntrospection,
@@ -40,6 +41,28 @@ def _project(**kwargs):
         libraries=kwargs.get("libraries", ()),
         programs=kwargs.get("programs", ()),
         languages=kwargs.get("languages", ()),
+        subproject_calls=kwargs.get("subproject_calls", ()),
+        unnamed_subproject_calls=kwargs.get("unnamed_subproject_calls", 0),
+    )
+
+
+@pytest.fixture(autouse=True)
+def subprojects(mocker):
+    """Provide the subprojects of the project, none by default."""
+    found = {}
+    mocker.patch("bincraft.plugins.meson_data.meson_subprojects", return_value=found)
+    return found
+
+
+def _subproject(name, *, remote=True, present=False, provides=()):
+    return MesonSubproject(
+        name=name,
+        type="git" if remote else None,
+        directory=f"subprojects/{name}",
+        source=f"https://example.com/{name}.git" if remote else None,
+        revision="v1" if remote else None,
+        present=present,
+        dependencies=(name, *provides),
     )
 
 
@@ -79,15 +102,21 @@ def find_packages(packages) -> MagicMock:
     return cast(MagicMock, debian.find_packages)
 
 
-def _resolve(mocker, project, arch_triplet="x86_64-linux-gnu", compilers=None):
+def _resolve(
+    mocker, project, arch_triplet="x86_64-linux-gnu", compilers=None, vendored=()
+):
+    projects = project if isinstance(project, dict) else {".": project}
     mocker.patch(
-        "bincraft.plugins.meson_introspect.introspect_source", return_value=project
+        "bincraft.plugins.meson_introspect.introspect_source",
+        side_effect=lambda path: projects[str(path)],
     )
     mocker.patch(
         "bincraft.plugins.meson_data.missing_compilers",
         return_value=compilers or {},
     )
-    return meson_deps.resolve_build_packages(pathlib.Path(), arch_triplet)
+    return meson_deps.resolve_build_packages(
+        pathlib.Path(), arch_triplet, vendored=vendored
+    )
 
 
 def test_dependencies_libraries_and_programs(mocker, packages):
@@ -293,7 +322,7 @@ def test_compilers_are_looked_for_by_the_languages_of_the_project(mocker, packag
 
     meson_deps.resolve_build_packages(pathlib.Path())
 
-    missing.assert_called_once_with(("c", "vala"))
+    missing.assert_called_once_with(["c", "vala"])
 
 
 def test_not_found_dependencies_are_skipped(mocker, packages, find_packages):
@@ -393,3 +422,120 @@ def test_vala_libraries_are_vapis(mocker, packages):
     )
 
     assert resolution.packages == ["valac-0.56-vapi"]
+
+
+def test_subprojects_that_provide_a_missing_dependency_are_named(
+    mocker, packages, subprojects
+):
+    subprojects["neatvnc"] = _subproject("neatvnc", provides=("neatvnc-1",))
+
+    resolution = _resolve(
+        mocker, _project(dependencies=(MesonDependency("neatvnc-1"),))
+    )
+
+    assert resolution.missing == [
+        (
+            "dependency 'neatvnc-1', which subproject 'neatvnc' "
+            "(git wrap of https://example.com/neatvnc.git at v1) provides, but "
+            "subprojects are not used in place of packages"
+        )
+    ]
+
+
+def test_subproject_calls_are_refused(mocker, packages, subprojects):
+    subprojects["ext"] = _subproject("ext", present=True)
+
+    resolution = _resolve(
+        mocker,
+        _project(subproject_calls=("ext", "gone"), unnamed_subproject_calls=1),
+    )
+
+    assert resolution.refused == [
+        (
+            "subproject 'ext' (git wrap of https://example.com/ext.git at v1) is "
+            "built as part of the project, which vendors it: list it in "
+            "meson-vendored-subprojects to allow it"
+        ),
+        (
+            "subproject 'gone' is built as part of the project, which vendors it: "
+            "list it in meson-vendored-subprojects to allow it"
+        ),
+        (
+            "1 subproject whose name is only known when configuring is built as "
+            "part of the project"
+        ),
+    ]
+
+
+def test_vendored_subprojects_need_their_source(mocker, packages, subprojects):
+    subprojects["fetched"] = _subproject("fetched", present=False)
+
+    resolution = _resolve(
+        mocker, _project(subproject_calls=("fetched",)), vendored=("fetched",)
+    )
+
+    assert resolution.refused == [
+        (
+            "subproject 'fetched' (git wrap of https://example.com/fetched.git at v1) "
+            "is not in the source tree, and subprojects are never downloaded"
+        )
+    ]
+
+
+def test_vendored_subprojects_are_resolved_too(mocker, packages, subprojects):
+    subprojects["copylib"] = _subproject("copylib", remote=False, present=True)
+    packages[("pkgconfig", "zlib")] = ["zlib1g-dev"]
+    projects = {
+        ".": _project(subproject_calls=("copylib",)),
+        "subprojects/copylib": _project(
+            dependencies=(MesonDependency("zlib", kind="pkgconfig"),)
+        ),
+    }
+
+    resolution = _resolve(mocker, projects, vendored=("copylib",))
+
+    assert resolution.refused == []
+    assert resolution.packages == ["zlib1g-dev"]
+
+
+def test_subprojects_of_vendored_subprojects_need_vendoring(
+    mocker, packages, subprojects
+):
+    subprojects["copylib"] = _subproject("copylib", remote=False, present=True)
+    subprojects["inner"] = _subproject("inner", remote=False, present=True)
+    projects = {
+        ".": _project(subproject_calls=("copylib",)),
+        "subprojects/copylib": _project(subproject_calls=("inner",)),
+    }
+
+    resolution = _resolve(mocker, projects, vendored=("copylib",))
+
+    assert [r.split(" is ")[0] for r in resolution.refused] == [
+        "subproject 'inner', shipped in the source tree"
+    ]
+
+
+def test_main_fails_on_refused_subprojects(mocker, subprojects, capsys):
+    mocker.patch(
+        "bincraft.plugins.meson_introspect.introspect_source",
+        return_value=_project(subproject_calls=("ext",)),
+    )
+    mocker.patch("bincraft.plugins.meson_data.missing_compilers", return_value={})
+
+    assert meson_deps.main([".", "--vendor", "other"]) == 1
+
+    assert (
+        "Refusing to build: subproject 'ext' is built as part of the project"
+        in capsys.readouterr().err
+    )
+
+
+def test_main_passes_the_vendored_subprojects(mocker):
+    resolve = mocker.patch(
+        "bincraft.plugins.meson_deps.resolve_build_packages",
+        return_value=meson_deps.Resolution(),
+    )
+
+    assert meson_deps.main([".", "--vendor", "a", "--vendor", "b"]) == 0
+
+    assert resolve.call_args.kwargs == {"vendored": ["a", "b"]}
