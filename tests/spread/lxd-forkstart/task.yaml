@@ -22,16 +22,16 @@ prepare: |
 execute: |
   mkdir -p lxd-logs
 
-  # Clean up any leftover containers from previous tasks or aborted runs
+  # Clean up any leftover containers from previous runs
   for inst in $(lxc list -c n --format csv 2>/dev/null); do
       lxc delete "$inst" --force 2>/dev/null || true
   done
 
-  # Target the filesystem LXD uses for its default storage pool
+  # Target directory on the LXD storage pool filesystem
   TARGET_DIR="/var/snap/lxd/common/lxd/storage-pools/default/stressio"
   mkdir -p "$TARGET_DIR"
 
-  # Function to dump and preserve the complete set of LXD and system logs
+  # Function to dump and preserve the complete set of LXD and system logs on failure
   collect_logs() {
       local name="${1:-none}"
       local cycle="${2:-0}"
@@ -63,14 +63,12 @@ execute: |
           echo ""
           uptime
           echo ""
-          ps aux
+          iostat -x 1 3 2>/dev/null || true
       } > lxd-logs/system-state.txt 2>&1 || true
 
       [ -f /tmp/fio_stress.log ] && cp /tmp/fio_stress.log lxd-logs/fio_stress.log || true
-      [ -f /tmp/stress_ng.log ] && cp /tmp/stress_ng.log lxd-logs/stress_ng.log || true
-      [ -f /tmp/stress_vm.log ] && cp /tmp/stress_vm.log lxd-logs/stress_vm.log || true
+      [ -f /tmp/stress_hdd.log ] && cp /tmp/stress_hdd.log lxd-logs/stress_hdd.log || true
 
-      # Print key logs to stdout for console visibility
       echo "================================================================================"
       cat lxd-logs/summary.txt
       echo "================================================================================"
@@ -80,7 +78,7 @@ execute: |
       fi
   }
 
-  # Ensure local base image is cached cleanly BEFORE starting any stressors
+  # 1. Cache base image cleanly BEFORE applying disk stress
   OS_VERSION=$(. /etc/os-release && echo "$VERSION_ID")
   echo "Ensuring local base image is cached (host Ubuntu ${OS_VERSION})..."
   if ! lxc image list local: 2>/dev/null | grep -q 'base-image'; then
@@ -90,33 +88,25 @@ execute: |
         || lxc image copy ubuntu:20.04 local: --alias base-image
   fi
 
-  # Pre-create pool of stopped LXD containers cleanly from cached base image
-  NUM_CONTAINERS=8
-  PREFIX="repro-${SPREAD_VARIANT}-"
+  # 2. Pre-create base template that can be copied (mimicking craft-providers / bincraft lifecycle)
+  BASE_INST="base-template-${SPREAD_VARIANT}"
+  if ! lxc info "$BASE_INST" >/dev/null 2>&1; then
+      lxc init base-image "$BASE_INST"
+  fi
 
-  echo "Pre-creating ${NUM_CONTAINERS} stopped containers..."
-  for i in $(seq 1 "$NUM_CONTAINERS"); do
-      NAME="${PREFIX}${i}"
-      if lxc info "$NAME" >/dev/null 2>&1; then
-          lxc stop "$NAME" --force >/dev/null 2>&1 || true
-      else
-          lxc init base-image "$NAME"
-      fi
-  done
-
-  # Start background lxc monitor to stream live daemon events and logs
+  # 3. Start background LXD debug monitor
   lxc monitor --type=logging --pretty > /tmp/lxc_monitor.log 2>&1 &
   MONITOR_PID=$!
 
-  # 1. Disk I/O stressor: fio with random writes and fsync
-  echo "Starting disk I/O stress (fio + stress-ng hdd)..."
+  # 4. Saturate disk I/O on the LXD storage pool (no artificial memory pressure)
+  echo "Starting heavy disk I/O contention (fio fsync randwrite + stress-ng hdd)..."
   fio --name=randwrite \
       --directory="$TARGET_DIR" \
       --rw=randwrite \
       --bs=4k \
-      --size=256M \
-      --numjobs=2 \
-      --iodepth=4 \
+      --size=512M \
+      --numjobs=4 \
+      --iodepth=8 \
       --direct=0 \
       --fsync=1 \
       --runtime=7200 \
@@ -125,35 +115,31 @@ execute: |
       --output=/tmp/fio_stress.log &
   FIO_PID=$!
 
-  # 2. Disk I/O stressor: stress-ng --hdd
-  stress-ng --hdd 2 --hdd-bytes 256M \
+  stress-ng --hdd 4 --hdd-bytes 512M \
       --timeout 7200s --metrics-brief \
-      --temp-path "$TARGET_DIR" >/tmp/stress_ng.log 2>&1 &
+      --temp-path "$TARGET_DIR" >/tmp/stress_hdd.log 2>&1 &
   STRESS_HDD_PID=$!
 
-  # 3. Memory pressure: sustained ~65-70% RAM utilization (prevents killing lxc itself while maintaining pressure)
-  TOTAL_MEM_KB=$(grep MemTotal /proc/meminfo | awk '{print $2}')
-  VM_BYTES=$(( TOTAL_MEM_KB * 65 / 100 / 1024 ))M
-  echo "Total memory: ${TOTAL_MEM_KB} kB, target stress-ng vm-bytes: ${VM_BYTES}"
-
-  stress-ng --vm 1 --vm-bytes "$VM_BYTES" --vm-keep --timeout 7200s >/tmp/stress_vm.log 2>&1 &
-  STRESS_VM_PID=$!
-
-  # Protect the stress-ng worker process from OOM-killer so memory pressure stays sustained
-  sleep 2
-  for p in $(pgrep -f "stress-ng-vm" || true); do
-      echo -900 > /proc/"$p"/oom_score_adj 2>/dev/null || true
-  done
-
-  # 4. Start/stop capture loop
+  # 5. Run parallel container lifecycle churn:
+  # In each cycle, spawn N parallel container copies from the base instance, start them,
+  # stop them, and delete them. Every attempt uses a globally unique container name
+  # so 'instance already exists' can never happen.
+  NUM_CONTAINERS=6
   NUM_CYCLES=200
-  echo "Starting parallel start/stop cycles (target: ${NUM_CYCLES} cycles)..."
+  echo "Starting container lifecycle cycles under heavy disk I/O (target: ${NUM_CYCLES} cycles, ${NUM_CONTAINERS} concurrent)..."
 
   for cycle in $(seq 1 "$NUM_CYCLES"); do
       pids=()
       for i in $(seq 1 "$NUM_CONTAINERS"); do
-          NAME="${PREFIX}${i}"
+          NAME="inst-${SPREAD_VARIANT}-${cycle}-${i}"
           (
+              # Step A: copy from base template (exact craft-providers pattern)
+              if ! lxc copy "$BASE_INST" "$NAME" 2>&1; then
+                  # fallback to direct init if copy fails
+                  lxc init base-image "$NAME" >/dev/null 2>&1 || true
+              fi
+
+              # Step B: start container (this is where lxd forkstart fails)
               OUT=$(lxc start "$NAME" 2>&1)
               RC=$?
               if [ $RC -ne 0 ]; then
@@ -161,6 +147,10 @@ execute: |
                   collect_logs "$NAME" "$cycle" "$RC" "$OUT"
                   exit 1
               fi
+
+              # Step C: stop and delete
+              lxc stop "$NAME" --force >/dev/null 2>&1 || true
+              lxc delete "$NAME" --force >/dev/null 2>&1 || true
               exit 0
           ) &
           pids+=($!)
@@ -176,24 +166,19 @@ execute: |
           exit 1
       fi
 
-      # Stop containers for next cycle
-      for i in $(seq 1 "$NUM_CONTAINERS"); do
-          lxc stop "${PREFIX}${i}" --force >/dev/null 2>&1 || true
-      done
-
       if [ $((cycle % 10)) -eq 0 ]; then
-          echo "[$(date -Is)] cycle=$cycle OK"
+          echo "[$(date -Is)] cycle=$cycle OK (${NUM_CONTAINERS} containers copied/started/stopped/deleted)"
       fi
   done
 
-  echo "Completed all $NUM_CYCLES cycles without forkstart failure."
+  echo "Completed all $NUM_CYCLES cycles."
   collect_logs "all-passed" "$NUM_CYCLES" "0" "success"
 
 restore: |
   killall fio stress-ng 2>/dev/null || true
   pkill -f "lxc monitor" 2>/dev/null || true
-  PREFIX="repro-${SPREAD_VARIANT}-"
-  for i in $(seq 1 8); do
-      lxc delete "${PREFIX}${i}" --force 2>/dev/null || true
+  # Clean up all created instances
+  for inst in $(lxc list -c n --format csv 2>/dev/null); do
+      lxc delete "$inst" --force 2>/dev/null || true
   done
-  rm -rf /var/snap/lxd/common/lxd/storage-pools/default/stressio /tmp/fio_stress.log /tmp/stress_ng.log /tmp/stress_vm.log
+  rm -rf /var/snap/lxd/common/lxd/storage-pools/default/stressio /tmp/fio_stress.log /tmp/stress_hdd.log
