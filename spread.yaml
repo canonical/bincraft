@@ -1,13 +1,11 @@
-project: bincraft
+project: lxd-repro
 
-path: /bincraft
+path: /repro
 environment:
-  PATH: /tmp/spread-venv/bin:/snap/bin:$PATH
-  CRAFT_DEBUG: 1
+  PATH: /snap/bin:$PATH
 
 include:
   - tests/spread/
-  - docs/
 
 backends:
   openstack:
@@ -28,22 +26,10 @@ backends:
       NO_PROXY: "127.0.0.1,127.0.0.53,localhost"
       NTP_SERVER: "ntp.ps7.internal"
     systems: &openstack-systems
-      - ubuntu-22.04-64:
-          image: snapd-spread/ubuntu-22.04-64
-          workers: 1
-          storage: 20G
       - ubuntu-24.04-64:
           image: snapd-spread/ubuntu-24.04-64
-          workers: 8
+          workers: 4
           storage: 20G
-      - ubuntu-26.04-64:
-          image: snapd-spread/ubuntu-26.04-64
-          workers: 1
-          storage: 20G
-      - centos-9-64:
-          image: snapd-spread/centos-9-64
-          workers: 1
-          storage: preserve-size
 
   openstack-dev:
     type: openstack
@@ -61,8 +47,6 @@ backends:
   multipass:
     type: adhoc
     systems:
-      - ubuntu-22.04:
-          workers: 2
       - ubuntu-24.04:
           workers: 2
     allocate: |
@@ -78,9 +62,8 @@ backends:
       system=$(echo "${SPREAD_SYSTEM}" | tr . -)
       instance_name="spread-${SPREAD_BACKEND}-${instance_num}-${system}"
 
-      multipass launch --disk 20G --memory 2G --name "${instance_name}" "${multipass_image}"
+      multipass launch --disk 20G --memory 4G --cpus 4 --name "${instance_name}" "${multipass_image}"
 
-      # Enable PasswordAuthentication for root over SSH.
       multipass exec "$instance_name" -- \
         sudo sh -c "echo root:${SPREAD_PASSWORD} | sudo chpasswd"
       multipass exec "$instance_name" -- \
@@ -95,9 +78,6 @@ backends:
       multipass exec "$instance_name" -- \
         sudo systemctl restart ssh
 
-      multipass exec "$instance_name" -- sudo lxd init --auto
-
-      # Get the IP from the instance
       ip=$(multipass info --format csv "$instance_name" | tail -1 | cut -d\, -f3)
       ADDRESS "$ip"
     discard: |
@@ -106,93 +86,36 @@ backends:
 
 prepare: |
   set -e
-  if grep -q debian /etc/os-release; then
-    # Some tests need packages from universe, which isn't on openstack images
-    add-apt-repository universe
-    # Some tests install packages on the host, so let's update the package lists
-    apt update
-    apt install --yes snapd
-  elif grep -q centos /etc/os-release; then
-    # Enable EPEL see https://docs.fedoraproject.org/en-US/epel/
-    dnf config-manager --set-enabled crb
-    dnf install -y epel-release epel-next-release
-
-    dnf install --assumeyes snapd
-    systemctl enable --now snapd.socket
+  if [ "${SNAPD_USE_PROXY:-}" = "true" ]; then
+    mkdir -p /etc/systemd/system/snapd.service.d
+    cat <<EOF > /etc/systemd/system/snapd.service.d/proxy.conf
+  [Service]
+  Environment=HTTPS_PROXY="$HTTPS_PROXY" HTTP_PROXY="$HTTP_PROXY" https_proxy="$HTTPS_PROXY" http_proxy="$HTTP_PROXY" NO_PROXY="$NO_PROXY" no_proxy="$NO_PROXY"
+  EOF
+    systemctl daemon-reload
+    systemctl restart snapd.service
   fi
 
   snap wait system seed.loaded
 
-  #shellcheck source=tests/spread/tools.sh
-  . tests/spread/tools.sh
-  if [ -n "${HTTP_PROXY:-}" ]; then
-    # The snapd daemon doesn't see the environment variables, so we must modify its config
-    # to use a proxy with it. Came from:
-    # https://github.com/canonical/snapd/blob/619cc925793591348db21bb45fa4af65288d2c42/tests/lib/prepare.sh#L90
-    tools_setup_snapd_proxy
-  fi
-
   snap install lxd --channel=5.21/candidate
-
-  # Currently we're using the fetch-service from the 'candidate' channel
-  snap install --candidate fetch-service
-
-  # The /snap directory does not exist in some environments
-  [ ! -d /snap ] && ln -s /var/lib/snapd/snap /snap
 
   /snap/bin/lxd waitready --timeout=30
   /snap/bin/lxd init --auto
 
   if [ -n "${HTTP_PROXY:-}" ]; then
-    # Lxd either can't access or doesn't fallback to the environment variables,
-    # so we must set them. This is needed to download remote images.
     lxc config set core.proxy_http "$HTTP_PROXY"
     lxc config set core.proxy_https "$HTTPS_PROXY"
     lxc config set core.proxy_ignore_hosts "$NO_PROXY"
   fi
 
-  snap install --dangerous --classic tests/spread/bincraft*.snap
-
-  if [ -f tests/spread/craft-sd*.snap ]; then
-    snap install --dangerous tests/spread/craft-sd*.snap
-  fi
-
 restore-each: |
-  # Cleanup after each task.
-  if lxc project info bincraft > /dev/null 2>&1 ; then
-    for instance in $(lxc --project=bincraft list -c n --format csv); do
-      # Don't remove the base instance, we want to reuse it between tests
-      if ! [[ $instance =~ ^base-instance-* ]]; then
-        lxc --project=bincraft delete --force "$instance"
-      fi
-    done
-  fi
+  for instance in $(lxc list -c n --format csv 2>/dev/null); do
+    lxc delete --force "$instance" 2>/dev/null || true
+  done
 
 suites:
-  docs/tutorials/code/:
-    summary: tests tutorial from the docs
+  tests/spread/:
+    summary: LXD forkstart reproducer
     systems:
       - ubuntu-24.04*
-
-  docs/how-to/code/:
-    summary: tests how-to guides from the docs
-    systems:
-      - ubuntu-24.04*
-
-  docs/reference/code/:
-    summary: tests reference code from the docs
-    systems:
-      - ubuntu-24.04*
-
-  tests/spread/bincraft/:
-    summary: general bincraft tests
-    systems:
-      - ubuntu-24.04*
-
-  tests/spread/sourcecraft/:
-    summary: tests for "legacy" sourcecraft behavior
-    systems:
-      - ubuntu-24.04*
-
-  tests/spread/foreign/:
-    summary: smoke tests for multiple systems

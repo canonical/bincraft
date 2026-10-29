@@ -1,7 +1,0 @@
-summary: Pull sourcecraft sources using bincraft
-
-execute: |
-  bincraft pull --verbose
-
-restore: |
-  bincraft clean
