@@ -43,7 +43,7 @@ jobs:
         run: pkgproxyctl setup snapcraft -addr "${{ steps.pkgproxy.outputs.addr }}" | sudo sh
       - name: Verify the LXC pre-start hook was provisioned
         run: |
-          HOOK_PATH=$(lxc profile get default raw.lxc --project snapcraft | sed -n 's/^lxc.hook.pre-start = //p')
+          HOOK_PATH=$(sudo lxc profile get default raw.lxc --project snapcraft | sed -n 's/^lxc.hook.pre-start = //p')
           if [ -z "$HOOK_PATH" ] || ! sudo test -x "$HOOK_PATH"; then
             echo "::error::pkgproxy pre-start hook not provisioned/executable at '${HOOK_PATH}'" >&2
             exit 1
