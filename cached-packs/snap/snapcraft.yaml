@@ -15,5 +15,7 @@ parts:
   my-part:
     # See 'snapcraft plugins'
     plugin: nil
-    stage-packages: [hello_bins]
-    build-snaps: [chisel]
+    #build-snaps: [chisel]
+    #stage-packages: [hello_bins]
+    build-packages: [default-jdk]
+    stage-packages: [default-jre]
