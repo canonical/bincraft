@@ -1,8 +1,0 @@
-summary: Build using debs
-
-execute: |
-  bincraft pack -v
-
-restore: |
-  rm -f debs*.tar.xz
-  bincraft clean

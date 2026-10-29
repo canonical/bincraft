@@ -1,0 +1,125 @@
+summary: Reproduce LXD forkstart failure under resource contention
+
+systems:
+  - ubuntu-24.04*
+
+variants:
+  - run-1
+  - run-2
+  - run-3
+  - run-4
+
+prepare: |
+  apt-get update
+  apt-get install --yes fio stress-ng bc
+
+execute: |
+  # Target the filesystem LXD uses for its default storage pool
+  TARGET_DIR="/var/snap/lxd/common/lxd/storage-pools/default/stressio"
+  mkdir -p "$TARGET_DIR"
+
+  # 1. Disk I/O stressor: fio with random writes and fsync
+  fio --name=randwrite \
+      --directory="$TARGET_DIR" \
+      --rw=randwrite \
+      --bs=4k \
+      --size=256M \
+      --numjobs=2 \
+      --iodepth=4 \
+      --direct=0 \
+      --fsync=1 \
+      --runtime=3600 \
+      --time_based \
+      --group_reporting \
+      --output=/tmp/fio_stress.log &
+  FIO_PID=$!
+
+  # 2. Disk I/O stressor: stress-ng --hdd
+  stress-ng --hdd 2 --hdd-bytes 256M \
+      --timeout 3600s --metrics-brief \
+      --temp-path "$TARGET_DIR" >/tmp/stress_ng.log 2>&1 &
+  STRESS_HDD_PID=$!
+
+  # 3. Memory pressure: sustained ~85% RAM utilization
+  TOTAL_MEM_KB=$(grep MemTotal /proc/meminfo | awk '{print $2}')
+  VM_BYTES=$(( TOTAL_MEM_KB * 85 / 100 / 1024 ))M
+  echo "Total memory: ${TOTAL_MEM_KB} kB, target stress-ng vm-bytes: ${VM_BYTES}"
+
+  stress-ng --vm 1 --vm-bytes "$VM_BYTES" --vm-keep --timeout 3600s >/tmp/stress_vm.log 2>&1 &
+  STRESS_VM_PID=$!
+
+  # Protect the stress-ng worker process from OOM-killer so memory pressure stays sustained
+  sleep 2
+  for p in $(pgrep -f "stress-ng-vm" || true); do
+      echo -900 > /proc/"$p"/oom_score_adj 2>/dev/null || true
+  done
+
+  # 4. Pre-create pool of LXD containers
+  NUM_CONTAINERS=8
+  PREFIX="repro-${SPREAD_VARIANT}-"
+
+  echo "Caching base Ubuntu image..."
+  lxc init ubuntu:24.04 "${PREFIX}img-cache-tmp"
+  lxc delete "${PREFIX}img-cache-tmp" --force
+
+  echo "Pre-creating ${NUM_CONTAINERS} containers..."
+  for i in $(seq 1 "$NUM_CONTAINERS"); do
+      NAME="${PREFIX}${i}"
+      lxc init ubuntu:24.04 "$NAME"
+  done
+
+  # 5. Start/stop capture loop
+  NUM_CYCLES=100
+  echo "Starting parallel start/stop cycles (target: ${NUM_CYCLES} cycles)..."
+
+  for cycle in $(seq 1 "$NUM_CYCLES"); do
+      pids=()
+      for i in $(seq 1 "$NUM_CONTAINERS"); do
+          NAME="${PREFIX}${i}"
+          (
+              OUT=$(lxc start "$NAME" 2>&1)
+              RC=$?
+              if [ $RC -ne 0 ]; then
+                  echo "[$(date -Is)] cycle=$cycle container=$NAME FAILED rc=$RC: $OUT"
+                  echo "===== lxc info --show-log $NAME ====="
+                  lxc info --show-log "$NAME" 2>&1 || true
+                  echo "===== dmesg (last 50 lines) ====="
+                  dmesg | tail -n 50 || true
+                  echo "===== /var/snap/lxd/common/lxd/logs/lxd.log (last 100 lines) ====="
+                  tail -n 100 /var/snap/lxd/common/lxd/logs/lxd.log 2>&1 || true
+                  exit 1
+              fi
+              exit 0
+          ) &
+          pids+=($!)
+      done
+
+      cycle_fail=0
+      for pid in "${pids[@]}"; do
+          wait "$pid" || cycle_fail=1
+      done
+
+      if [ "$cycle_fail" -eq 1 ]; then
+          echo "LXD forkstart failure reproduced on cycle $cycle!"
+          exit 1
+      fi
+
+      # Stop containers for next cycle
+      for i in $(seq 1 "$NUM_CONTAINERS"); do
+          lxc stop "${PREFIX}${i}" --force >/dev/null 2>&1 || true
+      done
+
+      if [ $((cycle % 10)) -eq 0 ]; then
+          echo "[$(date -Is)] cycle=$cycle OK"
+      fi
+  done
+
+  echo "Completed all $NUM_CYCLES cycles without forkstart failure."
+
+restore: |
+  killall fio stress-ng 2>/dev/null || true
+  PREFIX="repro-${SPREAD_VARIANT}-"
+  for i in $(seq 1 8); do
+      lxc delete "${PREFIX}${i}" --force 2>/dev/null || true
+  done
+  rm -rf /var/snap/lxd/common/lxd/storage-pools/default/stressio /tmp/fio_stress.log /tmp/stress_ng.log /tmp/stress_vm.log

@@ -1,9 +1,0 @@
-summary: Test task example
-
-execute: |
-  mkdir payload
-  pushd payload
-  tar xf "$CRAFT_ARTIFACT"
-  echo "Run a package test"
-  popd
-  rm -Rf payload
