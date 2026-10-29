@@ -68,6 +68,7 @@ launchpad
 lcm
 libcurl
 logfiles?
+lookups
 lxd
 maintainer(s|'s)?
 Makefiles?

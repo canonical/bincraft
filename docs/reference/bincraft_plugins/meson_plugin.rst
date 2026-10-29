@@ -14,10 +14,8 @@ The project is configured with the filesystem hierarchy paths used by the
 libraries go to ``/usr/lib/<triplet>``, and the system configuration and variable
 data to ``/etc`` and ``/var``.
 
-Subprojects are never used in place of a dependency: meson runs with
-``--wrap-mode=nofallback``, so a dependency comes from the archive even when the
-project ships a wrap file or the sources of a subproject for it, and it is
-never downloaded nor vendored.
+Subprojects are never used in place of a dependency, and are only built when
+they are explicitly vendored. See :ref:`meson_plugin_subprojects`.
 
 
 Dependencies
@@ -37,8 +35,12 @@ listed in ``build-packages``. The packages come from the following:
   Meson finds with its own logic, such as ``pcap`` or ``sdl2``, the names and
   methods that Meson registers for them are used. Dependencies provided by the
   compiler or the C library, such as ``threads`` or ``dl``, need no package.
-- Each library looked up with ``find_library()``.
+- Each library looked up with ``find_library()``. For the Vala compiler, this is
+  the package of the VAPI file, unless the project ships it.
 - Each program looked up with ``find_program()``.
+
+When a package already installed provides what is looked up, nothing else is
+installed for it.
 
 Dependencies are found with ``dpkg-query`` and ``apt-file``, whose index is
 downloaded the first time only, as ``apt-get update`` keeps it current
@@ -46,13 +48,50 @@ afterwards. Only the packages
 that ship the file where the target architecture expects it are considered,
 which leaves out the 32-bit and cross-compilation packages. Those left are
 installed together, unless apt reports that they conflict or cannot be installed,
-in which case the first one wins. The ones that are not installed, and the
-names that cannot be mapped to a package, are reported in the build output.
+in which case the first one wins. The ones that are not installed are reported
+in the build output.
+
+The build fails before configuring when no package provides something that the
+project requires. What is optional is skipped, with a note in the build output:
+dependencies and lookups with ``required: false``, those that depend on a
+feature option, such as ``required: get_option('docs')``, and those made in an
+``if`` branch, which depend on the configuration. Meson then disables what
+needs them, as its ``auto`` features do by default. To build without
+something that is required, or to make the build fail when a feature cannot be
+enabled, set the options with ``meson-parameters``, such as
+``-Dvnc=disabled`` or ``-Dauto_features=enabled``.
 
 The sources are scanned statically, so every branch of a ``meson.build`` file is
 considered, and dependencies whose names are only known when the project is
 configured are not installed. The programs that Meson modules run on their own, such
 as ``itstool``, are not detected either. List those in ``build-packages``.
+
+
+.. _meson_plugin_subprojects:
+
+Subprojects
+-----------
+
+Subprojects are other projects that a Meson project builds with its own, from
+the sources that a wrap file fetches or that are in its ``subprojects``
+directory. Building them vendors them, while what a bin depends on must come
+from the archive. The plugin doesn't vendor them:
+
+- Meson runs with ``--wrap-mode=nofallback``, so it never builds a subproject in
+  place of a dependency, even one that the project gives as a ``fallback``, or
+  one that a wrap file provides. A dependency that the archive doesn't provide
+  is reported as missing, with the subproject that the project would have used
+  instead and where it comes from.
+- A subproject that the project builds itself with ``subproject()`` makes the
+  build fail, with where the subproject comes from: the repository and revision
+  of its wrap file, and whether the wrap file patches it. A wrap file means that
+  the subproject comes from elsewhere, even when its sources are in the source
+  tree. To build it anyway, list it in ``meson-vendored-subprojects``; its
+  sources must be in the source tree, as they are never downloaded.
+
+The dependencies of a vendored subproject are installed as those of the project,
+and so are the subprojects that it builds itself. The files that it installs go
+into a separate ``vendor-<subproject>`` slice.
 
 
 Slices
@@ -85,6 +124,8 @@ when the project has several parts.
       - The files in ``/etc``.
     * - ``tests``
       - The files that Meson tags as ``tests``, such as the installed tests.
+    * - ``vendor-<subproject>``
+      - The files that a vendored subproject installs.
 
 Meson tags what it installs, with the ``install_tag`` keyword of the project and
 its own defaults. A file tagged ``devel`` goes into ``dev``, ``doc`` and ``man``
@@ -118,6 +159,17 @@ meson-resolve-dependencies
 Whether to install the packages that the sources need, as described above. Set
 it to ``false`` to list every package in ``build-packages``. This also stops
 the plugin from installing ``apt-file`` and updating its index.
+
+meson-vendored-subprojects
+~~~~~~~~~~~~~~~~~~~~~~~~~~
+
+**Type:** list of strings
+
+**Default:** ``[]``
+
+The subprojects that the project may build with ``subproject()``, which vendors
+them. Their sources must be in the source tree. See
+:ref:`meson_plugin_subprojects`.
 
 
 Example
