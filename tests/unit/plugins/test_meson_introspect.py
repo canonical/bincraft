@@ -212,3 +212,16 @@ def test_read_build_info(tmp_path):
     )
 
     assert result == {"installed": {"/b/app": "/usr/bin/app"}}
+
+
+@pytest.mark.parametrize(
+    ("lookups", "expected"),
+    [
+        ([("a", False), ("a", True)], {"a": True}),
+        ([("a", False), ("a", None)], {"a": None}),
+        ([("a", False), ("a", False)], {"a": False}),
+        ([("a", None), ("b", True)], {"a": None, "b": True}),
+    ],
+)
+def test_lookups_of_the_same_name_are_merged(lookups, expected):
+    assert meson_introspect._merge_lookups(lookups) == expected

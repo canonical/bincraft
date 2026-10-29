@@ -23,9 +23,11 @@ import pathlib
 import subprocess
 import tempfile
 from collections.abc import Callable
-from typing import Any
+from typing import Any, TypeVar
 
 from craft_cli import CraftError
+
+_Key = TypeVar("_Key")
 
 
 @dataclasses.dataclass(frozen=True)
@@ -61,16 +63,29 @@ class MesonOption:
 
 @dataclasses.dataclass(frozen=True)
 class MesonLibrary:
-    """A library looked up with find_library()."""
+    """A library looked up with find_library().
+
+    :param required: None when it depends on a value only known at configure
+        time, such as a feature option, or when it is looked up in a branch.
+    :param language: The language of the compiler it is looked up with, when
+        known, such as "vala" for a VAPI.
+    """
 
     name: str
+    required: bool | None = True
+    language: str | None = None
 
 
 @dataclasses.dataclass(frozen=True)
 class MesonProgram:
-    """A program looked up with find_program()."""
+    """A program looked up with find_program().
+
+    :param required: None when it depends on a value only known at configure
+        time, such as a feature option, or when it is looked up in a branch.
+    """
 
     name: str
+    required: bool | None = True
 
 
 @dataclasses.dataclass(frozen=True)
@@ -116,9 +131,13 @@ def introspect_source(project_dir: pathlib.Path) -> MesonIntrospection:
         result,
         dependencies=lookups.apply_to(result.dependencies),
         libraries=tuple(
-            MesonLibrary(name) for name in dict.fromkeys(lookups.libraries)
+            MesonLibrary(name, required, language)
+            for (name, language), required in _merge_lookups(lookups.libraries).items()
         ),
-        programs=tuple(MesonProgram(name) for name in dict.fromkeys(lookups.programs)),
+        programs=tuple(
+            MesonProgram(name, required)
+            for name, required in _merge_lookups(lookups.programs).items()
+        ),
         languages=tuple(dict.fromkeys(lookups.languages)),
     )
 
@@ -219,8 +238,12 @@ class _AstLookups:
     """The dependencies, libraries and programs looked up in meson.build files."""
 
     dependencies: list[_DependencyCall] = dataclasses.field(default_factory=list)
-    libraries: list[str] = dataclasses.field(default_factory=list)
-    programs: list[str] = dataclasses.field(default_factory=list)
+    libraries: list[tuple[tuple[str, str | None], bool | None]] = dataclasses.field(
+        default_factory=list
+    )
+    programs: list[tuple[str, bool | None]] = dataclasses.field(default_factory=list)
+    compilers: dict[str, str] = dataclasses.field(default_factory=dict)
+    branches: int = 0
     languages: list[str] = dataclasses.field(default_factory=list)
 
     def apply_to(
@@ -257,6 +280,20 @@ class _AstLookups:
         for skipped in calls[position:]:
             result.extend(skipped.as_dependencies())
         return tuple(result)
+
+
+def _merge_lookups(lookups: list[tuple[_Key, bool | None]]) -> dict[_Key, bool | None]:
+    """Merge the lookups of the same name: required if any of them is."""
+    merged: dict[_Key, bool | None] = {}
+    for name, required in lookups:
+        previous = merged.get(name, False)
+        if previous is True or required is True:
+            merged[name] = True
+        elif previous is None or required is None:
+            merged[name] = None
+        else:
+            merged[name] = False
+    return merged
 
 
 def _scan_ast(project_dir: pathlib.Path) -> _AstLookups:
@@ -346,12 +383,18 @@ def _walk_ast(
     if kind == "ForeachClauseNode":
         _walk_foreach(node, lookups, scope, on_subdir)
         return
+    if kind in ("IfClauseNode", "TernaryNode"):
+        lookups.branches += 1
+        for value in node.values():
+            _walk_ast(value, lookups, scope, on_subdir)
+        lookups.branches -= 1
+        return
 
     _record_call(node, lookups, scope, on_subdir)
     for value in node.values():
         _walk_ast(value, lookups, scope, on_subdir)
     if kind == "AssignmentNode":
-        _record_assignment(node, scope)
+        _record_assignment(node, lookups, scope)
 
 
 def _record_call(
@@ -376,9 +419,8 @@ def _record_call(
         )
     elif kind == "FunctionNode" and name == "find_program":
         if program := _first_string_arg(node):
-            lookups.programs.append(program)
+            lookups.programs.append((program, _lookup_required(node, lookups)))
     elif kind == "FunctionNode" and name in ("project", "add_languages"):
-        positional = node.get("args", {}).get("positional", [])
         skip = 1 if name == "project" else 0
         for arg in positional[skip:]:
             lookups.languages.extend(_strings(arg, scope) or [])
@@ -387,12 +429,22 @@ def _record_call(
             on_subdir(subdir, scope)
     elif kind == "MethodNode" and name == "find_library":
         if library := _first_string_arg(node):
-            lookups.libraries.append(library)
+            language = _compiler_language(node.get("object"), lookups)
+            # A VAPI looked up in given directories is one that the project
+            # ships, as Vala has no system search path for them.
+            if language != "vala" or _kwarg(node, "dirs") is None:
+                lookups.libraries.append(
+                    ((library, language), _lookup_required(node, lookups))
+                )
 
 
-def _record_assignment(node: dict[str, Any], scope: dict[str, list[str]]) -> None:
-    """Record the strings that a variable is set to, when they are known."""
+def _record_assignment(
+    node: dict[str, Any], lookups: _AstLookups, scope: dict[str, list[str]]
+) -> None:
+    """Record the strings or the compiler that a variable is set to, if known."""
     value = node.get("value", {})
+    if language := _compiler_language(value, lookups):
+        lookups.compilers[node["var_name"]] = language
     if value.get("node") == "DictNode":
         # Loops over a dictionary only need its keys to be known.
         scope[node["var_name"]] = _dict_keys(value)
@@ -430,6 +482,26 @@ def _walk_foreach(
             if (values := _strings(items, scope)) is not None:
                 inner[variable] = values
     _walk_ast(node["block"], lookups, inner, on_subdir)
+
+
+def _compiler_language(node: object, lookups: _AstLookups) -> str | None:
+    """Return the language of a compiler object, when it is known.
+
+    This is either a call to meson.get_compiler() or a variable set to one.
+    """
+    if not isinstance(node, dict):
+        return None
+    if node.get("node") == "IdNode":
+        return lookups.compilers.get(node["value"])
+    if node.get("node") == "MethodNode" and node.get("name") == "get_compiler":
+        return _first_string_arg(node)
+    return None
+
+
+def _lookup_required(node: dict[str, Any], lookups: _AstLookups) -> bool | None:
+    """Return whether a lookup is required, unknown when made in a branch."""
+    required = _required(node)
+    return None if required is True and lookups.branches else required
 
 
 def _kwarg(node: dict[str, Any], key: str) -> dict[str, Any] | None:

@@ -204,3 +204,42 @@ def test_source_languages():
     result = meson_introspect.introspect_source(KINDS_PROJECT)
 
     assert result.languages == ("c", "vala", "cpp")
+
+
+def test_source_libraries_and_programs_requirement():
+    result = meson_introspect.introspect_source(KINDS_PROJECT)
+
+    assert [(lib.name, lib.required) for lib in result.libraries] == [
+        ("m", False),
+        ("z", False),
+        ("nonexistent", False),
+    ]
+    assert [(p.name, p.required) for p in result.programs] == [
+        ("sh", True),
+        ("nonexistent-tool", False),
+    ]
+
+
+def test_lookups_in_branches_and_with_other_compilers(tmp_path):
+    (tmp_path / "meson.build").write_text(
+        "project('branches')\n"
+        "valac = meson.get_compiler('vala', required: false)\n"
+        "valac.find_library('posix')\n"
+        "valac.find_library('shipped', dirs: meson.current_source_dir())\n"
+        "meson.get_compiler('c', required: false).find_library('m')\n"
+        "if get_option('x')\n"
+        "  find_program('in-branch')\n"
+        "endif\n"
+        "find_program(get_option('x') ? 'ternary' : 'other')\n"
+    )
+    (tmp_path / "meson_options.txt").write_text(
+        "option('x', type: 'boolean', value: false)\n"
+    )
+
+    result = meson_introspect.introspect_source(tmp_path)
+
+    assert [(lib.name, lib.language, lib.required) for lib in result.libraries] == [
+        ("posix", "vala", True),
+        ("m", "c", True),
+    ]
+    assert [(p.name, p.required) for p in result.programs] == [("in-branch", None)]
