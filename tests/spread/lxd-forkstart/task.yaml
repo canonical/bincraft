@@ -26,6 +26,9 @@ execute: |
   for inst in $(lxc list -c n --format csv 2>/dev/null); do
       lxc delete "$inst" --force 2>/dev/null || true
   done
+  for inst in $(lxc --project repro list -c n --format csv 2>/dev/null); do
+      lxc --project repro delete "$inst" --force 2>/dev/null || true
+  done
 
   # Target directory on the LXD storage pool filesystem
   TARGET_DIR="/var/snap/lxd/common/lxd/storage-pools/default/stressio"
@@ -44,30 +47,32 @@ execute: |
       echo "command_output=$out" >> lxd-logs/summary.txt
 
       lxc info > lxd-logs/lxc-info.txt 2>&1 || true
-      if [ "$name" != "none" ]; then
-          lxc info --show-log "$name" > lxd-logs/lxc-show-log.txt 2>&1 || true
-          lxc config show "$name" --expanded > lxd-logs/lxc-config-expanded.yaml 2>&1 || true
-          if [ -d "/var/snap/lxd/common/lxd/logs/$name" ]; then
-              mkdir -p lxd-logs/container-logs
-              cp -r "/var/snap/lxd/common/lxd/logs/$name"/* lxd-logs/container-logs/ 2>/dev/null || true
-          fi
+      lxc --project repro info > lxd-logs/lxc-project-repro-info.txt 2>&1 || true
+      if [ "$name" != "none" ] && [ "$name" != "all-passed" ]; then
+          lxc --project repro info --show-log "$name" > lxd-logs/lxc-show-log.txt 2>&1 || true
+          lxc --project repro config show "$name" --expanded > lxd-logs/lxc-config-expanded.yaml 2>&1 || true
       fi
 
+      # Copy all container logs and daemon log
+      mkdir -p lxd-logs/daemon-logs
+      cp -r /var/snap/lxd/common/lxd/logs/* lxd-logs/daemon-logs/ 2>/dev/null || true
+
       [ -f /tmp/lxc_monitor.log ] && cp /tmp/lxc_monitor.log lxd-logs/lxc-monitor.log || true
-      [ -f /var/snap/lxd/common/lxd/logs/lxd.log ] && cp /var/snap/lxd/common/lxd/logs/lxd.log lxd-logs/lxd.log || true
       journalctl -u snap.lxd.daemon --no-pager > lxd-logs/journal-snap-lxd-daemon.log 2>&1 || true
       dmesg -T > lxd-logs/dmesg.log 2>&1 || true
+      tail -n 2000 /var/log/syslog > lxd-logs/syslog.log 2>/dev/null || journalctl --no-pager -n 2000 > lxd-logs/syslog.log 2>&1 || true
 
       {
           free -h
           echo ""
           uptime
           echo ""
-          iostat -x 1 3 2>/dev/null || true
+          ps aux
       } > lxd-logs/system-state.txt 2>&1 || true
 
       [ -f /tmp/fio_stress.log ] && cp /tmp/fio_stress.log lxd-logs/fio_stress.log || true
       [ -f /tmp/stress_hdd.log ] && cp /tmp/stress_hdd.log lxd-logs/stress_hdd.log || true
+      [ -f /tmp/stress_proc.log ] && cp /tmp/stress_proc.log lxd-logs/stress_proc.log || true
 
       echo "================================================================================"
       cat lxd-logs/summary.txt
@@ -88,69 +93,105 @@ execute: |
         || lxc image copy ubuntu:20.04 local: --alias base-image
   fi
 
-  # 2. Pre-create base template that can be copied (mimicking craft-providers / bincraft lifecycle)
+  # 2. Set up project 'repro' with exact craft-providers configuration
+  echo "Configuring LXD project 'repro'..."
+  lxc project create repro 2>/dev/null || true
+  lxc profile show default > /tmp/defprof.yaml
+  lxc profile edit default --project repro < /tmp/defprof.yaml 2>/dev/null || true
+
+  # 3. Pre-create pool of 8 stopped containers with mknod interception & idmap
+  NUM_CONTAINERS=8
+  echo "Pre-creating ${NUM_CONTAINERS} stopped containers in project 'repro'..."
+  for i in $(seq 1 "$NUM_CONTAINERS"); do
+      NAME="repro-${SPREAD_VARIANT}-${i}"
+      if ! lxc --project repro info "$NAME" >/dev/null 2>&1; then
+          lxc --project repro init base-image "$NAME"
+          lxc --project repro config set "$NAME" security.syscalls.intercept.mknod true 2>/dev/null || true
+          lxc --project repro config set "$NAME" raw.idmap "uid 0 0\ngid 0 0" 2>/dev/null || true
+      fi
+  done
+
+  # 4. Pre-create base template for background copy-churn
   BASE_INST="base-template-${SPREAD_VARIANT}"
-  if ! lxc info "$BASE_INST" >/dev/null 2>&1; then
-      lxc init base-image "$BASE_INST"
+  if ! lxc --project repro info "$BASE_INST" >/dev/null 2>&1; then
+      lxc --project repro init base-image "$BASE_INST"
+      lxc --project repro config set "$BASE_INST" security.syscalls.intercept.mknod true 2>/dev/null || true
+      lxc --project repro config set "$BASE_INST" raw.idmap "uid 0 0\ngid 0 0" 2>/dev/null || true
   fi
 
-  # 3. Start background LXD debug monitor
-  lxc monitor --type=logging --pretty > /tmp/lxc_monitor.log 2>&1 &
+  # 5. Start background LXD debug monitor
+  lxc monitor --all-projects --type=logging --pretty > /tmp/lxc_monitor.log 2>&1 &
   MONITOR_PID=$!
 
-  # 4. Saturate disk I/O on the LXD storage pool (no artificial memory pressure)
-  echo "Starting heavy disk I/O contention (fio fsync randwrite + stress-ng hdd)..."
+  # 6. Moderate disk I/O and process scheduling contention
+  echo "Starting background disk and process churn stressors..."
   fio --name=randwrite \
       --directory="$TARGET_DIR" \
       --rw=randwrite \
       --bs=4k \
-      --size=512M \
-      --numjobs=4 \
-      --iodepth=8 \
+      --size=64M \
+      --numjobs=2 \
+      --iodepth=4 \
       --direct=0 \
       --fsync=1 \
-      --runtime=7200 \
+      --runtime=5400 \
       --time_based \
       --group_reporting \
       --output=/tmp/fio_stress.log &
   FIO_PID=$!
 
-  stress-ng --hdd 4 --hdd-bytes 512M \
-      --timeout 7200s --metrics-brief \
+  stress-ng --hdd 2 --hdd-bytes 64M \
+      --timeout 5400s --metrics-brief \
       --temp-path "$TARGET_DIR" >/tmp/stress_hdd.log 2>&1 &
   STRESS_HDD_PID=$!
 
-  # 5. Run parallel container lifecycle churn:
-  # In each cycle, spawn N parallel container copies from the base instance, start them,
-  # stop them, and delete them. Every attempt uses a globally unique container name
-  # so 'instance already exists' can never happen.
-  NUM_CONTAINERS=6
-  NUM_CYCLES=200
-  echo "Starting container lifecycle cycles under heavy disk I/O (target: ${NUM_CYCLES} cycles, ${NUM_CONTAINERS} concurrent)..."
+  stress-ng --fork 2 --io 2 --timeout 5400s >/tmp/stress_proc.log 2>&1 &
+  STRESS_PROC_PID=$!
+
+  # 7. Start background copy-churn worker (mimics craft-providers base copying concurrently)
+  (
+      c=1
+      while true; do
+          CHURN_NAME="churn-${SPREAD_VARIANT}-${c}"
+          lxc --project repro copy "$BASE_INST" "$CHURN_NAME" 2>/dev/null || true
+          COUT=$(lxc --project repro start "$CHURN_NAME" 2>&1)
+          CRC=$?
+          if [ $CRC -ne 0 ]; then
+              echo "[$(date -Is)] BACKGROUND CHURN FAILED on $CHURN_NAME rc=$CRC: $COUT"
+              collect_logs "$CHURN_NAME" "$c" "$CRC" "$COUT"
+              touch /tmp/churn_failed
+              break
+          fi
+          lxc --project repro stop "$CHURN_NAME" --force >/dev/null 2>&1 || true
+          lxc --project repro delete "$CHURN_NAME" --force >/dev/null 2>&1 || true
+          c=$((c + 1))
+          sleep 0.2
+      done
+  ) &
+  CHURN_PID=$!
+
+  # 8. High-frequency parallel start/stop loop on pre-created pool
+  NUM_CYCLES=500
+  echo "Starting parallel start/stop cycles (target: ${NUM_CYCLES} cycles, ${NUM_CONTAINERS} concurrent)..."
 
   for cycle in $(seq 1 "$NUM_CYCLES"); do
+      if [ -f /tmp/churn_failed ]; then
+          echo "LXD forkstart failure reproduced in background churn!"
+          kill $CHURN_PID 2>/dev/null || true
+          exit 1
+      fi
+
       pids=()
       for i in $(seq 1 "$NUM_CONTAINERS"); do
-          NAME="inst-${SPREAD_VARIANT}-${cycle}-${i}"
+          NAME="repro-${SPREAD_VARIANT}-${i}"
           (
-              # Step A: copy from base template (exact craft-providers pattern)
-              if ! lxc copy "$BASE_INST" "$NAME" 2>&1; then
-                  # fallback to direct init if copy fails
-                  lxc init base-image "$NAME" >/dev/null 2>&1 || true
-              fi
-
-              # Step B: start container (this is where lxd forkstart fails)
-              OUT=$(lxc start "$NAME" 2>&1)
+              OUT=$(lxc --project repro start "$NAME" 2>&1)
               RC=$?
               if [ $RC -ne 0 ]; then
                   echo "[$(date -Is)] cycle=$cycle container=$NAME FAILED rc=$RC: $OUT"
                   collect_logs "$NAME" "$cycle" "$RC" "$OUT"
                   exit 1
               fi
-
-              # Step C: stop and delete
-              lxc stop "$NAME" --force >/dev/null 2>&1 || true
-              lxc delete "$NAME" --force >/dev/null 2>&1 || true
               exit 0
           ) &
           pids+=($!)
@@ -163,22 +204,34 @@ execute: |
 
       if [ "$cycle_fail" -eq 1 ]; then
           echo "LXD forkstart failure reproduced on cycle $cycle!"
+          kill $CHURN_PID 2>/dev/null || true
           exit 1
       fi
 
-      if [ $((cycle % 10)) -eq 0 ]; then
-          echo "[$(date -Is)] cycle=$cycle OK (${NUM_CONTAINERS} containers copied/started/stopped/deleted)"
+      # Stop all containers in parallel for next cycle
+      for i in $(seq 1 "$NUM_CONTAINERS"); do
+          NAME="repro-${SPREAD_VARIANT}-${i}"
+          lxc --project repro stop "$NAME" --force >/dev/null 2>&1 &
+      done
+      wait
+
+      if [ $((cycle % 25)) -eq 0 ]; then
+          echo "[$(date -Is)] cycle=$cycle OK ($((cycle * NUM_CONTAINERS)) pool starts completed)"
       fi
   done
 
+  kill $CHURN_PID 2>/dev/null || true
   echo "Completed all $NUM_CYCLES cycles."
   collect_logs "all-passed" "$NUM_CYCLES" "0" "success"
 
 restore: |
   killall fio stress-ng 2>/dev/null || true
   pkill -f "lxc monitor" 2>/dev/null || true
-  # Clean up all created instances
   for inst in $(lxc list -c n --format csv 2>/dev/null); do
       lxc delete "$inst" --force 2>/dev/null || true
   done
-  rm -rf /var/snap/lxd/common/lxd/storage-pools/default/stressio /tmp/fio_stress.log /tmp/stress_hdd.log
+  for inst in $(lxc --project repro list -c n --format csv 2>/dev/null); do
+      lxc --project repro delete "$inst" --force 2>/dev/null || true
+  done
+  lxc project delete repro 2>/dev/null || true
+  rm -rf /var/snap/lxd/common/lxd/storage-pools/default/stressio /tmp/fio_stress.log /tmp/stress_hdd.log /tmp/stress_proc.log /tmp/lxc_monitor.log /tmp/churn_failed
