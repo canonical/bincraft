@@ -21,6 +21,7 @@ import pathlib
 import re
 import shlex
 import sys
+from collections.abc import Mapping
 from typing import Any, Literal, cast
 
 from craft_parts import infos
@@ -118,8 +119,8 @@ def _slice_for_tag(
     return _TAG_SLICES.get(tag or "", slice_name)
 
 
-def _tag_of(file: pathlib.PurePosixPath, tags: dict[str, str | None]) -> str | None:
-    """Return the install tag of a file, or of the directory it was installed in."""
+def _tag_of(file: pathlib.PurePosixPath, tags: Mapping[str, str | None]) -> str | None:
+    """Return the value for a file, or for the directory it was installed in."""
     for candidate in (file, *file.parents):
         if (path := f"/{candidate}") in tags:
             return tags[path]
@@ -263,7 +264,29 @@ class MesonPlugin(BincraftPlugin):
         and the tags that have no slice, are sorted by location.
         """
         tags = cls._read_install_tags(build_dir)
-        return cls._get_slices(primed_files, part_name, is_multi_part, tags)
+        vendored = cls._read_install_subprojects(build_dir)
+        return cls._get_slices(primed_files, part_name, is_multi_part, tags, vendored)
+
+    @staticmethod
+    def _read_install_subprojects(build_dir: pathlib.Path) -> dict[str, str]:
+        """Read which installed files or directories a subproject installed.
+
+        :returns: The subproject that installed each destination, for those
+            that a subproject installed.
+        """
+        info = meson_introspect.read_build_info(
+            build_dir / _BUILD_SUBDIR, "installed", "install_plan"
+        )
+        installed = info.get("installed", {})
+        try:
+            return {
+                installed[source]: item["subproject"]
+                for entries in info.get("install_plan", {}).values()
+                for source, item in entries.items()
+                if source in installed and item.get("subproject")
+            }
+        except (AttributeError, TypeError, KeyError):
+            return {}
 
     @staticmethod
     def _read_install_tags(build_dir: pathlib.Path) -> dict[str, str | None]:
@@ -296,15 +319,18 @@ class MesonPlugin(BincraftPlugin):
         part_name: str,
         is_multi_part: bool,  # noqa: FBT001
         tags: dict[str, str | None],
+        vendored: dict[str, str] | None = None,
     ) -> dict[str, models.Slice]:
         entries = []
         for file in sorted(primed_files):
             pure = pathlib.PurePosixPath(file)
             base_slice, base_path = _classify(pure)
-            tag = _tag_of(pure, tags)
-            entries.append(
-                (pure, base_slice, base_path, _slice_for_tag(tag, base_slice, pure))
-            )
+            if subproject := _tag_of(pure, vendored or {}):
+                # What a vendored subproject installs is kept apart.
+                slice_name = f"vendor-{subproject}"
+            else:
+                slice_name = _slice_for_tag(_tag_of(pure, tags), base_slice, pure)
+            entries.append((pure, base_slice, base_path, slice_name))
 
         # A glob must not cover files that belong in another slice.
         split = {
@@ -315,7 +341,9 @@ class MesonPlugin(BincraftPlugin):
         contents: dict[str, dict[str, Any]] = {name: {} for name in _SLICE_NAMES}
         for pure, base_slice, base_path, slice_name in entries:
             exact = slice_name != base_slice or base_path in split
-            contents[slice_name][f"/{pure}" if exact else base_path] = None
+            contents.setdefault(slice_name, {})[f"/{pure}" if exact else base_path] = (
+                None
+            )
 
         return {
             (f"{name}-{part_name}" if is_multi_part else name): models.Slice(

@@ -354,3 +354,45 @@ def test_tag_of_a_directory_applies_to_its_files(tmp_path):
     assert {n: sorted(s.contents) for n, s in slices.items()} == {
         "doc": ["/usr/share/odd/a", "/usr/share/odd/deep/b"]
     }
+
+
+def test_files_of_vendored_subprojects_have_their_own_slice(tmp_path):
+    info = tmp_path / "_meson" / "meson-info"
+    info.mkdir(parents=True)
+    (info / "intro-installed.json").write_text(
+        json.dumps(
+            {
+                "/b/app": "/usr/bin/app",
+                "/b/libcopy.so.1": f"/{LIBDIR}/libcopy.so.1",
+                "/s/copy-data": "/usr/share/copylib",
+            }
+        )
+    )
+    (info / "intro-install_plan.json").write_text(
+        json.dumps(
+            {
+                "targets": {
+                    "/b/app": {"tag": "runtime", "subproject": None},
+                    "/b/libcopy.so.1": {"tag": "runtime", "subproject": "copylib"},
+                },
+                "install_subdirs": {
+                    "/s/copy-data": {"tag": None, "subproject": "copylib"}
+                },
+            }
+        )
+    )
+    primed = _paths(
+        {"usr/bin/app", f"{LIBDIR}/libcopy.so.1", "usr/share/copylib/data/a.txt"}
+    )
+
+    slices = MesonPlugin.get_slices_from_build(
+        primed, "my-part", is_multi_part=False, build_dir=tmp_path
+    )
+
+    assert {n: sorted(s.contents) for n, s in slices.items()} == {
+        "bins": ["/usr/bin/app"],
+        "vendor-copylib": [
+            f"/{LIBDIR}/libcopy.so.1",
+            "/usr/share/copylib/data/a.txt",
+        ],
+    }
