@@ -18,7 +18,14 @@ jobs:
       - name: Run spread
         env:
           CRAFT_SOURCE_STORE_CREDENTIALS: ${{ secrets.CRAFT_SOURCE_STORE_CREDENTIALS }}
-        run: spread openstack
+        run: spread -artifacts=./artifacts openstack
+      - name: Upload LXD log artifacts
+        if: always()
+        uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4
+        with:
+          name: lxd-forkstart-artifacts
+          path: ./artifacts
+          if-no-files-found: ignore
       - name: Discard spread workers
         if: always()
         run: |
