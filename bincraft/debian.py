@@ -37,6 +37,7 @@ _PATTERNS = {
     "config-tool": ["*/bin/{name}-config"],
     "library": ["*/lib{name}.so", "*/lib{name}.a"],
     "program": ["*/bin/{name}", "*/sbin/{name}"],
+    "vapi": ["*/vapi/{name}.vapi"],
 }
 
 # Where the files found for each kind may be, so that packages shipping the
@@ -63,6 +64,7 @@ _LOCATIONS = {
         False,
     ),
     "program": (["/usr/bin", "/usr/sbin", "/bin", "/sbin"], False),
+    "vapi": (["/usr/share/"], True),
 }
 
 # Kinds provided by the toolchain or the C library rather than by a package.
@@ -84,7 +86,8 @@ def find_packages(
     :param name: The dependency name, such as "glib-2.0" for a pkg-config
         module, "m" for a library or "sh" for a program.
     :param kind: How the dependency is found: "pkgconfig", "cmake",
-        "config-tool", "library" or "program". The kinds provided by the
+        "config-tool", "library", "program" or "vapi", for a Vala binding. The
+        kinds provided by the
         toolchain ("system", "builtin" and "internal") have no package.
         With "unknown", the pkg-config, cmake and config-tool kinds are tried
         in that order.

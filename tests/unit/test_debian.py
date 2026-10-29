@@ -116,6 +116,7 @@ def test_toolchain_kinds_have_no_package(mocker, kind):
         ("library", "z", "*/libz.a", "zlib1g-dev"),
         ("program", "sh", "*/bin/sh", "dash"),
         ("program", "mkfs", "*/sbin/mkfs", "util-linux"),
+        ("vapi", "posix", "*/vapi/posix.vapi", "valac-0.56-vapi"),
     ],
 )
 def test_search_pattern_per_kind(fake_run, kind, name, pattern, package):
