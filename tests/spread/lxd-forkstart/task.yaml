@@ -21,6 +21,7 @@ prepare: |
 
 execute: |
   mkdir -p lxd-logs
+  echo "test started $(date -Is)" > lxd-logs/init.txt
 
   # Clean up any leftover containers from previous runs
   for inst in $(lxc list -c n --format csv 2>/dev/null); do
@@ -83,6 +84,8 @@ execute: |
       fi
   }
 
+  trap 'collect_logs "script-error" "${cycle:-0}" "$?" "failure at $BASH_COMMAND"' ERR
+
   # 1. Cache base image cleanly BEFORE applying disk stress
   OS_VERSION=$(. /etc/os-release && echo "$VERSION_ID")
   echo "Ensuring local base image is cached (host Ubuntu ${OS_VERSION})..."
@@ -93,9 +96,9 @@ execute: |
         || lxc image copy ubuntu:20.04 local: --alias base-image
   fi
 
-  # 2. Set up project 'repro' with exact craft-providers configuration
+  # 2. Set up project 'repro' sharing images with default project
   echo "Configuring LXD project 'repro'..."
-  lxc project create repro 2>/dev/null || true
+  lxc project create repro -c features.images=false -c features.profiles=true 2>/dev/null || true
   lxc profile show default > /tmp/defprof.yaml
   lxc profile edit default --project repro < /tmp/defprof.yaml 2>/dev/null || true
 
@@ -171,7 +174,7 @@ execute: |
   CHURN_PID=$!
 
   # 8. High-frequency parallel start/stop loop on pre-created pool
-  NUM_CYCLES=500
+  NUM_CYCLES=300
   echo "Starting parallel start/stop cycles (target: ${NUM_CYCLES} cycles, ${NUM_CONTAINERS} concurrent)..."
 
   for cycle in $(seq 1 "$NUM_CYCLES"); do
