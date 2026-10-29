@@ -22,6 +22,11 @@ prepare: |
 execute: |
   mkdir -p lxd-logs
 
+  # Clean up any leftover containers from previous tasks or aborted runs
+  for inst in $(lxc list -c n --format csv 2>/dev/null); do
+      lxc delete "$inst" --force 2>/dev/null || true
+  done
+
   # Target the filesystem LXD uses for its default storage pool
   TARGET_DIR="/var/snap/lxd/common/lxd/storage-pools/default/stressio"
   mkdir -p "$TARGET_DIR"
@@ -75,11 +80,36 @@ execute: |
       fi
   }
 
+  # Ensure local base image is cached cleanly BEFORE starting any stressors
+  OS_VERSION=$(. /etc/os-release && echo "$VERSION_ID")
+  echo "Ensuring local base image is cached (host Ubuntu ${OS_VERSION})..."
+  if ! lxc image list local: 2>/dev/null | grep -q 'base-image'; then
+      lxc image copy "ubuntu:${OS_VERSION}" local: --alias base-image 2>/dev/null \
+        || lxc image copy ubuntu:24.04 local: --alias base-image 2>/dev/null \
+        || lxc image copy ubuntu:22.04 local: --alias base-image 2>/dev/null \
+        || lxc image copy ubuntu:20.04 local: --alias base-image
+  fi
+
+  # Pre-create pool of stopped LXD containers cleanly from cached base image
+  NUM_CONTAINERS=8
+  PREFIX="repro-${SPREAD_VARIANT}-"
+
+  echo "Pre-creating ${NUM_CONTAINERS} stopped containers..."
+  for i in $(seq 1 "$NUM_CONTAINERS"); do
+      NAME="${PREFIX}${i}"
+      if lxc info "$NAME" >/dev/null 2>&1; then
+          lxc stop "$NAME" --force >/dev/null 2>&1 || true
+      else
+          lxc init base-image "$NAME"
+      fi
+  done
+
   # Start background lxc monitor to stream live daemon events and logs
   lxc monitor --type=logging --pretty > /tmp/lxc_monitor.log 2>&1 &
   MONITOR_PID=$!
 
   # 1. Disk I/O stressor: fio with random writes and fsync
+  echo "Starting disk I/O stress (fio + stress-ng hdd)..."
   fio --name=randwrite \
       --directory="$TARGET_DIR" \
       --rw=randwrite \
@@ -101,9 +131,9 @@ execute: |
       --temp-path "$TARGET_DIR" >/tmp/stress_ng.log 2>&1 &
   STRESS_HDD_PID=$!
 
-  # 3. Memory pressure: sustained ~85% RAM utilization
+  # 3. Memory pressure: sustained ~65-70% RAM utilization (prevents killing lxc itself while maintaining pressure)
   TOTAL_MEM_KB=$(grep MemTotal /proc/meminfo | awk '{print $2}')
-  VM_BYTES=$(( TOTAL_MEM_KB * 85 / 100 / 1024 ))M
+  VM_BYTES=$(( TOTAL_MEM_KB * 65 / 100 / 1024 ))M
   echo "Total memory: ${TOTAL_MEM_KB} kB, target stress-ng vm-bytes: ${VM_BYTES}"
 
   stress-ng --vm 1 --vm-bytes "$VM_BYTES" --vm-keep --timeout 7200s >/tmp/stress_vm.log 2>&1 &
@@ -115,26 +145,7 @@ execute: |
       echo -900 > /proc/"$p"/oom_score_adj 2>/dev/null || true
   done
 
-  # 4. Pre-create pool of LXD containers matching host OS version
-  NUM_CONTAINERS=8
-  PREFIX="repro-${SPREAD_VARIANT}-"
-  OS_VERSION=$(. /etc/os-release && echo "$VERSION_ID")
-
-  echo "Caching base Ubuntu image for version ${OS_VERSION}..."
-  lxc init "ubuntu:${OS_VERSION}" "${PREFIX}img-cache-tmp" 2>/dev/null \
-    || lxc init ubuntu:24.04 "${PREFIX}img-cache-tmp" 2>/dev/null \
-    || lxc init ubuntu:22.04 "${PREFIX}img-cache-tmp"
-  lxc delete "${PREFIX}img-cache-tmp" --force
-
-  echo "Pre-creating ${NUM_CONTAINERS} containers..."
-  for i in $(seq 1 "$NUM_CONTAINERS"); do
-      NAME="${PREFIX}${i}"
-      lxc init "ubuntu:${OS_VERSION}" "$NAME" 2>/dev/null \
-        || lxc init ubuntu:24.04 "$NAME" 2>/dev/null \
-        || lxc init ubuntu:22.04 "$NAME"
-  done
-
-  # 5. Start/stop capture loop
+  # 4. Start/stop capture loop
   NUM_CYCLES=200
   echo "Starting parallel start/stop cycles (target: ${NUM_CYCLES} cycles)..."
 
@@ -146,6 +157,7 @@ execute: |
               OUT=$(lxc start "$NAME" 2>&1)
               RC=$?
               if [ $RC -ne 0 ]; then
+                  echo "[$(date -Is)] cycle=$cycle container=$NAME FAILED rc=$RC: $OUT"
                   collect_logs "$NAME" "$cycle" "$RC" "$OUT"
                   exit 1
               fi
