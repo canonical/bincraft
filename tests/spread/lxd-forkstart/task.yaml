@@ -1,13 +1,16 @@
 summary: Reproduce LXD forkstart failure under resource contention
 
+kill-timeout: 90m
+
 systems:
+  - ubuntu-20.04*
+  - ubuntu-22.04*
   - ubuntu-24.04*
+  - ubuntu-26.04*
 
 variants:
   - run-1
   - run-2
-  - run-3
-  - run-4
 
 artifacts:
   - lxd-logs
@@ -86,7 +89,7 @@ execute: |
       --iodepth=4 \
       --direct=0 \
       --fsync=1 \
-      --runtime=3600 \
+      --runtime=7200 \
       --time_based \
       --group_reporting \
       --output=/tmp/fio_stress.log &
@@ -94,7 +97,7 @@ execute: |
 
   # 2. Disk I/O stressor: stress-ng --hdd
   stress-ng --hdd 2 --hdd-bytes 256M \
-      --timeout 3600s --metrics-brief \
+      --timeout 7200s --metrics-brief \
       --temp-path "$TARGET_DIR" >/tmp/stress_ng.log 2>&1 &
   STRESS_HDD_PID=$!
 
@@ -103,7 +106,7 @@ execute: |
   VM_BYTES=$(( TOTAL_MEM_KB * 85 / 100 / 1024 ))M
   echo "Total memory: ${TOTAL_MEM_KB} kB, target stress-ng vm-bytes: ${VM_BYTES}"
 
-  stress-ng --vm 1 --vm-bytes "$VM_BYTES" --vm-keep --timeout 3600s >/tmp/stress_vm.log 2>&1 &
+  stress-ng --vm 1 --vm-bytes "$VM_BYTES" --vm-keep --timeout 7200s >/tmp/stress_vm.log 2>&1 &
   STRESS_VM_PID=$!
 
   # Protect the stress-ng worker process from OOM-killer so memory pressure stays sustained
@@ -112,22 +115,27 @@ execute: |
       echo -900 > /proc/"$p"/oom_score_adj 2>/dev/null || true
   done
 
-  # 4. Pre-create pool of LXD containers
+  # 4. Pre-create pool of LXD containers matching host OS version
   NUM_CONTAINERS=8
   PREFIX="repro-${SPREAD_VARIANT}-"
+  OS_VERSION=$(. /etc/os-release && echo "$VERSION_ID")
 
-  echo "Caching base Ubuntu image..."
-  lxc init ubuntu:24.04 "${PREFIX}img-cache-tmp"
+  echo "Caching base Ubuntu image for version ${OS_VERSION}..."
+  lxc init "ubuntu:${OS_VERSION}" "${PREFIX}img-cache-tmp" 2>/dev/null \
+    || lxc init ubuntu:24.04 "${PREFIX}img-cache-tmp" 2>/dev/null \
+    || lxc init ubuntu:22.04 "${PREFIX}img-cache-tmp"
   lxc delete "${PREFIX}img-cache-tmp" --force
 
   echo "Pre-creating ${NUM_CONTAINERS} containers..."
   for i in $(seq 1 "$NUM_CONTAINERS"); do
       NAME="${PREFIX}${i}"
-      lxc init ubuntu:24.04 "$NAME"
+      lxc init "ubuntu:${OS_VERSION}" "$NAME" 2>/dev/null \
+        || lxc init ubuntu:24.04 "$NAME" 2>/dev/null \
+        || lxc init ubuntu:22.04 "$NAME"
   done
 
   # 5. Start/stop capture loop
-  NUM_CYCLES=100
+  NUM_CYCLES=200
   echo "Starting parallel start/stop cycles (target: ${NUM_CYCLES} cycles)..."
 
   for cycle in $(seq 1 "$NUM_CYCLES"); do
@@ -176,4 +184,4 @@ restore: |
   for i in $(seq 1 8); do
       lxc delete "${PREFIX}${i}" --force 2>/dev/null || true
   done
-  rm -rf /var/snap/lxd/common/lxd/storage-pools/default/stressio /tmp/fio_stress.log /tmp/stress_ng.log /tmp/stress_vm.log /tmp/lxc_monitor.log
+  rm -rf /var/snap/lxd/common/lxd/storage-pools/default/stressio /tmp/fio_stress.log /tmp/stress_ng.log /tmp/stress_vm.log
