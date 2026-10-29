@@ -49,6 +49,13 @@ jobs:
             exit 1
           fi
 
+      - name: Another warm-up pack?
+        run: |
+          cd cached-packs
+          echo "SNAPCRAFT.YAML"
+          cat snap/snapcraft.yaml
+          sudo snapcraft pack
+          sudo snapcraft clean
       - name: Pack 5 times WITH proxy
         env:
           CRAFT_VERBOSITY_LEVEL: "brief"
