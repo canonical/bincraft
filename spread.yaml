@@ -179,12 +179,29 @@ prepare: |
     exit 1
   fi
 
+  lxd_bridge_address=$(lxc network get lxdbr0 ipv4.address | cut -d/ -f1)
+  container_proxy="http://$lxd_bridge_address:3142"
+  container_no_proxy="${NO_PROXY:+$NO_PROXY,}$lxd_bridge_address"
+  for proxy_var in HTTP_PROXY HTTPS_PROXY http_proxy https_proxy; do
+    lxc profile set default "environment.$proxy_var" "$container_proxy" --project bincraft
+  done
+  for no_proxy_var in NO_PROXY no_proxy; do
+    lxc profile set default "environment.$no_proxy_var" "$container_no_proxy" --project bincraft
+  done
+
+  mkdir -p /tmp/spread-venv/bin
+  cat > /tmp/spread-venv/bin/bincraft <<'EOF'
+  #!/bin/sh
+  unset HTTP_PROXY HTTPS_PROXY NO_PROXY http_proxy https_proxy no_proxy ALL_PROXY all_proxy
+  exec /snap/bin/bincraft "$@"
+  EOF
+  chmod 755 /tmp/spread-venv/bin/bincraft
+
   if [ -n "${HTTP_PROXY:-}" ]; then
     # Lxd either can't access or doesn't fallback to the environment variables,
     # so we must set them. This is needed to download remote images.
     lxc config set core.proxy_http "$HTTP_PROXY"
     lxc config set core.proxy_https "$HTTPS_PROXY"
-    lxd_bridge_address=$(lxc network get lxdbr0 ipv4.address | cut -d/ -f1)
     lxc config set core.proxy_ignore_hosts "$NO_PROXY,$lxd_bridge_address"
   fi
 
