@@ -10,17 +10,17 @@
 // (internal/registryproxy) onto a single listener, so all five can share
 // one port instead of needing separate ones.
 //
-// apt and snap never need to share a port carefully: they're dispatched
-// by request-target shape, which never overlaps between them. apt's
+// apt and snap are normally dispatched by request-target shape. apt's
 // forward-proxy traffic (CONNECT, or an absolute-URI request line like
 // "GET http://deb.debian.org/... HTTP/1.1") is what net/http's server
-// parses with a non-empty r.URL.Host — CONNECT's authority-form target
-// populates r.URL.Host with no scheme, and an absolute-URI GET/HEAD
-// populates both. snapd's SNAPPY_FORCE_API_URL traffic is always
-// origin-form ("GET /v2/snaps/info/hello HTTP/1.1"), which net/http
-// parses with r.URL.Host empty. This was verified directly against
-// net/http's actual request parsing (raw requests dialed against an
-// httptest.Server), not assumed from documentation.
+// parses with a non-empty r.URL.Host. snapd's SNAPPY_FORCE_API_URL traffic
+// normally uses origin-form ("GET /v2/snaps/info/hello HTTP/1.1").
+//
+// One exception is when snapd has both SNAPPY_FORCE_API_URL and its explicit
+// proxy.http/proxy.https settings pointed at this pkgproxy instance. snapd
+// then sends the pkgproxy store URL back through pkgproxy as an absolute-URI
+// request. The fixed Snap API paths are recognized before the generic apt
+// forward-proxy shape so this harmless double proxying still reaches Snap.
 //
 // go module proxy traffic is also origin-form, so it's told apart from
 // snap's by a path-prefix check against GoBasePath instead: a module
@@ -101,7 +101,7 @@ func (h *Handler) ServeHTTP(w http.ResponseWriter, r *http.Request) {
 // route picks the Handler for r, and its name for the access log.
 func (h *Handler) route(r *http.Request) (string, http.Handler) {
 	switch {
-	case r.Method == http.MethodConnect || r.URL.Host != "":
+	case r.Method == http.MethodConnect:
 		return NameApt, h.Apt
 	case h.Go != nil && h.GoBasePath != "" && isUnderBasePath(r.URL.Path, h.GoBasePath):
 		return NameGo, h.Go
@@ -111,6 +111,8 @@ func (h *Handler) route(r *http.Request) (string, http.Handler) {
 		return NameDocker, h.Docker
 	case isSnapPath(r.URL.Path):
 		return NameSnap, h.Snap
+	case r.URL.Host != "":
+		return NameApt, h.Apt
 	default:
 		// No side claims the path. Answering it here, rather than
 		// relaying it to the snap store as a catch-all, keeps a request
