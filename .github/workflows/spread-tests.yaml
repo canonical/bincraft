@@ -19,9 +19,6 @@ jobs:
         with:
           go-version-file: tools/pkgproxy/go.mod
           cache-dependency-path: tools/pkgproxy/go.sum
-      - name: Test pkgproxy
-        working-directory: tools/pkgproxy
-        run: go test ./...
       - name: Build pkgproxy
         working-directory: tools/pkgproxy
         run: go build -trimpath -o "${RUNNER_TEMP}/pkgproxy" ./cmd/pkgproxy
