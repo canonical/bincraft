@@ -139,7 +139,7 @@ prepare: |
   fi
 
   if grep -q debian /etc/os-release; then
-    #pkgproxyctl setup apt | sh
+    pkgproxyctl setup apt | sh
     # Some tests need packages from universe, which isn't on openstack images
     add-apt-repository universe
     # Some tests install packages on the host, so let's update the package lists
@@ -155,7 +155,7 @@ prepare: |
   fi
 
   snap wait system seed.loaded
-  #pkgproxyctl setup snap | sh
+  pkgproxyctl setup snap | sh
 
   snap install lxd --channel=5.21/candidate
 
