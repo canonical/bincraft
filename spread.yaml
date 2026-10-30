@@ -189,7 +189,6 @@ prepare: |
   fi
 
   snap install --dangerous --classic tests/spread/bincraft*.snap
-  snap remove craft-sd
 
   if [ -f tests/spread/craft-sd*.snap ]; then
     snap install --dangerous tests/spread/craft-sd*.snap
