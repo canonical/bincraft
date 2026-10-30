@@ -1,0 +1,1967 @@
+# SPDX-FileCopyrightText: 2026 Zygmunt Krynicki
+# SPDX-License-Identifier: Apache-2.0
+msgid ""
+msgstr ""
+"Project-Id-Version: \n"
+"Report-Msgid-Bugs-To: \n"
+"POT-Creation-Date: \n"
+"PO-Revision-Date: \n"
+"Last-Translator: \n"
+"Language-Team: \n"
+"Language: pl\n"
+"MIME-Version: 1.0\n"
+"Content-Type: text/plain; charset=UTF-8\n"
+"Content-Transfer-Encoding: 8bit\n"
+"Plural-Forms: nplurals=3; plural=(n==1 ? 0 : (n%10>=2&&n%10<=4&&(n%100<12||n%100>14)) ? 1 : 2);\n"
+
+#: cmd/pkgproxy/cmd_stats.go:264
+msgid "  (no cache hits yet: an entry shows up here once something is downloaded a second time)"
+msgstr "  (brak jeszcze trafień w pamięci podręcznej: wpis pojawi się tu, gdy coś zostanie pobrane po raz drugi)"
+
+#: cmd/pkgproxy/setuppage_cache.go:423
+#, c-format
+msgid "%d more item"
+msgid_plural "%d more items"
+msgstr[0] "jeszcze %d pozycja"
+msgstr[1] "jeszcze %d pozycje"
+msgstr[2] "jeszcze %d pozycji"
+
+#: internal/lxdprovision/lxdprovision.go:228
+#, c-format
+msgid "%s is missing: %w"
+msgstr "brakuje %s: %w"
+
+#: internal/lxdprovision/lxdprovision.go:232
+#, c-format
+msgid "%s is not a regular file (mode %v)"
+msgstr "%s nie jest zwykłym plikiem (tryb %v)"
+
+#: internal/lxdprovision/lxdprovision.go:253
+#, c-format
+msgid "%s is not executable (mode %v)"
+msgstr "%s nie jest wykonywalny (tryb %v)"
+
+#: cmd/pkgproxy/setuppage_cache.go:622
+#, c-format
+msgid "%s, %s in all; the largest: %s."
+msgstr "%s: łącznie %s; największe: %s."
+
+#: cmd/pkgproxy/cmd_version.go:98
+#, c-format
+msgid "%s, revision %s"
+msgstr "%s, rewizja %s"
+
+#: cmd/pkgproxy/setuppage.go:443
+#, c-format
+msgid "%s: being tried again now"
+msgstr "%s: trwa ponowna próba"
+
+#: cmd/pkgproxy/setuppage.go:445
+#, c-format
+msgid "%s: next attempt in %d s"
+msgstr "%s: następna próba za %d s"
+
+#: cmd/pkgproxy/envflags.go:40
+#, c-format
+msgid "%s=%q: %w"
+msgstr "%s=%q: %w"
+
+#: internal/idletimeout/idletimeout.go:61
+#, c-format
+msgid "%w for %v"
+msgstr "%w przez %v"
+
+#: internal/gomod/gomod.go:131
+#, c-format
+msgid "%w: %q"
+msgstr "%w: %q"
+
+#: internal/gomod/gomod.go:218
+#, c-format
+msgid "%w: %q is not a canonical version"
+msgstr "%w: %q nie jest wersją kanoniczną"
+
+#: internal/registryproxy/manifest.go:63
+#, c-format
+msgid "%w: %s"
+msgstr "%w: %s"
+
+#: internal/registryproxy/manifest.go:188
+#, c-format
+msgid "%w: %s announced as %s"
+msgstr "%w: pobrano %s, serwer zadeklarował %s"
+
+#: internal/registryproxy/manifest.go:184
+#, c-format
+msgid "%w: %s fetched as %s"
+msgstr "%w: pobrano %s, żądano %s"
+
+#: internal/gomodproxy/gomodproxy.go:492
+#, c-format
+msgid "%w: %s: expected %s, got %s"
+msgstr "%w: %s: oczekiwano %s, otrzymano %s"
+
+#: internal/fill/download.go:96
+#, c-format
+msgid "%w: %s:%s, want %s"
+msgstr "%w: %s:%s, oczekiwano %s"
+
+#: internal/gomodproxy/gomodproxy.go:466
+#: internal/registryproxy/upstream.go:298
+#, c-format
+msgid "%w: %v"
+msgstr "%w: %v"
+
+#: internal/registryproxy/manifest.go:58
+#, c-format
+msgid "%w: %w"
+msgstr "%w: %w"
+
+#: internal/registryproxy/manifest.go:48
+#, c-format
+msgid "%w: access denied"
+msgstr "%w: odmowa dostępu"
+
+#: internal/registryproxy/upstream.go:264
+#, c-format
+msgid "%w: bad realm %q"
+msgstr "%w: nieprawidłowy adres usługi tokenów (realm) %q"
+
+#: internal/gomod/gomod.go:283
+#, c-format
+msgid "%w: longer than %d characters"
+msgstr "%w: dłuższa niż %d znaków"
+
+#: internal/registryproxy/manifest.go:177
+#, c-format
+msgid "%w: manifest larger than %d bytes"
+msgstr "%w: manifest większy niż %d bajtów"
+
+#: internal/registryproxy/upstream.go:307
+#, c-format
+msgid "%w: no token in reply"
+msgstr "%w: brak tokenu w odpowiedzi"
+
+#: internal/registryproxy/upstream.go:288
+#, c-format
+msgid "%w: status %d from %s"
+msgstr "%w: status %d od %s"
+
+#: cmd/pkgproxy/cmd_stats.go:232
+#, c-format
+msgid ""
+"(history only reaches back this far — your requested %s was older)\n"
+msgstr ""
+"(historia sięga tylko tak daleko wstecz — żądany czas %s był wcześniejszy)\n"
+
+#: cmd/pkgproxy/cmd_stats.go:300
+msgid "(unknown)"
+msgstr "(nieznany)"
+
+#: cmd/pkgproxy/lxdremote.go:167
+#, c-format
+msgid "-lxd-remote %s=%s: %w"
+msgstr "-lxd-remote %s=%s: %w"
+
+#: cmd/pkgproxy/lxdremote.go:123
+msgid "-lxd-remote: empty remote name"
+msgstr "-lxd-remote: pusta nazwa serwera zdalnego"
+
+#: cmd/pkgproxy/lxdremote.go:127
+#, c-format
+msgid "-lxd-remote: invalid remote name %q"
+msgstr "-lxd-remote: nieprawidłowa nazwa serwera zdalnego %q"
+
+#: cmd/pkgproxy/usage.go:36
+msgid "Available options:"
+msgstr "Dostępne opcje:"
+
+#: cmd/pkgproxy/cmd_stats.go:261
+#, c-format
+msgid ""
+"CACHE ENTRIES (top %d by bytes saved)\n"
+msgstr ""
+"WPISY PAMIĘCI PODRĘCZNEJ (pierwsze %d według zaoszczędzonych bajtów)\n"
+
+#: cmd/pkgproxy/setuppage_cache.go:275
+msgid "Cache"
+msgstr "Pamięć podręczna"
+
+#: cmd/pkgproxy/setuppage.go:115
+msgid "Cache Go modules by setting GOPROXY for your user. Run it as yourself, not as root."
+msgstr "Zapisuje moduły Go w pamięci podręcznej, ustawiając GOPROXY dla twojego użytkownika. Uruchom to na własnym koncie, a nie jako root."
+
+#: cmd/pkgproxy/setuppage.go:99
+msgid "Cache apt packages and indexes on Debian and Ubuntu machines. Sources using HTTPS keep working, but pass through uncached."
+msgstr "Zapisuje pakiety i indeksy apt w pamięci podręcznej na komputerach z Debianem i Ubuntu. Źródła korzystające z HTTPS nadal działają, ale nie trafiają do pamięci podręcznej."
+
+#: cmd/pkgproxy/setuppage.go:107
+msgid "Cache snaps and assertions from the Snap Store. This restarts snapd."
+msgstr "Zapisuje snapy i asercje ze Snap Store w pamięci podręcznej. Uruchamia ponownie snapd."
+
+#: cmd/pkgproxy/lxdbridge.go:165
+#, c-format
+msgid "Containers reach pkgproxy on the bridge that LXD manages and the default profile of project %q puts them on. Find the network of the profile's nic device (often eth0), check that LXD manages it (\"managed: true\"), and read its address:"
+msgstr "Kontenery łączą się z pkgproxy przez mostek zarządzany przez LXD, do którego podłącza je domyślny profil projektu %q. Znajdź sieć urządzenia nic tego profilu (zwykle eth0), sprawdź, czy LXD nią zarządza (\"managed: true\"), i odczytaj jej adres:"
+
+#: cmd/pkgproxy/setuppage.go:480
+msgid "Copied"
+msgstr "Skopiowano"
+
+#: cmd/pkgproxy/setuppage.go:479
+msgid "Copy"
+msgstr "Kopiuj"
+
+#: cmd/pkgproxy/cmd_setup_lxd.go:260
+#, c-format
+msgid "Craft tools such as snapcraft, rockcraft and charmcraft create their project on their first build, so project %q may not exist yet. If \"lxc project show\" says so, create it as they would, with a copy of the default profile of project \"default\":"
+msgstr "Narzędzia craft, takie jak snapcraft, rockcraft i charmcraft, tworzą swój projekt przy pierwszym budowaniu, więc projekt %q może jeszcze nie istnieć. Jeśli „lxc project show” to potwierdza, utwórz go tak, jak zrobiłyby to one, z kopią domyślnego profilu projektu \"default\":"
+
+#: cmd/pkgproxy/setuppage_cache.go:383
+msgid "Docker images"
+msgstr "Obrazy Dockera"
+
+#: cmd/pkgproxy/setuppage_cache.go:278
+msgid "Downloads saved"
+msgstr "Zaoszczędzone pobrania"
+
+#: cmd/pkgproxy/setuppage.go:478
+msgid "Each command downloads a short shell script over plain HTTP and runs it. That trusts the network between you and this proxy, just as using the proxy does. To read a script first, open its address in a browser."
+msgstr "Każde polecenie pobiera krótki skrypt powłoki przez zwykłe HTTP i go uruchamia. Wymaga to zaufania do sieci między tobą a tym serwerem proxy, tak samo jak korzystanie z samego proxy. Aby najpierw przeczytać skrypt, otwórz jego adres w przeglądarce."
+
+#: cmd/pkgproxy/cmd_pkgproxy.go:225
+msgid "Every option can also be set with an environment variable: PKGPROXY_ followed by the option's name in capitals, with - replaced by _, such as PKGPROXY_REVALIDATE_TTL. An option on the command line wins."
+msgstr "Każdą opcję można też ustawić zmienną środowiskową: PKGPROXY_, a po nim nazwa opcji wielkimi literami, z - zastąpionym przez _, na przykład PKGPROXY_REVALIDATE_TTL. Opcja podana w wierszu poleceń ma pierwszeństwo."
+
+#: cmd/pkgproxy/setuppage.go:138
+msgid "Fetch LXD images through this proxy, by pointing your lxc image remotes at it and trusting its certificate. Run it as yourself, not as root."
+msgstr "Pobiera obrazy LXD przez ten serwer proxy: kieruje na niego twoje serwery zdalne obrazów lxc i ufa jego certyfikatowi. Uruchom to na własnym koncie, a nie jako root."
+
+#: cmd/pkgproxy/cmd_pkgproxy.go:196
+msgid "Go module proxy to fetch modules from"
+msgstr "proxy modułów Go, z którego pobierane są moduły"
+
+#: cmd/pkgproxy/setuppage_cache.go:379
+msgid "Go modules"
+msgstr "Moduły Go"
+
+#: cmd/pkgproxy/instructions.go:51
+#, c-format
+msgid "If the client's apt is older than %s, also add %s. Without it, apt update can hang while pkgproxy is offline."
+msgstr "Jeśli apt na kliencie jest starszy niż %s, dodaj też %s. Bez tego apt update może się zawiesić, gdy pkgproxy pracuje w trybie offline."
+
+#: cmd/pkgproxy/cmd_version.go:58
+msgid "If the running pkgproxy is another build than pkgproxyctl, it says so and how to restart it."
+msgstr "Jeśli działający pkgproxy pochodzi z innej kompilacji niż pkgproxyctl, polecenie to zgłasza i podaje, jak go ponownie uruchomić."
+
+#: cmd/pkgproxy/cmd_setup_go.go:111
+msgid "If you set GOPROXY with \"export\" instead, remove that line from your shell or CI configuration."
+msgstr "Jeśli zamiast tego ustawiono GOPROXY poleceniem \"export\", usuń ten wiersz z konfiguracji powłoki lub CI."
+
+#. TRANSLATORS: %s is a size, such as 12.0 MB. Indexes and other
+#. metadata say what packages, modules or images there are; they
+#. change, so pkgproxy checks them with the internet as they age.
+#: cmd/pkgproxy/setuppage_cache.go:300
+#, c-format
+msgid "Indexes and other metadata served from the cache came to %s; they do not count as downloads saved."
+msgstr "Indeksy i inne metadane podane z pamięci podręcznej to łącznie %s; nie liczą się jako zaoszczędzone pobrania."
+
+#: cmd/pkgproxy/setuppage_cache.go:282
+#, c-format
+msgid "Its disk has %s free of %s."
+msgstr "Na jej dysku jest wolne %s z %s."
+
+#: cmd/pkgproxy/setuppage_cache.go:276
+msgid "Kind"
+msgstr "Rodzaj"
+
+#: internal/adminapi/adminapi.go:194
+msgid "LXD container configuration removed"
+msgstr "usunięto konfigurację kontenerów LXD"
+
+#: internal/adminapi/adminapi.go:171
+msgid "LXD container configuration written"
+msgstr "zapisano konfigurację kontenerów LXD"
+
+#: internal/lxdindex/lxdindex.go:204
+msgid "LXD image lists disagree about a file's hash; keeping the first one"
+msgstr "listy obrazów LXD podają różne skróty pliku; zachowywany jest pierwszy"
+
+#: cmd/pkgproxy/lxdremote.go:212
+#, c-format
+msgid "LXD image server to cache, as name=url; repeatable; name= drops a default; \"off\" caches none (default: %s)"
+msgstr "serwer obrazów LXD do zapisywania w pamięci podręcznej, jako nazwa=url; można powtarzać; nazwa= usuwa domyślny; \"off\" wyłącza wszystkie (domyślnie: %s)"
+
+#: cmd/pkgproxy/instructions.go:384
+msgid "LXD image servers are configured, but -lxd-tls-addr is \"off\", and lxc only accepts image servers over HTTPS. Turn -lxd-tls-addr on, or put your own HTTPS proxy in front of pkgproxy's -lxd-base-path."
+msgstr "Serwery obrazów LXD są skonfigurowane, ale -lxd-tls-addr ma wartość \"off\", a lxc przyjmuje serwery obrazów tylko przez HTTPS. Włącz -lxd-tls-addr albo umieść własne proxy HTTPS przed ścieżką -lxd-base-path pkgproxy."
+
+#: cmd/pkgproxy/setuppage_cache.go:381
+msgid "LXD images"
+msgstr "Obrazy LXD"
+
+#: cmd/pkgproxy/cmd_setup_lxd.go:48
+msgid "LXD project whose default profile to change, such as \"snapcraft\"; without it a separate \"pkgproxy\" profile is made, to add to containers yourself"
+msgstr "projekt LXD, którego domyślny profil zmienić, na przykład \"snapcraft\"; bez niego powstaje osobny profil \"pkgproxy\", który samodzielnie dodajesz do kontenerów"
+
+#: cmd/pkgproxy/cmd_setup_lxd.go:284
+msgid "Launch containers with both profiles:"
+msgstr "Uruchamiaj kontenery z oboma profilami:"
+
+#: cmd/pkgproxy/cmd_setup_lxd_remote.go:130
+msgid "Launch images from a cached remote the same way as from the real one, for example:"
+msgstr "Obrazy z serwera zdalnego w pamięci podręcznej uruchamia się tak samo jak z prawdziwego, na przykład:"
+
+#: cmd/pkgproxy/cmd_offline.go:142
+msgid "Make pkgproxy contact upstreams as needed again, the same as the mode \"never\"."
+msgstr "Sprawia, że pkgproxy znów łączy się z serwerami nadrzędnymi w razie potrzeby, tak samo jak tryb \"never\"."
+
+#: cmd/pkgproxy/cmd_offline.go:140
+msgid "Make pkgproxy serve only from its cache and contact no upstream, the same as the mode \"offline\"."
+msgstr "Sprawia, że pkgproxy obsługuje żądania tylko z pamięci podręcznej i nie łączy się z żadnym serwerem nadrzędnym, tak samo jak tryb \"offline\"."
+
+#. TRANSLATORS: %s is a size. Metadata is the indexes that say
+#. what packages, modules and images there are. The SAVED column
+#. shows it in parentheses.
+#: cmd/pkgproxy/cmd_stats.go:246
+#, c-format
+msgid ""
+"Metadata served from the cache, not counted as saved: %s  (in parentheses below)\n"
+msgstr ""
+"Metadane podane z pamięci podręcznej, nieliczone jako oszczędność: %s  (niżej w nawiasach)\n"
+
+#: cmd/pkgproxy/cmd_setup_lxd_remote.go:115
+msgid "No LXD image servers are configured (see -lxd-remote), so there is nothing to print."
+msgstr "Nie skonfigurowano żadnych serwerów obrazów LXD (zobacz -lxd-remote), więc nie ma czego wypisać."
+
+#: cmd/pkgproxy/setuppage_cache.go:350
+msgid "Nothing is cached yet."
+msgstr "W pamięci podręcznej nie ma jeszcze niczego."
+
+#: cmd/pkgproxy/cmd_setup.go:145
+msgid "On a terminal it explains each step. Otherwise it prints only the commands, ready to be piped to sh."
+msgstr "W terminalu objaśnia każdy krok. W przeciwnym razie wypisuje tylko polecenia, gotowe do przekazania potokiem do sh."
+
+#: cmd/pkgproxy/setuppage_cache.go:277
+msgid "On disk"
+msgstr "Na dysku"
+
+#: cmd/pkgproxy/cmd_setup_docker.go:244
+msgid "Only Docker Hub images are cached: Docker's registry-mirrors setting covers no other registry, so other images download directly. Private images are not cached; Docker fetches them from Docker Hub itself."
+msgstr "W pamięci podręcznej zapisywane są tylko obrazy z Docker Hub: ustawienie registry-mirrors Dockera nie obejmuje innych rejestrów, więc pozostałe obrazy są pobierane bezpośrednio. Obrazy prywatne nie trafiają do pamięci podręcznej; Docker pobiera je sam z Docker Hub."
+
+#: cmd/pkgproxy/cmd_cache.go:94
+msgid "Only apt files can be thrown away one by one. Snaps, Go modules, LXD images and Docker images are checked against their hashes as they download, and their lists are checked again after a few minutes."
+msgstr "Pojedynczo można usuwać tylko pliki apt. Snapy, moduły Go, obrazy LXD i obrazy Dockera są sprawdzane z ich skrótami podczas pobierania, a aktualność ich list jest sprawdzana ponownie po kilku minutach."
+
+#: cmd/pkgproxy/cmd_open.go:68
+msgid "Open the page the running pkgproxy serves at /, with how to set up this machine and others, in your browser. The address is the one pkgproxy listens on, as seen from this machine."
+msgstr "Otwórz w przeglądarce stronę, którą działający pkgproxy udostępnia pod /, z opisem konfiguracji tego komputera i innych. Adres to ten, na którym nasłuchuje pkgproxy, widziany z tego komputera."
+
+#: cmd/pkgproxy/cmd_open.go:103
+#, c-format
+msgid ""
+"Opening %s in your browser.\n"
+msgstr ""
+"Otwieranie %s w przeglądarce.\n"
+
+#: cmd/pkgproxy/setuppage.go:486
+msgid "Or run the same commands yourself, as root:"
+msgstr "Albo uruchom te same polecenia samodzielnie, jako root:"
+
+#: cmd/pkgproxy/setuppage.go:488
+msgid "Or run the same commands yourself:"
+msgstr "Albo uruchom te same polecenia samodzielnie:"
+
+#: cmd/pkgproxy/setuppage_cache.go:386
+msgid "Other pkgproxy data"
+msgstr "Inne dane pkgproxy"
+
+#: cmd/pkgproxy/cmd_setup_docker.go:243
+msgid "Piping this command's output to \"sudo sh\" does both for you, keeping the other settings in an existing daemon.json."
+msgstr "Przekazanie wyjścia tego polecenia do \"sudo sh\" zrobi jedno i drugie za ciebie, zachowując pozostałe ustawienia w istniejącym daemon.json."
+
+#: cmd/pkgproxy/cmd_setup_docker.go:233
+msgid "Piping this command's output to \"sudo sh\" does that for you."
+msgstr "Przekazanie wyjścia tego polecenia do \"sudo sh\" zrobi to za ciebie."
+
+#: cmd/pkgproxy/cmd_setup_lxd_remote.go:50
+msgid "Print how to add pkgproxy as a caching LXD image server."
+msgstr "Wypisuje, jak dodać pkgproxy jako serwer obrazów LXD z pamięcią podręczną."
+
+#: cmd/pkgproxy/cmd_setup_lxd.go:55
+msgid "Print how to make LXD containers download apt packages, snaps and Go modules through pkgproxy."
+msgstr "Wypisuje, jak sprawić, by kontenery LXD pobierały pakiety apt, snapy i moduły Go przez pkgproxy."
+
+#: cmd/pkgproxy/cmd_setup_apt.go:41
+msgid "Print how to make apt download through pkgproxy."
+msgstr "Wypisuje, jak sprawić, by apt pobierał pakiety przez pkgproxy."
+
+#: cmd/pkgproxy/cmd_setup_snap.go:39
+msgid "Print how to make snapd download snaps through pkgproxy."
+msgstr "Wypisuje, jak sprawić, by snapd pobierał snapy przez pkgproxy."
+
+#: cmd/pkgproxy/cmd_setup_docker.go:134
+msgid "Print how to make the Docker daemon pull Docker Hub images through pkgproxy."
+msgstr "Wypisuje, jak sprawić, by demon Dockera pobierał obrazy z Docker Hub przez pkgproxy."
+
+#: cmd/pkgproxy/cmd_setup_charmcraft.go:43
+msgid "Print how to make the LXD build containers of charmcraft download through pkgproxy."
+msgstr "Wypisuje, jak sprawić, by kontenery budowania LXD używane przez charmcraft pobierały pliki przez pkgproxy."
+
+#: cmd/pkgproxy/cmd_setup_rockcraft.go:43
+msgid "Print how to make the LXD build containers of rockcraft download through pkgproxy."
+msgstr "Wypisuje, jak sprawić, by kontenery budowania LXD używane przez rockcraft pobierały pliki przez pkgproxy."
+
+#: cmd/pkgproxy/cmd_setup_snapcraft.go:51
+msgid "Print how to make the LXD build containers of snapcraft download through pkgproxy."
+msgstr "Wypisuje, jak sprawić, by kontenery budowania LXD używane przez snapcraft pobierały pliki przez pkgproxy."
+
+#: cmd/pkgproxy/cmd_setup_go.go:42
+msgid "Print how to make the go command fetch modules through pkgproxy."
+msgstr "Wypisuje, jak sprawić, by polecenie go pobierało moduły przez pkgproxy."
+
+#: cmd/pkgproxy/cmd_setup_lxd.go:289
+msgid "Profile YAML:"
+msgstr "YAML profilu:"
+
+#: cmd/pkgproxy/cmd_pkgproxy.go:224
+msgid "Run the caching proxy for apt, snaps, Go modules, Docker images and LXD images."
+msgstr "Uruchamia proxy z pamięcią podręczną dla apt, snapów, modułów Go, obrazów Dockera i obrazów LXD."
+
+#: cmd/pkgproxy/cmd_setup_lxd_remote.go:128
+msgid "Run this as the user who runs lxc or snapcraft, not with sudo: it changes that user's own lxc configuration, and under sudo it would change root's instead, so the commands refuse to run under sudo. Logged in as root, root is that user."
+msgstr "Uruchom to jako użytkownik, który korzysta z lxc lub snapcraft, a nie przez sudo: polecenia zmieniają własną konfigurację lxc tego użytkownika, a przez sudo zmieniłyby konfigurację roota, dlatego odmawiają działania pod sudo. Po zalogowaniu jako root tym użytkownikiem jest root."
+
+#: cmd/pkgproxy/cmd_setup_lxd.go:266
+#: cmd/pkgproxy/cmd_setup_lxd.go:286
+msgid "Run this as yourself: none of it needs root. pkgproxy's admin socket is open to every local user, and LXD's socket to root and the lxd group, so you need to be in that group. If lxc reports permission denied, add yourself, then log in again (or run \"newgrp lxd\") for the group to take effect:"
+msgstr "Uruchom to na własnym koncie: nic z tego nie wymaga uprawnień roota. Gniazdo administracyjne pkgproxy jest dostępne dla każdego lokalnego użytkownika, a gniazdo LXD dla roota i grupy lxd, więc musisz należeć do tej grupy. Jeśli lxc zgłasza brak uprawnień, dodaj się do niej, a potem zaloguj się ponownie (lub uruchom \"newgrp lxd\"), aby przynależność do grupy zaczęła obowiązywać:"
+
+#: cmd/pkgproxy/setuppage_cache.go:185
+msgid "See what is cached."
+msgstr "Zobacz, co jest w pamięci podręcznej."
+
+#: cmd/pkgproxy/setuppage_cache.go:293
+#, c-format
+msgid "Serving from the cache has saved %s of downloads."
+msgstr "Dzięki pamięci podręcznej nie trzeba było pobierać %s."
+
+#: cmd/pkgproxy/lxdbridge.go:170
+#, c-format
+msgid "Set %s to that address, without the prefix length (ipv4.address, or ipv6.address in brackets when ipv4.address is none), for the commands below; %s stands for it:"
+msgstr "Ustaw %s na ten adres, bez długości prefiksu (ipv4.address albo, gdy ipv4.address ma wartość \"none\", ipv6.address w nawiasach kwadratowych), na potrzeby poniższych poleceń; %s oznacza ten adres:"
+
+#: cmd/pkgproxy/cmd_offline.go:133
+msgid "Set how pkgproxy uses its upstreams. MODE is one of:"
+msgstr "Ustawia, jak pkgproxy korzysta z serwerów nadrzędnych. TRYB to jeden z:"
+
+#: cmd/pkgproxy/setuppage_cache.go:228
+msgid "Set up a machine"
+msgstr "Skonfiguruj komputer"
+
+#: cmd/pkgproxy/cmd_offline.go:138
+msgid "Show the offline mode, and each upstream pkgproxy is leaving alone for now. This is what pkgproxyctl offline does without a command."
+msgstr "Pokazuje tryb offline i każdy serwer nadrzędny, z którym pkgproxy chwilowo się nie łączy. Tak samo działa pkgproxyctl offline bez polecenia."
+
+#: cmd/pkgproxy/cmd_version.go:57
+msgid "Show the version of pkgproxyctl and of the running pkgproxy, and inside the snap the version and revision of the snap. Give them when you report a problem, and read the documentation of the same version."
+msgstr "Pokazuje wersję pkgproxyctl i działającego pkgproxy, a wewnątrz snapa także wersję i rewizję snapa. Podaj je, zgłaszając problem, i czytaj dokumentację tej samej wersji."
+
+#: cmd/pkgproxy/cmd_stats.go:76
+msgid "Show what is in the cache and how much downloading it saved, for every kind of download together."
+msgstr "Pokazuje, co jest w pamięci podręcznej i ile pobierania dzięki niej zaoszczędzono, łącznie dla wszystkich rodzajów pobrań."
+
+#: cmd/pkgproxy/cmd_stats.go:228
+#, c-format
+msgid ""
+"Showing changes since %s (%s ago)\n"
+msgstr ""
+"Zmiany od %s (%s temu)\n"
+
+#: cmd/pkgproxy/setuppage_cache.go:369
+#, c-format
+msgid "Sizes measured %d day ago."
+msgid_plural "Sizes measured %d days ago."
+msgstr[0] "Rozmiary zmierzono %d dzień temu."
+msgstr[1] "Rozmiary zmierzono %d dni temu."
+msgstr[2] "Rozmiary zmierzono %d dni temu."
+
+#: cmd/pkgproxy/setuppage_cache.go:365
+#, c-format
+msgid "Sizes measured %d hour ago."
+msgid_plural "Sizes measured %d hours ago."
+msgstr[0] "Rozmiary zmierzono %d godzinę temu."
+msgstr[1] "Rozmiary zmierzono %d godziny temu."
+msgstr[2] "Rozmiary zmierzono %d godzin temu."
+
+#: cmd/pkgproxy/setuppage_cache.go:361
+#, c-format
+msgid "Sizes measured %d minute ago."
+msgid_plural "Sizes measured %d minutes ago."
+msgstr[0] "Rozmiary zmierzono %d minutę temu."
+msgstr[1] "Rozmiary zmierzono %d minuty temu."
+msgstr[2] "Rozmiary zmierzono %d minut temu."
+
+#: cmd/pkgproxy/setuppage_cache.go:357
+msgid "Sizes measured just now."
+msgstr "Rozmiary zmierzono przed chwilą."
+
+#: cmd/pkgproxy/cmd_pkgproxy.go:192
+msgid "Snap Store API to fetch snaps and assertions from"
+msgstr "API Snap Store, z którego pobierane są snapy i asercje"
+
+#: cmd/pkgproxy/cmd_stats.go:282
+#, c-format
+msgid ""
+"TOTAL\t\t\t%d\t%d\t%s\n"
+msgstr ""
+"RAZEM\t\t\t%d\t%d\t%s\n"
+
+#: cmd/pkgproxy/cmd_stats.go:271
+msgid "TYPE\tKEY\tSIZE\tHITS\tFETCHES\tSAVED"
+msgstr "TYP\tKLUCZ\tROZMIAR\tTRAFIENIA\tPOBRANIA\tZAOSZCZĘDZONO"
+
+#: cmd/pkgproxy/cmd_open.go:69
+msgid "The applications menu entry of the pkgproxy snap runs this. If the entry seems to do nothing, run pkgproxy.open in a terminal to see why."
+msgstr "To polecenie uruchamia pozycja snapa pkgproxy w menu aplikacji. Jeśli pozycja ta zdaje się nic nie robić, uruchom pkgproxy.open w terminalu, aby zobaczyć dlaczego."
+
+#: cmd/pkgproxy/setuppage_cache.go:332
+#, c-format
+msgid "The cache takes %s on disk."
+msgstr "Pamięć podręczna zajmuje %s na dysku."
+
+#: cmd/pkgproxy/setuppage_cache.go:195
+#, c-format
+msgid "The cache takes %s."
+msgstr "Pamięć podręczna zajmuje %s."
+
+#: cmd/pkgproxy/setuppage_cache.go:197
+#, c-format
+msgid "The cache takes %s; its disk has %s free."
+msgstr "Pamięć podręczna zajmuje %s; na jej dysku jest wolne %s."
+
+#: cmd/pkgproxy/cmd_setup_lxd.go:265
+msgid "The first command deletes the base containers that craft tools such as snapcraft keep, so the next build starts from one that uses pkgproxy. The second adds the settings below to the project's default profile and leaves the rest of it alone: they point GOPROXY at pkgproxy, make apt, snapd and the snap command (which fetches the stage-snaps of a craft build) use it, and switch the Ubuntu archives in each container from https to http so their packages can be cached. New builds then use pkgproxy."
+msgstr "Pierwsze polecenie usuwa kontenery bazowe, które przechowują narzędzia craft, takie jak snapcraft, aby następne budowanie zaczęło się od kontenera korzystającego z pkgproxy. Drugie dodaje poniższe ustawienia do domyślnego profilu projektu, nie zmieniając reszty profilu: kierują one GOPROXY na pkgproxy, sprawiają, że apt, snapd i polecenie snap (które pobiera stage-snaps budowania craft) z niego korzystają, oraz przełączają archiwa Ubuntu w każdym kontenerze z https na http, aby ich pakiety mogły trafiać do pamięci podręcznej. Nowe budowania korzystają wtedy z pkgproxy."
+
+#: cmd/pkgproxy/cmd_version.go:110
+#, c-format
+msgid ""
+"The running pkgproxy is another build than this pkgproxyctl. Restart it with %q to run this one.\n"
+msgstr ""
+"Działający pkgproxy pochodzi z innej kompilacji niż ten pkgproxyctl. Uruchom go ponownie poleceniem %q, aby działała ta wersja.\n"
+
+#: cmd/pkgproxy/cmd_version.go:112
+msgid ""
+"The running pkgproxy is another build than this pkgproxyctl. Restart your pkgproxy service to run this one.\n"
+msgstr ""
+"Działający pkgproxy pochodzi z innej kompilacji niż ten pkgproxyctl. Uruchom ponownie swoją usługę pkgproxy, aby działała ta wersja.\n"
+
+#: cmd/pkgproxy/cmd_setup_lxd.go:268
+msgid "The settings added to the profile:"
+msgstr "Ustawienia dodane do profilu:"
+
+#: cmd/pkgproxy/cmd_setup_lxd.go:257
+#: cmd/pkgproxy/cmd_setup_lxd.go:277
+msgid "Then ask pkgproxy to write the configuration files the containers will use:"
+msgstr "Następnie poproś pkgproxy o zapisanie plików konfiguracyjnych, z których będą korzystać kontenery:"
+
+#: cmd/pkgproxy/cmd_setup_lxd_remote.go:90
+msgid "There is nothing to print while -lxd-tls-addr is \"off\": lxc only accepts image servers over HTTPS. Pass the -lxd-tls-addr pkgproxy listens on."
+msgstr "Nie ma czego wypisać, gdy -lxd-tls-addr ma wartość \"off\": lxc przyjmuje serwery obrazów tylko przez HTTPS. Podaj -lxd-tls-addr, na którym nasłuchuje pkgproxy."
+
+#: cmd/pkgproxy/cmd_setup_lxd.go:270
+#: cmd/pkgproxy/cmd_setup_lxd.go:288
+msgid "This does not cache the images LXD creates containers from. To cache those too, run \"pkgproxyctl setup lxd-remote\" as the user who runs lxc or snapcraft."
+msgstr "Nie obejmuje to obrazów, z których LXD tworzy kontenery. Aby je również zapisywać w pamięci podręcznej, uruchom \"pkgproxyctl setup lxd-remote\" jako użytkownik, który korzysta z lxc lub snapcraft."
+
+#: cmd/pkgproxy/cmd_setup_lxd.go:364
+msgid "This fails while a container still uses the profile: remove the profile from those containers first. LXD's own \"default\" profile is not touched."
+msgstr "To się nie uda, dopóki jakiś kontener używa tego profilu: najpierw usuń profil z tych kontenerów. Własny profil \"default\" LXD pozostaje nietknięty."
+
+#: cmd/pkgproxy/setuppage.go:477
+msgid "This is pkgproxy, a caching proxy for software packages. To use it from your machine, run the command for each tool you use."
+msgstr "To jest pkgproxy, serwer proxy zapisujący pakiety oprogramowania w pamięci podręcznej. Aby korzystać z niego na swoim komputerze, uruchom polecenie dla każdego używanego narzędzia."
+
+#: cmd/pkgproxy/cmd_setup_apt.go:107
+msgid "This makes apt download plain HTTP sources through pkgproxy, which caches them. HTTPS sources keep working but pass through uncached. Your sources.list entries stay as they are."
+msgstr "Dzięki temu apt pobiera źródła udostępniane przez zwykłe HTTP przez pkgproxy, który zapisuje je w pamięci podręcznej. Źródła HTTPS nadal działają, ale nie trafiają do pamięci podręcznej. Wpisy w sources.list pozostają bez zmian."
+
+#: cmd/pkgproxy/setuppage.go:435
+msgid "This pkgproxy is in the offline mode \"offline\": it serves only what it has already cached and contacts no upstream server. Anything else fails until whoever runs it switches it back."
+msgstr "Ten pkgproxy działa w trybie \"offline\": udostępnia tylko to, co już zapisał w pamięci podręcznej, i nie łączy się z żadnym serwerem nadrzędnym. Wszystko inne będzie zawodzić, dopóki osoba, która go prowadzi, nie przełączy go z powrotem."
+
+#: cmd/pkgproxy/setuppage.go:440
+msgid "This pkgproxy is leaving some upstream servers alone for now, because they recently failed or asked it to slow down. What it has cached from them is still served; anything else from them fails until the next attempt:"
+msgstr "Ten pkgproxy chwilowo nie łączy się z niektórymi serwerami nadrzędnymi, ponieważ niedawno zawiodły lub poprosiły o zwolnienie tempa. To, co z nich zapisał w pamięci podręcznej, nadal udostępnia; wszystko inne z tych serwerów będzie zawodzić do następnej próby:"
+
+#: cmd/pkgproxy/setuppage.go:427
+msgid "This pkgproxy is offline because of airplane mode on the machine it runs on: it serves only what it has already cached and contacts no upstream server. Anything else fails until airplane mode is turned off."
+msgstr "Ten pkgproxy działa offline, bo maszyna, na której działa, jest w trybie samolotowym: udostępnia tylko to, co już zapisał w pamięci podręcznej, i nie łączy się z żadnym serwerem nadrzędnym. Wszystko inne będzie zawodzić, dopóki tryb samolotowy nie zostanie wyłączony."
+
+#: cmd/pkgproxy/setuppage.go:431
+msgid "This pkgproxy is offline because the machine it runs on has no network: it serves only what it has already cached and contacts no upstream server. Anything else fails until that machine is online again."
+msgstr "Ten pkgproxy działa offline, bo maszyna, na której działa, nie ma sieci: udostępnia tylko to, co już zapisał w pamięci podręcznej, i nie łączy się z żadnym serwerem nadrzędnym. Wszystko inne będzie zawodzić, dopóki ta maszyna znów nie będzie online."
+
+#: cmd/pkgproxy/cmd_cache.go:92
+msgid "Throw away pkgproxy's copy of one apt file, so that the next request for it downloads it again. URL is the http:// address apt downloads the file from, with dists/ or pool/ in its path, for example:"
+msgstr "Usuwa kopię jednego pliku apt przechowywaną przez pkgproxy, aby następne żądanie pobrało go ponownie. URL to adres http://, z którego apt pobiera plik, z dists/ lub pool/ w ścieżce, na przykład:"
+
+#: cmd/pkgproxy/instructions.go:373
+msgid "To cache Docker Hub images, see \"pkgproxyctl setup docker\"."
+msgstr "Aby zapisywać obrazy z Docker Hub w pamięci podręcznej, zobacz \"pkgproxyctl setup docker\"."
+
+#: cmd/pkgproxy/cmd_setup_go.go:116
+msgid "To cache Go modules with pkgproxy, set GOPROXY for your user:"
+msgstr "Aby zapisywać moduły Go w pamięci podręcznej pkgproxy, ustaw GOPROXY dla swojego użytkownika:"
+
+#: cmd/pkgproxy/instructions.go:367
+msgid "To cache Go modules, set GOPROXY on each client machine:"
+msgstr "Aby zapisywać moduły Go w pamięci podręcznej, ustaw GOPROXY na każdej maszynie klienckiej:"
+
+#: cmd/pkgproxy/cmd_setup_lxd_remote.go:127
+msgid "To cache LXD images with pkgproxy, add it as a remote for each image server you use, and trust its self-signed certificate. \"lxc remote add --accept-certificate\" does not do that for image servers, so these commands put the certificate where lxc looks for it. A remote that already exists under one of these names, such as craft-com.ubuntu.cloud-buildd added by snapcraft, is pointed at pkgproxy; \"-undo\" points it back."
+msgstr "Aby zapisywać obrazy LXD w pamięci podręcznej pkgproxy, dodaj go jako serwer zdalny dla każdego używanego serwera obrazów i zaufaj jego samopodpisanemu certyfikatowi. \"lxc remote add --accept-certificate\" nie robi tego dla serwerów obrazów, więc te polecenia umieszczają certyfikat tam, gdzie szuka go lxc. Serwer zdalny, który już istnieje pod jedną z tych nazw, na przykład craft-com.ubuntu.cloud-buildd dodany przez snapcraft, zostaje skierowany na pkgproxy; \"-undo\" kieruje go z powrotem."
+
+#: cmd/pkgproxy/instructions.go:389
+msgid "To cache LXD images, run this on each client machine as the user who runs lxc. It adds pkgproxy as an image server and trusts its self-signed certificate:"
+msgstr "Aby zapisywać obrazy LXD w pamięci podręcznej, uruchom to na każdej maszynie klienckiej jako użytkownik, który korzysta z lxc. Dodaje to pkgproxy jako serwer obrazów i ufa jego samopodpisanemu certyfikatowi:"
+
+#: cmd/pkgproxy/cmd_setup_apt.go:104
+#, c-format
+msgid "To cache apt packages with pkgproxy, add this to %s on each client:"
+msgstr "Aby zapisywać pakiety apt w pamięci podręcznej pkgproxy, dodaj poniższe do %s na każdym kliencie:"
+
+#: cmd/pkgproxy/instructions.go:356
+#, c-format
+msgid "To cache apt packages, add this to %s on each client machine:"
+msgstr "Aby zapisywać pakiety apt w pamięci podręcznej, dodaj poniższe do %s na każdej maszynie klienckiej:"
+
+#: cmd/pkgproxy/cmd_setup_docker.go:238
+msgid "To cache images pulled from Docker Hub with pkgproxy, add it to the Docker daemon's registry mirrors, in daemon.json:"
+msgstr "Aby zapisywać w pamięci podręcznej pkgproxy obrazy pobierane z Docker Hub, dodaj go do serwerów lustrzanych rejestru demona Dockera w pliku daemon.json:"
+
+#: cmd/pkgproxy/cmd_setup_snap.go:103
+#, c-format
+msgid "To cache snap packages and assertions with pkgproxy, create %s on each client:"
+msgstr "Aby zapisywać pakiety snap i asercje w pamięci podręcznej pkgproxy, utwórz %s na każdym kliencie:"
+
+#: cmd/pkgproxy/instructions.go:361
+#, c-format
+msgid "To cache snap packages and assertions, on each client machine create %s with:"
+msgstr "Aby zapisywać pakiety snap i asercje w pamięci podręcznej, na każdej maszynie klienckiej utwórz %s z zawartością:"
+
+#: cmd/pkgproxy/cmd_setup_lxd.go:275
+msgid "To make LXD containers download apt packages, snaps and Go modules through pkgproxy, first find the address they reach this machine at."
+msgstr "Aby kontenery LXD pobierały pakiety apt, snapy i moduły Go przez pkgproxy, najpierw znajdź adres, pod którym łączą się z tym komputerem."
+
+#: cmd/pkgproxy/cmd_setup_lxd.go:255
+#, c-format
+msgid "To make LXD containers in project %q download apt packages, snaps and Go modules through pkgproxy, first find the address they reach this machine at."
+msgstr "Aby kontenery LXD w projekcie %q pobierały pakiety apt, snapy i moduły Go przez pkgproxy, najpierw znajdź adres, pod którym łączą się z tym komputerem."
+
+#: cmd/pkgproxy/setuppage.go:497
+msgid "To set it up, run:"
+msgstr "Aby to skonfigurować, uruchom:"
+
+#: cmd/pkgproxy/cmd_setup_lxd.go:360
+#, c-format
+msgid "To stop LXD containers from using pkgproxy, delete the %q profile:"
+msgstr "Aby kontenery LXD przestały korzystać z pkgproxy, usuń profil %q:"
+
+#: cmd/pkgproxy/cmd_setup_lxd.go:346
+#, c-format
+msgid "To stop LXD containers in project %q from using pkgproxy, remove what setup added to its default profile:"
+msgstr "Aby kontenery LXD w projekcie %q przestały korzystać z pkgproxy, usuń to, co konfiguracja dodała do jego domyślnego profilu:"
+
+#: cmd/pkgproxy/cmd_setup_apt.go:98
+#, c-format
+msgid "To stop apt from using pkgproxy, remove %s on each client:"
+msgstr "Aby apt przestał korzystać z pkgproxy, usuń %s na każdym kliencie:"
+
+#: cmd/pkgproxy/cmd_setup_snap.go:100
+#, c-format
+msgid "To stop snapd from using pkgproxy, remove %s on each client:"
+msgstr "Aby snapd przestał korzystać z pkgproxy, usuń %s na każdym kliencie:"
+
+#: cmd/pkgproxy/cmd_setup_docker.go:230
+#, c-format
+msgid "To stop the Docker daemon from using pkgproxy, remove %s from the \"registry-mirrors\" list in its daemon.json and restart it:"
+msgstr "Aby demon Dockera przestał korzystać z pkgproxy, usuń %s z listy \"registry-mirrors\" w jego pliku daemon.json i uruchom go ponownie:"
+
+#: cmd/pkgproxy/cmd_setup_go.go:109
+msgid "To stop using pkgproxy for Go modules, unset GOPROXY:"
+msgstr "Aby przestać używać pkgproxy dla modułów Go, usuń ustawienie GOPROXY:"
+
+#: cmd/pkgproxy/cmd_setup_lxd_remote.go:121
+msgid "To stop using pkgproxy for these LXD image servers, run the commands below. They remove each of these remotes that points at pkgproxy, and the certificate pinned for it, except those that craft tools such as snapcraft add on their own, which they point back at the real server. A remote that does not point at pkgproxy is left alone."
+msgstr "Aby przestać używać pkgproxy dla tych serwerów obrazów LXD, uruchom poniższe polecenia. Usuwają one każdy z tych serwerów zdalnych, który wskazuje na pkgproxy, wraz z przypiętym dla niego certyfikatem, z wyjątkiem tych, które narzędzia craft, takie jak snapcraft, dodają same — te kierują z powrotem na prawdziwy serwer. Serwer zdalny, który nie wskazuje na pkgproxy, pozostaje bez zmian."
+
+#: cmd/pkgproxy/setuppage.go:499
+msgid "To undo it, run:"
+msgstr "Aby to cofnąć, uruchom:"
+
+#: cmd/pkgproxy/cmd_stats.go:239
+#, c-format
+msgid ""
+"Total bandwidth saved: %s  (snaps: %s, apt: %s, go modules: %s, LXD images: %s, Docker images: %s)\n"
+msgstr ""
+"Łącznie zaoszczędzono transferu: %s  (snapy: %s, apt: %s, moduły go: %s, obrazy LXD: %s, obrazy Dockera: %s)\n"
+
+#: cmd/pkgproxy/setuppage.go:422
+msgid "Try again later or, if you need something now, undo the setup below to download directly."
+msgstr "Spróbuj ponownie później, a jeśli potrzebujesz czegoś teraz, cofnij konfigurację poniżej, aby pobierać bezpośrednio."
+
+#: cmd/pkgproxy/cmd_pkgproxy.go:159
+msgid "UNIX socket that \"pkgproxyctl cache\", \"offline\", \"setup lxd\" and \"setup snapcraft\" use to change pkgproxy (default: $SNAP_COMMON/admin.sock in the snap, otherwise /run/pkgproxy/admin.sock)"
+msgstr "gniazdo UNIX, przez które \"pkgproxyctl cache\", \"offline\", \"setup lxd\" i \"setup snapcraft\" zmieniają pkgproxy (domyślnie: $SNAP_COMMON/admin.sock w snapie, w przeciwnym razie /run/pkgproxy/admin.sock)"
+
+#: cmd/pkgproxy/cmd_pkgproxy.go:158
+msgid "UNIX socket that \"pkgproxyctl stats\", \"open\" and \"setup\" read from (default: $SNAP_COMMON/stats.sock in the snap, otherwise /run/pkgproxy/stats.sock)"
+msgstr "gniazdo UNIX, z którego czytają \"pkgproxyctl stats\", \"open\" i \"setup\" (domyślnie: $SNAP_COMMON/stats.sock w snapie, w przeciwnym razie /run/pkgproxy/stats.sock)"
+
+#: cmd/pkgproxy/cmd_pkgproxy.go:197
+msgid "URL path of the Go module proxy, part of the GOPROXY address"
+msgstr "ścieżka URL proxy modułów Go, część adresu GOPROXY"
+
+#: cmd/pkgproxy/cmd_pkgproxy.go:206
+msgid "URL path that LXD image servers are served under, each at <path>/<name>"
+msgstr "ścieżka URL, pod którą udostępniane są serwery obrazów LXD, każdy pod <ścieżka>/<nazwa>"
+
+#: cmd/pkgproxy/usage.go:44
+#, c-format
+msgid ""
+"Usage: %s [OPTIONS]\n"
+msgstr ""
+"Użycie: %s [OPCJE]\n"
+
+#: cmd/pkgproxy/cmd_offline.go:136
+#, c-format
+msgid ""
+"Usage: %s [OPTIONS] MODE\n"
+msgstr ""
+"Użycie: %s [OPCJE] TRYB\n"
+
+#: cmd/pkgproxy/cmd_cache.go:96
+#, c-format
+msgid ""
+"Usage: %s [OPTIONS] URL\n"
+msgstr ""
+"Użycie: %s [OPCJE] URL\n"
+
+#: cmd/pkgproxy/setuppage.go:127
+msgid "Use this proxy as a Docker Hub mirror. This restarts the Docker daemon."
+msgstr "Używa tego serwera proxy jako serwera lustrzanego Docker Hub. Uruchamia ponownie demona Dockera."
+
+#: cmd/pkgproxy/setuppage_cache.go:522
+msgid "What fills the cache"
+msgstr "Co wypełnia pamięć podręczną"
+
+#: cmd/pkgproxy/cmd_setup_go.go:120
+msgid "With \",direct\" at the end, go fetches a module straight from its source when pkgproxy cannot serve it. Leave GOSUMDB as it is: go still checks modules against its checksum database, and pkgproxy checks them too before caching them."
+msgstr "Dzięki \",direct\" na końcu go pobiera moduł prosto ze źródła, gdy pkgproxy nie może go udostępnić. Nie zmieniaj GOSUMDB: go nadal sprawdza moduły w swojej bazie sum kontrolnych, a pkgproxy sprawdza je również, zanim zapisze je w pamięci podręcznej."
+
+#: internal/apt/index.go:37
+msgid "a Packages entry has no Filename field"
+msgstr "we wpisie Packages brakuje pola Filename"
+
+#: internal/apt/index.go:91
+msgid "a Sources entry has no Directory field"
+msgstr "we wpisie Sources brakuje pola Directory"
+
+#: cmd/pkgproxy/cmd_pkgproxy.go:208
+msgid "address of the HTTPS listener lxc needs for image servers, with a self-signed certificate kept in -cache-dir; \"off\" turns it off; setup instructions name it even when -lxd-tls-socket-path is set"
+msgstr "adres nasłuchu HTTPS, którego lxc potrzebuje dla serwerów obrazów, z samopodpisanym certyfikatem przechowywanym w -cache-dir; \"off\" go wyłącza; instrukcje konfiguracji podają go nawet przy ustawionym -lxd-tls-socket-path"
+
+#: cmd/pkgproxy/cmd_pkgproxy.go:155
+msgid "address to listen on for all clients and the setup page; setup instructions name it even when -socket-path is set"
+msgstr "adres, na którym nasłuchiwać dla wszystkich klientów i strony konfiguracji; instrukcje konfiguracji podają go nawet przy ustawionym -socket-path"
+
+#: cmd/pkgproxy/cmd_pkgproxy.go:193
+msgid "address, as http://host[:port], that snapd clients reach pkgproxy at, used in the download links it hands them (default: the address they reached it by)"
+msgstr "adres w postaci http://host[:port], pod którym klienci snapd łączą się z pkgproxy, używany w przekazywanych im odnośnikach do pobrania (domyślnie: adres, pod którym się połączyli)"
+
+#: cmd/pkgproxy/cmd_pkgproxy.go:171
+msgid "address, as http://host[:port], that the setup page tells visitors to use (default: the address they reached it by)"
+msgstr "adres w postaci http://host[:port], który strona konfiguracji podaje odwiedzającym (domyślnie: adres, pod którym ją otworzyli)"
+
+#: cmd/pkgproxy/cmd_pkgproxy.go:157
+msgid "also listen on this UNIX socket, to share this cache with another snap through a content interface"
+msgstr "nasłuchuj także na tym gnieździe UNIX, aby udostępnić tę pamięć podręczną innemu snapowi przez interfejs content"
+
+#: cmd/pkgproxy/cmd_pkgproxy.go:210
+msgid "also serve the HTTPS listener on this UNIX socket, like -content-socket-path does for -addr"
+msgstr "udostępniaj nasłuch HTTPS także na tym gnieździe UNIX, tak jak -content-socket-path robi to dla -addr"
+
+#: internal/lxdproxy/lxdproxy.go:292
+msgid "an LXD image catalog does not match the hash its index gives"
+msgstr "katalog obrazów LXD nie zgadza się ze skrótem podanym w jego indeksie"
+
+#: cmd/pkgproxy/cmd_pkgproxy.go:283
+msgid "an upstream that shows trouble will be left alone for a while"
+msgstr "serwer nadrzędny, który sprawia kłopoty, zostanie na jakiś czas pozostawiony w spokoju"
+
+#: internal/index/index.go:102
+msgid "apt indexes disagree about a file's hash; keeping the first one"
+msgstr "indeksy apt podają różne skróty pliku; zachowywany jest pierwszy"
+
+#: internal/adminapi/adminapi.go:269
+msgid "cache entry invalidated"
+msgstr "unieważniono wpis pamięci podręcznej"
+
+#: internal/proxy/proxy.go:595
+msgid "caching an apt file without a known hash to check it against"
+msgstr "zapisywanie pliku apt w pamięci podręcznej bez znanego skrótu do sprawdzenia"
+
+#: cmd/pkgproxy/cmd_version.go:105
+#, c-format
+msgid "cannot ask pkgproxy for its version: %w"
+msgstr "nie można zapytać pkgproxy o jego wersję: %w"
+
+#: internal/snapproxy/refresh.go:468
+#: internal/snapproxy/snapproxy.go:916
+msgid "cannot cache a Snap Store answer"
+msgstr "nie można zapisać odpowiedzi Snap Store w pamięci podręcznej"
+
+#: internal/fill/download.go:24
+msgid "cannot cache download: content does not match its hash"
+msgstr "nie można zapisać pobranego pliku w pamięci podręcznej: zawartość nie zgadza się ze skrótem"
+
+#: internal/registryproxy/tag.go:209
+msgid "cannot check a Docker tag for updates, serving the cached one"
+msgstr "nie można sprawdzić aktualności tagu Dockera, zwracany jest tag z pamięci podręcznej"
+
+#: internal/revalidate/revalidate.go:43
+msgid "cannot check for updates: the upstream failed recently"
+msgstr "nie można sprawdzić aktualności: serwer nadrzędny niedawno zawiódł"
+
+#: internal/revalidate/revalidate.go:39
+msgid "cannot check for updates: the upstream is too slow"
+msgstr "nie można sprawdzić aktualności: serwer nadrzędny odpowiada zbyt wolno"
+
+#: internal/lxdprovision/lxdprovision.go:305
+#, c-format
+msgid "cannot check the LXD container configuration files: %w"
+msgstr "nie można sprawdzić plików konfiguracji kontenerów LXD: %w"
+
+#: cmd/pkgproxy/lxdbridge.go:104
+#, c-format
+msgid "cannot choose the bridge LXD containers use: the nics of the default profile of project %q are on different bridges LXD manages. Put them on one"
+msgstr "nie można wybrać mostka, którego używają kontenery LXD: karty sieciowe (nic) domyślnego profilu projektu %q są podłączone do różnych mostków zarządzanych przez LXD. Podłącz je do jednego"
+
+#: internal/lxdprovision/lxdprovision.go:200
+#, c-format
+msgid "cannot close the temporary file for %s: %w"
+msgstr "nie można zamknąć pliku tymczasowego dla %s: %w"
+
+#: internal/registryproxy/tag.go:180
+msgid "cannot commit cache entry"
+msgstr "nie można zatwierdzić wpisu pamięci podręcznej"
+
+#: internal/lxdprovision/lxdprovision.go:278
+#, c-format
+msgid "cannot create %s: %w"
+msgstr "nie można utworzyć %s: %w"
+
+#: internal/store/fslocal/fslocal.go:224
+msgid "cannot create a temporary file after 10 attempts"
+msgstr "nie można utworzyć pliku tymczasowego po 10 próbach"
+
+#: internal/lxdprovision/lxdprovision.go:173
+#, c-format
+msgid "cannot create a temporary file for %s: %w"
+msgstr "nie można utworzyć pliku tymczasowego dla %s: %w"
+
+#: internal/snapproxy/snapproxy.go:856
+msgid "cannot decode a Snap Store answer; passing it on unchanged"
+msgstr "nie można zdekodować odpowiedzi Snap Store; jest przekazywana bez zmian"
+
+#: internal/proxy/proxy.go:766
+msgid "cannot decompress an apt index, so the hashes it lists are not used"
+msgstr "nie można rozpakować indeksu apt, więc podane w nim skróty nie są używane"
+
+#: internal/fill/download.go:71
+#, c-format
+msgid "cannot download %s: upstream answered %d"
+msgstr "nie można pobrać %s: serwer nadrzędny odpowiedział %d"
+
+#: internal/proxy/stream.go:56
+msgid "cannot download from upstream"
+msgstr "nie można pobrać z serwera nadrzędnego"
+
+#: cmd/pkgproxy/cmd_setup_docker.go:39
+#, c-format
+msgid "cannot edit the existing %s; edit it by hand instead (see the same command run on a terminal)"
+msgstr "nie można zmienić istniejącego %s; zamiast tego zmień go ręcznie (zobacz to samo polecenie uruchomione w terminalu)"
+
+#: internal/snapproxy/pending.go:59
+msgid "cannot encode a pending snap download"
+msgstr "nie można zakodować oczekującego pobrania snapa"
+
+#: internal/snapproxy/snapproxy.go:897
+msgid "cannot encode a rewritten Snap Store answer; passing on the original"
+msgstr "nie można zakodować przepisanej odpowiedzi Snap Store; przekazywana jest oryginalna"
+
+#: internal/snapproxy/fetch.go:172
+#, c-format
+msgid "cannot fetch %s: the response is larger than %d bytes"
+msgstr "nie można pobrać %s: odpowiedź jest większa niż %d bajtów"
+
+#: internal/snapproxy/snapproxy.go:718
+#: internal/snapproxy/v1.go:133
+msgid "cannot fetch a snap"
+msgstr "nie można pobrać snapa"
+
+#: internal/lxdproxy/blob.go:97
+msgid "cannot fetch an LXD image file"
+msgstr "nie można pobrać pliku obrazu LXD"
+
+#: internal/gomodproxy/gomodproxy.go:279
+#: internal/proxy/proxy.go:474
+#: internal/registryproxy/manifest.go:106
+#: internal/registryproxy/referrers.go:46
+#: internal/revalidate/doc.go:150
+#: internal/snapproxy/refresh.go:351
+#: internal/snapproxy/snapproxy.go:579
+msgid "cannot fetch from upstream"
+msgstr "nie można pobrać z serwera nadrzędnego"
+
+#: internal/proxy/stale.go:48
+#: internal/revalidate/doc.go:128
+#: internal/snapproxy/snapproxy.go:570
+msgid "cannot fetch from upstream, serving the cached copy"
+msgstr "nie można pobrać z serwera nadrzędnego, zwracana jest kopia z pamięci podręcznej"
+
+#: internal/idletimeout/idletimeout.go:34
+msgid "cannot fetch from upstream: no progress"
+msgstr "nie można pobrać z serwera nadrzędnego: brak postępu"
+
+#: internal/registryproxy/blob.go:141
+#: internal/registryproxy/blob.go:175
+msgid "cannot fetch part of a Docker image"
+msgstr "nie można pobrać części obrazu Dockera"
+
+#: internal/snapproxy/prefetch.go:99
+msgid "cannot fetch the assertions of a snap ahead of an offline install"
+msgstr "nie można pobrać z wyprzedzeniem asercji snapa na potrzeby instalacji offline"
+
+#: cmd/pkgproxy/lxdbridge.go:100
+#, c-format
+msgid "cannot find the bridge LXD containers use: no nic of the default profile of project %q is on a bridge LXD manages. Run \"lxd init\" to create one, or add a nic on one to that profile"
+msgstr "nie można znaleźć mostka, którego używają kontenery LXD: żadna karta sieciowa (nic) domyślnego profilu projektu %q nie jest podłączona do mostka zarządzanego przez LXD. Uruchom \"lxd init\", aby go utworzyć, albo dodaj do tego profilu kartę sieciową podłączoną do takiego mostka"
+
+#: internal/hostnet/source_other.go:17
+#, c-format
+msgid "cannot follow whether this machine is offline on %s: not supported"
+msgstr "nie można śledzić, czy ta maszyna jest offline, w systemie %s: nieobsługiwane"
+
+#: internal/registryproxy/upstream.go:49
+msgid "cannot get a token from the registry's token service"
+msgstr "nie można uzyskać tokenu z usługi tokenów rejestru"
+
+#: cmd/pkgproxy/cmd_cache.go:104
+#, c-format
+msgid "cannot invalidate a cache entry: expected one URL argument, got %d"
+msgstr "nie można usunąć wpisu z pamięci podręcznej: oczekiwano jednego argumentu URL, otrzymano %d"
+
+#: internal/adminapi/adminapi.go:260
+msgid "cannot invalidate cache entry"
+msgstr "nie można unieważnić wpisu pamięci podręcznej"
+
+#: internal/hostnet/source_linux.go:45
+#, c-format
+msgid "cannot list the routes: %w"
+msgstr "nie można wyświetlić tras: %w"
+
+#: cmd/pkgproxy/cmd_pkgproxy.go:403
+msgid "cannot listen"
+msgstr "nie można nasłuchiwać"
+
+#: cmd/pkgproxy/cmd_pkgproxy.go:457
+msgid "cannot listen for LXD content socket"
+msgstr "nie można nasłuchiwać na gnieździe treści LXD"
+
+#: cmd/pkgproxy/cmd_pkgproxy.go:887
+msgid "cannot listen for LXD over HTTPS"
+msgstr "nie można nasłuchiwać na połączenia HTTPS dla LXD"
+
+#: cmd/pkgproxy/cmd_pkgproxy.go:514
+msgid "cannot listen for admin API"
+msgstr "nie można nasłuchiwać na potrzeby API administracyjnego"
+
+#: cmd/pkgproxy/cmd_pkgproxy.go:415
+msgid "cannot listen for content socket"
+msgstr "nie można nasłuchiwać na gnieździe treści"
+
+#: cmd/pkgproxy/cmd_pkgproxy.go:498
+msgid "cannot listen for stats"
+msgstr "nie można nasłuchiwać na potrzeby API statystyk"
+
+#: cmd/pkgproxy/cmd_pkgproxy.go:363
+msgid "cannot load or generate LXD TLS certificate"
+msgstr "nie można wczytać ani wygenerować certyfikatu TLS dla LXD"
+
+#: internal/cacheusage/monitor.go:26
+msgid "cannot measure free disk space on this system"
+msgstr "nie można zmierzyć wolnego miejsca na dysku w tym systemie"
+
+#: internal/lxdprovision/lxdprovision.go:204
+#, c-format
+msgid "cannot move the temporary file to %s: %w"
+msgstr "nie można przenieść pliku tymczasowego do %s: %w"
+
+#: cmd/pkgproxy/cmd_open.go:109
+#, c-format
+msgid "cannot open %s in a browser: %w. Type that address into your browser yourself"
+msgstr "nie można otworzyć %s w przeglądarce: %w. Wpisz ten adres w przeglądarce samodzielnie"
+
+#: internal/hostnet/source_linux.go:90
+#, c-format
+msgid "cannot open a netlink socket: %w"
+msgstr "nie można otworzyć gniazda netlink: %w"
+
+#: cmd/pkgproxy/cmd_pkgproxy.go:688
+msgid "cannot open cache directory"
+msgstr "nie można otworzyć katalogu pamięci podręcznej"
+
+#: cmd/pkgproxy/cmd_pkgproxy.go:720
+msgid "cannot open snap cache directory"
+msgstr "nie można otworzyć katalogu pamięci podręcznej snap"
+
+#: cmd/pkgproxy/cmd_pkgproxy.go:795
+msgid "cannot open the Docker image cache directory"
+msgstr "nie można otworzyć katalogu pamięci podręcznej obrazów Dockera"
+
+#: cmd/pkgproxy/cmd_pkgproxy.go:752
+msgid "cannot open the Go module cache directory"
+msgstr "nie można otworzyć katalogu pamięci podręcznej modułów Go"
+
+#: cmd/pkgproxy/cmd_pkgproxy.go:846
+msgid "cannot open the LXD image cache directory"
+msgstr "nie można otworzyć katalogu pamięci podręcznej obrazów LXD"
+
+#: cmd/pkgproxy/cmd_pkgproxy.go:852
+msgid "cannot open the saved hashes of LXD image files"
+msgstr "nie można otworzyć zapisanych skrótów plików obrazów LXD"
+
+#: cmd/pkgproxy/cmd_pkgproxy.go:293
+msgid "cannot open the saved statistics"
+msgstr "nie można otworzyć zapisanych statystyk"
+
+#: cmd/pkgproxy/cmd_open.go:86
+#, c-format
+msgid "cannot open the setup page: %w"
+msgstr "nie można otworzyć strony konfiguracji: %w"
+
+#: cmd/pkgproxy/cmd_open.go:94
+#, c-format
+msgid "cannot open the setup page: it is turned off (%s)"
+msgstr "nie można otworzyć strony konfiguracji: jest wyłączona (%s)"
+
+#: cmd/pkgproxy/cmd_open.go:91
+#, c-format
+msgid "cannot open the setup page: it is turned off. Turn it on with %q"
+msgstr "nie można otworzyć strony konfiguracji: jest wyłączona. Włącz ją poleceniem %q"
+
+#: cmd/pkgproxy/cmd_open.go:179
+#, c-format
+msgid "cannot open the setup page: pkgproxy listens on %q, which has no port number"
+msgstr "nie można otworzyć strony konfiguracji: pkgproxy nasłuchuje na %q, bez numeru portu"
+
+#: cmd/pkgproxy/cmd_open.go:175
+#, c-format
+msgid "cannot open the setup page: pkgproxy listens on %q, which is not host:port"
+msgstr "nie można otworzyć strony konfiguracji: pkgproxy nasłuchuje na %q, co nie ma postaci host:port"
+
+#: internal/snapproxy/snapproxy.go:877
+msgid "cannot parse a Snap Store answer; passing it on unchanged"
+msgstr "nie można przetworzyć odpowiedzi Snap Store; jest przekazywana bez zmian"
+
+#: internal/lxdproxy/lxdproxy.go:279
+msgid "cannot parse an LXD image catalog; caching it unchanged"
+msgstr "nie można przetworzyć katalogu obrazów LXD; jest zapisywany w pamięci podręcznej bez zmian"
+
+#: internal/lxdproxy/lxdproxy.go:256
+msgid "cannot parse an LXD image index; caching it unchanged"
+msgstr "nie można przetworzyć indeksu obrazów LXD; jest zapisywany w pamięci podręcznej bez zmian"
+
+#: internal/proxy/proxy.go:733
+#: internal/proxy/proxy.go:789
+msgid "cannot parse an apt index, so the hashes it lists are not used"
+msgstr "nie można przetworzyć indeksu apt, więc podane w nim skróty nie są używane"
+
+#: internal/simplestreams/parse.go:31
+#, c-format
+msgid "cannot parse the LXD image catalog: %w"
+msgstr "nie można przetworzyć katalogu obrazów LXD: %w"
+
+#: internal/simplestreams/parse.go:19
+#, c-format
+msgid "cannot parse the LXD image index: %w"
+msgstr "nie można przetworzyć indeksu obrazów LXD: %w"
+
+#: internal/hostnet/source_linux.go:60
+#, c-format
+msgid "cannot parse the routes: %w"
+msgstr "nie można przetworzyć tras: %w"
+
+#: internal/adminapi/adminapi.go:379
+msgid "cannot persist offline mode"
+msgstr "nie można zachować trybu offline"
+
+#: cmd/pkgproxy/cmd_offline.go:238
+#, c-format
+msgid "cannot persist the offline mode %q: %s; pkgproxy goes back to the mode %q when it restarts"
+msgstr "nie można zachować trybu offline %q: %s; po ponownym uruchomieniu pkgproxy wróci do trybu %q"
+
+#: cmd/pkgproxy/cmd_cache.go:156
+#, c-format
+msgid "cannot reach pkgproxy's admin socket (%s): %w"
+msgstr "nie można połączyć się z gniazdem administracyjnym pkgproxy (%s): %w"
+
+#: cmd/pkgproxy/cmd_stats.go:381
+#, c-format
+msgid "cannot reach pkgproxy's stats socket (%s): %w"
+msgstr "nie można połączyć się z gniazdem statystyk pkgproxy (%s): %w"
+
+#: internal/gomodproxy/gomodproxy.go:469
+msgid "cannot reach the checksum database, caching the module unchecked"
+msgstr "nie można połączyć się z bazą sum kontrolnych, moduł jest zapisywany bez sprawdzenia"
+
+#: internal/snapproxy/synth.go:243
+msgid "cannot read a cached assertion"
+msgstr "nie można odczytać asercji z pamięci podręcznej"
+
+#: internal/registryproxy/manifest.go:135
+msgid "cannot read cached manifest"
+msgstr "nie można odczytać manifestu z pamięci podręcznej"
+
+#: internal/gomodproxy/sumdb.go:77
+#, c-format
+msgid "cannot read the built-in checksum database key: %w"
+msgstr "nie można odczytać wbudowanego klucza bazy sum kontrolnych: %w"
+
+#: internal/snapproxy/pending.go:64
+msgid "cannot record a pending snap download"
+msgstr "nie można zapisać oczekującego pobrania snapa"
+
+#: internal/lxdprovision/lxdprovision.go:315
+#, c-format
+msgid "cannot remove %s: %w"
+msgstr "nie można usunąć %s: %w"
+
+#: internal/adminapi/adminapi.go:185
+msgid "cannot remove the LXD container configuration"
+msgstr "nie można usunąć konfiguracji kontenerów LXD"
+
+#: cmd/pkgproxy/usage.go:73
+#, c-format
+msgid "cannot run %s: unexpected arguments: %s"
+msgstr "nie można uruchomić %s: nieoczekiwane argumenty: %s"
+
+#: internal/lxdindex/lxdindex.go:331
+msgid "cannot save the hashes of LXD image files"
+msgstr "nie można zapisać skrótów plików obrazów LXD"
+
+#: internal/stats/stats.go:374
+msgid "cannot save the statistics"
+msgstr "nie można zapisać statystyk"
+
+#: cmd/pkgproxy/snapoption.go:61
+#, c-format
+msgid "cannot set snap option %s: %w"
+msgstr "nie można ustawić opcji snapa %s: %w"
+
+#: cmd/pkgproxy/snapoption.go:58
+#, c-format
+msgid "cannot set snap option %s: %w: %s"
+msgstr "nie można ustawić opcji snapa %s: %w: %s"
+
+#: internal/lxdprovision/lxdprovision.go:188
+#, c-format
+msgid "cannot set the mode of the temporary file for %s: %w"
+msgstr "nie można ustawić uprawnień pliku tymczasowego dla %s: %w"
+
+#: cmd/pkgproxy/cmd_offline.go:156
+#, c-format
+msgid "cannot set the offline mode: expected one MODE argument, got %d"
+msgstr "nie można ustawić trybu offline: oczekiwano jednego argumentu TRYB, otrzymano %d"
+
+#: cmd/pkgproxy/cmd_stats.go:398
+#, c-format
+msgid "cannot show the statistics: %w"
+msgstr "nie można pokazać statystyk: %w"
+
+#: internal/registryproxy/manifest.go:242
+#: internal/registryproxy/tag.go:263
+#: internal/revalidate/doc.go:177
+msgid "cannot store cache entry"
+msgstr "nie można zapisać wpisu w pamięci podręcznej"
+
+#: internal/lxdprovision/lxdprovision.go:196
+#, c-format
+msgid "cannot sync the temporary file for %s: %w"
+msgstr "nie można zsynchronizować pliku tymczasowego dla %s: %w"
+
+#: internal/offline/offline.go:894
+#: internal/reqlog/reqlog.go:280
+msgid "cannot take over the connection to tunnel it"
+msgstr "nie można przejąć połączenia, aby je tunelować"
+
+#: internal/hostnet/hostnet.go:212
+msgid "cannot tell whether this machine is offline"
+msgstr "nie można ustalić, czy ta maszyna jest offline"
+
+#: internal/hostnet/hostnet.go:165
+msgid "cannot tell whether this machine is offline; not going offline automatically"
+msgstr "nie można ustalić, czy ta maszyna jest offline; automatyczne przechodzenie w tryb offline jest wyłączone"
+
+#: cmd/pkgproxy/cmd_pkgproxy.go:991
+#, c-format
+msgid "cannot use \"-offline=%t\" with \"-offline-mode %s\": \"-offline=%t\" means \"-offline-mode %s\""
+msgstr "nie można użyć \"-offline=%t\" razem z \"-offline-mode %s\": \"-offline=%t\" oznacza \"-offline-mode %s\""
+
+#: cmd/pkgproxy/setuppage.go:606
+#, c-format
+msgid "cannot use %q as the public URL: it must look like http://host or http://host:port, with no path"
+msgstr "nie można użyć %q jako publicznego adresu URL: musi mieć postać http://host lub http://host:port, bez ścieżki"
+
+#. TRANSLATORS: the flag name (addr or lxd-tls-addr), its value, the host in it.
+#: cmd/pkgproxy/cmd_pkgproxy.go:610
+#, c-format
+msgid "cannot use -%s %q: %q is neither an IP address nor a host name"
+msgstr "nie można użyć -%s %q: %q nie jest ani adresem IP, ani nazwą hosta"
+
+#. TRANSLATORS: the flag name (addr or lxd-tls-addr), its value.
+#: cmd/pkgproxy/cmd_pkgproxy.go:599
+#, c-format
+msgid "cannot use -%s %q: it must be host:port or :port, such as \":3142\" or \"127.0.0.1:3142\""
+msgstr "nie można użyć -%s %q: musi mieć postać host:port lub :port, na przykład \":3142\" lub \"127.0.0.1:3142\""
+
+#. TRANSLATORS: the flag name (addr or lxd-tls-addr), its value.
+#: cmd/pkgproxy/cmd_pkgproxy.go:604
+#, c-format
+msgid "cannot use -%s %q: the port must be a number from 0 to 65535"
+msgstr "nie można użyć -%s %q: port musi być liczbą od 0 do 65535"
+
+#: cmd/pkgproxy/cmd_stats.go:97
+#, c-format
+msgid "cannot use -r %q: %w"
+msgstr "nie można użyć -r %q: %w"
+
+#: cmd/pkgproxy/cmd_setup_lxd.go:246
+#, c-format
+msgid "cannot use LXD at %s: add yourself to the lxd group (sudo usermod -aG lxd \"$USER\"), then log in again or run \"newgrp lxd\""
+msgstr "nie można użyć gniazda LXD %s: dodaj się do grupy lxd (sudo usermod -aG lxd \"$USER\"), a potem zaloguj się ponownie lub uruchom \"newgrp lxd\""
+
+#: internal/gomodproxy/sumdb.go:72
+msgid "cannot use a checksum database without a cache directory"
+msgstr "nie można używać bazy sum kontrolnych bez katalogu pamięci podręcznej"
+
+#: cmd/pkgproxy/cmd_cache.go:168
+#, c-format
+msgid "cannot use pkgproxy's admin socket: %s answered HTTP %d"
+msgstr "nie można skorzystać z gniazda administracyjnego pkgproxy: %s odpowiedziało HTTP %d"
+
+#: cmd/pkgproxy/cmd_cache.go:165
+#, c-format
+msgid "cannot use pkgproxy's admin socket: %s answered HTTP %d: %s"
+msgstr "nie można skorzystać z gniazda administracyjnego pkgproxy: %s odpowiedziało HTTP %d: %s"
+
+#: cmd/pkgproxy/cmd_stats.go:387
+#, c-format
+msgid "cannot use pkgproxy's stats socket: %s answered HTTP %d"
+msgstr "nie można skorzystać z gniazda statystyk pkgproxy: %s odpowiedziało HTTP %d"
+
+#: cmd/pkgproxy/lxdbridge.go:136
+msgid "cannot use the address of the bridge LXD containers use: give it an ipv4.address or ipv6.address with \"lxc network set\""
+msgstr "nie można użyć adresu mostka, którego używają kontenery LXD: nadaj mu ipv4.address lub ipv6.address poleceniem \"lxc network set\""
+
+#: internal/gomodproxy/sumdb.go:67
+#, c-format
+msgid "cannot use the checksum database %q: only %q or %q is supported"
+msgstr "nie można użyć bazy sum kontrolnych %q: obsługiwane są tylko %q i %q"
+
+#: internal/registryproxy/manifest.go:50
+msgid "cannot use the upstream registry"
+msgstr "nie można skorzystać z rejestru nadrzędnego"
+
+#: internal/hostnet/hostnet.go:155
+msgid "cannot watch the network for changes; checking it periodically"
+msgstr "nie można obserwować zmian sieci; będzie sprawdzana okresowo"
+
+#: internal/hostnet/source_linux.go:96
+#, c-format
+msgid "cannot watch the routes: %w"
+msgstr "nie można obserwować zmian tras: %w"
+
+#: internal/adminapi/adminapi.go:162
+msgid "cannot write the LXD container configuration"
+msgstr "nie można zapisać konfiguracji kontenerów LXD"
+
+#: internal/gomodproxy/sumdb.go:170
+msgid "cannot write the checksum database key"
+msgstr "nie można zapisać klucza bazy sum kontrolnych"
+
+#: internal/lxdprovision/lxdprovision.go:192
+#, c-format
+msgid "cannot write the temporary file for %s: %w"
+msgstr "nie można zapisać pliku tymczasowego dla %s: %w"
+
+#: cmd/pkgproxy/cmd_pkgproxy.go:199
+msgid "checksum database Go modules are checked against before they are cached, or \"off\" to cache them unchecked"
+msgstr "baza sum kontrolnych, w której sprawdzane są moduły Go przed zapisaniem w pamięci podręcznej, albo \"off\", aby zapisywać je bez sprawdzania"
+
+#: internal/gomodproxy/sumdb.go:242
+msgid "checksum database client message"
+msgstr "komunikat klienta bazy sum kontrolnych"
+
+#: cmd/pkgproxy/cmd_offline.go:123
+msgid "contact upstreams as needed"
+msgstr "łącz się z serwerami nadrzędnymi w razie potrzeby"
+
+#: internal/apt/stanza.go:64
+#, c-format
+msgid "continuation line with no field before it: %q"
+msgstr "wiersz kontynuacji bez poprzedzającego go pola: %q"
+
+#: internal/store/fslocal/fslocal.go:110
+#, c-format
+msgid "corrupt cache metadata for %q: %w"
+msgstr "uszkodzone metadane pamięci podręcznej dla %q: %w"
+
+#: cmd/pkgproxy/cmd_pkgproxy.go:160
+msgid "directory that holds the cache"
+msgstr "katalog z pamięcią podręczną"
+
+#: internal/store/fslocal/fslocal.go:78
+msgid "empty cache key"
+msgstr "pusty klucz pamięci podręcznej"
+
+#: cmd/pkgproxy/lxdremote.go:107
+msgid "expected \"off\" or name=url"
+msgstr "oczekiwano \"off\" albo nazwa=url"
+
+#: cmd/pkgproxy/cmd_offline.go:95
+msgid "go back to the mode \"never\": contact upstreams as needed"
+msgstr "wróć do trybu \"never\": łącz się z serwerami nadrzędnymi w razie potrzeby"
+
+#: cmd/pkgproxy/cmd_pkgproxy.go:189
+msgid "go offline while this machine is, whatever -offline-mode says: \"off\" never does; \"network\" does while it has no network, airplane mode included; \"airplane-mode\" does while all its radios are off; both work on Linux only; a change made with \"pkgproxyctl offline\" holds until the machine next goes offline"
+msgstr "przechodź w tryb offline, gdy ta maszyna jest offline, niezależnie od -offline-mode: \"off\" nigdy; \"network\", gdy nie ma sieci, także w trybie samolotowym; \"airplane-mode\", gdy wszystkie jej nadajniki radiowe są wyłączone; oba działają tylko w Linuksie; zmiana wprowadzona poleceniem \"pkgproxyctl offline\" obowiązuje do następnego przejścia maszyny w stan offline"
+
+#: cmd/pkgproxy/cmd_pkgproxy.go:288
+msgid "going offline automatically while this machine is offline"
+msgstr "automatyczne przechodzenie w tryb offline, gdy ta maszyna jest offline"
+
+#: internal/reqlog/reqlog.go:97
+msgid "handled request"
+msgstr "obsłużono żądanie"
+
+#: cmd/pkgproxy/cmd_pkgproxy.go:198
+msgid "how long Go module version lists are served from the cache before they are checked for updates"
+msgstr "jak długo listy wersji modułów Go są udostępniane z pamięci podręcznej, zanim zostanie sprawdzona ich aktualność"
+
+#: cmd/pkgproxy/cmd_pkgproxy.go:207
+msgid "how long LXD image lists are served from the cache before they are checked for updates"
+msgstr "jak długo listy obrazów LXD są udostępniane z pamięci podręcznej, zanim zostanie sprawdzona ich aktualność"
+
+#: cmd/pkgproxy/cmd_pkgproxy.go:202
+msgid "how long a Docker image tag is served from the cache before it is checked for updates"
+msgstr "jak długo tag obrazu Dockera jest udostępniany z pamięci podręcznej, zanim zostanie sprawdzona jego aktualność"
+
+#: cmd/pkgproxy/cmd_pkgproxy.go:165
+msgid "how long a package download that failed its hash check keeps going to the clients already receiving it before it is thrown away"
+msgstr "jak długo pobierany pakiet, który nie przeszedł sprawdzenia skrótu, trafia dalej do klientów, którzy już go odbierają, zanim zostanie odrzucony"
+
+#: cmd/pkgproxy/cmd_pkgproxy.go:163
+msgid "how long after checking an apt index pkgproxy keeps serving it from the cache even when a client asks for a fresh copy"
+msgstr "jak długo po sprawdzeniu indeksu apt pkgproxy nadal udostępnia go z pamięci podręcznej, nawet gdy klient prosi o świeżą kopię"
+
+#: cmd/pkgproxy/cmd_pkgproxy.go:168
+msgid "how long an upstream may send nothing before its request fails; 0 waits forever"
+msgstr "jak długo serwer nadrzędny może nic nie wysyłać, zanim żądanie do niego zakończy się niepowodzeniem; 0 oznacza czekanie bez końca"
+
+#: cmd/pkgproxy/cmd_pkgproxy.go:161
+msgid "how long apt indexes are served from the cache before they are checked for updates"
+msgstr "jak długo indeksy apt są udostępniane z pamięci podręcznej, zanim zostanie sprawdzona ich aktualność"
+
+#: cmd/pkgproxy/cmd_pkgproxy.go:166
+msgid "how long requests in progress get to finish when pkgproxy is asked to stop"
+msgstr "ile czasu trwające żądania mają na zakończenie, gdy pkgproxy ma się zatrzymać"
+
+#: cmd/pkgproxy/cmd_pkgproxy.go:194
+msgid "how long snap details and assertions are served from the cache before they are checked for updates"
+msgstr "jak długo informacje o snapach i asercje są udostępniane z pamięci podręcznej, zanim zostanie sprawdzona ich aktualność"
+
+#: cmd/pkgproxy/cmd_pkgproxy.go:167
+msgid "how long to wait for a client to send its request headers"
+msgstr "jak długo czekać, aż klient wyśle nagłówki żądania"
+
+#: cmd/pkgproxy/cmd_pkgproxy.go:204
+msgid "how often the hashes of LXD image files are saved to disk"
+msgstr "jak często skróty plików obrazów LXD są zapisywane na dysku"
+
+#: cmd/pkgproxy/cmd_pkgproxy.go:164
+msgid "how often the statistics are saved to disk; a crash loses what changed since"
+msgstr "jak często statystyki są zapisywane na dysku; awaria traci zmiany od ostatniego zapisu"
+
+#: cmd/pkgproxy/cmd_pkgproxy.go:649
+msgid "ignoring the socket flag: the LXD HTTPS listener is off"
+msgstr "pomijanie flagi gniazda: nasłuch HTTPS dla LXD jest wyłączony"
+
+#: internal/store/fslocal/fslocal.go:83
+#, c-format
+msgid "invalid cache key %q"
+msgstr "nieprawidłowy klucz pamięci podręcznej %q"
+
+#: internal/snap/assertchain.go:83
+#, c-format
+msgid "invalid sha3-384 digest %q"
+msgstr "nieprawidłowa suma sha3-384 %q"
+
+#: internal/statsapi/statsapi.go:61
+#, c-format
+msgid "invalid since=%q: %w"
+msgstr "nieprawidłowa wartość since=%q: %w"
+
+#: cmd/pkgproxy/cmd_cache.go:118
+#, c-format
+msgid ""
+"invalidated cache entry for %s\n"
+msgstr ""
+"unieważniono wpis pamięci podręcznej dla %s\n"
+
+#: cmd/pkgproxy/cmd_pkgproxy.go:156
+msgid "listen on this UNIX socket instead of -addr; setup instructions still name -addr"
+msgstr "nasłuchuj na tym gnieździe UNIX zamiast na -addr; instrukcje konfiguracji nadal podają -addr"
+
+#: cmd/pkgproxy/cmd_pkgproxy.go:468
+msgid "listening"
+msgstr "nasłuchiwanie"
+
+#: cmd/pkgproxy/cmd_pkgproxy.go:490
+msgid "listening for LXD content socket"
+msgstr "nasłuchiwanie na gnieździe treści LXD"
+
+#: cmd/pkgproxy/cmd_pkgproxy.go:485
+msgid "listening for LXD over HTTPS"
+msgstr "nasłuchiwanie na połączenia HTTPS dla LXD"
+
+#: cmd/pkgproxy/cmd_pkgproxy.go:524
+msgid "listening for admin API"
+msgstr "nasłuchiwanie na potrzeby API administracyjnego"
+
+#: cmd/pkgproxy/cmd_pkgproxy.go:479
+msgid "listening for content socket"
+msgstr "nasłuchiwanie na gnieździe treści"
+
+#: cmd/pkgproxy/cmd_pkgproxy.go:508
+msgid "listening for stats"
+msgstr "nasłuchiwanie na potrzeby API statystyk"
+
+#: internal/apt/release.go:132
+#, c-format
+msgid "malformed %s line in the Release file: %q"
+msgstr "nieprawidłowy wiersz %s w pliku Release: %q"
+
+#: internal/apt/index.go:115
+#, c-format
+msgid "malformed %s line in the Sources entry for %s: %q"
+msgstr "nieprawidłowy wiersz %s we wpisie Sources dla %s: %q"
+
+#: internal/apt/index.go:45
+#, c-format
+msgid "malformed Size of %s: %w"
+msgstr "nieprawidłowe pole Size dla %s: %w"
+
+#: internal/apt/stanza.go:75
+#, c-format
+msgid "malformed field line: %q"
+msgstr "nieprawidłowy wiersz pola: %q"
+
+#: internal/apt/index.go:122
+#, c-format
+msgid "malformed size in the %s line for %s: %w"
+msgstr "nieprawidłowy rozmiar w wierszu %s dla %s: %w"
+
+#: internal/apt/release.go:138
+#, c-format
+msgid "malformed size in the Release file's %s line %q: %w"
+msgstr "nieprawidłowy rozmiar w wierszu %s pliku Release %q: %w"
+
+#: cmd/pkgproxy/cmd_cache.go:51
+msgid "manage the cache"
+msgstr "zarządzaj pamięcią podręczną"
+
+#: cmd/pkgproxy/setuppage_cache.go:413
+msgid "manifests and tags"
+msgstr "manifesty i tagi"
+
+#: internal/gomod/gomod.go:120
+msgid "not a Go module proxy request"
+msgstr "to nie jest żądanie do proxy modułów Go"
+
+#: cmd/pkgproxy/cmd_stats.go:180
+msgid "not a Unix timestamp, RFC3339 timestamp, or duration"
+msgstr "nie jest znacznikiem czasu Unix, znacznikiem czasu RFC3339 ani czasem trwania"
+
+#: internal/proxy/proxy.go:584
+msgid "not caching a download that does not match its hash"
+msgstr "pobrany plik nie zgadza się ze swoim skrótem i nie trafia do pamięci podręcznej"
+
+#: internal/gomodproxy/gomodproxy.go:276
+msgid "not caching a module that does not match the checksum database"
+msgstr "moduł nie zgadza się z bazą sum kontrolnych i nie trafia do pamięci podręcznej"
+
+#: internal/snapproxy/snapproxy.go:716
+msgid "not caching a snap that does not match its hash"
+msgstr "snap nie zgadza się ze swoim skrótem i nie trafia do pamięci podręcznej"
+
+#: internal/lxdproxy/blob.go:95
+msgid "not caching an LXD image file that does not match its hash"
+msgstr "plik obrazu LXD nie zgadza się ze swoim skrótem i nie trafia do pamięci podręcznej"
+
+#: cmd/pkgproxy/cmd_version.go:88
+msgid "not running"
+msgstr "nie działa"
+
+#: internal/registryproxy/manifest.go:41
+msgid "not served by the upstream registry"
+msgstr "niedostępne w rejestrze nadrzędnym"
+
+#: cmd/pkgproxy/cmd_offline.go:218
+#, c-format
+msgid ""
+"offline automatically, because of airplane mode; the mode %q applies again when it ends\n"
+msgstr ""
+"offline automatycznie, z powodu trybu samolotowego; po jego wyłączeniu znów obowiązuje tryb %q\n"
+
+#: cmd/pkgproxy/cmd_offline.go:220
+#, c-format
+msgid ""
+"offline automatically, because this machine has no network; the mode %q applies again when it is back\n"
+msgstr ""
+"offline automatycznie, bo ta maszyna nie ma sieci; gdy sieć wróci, znów obowiązuje tryb %q\n"
+
+#: cmd/pkgproxy/cmd_pkgproxy.go:281
+msgid "offline mode is on: serving only cached content, contacting no upstream"
+msgstr "tryb offline jest włączony: obsługiwana jest tylko zawartość z pamięci podręcznej, bez kontaktu z serwerami nadrzędnymi"
+
+#: internal/adminapi/adminapi.go:367
+msgid "offline mode set"
+msgstr "ustawiono tryb offline"
+
+#: cmd/pkgproxy/cmd_offline.go:199
+#, c-format
+msgid ""
+"offline mode: %q\n"
+msgstr ""
+"tryb offline: %q\n"
+
+#: cmd/pkgproxy/cmd_open.go:56
+msgid "open the setup page in your browser"
+msgstr "otwórz stronę konfiguracji w przeglądarce"
+
+#: cmd/pkgproxy/cmd_setup_go.go:118
+msgid "or only for one shell or CI job:"
+msgstr "albo tylko dla jednej powłoki lub zadania CI:"
+
+#: cmd/pkgproxy/instructions.go:369
+msgid "or set it only in the environment of one shell or CI job."
+msgstr "albo ustaw ją tylko w środowisku jednej powłoki lub zadania CI."
+
+#: cmd/pkgproxy/setuppage_cache.go:415
+msgid "other pkgproxy data"
+msgstr "inne dane pkgproxy"
+
+#: cmd/pkgproxy/setuppage_cache.go:405
+msgid "package indexes"
+msgstr "indeksy pakietów"
+
+#: cmd/pkgproxy/cmd_stats.go:217
+msgid "pkgproxy cache usage"
+msgstr "wykorzystanie pamięci podręcznej pkgproxy"
+
+#: cmd/pkgproxy/setuppage_cache.go:189
+msgid "pkgproxy cannot measure the cache."
+msgstr "pkgproxy nie może zmierzyć pamięci podręcznej."
+
+#: cmd/pkgproxy/setuppage_cache.go:306
+#, c-format
+msgid "pkgproxy cannot measure the cache: %s"
+msgstr "pkgproxy nie może zmierzyć pamięci podręcznej: %s"
+
+#: cmd/pkgproxy/instructions.go:353
+#, c-format
+msgid "pkgproxy is listening on %s"
+msgstr "pkgproxy nasłuchuje pod adresem %s"
+
+#: cmd/pkgproxy/setuppage_cache.go:191
+msgid "pkgproxy is measuring the cache."
+msgstr "pkgproxy mierzy pamięć podręczną."
+
+#: cmd/pkgproxy/setuppage_cache.go:312
+msgid "pkgproxy is measuring the cache. Reload the page in a moment to see what is cached."
+msgstr "pkgproxy mierzy pamięć podręczną. Odśwież stronę za chwilę, aby zobaczyć, co jest w pamięci podręcznej."
+
+#: cmd/pkgproxy/setuppage_cache.go:323
+msgid "pkgproxy is measuring them again: reload the page in a moment to see the new sizes."
+msgstr "pkgproxy mierzy je ponownie: odśwież stronę za chwilę, aby zobaczyć nowe rozmiary."
+
+#: cmd/pkgproxy/cmd_stats.go:409
+#, c-format
+msgid "pkgproxy is not running. Start it with %q and see why it stopped with %q: %w"
+msgstr "pkgproxy nie działa. Uruchom go poleceniem %q, a przyczynę zatrzymania sprawdź poleceniem %q: %w"
+
+#: cmd/pkgproxy/cmd_stats.go:413
+#, c-format
+msgid "pkgproxy is not running: %w"
+msgstr "pkgproxy nie działa: %w"
+
+#: internal/offline/offline.go:57
+msgid "pkgproxy is offline"
+msgstr "pkgproxy działa w trybie offline"
+
+#: cmd/pkgproxy/cmd_setup.go:106
+msgid "pkgproxy's -addr; taken from the running pkgproxy when not given"
+msgstr "-addr pkgproxy; jeśli nie podano, pobierane z działającego pkgproxy"
+
+#: cmd/pkgproxy/cmd_setup_go.go:35
+msgid "pkgproxy's -go-base-path"
+msgstr "-go-base-path pkgproxy"
+
+#: cmd/pkgproxy/cmd_setup_lxd_remote.go:41
+msgid "pkgproxy's -lxd-base-path"
+msgstr "-lxd-base-path pkgproxy"
+
+#: cmd/pkgproxy/cmd_setup_lxd_remote.go:42
+msgid "pkgproxy's -lxd-tls-addr; taken from the running pkgproxy when not given"
+msgstr "-lxd-tls-addr pkgproxy; jeśli nie podano, pobierane z działającego pkgproxy"
+
+#: cmd/pkgproxy/cmd_cache.go:81
+msgid "pkgproxy's admin socket (default: $SNAP_COMMON/admin.sock in the snap, otherwise /run/pkgproxy/admin.sock)"
+msgstr "gniazdo administracyjne pkgproxy (domyślnie: $SNAP_COMMON/admin.sock w snapie, w przeciwnym razie /run/pkgproxy/admin.sock)"
+
+#: cmd/pkgproxy/cmd_open.go:61
+#: cmd/pkgproxy/cmd_stats.go:67
+#: cmd/pkgproxy/cmd_version.go:50
+msgid "pkgproxy's stats socket (default: $SNAP_COMMON/stats.sock in the snap, otherwise /run/pkgproxy/stats.sock)"
+msgstr "gniazdo statystyk pkgproxy (domyślnie: $SNAP_COMMON/stats.sock w snapie, w przeciwnym razie /run/pkgproxy/stats.sock)"
+
+#: cmd/pkgproxy/cmd_stats.go:69
+msgid "print JSON instead of a report"
+msgstr "wypisz JSON zamiast raportu"
+
+#: cmd/pkgproxy/cmd_setup.go:161
+msgid "print commands to undo this setup instead of applying it"
+msgstr "wypisz polecenia cofające tę konfigurację zamiast ją stosować"
+
+#: cmd/pkgproxy/cmd_setup_lxd_remote.go:35
+msgid "print how to add pkgproxy as a caching LXD image server"
+msgstr "wypisz, jak dodać pkgproxy jako serwer obrazów LXD z pamięcią podręczną"
+
+#: cmd/pkgproxy/cmd_setup_docker.go:122
+msgid "print how to make Docker pull Docker Hub images through pkgproxy"
+msgstr "wypisz, jak sprawić, by Docker pobierał obrazy z Docker Hub przez pkgproxy"
+
+#: cmd/pkgproxy/cmd_setup_lxd.go:42
+msgid "print how to make LXD containers download through pkgproxy"
+msgstr "wypisz, jak sprawić, by kontenery LXD pobierały pliki przez pkgproxy"
+
+#: cmd/pkgproxy/cmd_setup_apt.go:29
+msgid "print how to make apt download through pkgproxy"
+msgstr "wypisz, jak sprawić, by apt pobierał pakiety przez pkgproxy"
+
+#: cmd/pkgproxy/cmd_setup.go:81
+msgid "print how to make apt, snapd, go, Docker and LXD use pkgproxy"
+msgstr "wypisz, jak sprawić, by apt, snapd, go, Docker i LXD korzystały z pkgproxy"
+
+#: cmd/pkgproxy/cmd_setup_charmcraft.go:31
+msgid "print how to make charmcraft's LXD builds download through pkgproxy"
+msgstr "wypisz, jak sprawić, by budowania charmcraft w LXD pobierały pliki przez pkgproxy"
+
+#: cmd/pkgproxy/cmd_setup_rockcraft.go:31
+msgid "print how to make rockcraft's LXD builds download through pkgproxy"
+msgstr "wypisz, jak sprawić, by budowania rockcraft w LXD pobierały pliki przez pkgproxy"
+
+#: cmd/pkgproxy/cmd_setup_snapcraft.go:39
+msgid "print how to make snapcraft's LXD builds download through pkgproxy"
+msgstr "wypisz, jak sprawić, by budowania snapcraft w LXD pobierały pliki przez pkgproxy"
+
+#: cmd/pkgproxy/cmd_setup_snap.go:27
+msgid "print how to make snapd download snaps through pkgproxy"
+msgstr "wypisz, jak sprawić, by snapd pobierał snapy przez pkgproxy"
+
+#: cmd/pkgproxy/cmd_setup_go.go:29
+msgid "print how to make the go command fetch modules through pkgproxy"
+msgstr "wypisz, jak sprawić, by polecenie go pobierało moduły przez pkgproxy"
+
+#: cmd/pkgproxy/cmd_pkgproxy.go:201
+msgid "registry to fetch Docker Hub images from, or \"off\" to turn off the Docker Hub mirror"
+msgstr "rejestr, z którego pobierane są obrazy Docker Hub, albo \"off\", aby wyłączyć serwer lustrzany Docker Hub"
+
+#: cmd/pkgproxy/cmd_setup_docker.go:27
+msgid "run this as root, e.g. by piping it to sudo sh"
+msgstr "uruchom to jako root, np. przekazując do sudo sh"
+
+#: cmd/pkgproxy/instructions.go:197
+msgid "run this as the user who runs lxc, not with sudo: it changes that user's own lxc configuration"
+msgstr "uruchom to jako użytkownik, który korzysta z lxc, a nie przez sudo: zmienia to własną konfigurację lxc tego użytkownika"
+
+#: cmd/pkgproxy/cmd_pkgproxy.go:174
+msgid "same as \"-offline-mode offline\"; \"-offline=false\" is \"-offline-mode never\""
+msgstr "to samo co \"-offline-mode offline\"; \"-offline=false\" oznacza \"-offline-mode never\""
+
+#: cmd/pkgproxy/cmd_pkgproxy.go:170
+msgid "serve a page at / that shows visitors how to use this pkgproxy, with its setup scripts under /setup/"
+msgstr "udostępniaj pod / stronę, która pokazuje odwiedzającym, jak korzystać z tego pkgproxy, a pod /setup/ jej skrypty konfiguracyjne"
+
+#: cmd/pkgproxy/cmd_offline.go:124
+msgid "serve from the cache while an upstream is in trouble"
+msgstr "obsługuj z pamięci podręcznej, gdy serwer nadrzędny ma kłopoty"
+
+#: cmd/pkgproxy/cmd_offline.go:125
+msgid "serve only from the cache and contact no upstream"
+msgstr "obsługuj tylko z pamięci podręcznej i nie łącz się z serwerami nadrzędnymi"
+
+#: cmd/pkgproxy/cmd_offline.go:93
+msgid "serve only from the cache, the mode \"offline\""
+msgstr "obsługuj żądania tylko z pamięci podręcznej, tryb \"offline\""
+
+#: cmd/pkgproxy/cmd_pkgproxy.go:209
+msgid "serve the HTTPS listener on this UNIX socket instead of -lxd-tls-addr; setup instructions still name -lxd-tls-addr"
+msgstr "udostępniaj nasłuch HTTPS na tym gnieździe UNIX zamiast na -lxd-tls-addr; instrukcje konfiguracji nadal podają -lxd-tls-addr"
+
+#: cmd/pkgproxy/cmd_offline.go:103
+msgid "set the mode that applies once this machine is online again, and stay offline while it is not (-auto-offline); the snap's configure hook uses it"
+msgstr "ustaw tryb, który obowiązuje, gdy ta maszyna znów będzie online, i pozostań offline, dopóki nie jest (-auto-offline); używa tego hak configure snapa"
+
+#: cmd/pkgproxy/cmd_offline.go:89
+msgid "set the offline mode: \"never\", \"store-overloaded\" or \"offline\""
+msgstr "ustaw tryb offline: \"never\", \"store-overloaded\" lub \"offline\""
+
+#: cmd/pkgproxy/cmd_stats.go:68
+msgid "show at most this many entries, those that saved the most"
+msgstr "pokaż najwyżej tyle wpisów, tych, które zaoszczędziły najwięcej"
+
+#: cmd/pkgproxy/cmd_stats.go:70
+msgid "show only changes since this time: a Unix timestamp, an RFC3339 time, or how long ago, such as 30m or 2h"
+msgstr "pokaż tylko zmiany od tej chwili: znacznik czasu Uniksa, czas RFC3339 albo ile czasu temu, na przykład 30m lub 2h"
+
+#: cmd/pkgproxy/cmd_offline.go:58
+msgid "show or change the offline mode"
+msgstr "pokaż lub zmień tryb offline"
+
+#: cmd/pkgproxy/cmd_offline.go:91
+msgid "show the offline mode and the upstreams left alone for now"
+msgstr "pokaż tryb offline i serwery nadrzędne chwilowo pozostawione w spokoju"
+
+#: cmd/pkgproxy/cmd_version.go:45
+msgid "show the version of pkgproxyctl and of the running pkgproxy"
+msgstr "pokaż wersję pkgproxyctl i działającego pkgproxy"
+
+#: cmd/pkgproxy/cmd_stats.go:62
+msgid "show what is cached and how much downloading it saved"
+msgstr "pokaż, co jest w pamięci podręcznej i ile pobierania dzięki niej zaoszczędzono"
+
+#: cmd/pkgproxy/cmd_pkgproxy.go:933
+msgid "shutting down"
+msgstr "zamykanie"
+
+#: cmd/pkgproxy/cmd_setup_snap.go:111
+msgid "snapd then downloads snaps and assertions through pkgproxy, which caches them."
+msgstr "snapd pobiera wtedy snapy i asercje przez pkgproxy, który zapisuje je w pamięci podręcznej."
+
+#: cmd/pkgproxy/setuppage_cache.go:407
+msgid "snaps of unknown name"
+msgstr "snapy o nieznanej nazwie"
+
+#: internal/hostnet/hostnet.go:200
+msgid "stopped watching the network for changes; checking it periodically"
+msgstr "przerwano obserwowanie zmian sieci; będzie sprawdzana okresowo"
+
+#: cmd/pkgproxy/setuppage_cache.go:409
+msgid "store metadata"
+msgstr "metadane Snap Store"
+
+#: internal/snap/assertchain.go:130
+#, c-format
+msgid "the %s %s is not cached"
+msgstr "asercja %s %s nie znajduje się w pamięci podręcznej"
+
+#: internal/apt/release.go:83
+msgid "the Release file is empty"
+msgstr "plik Release jest pusty"
+
+#: internal/snap/assertchain.go:105
+#, c-format
+msgid "the cached snap-revision is for snap %q revision %s, not snap %q revision %d"
+msgstr "asercja snap-revision w pamięci podręcznej dotyczy snapa %q rewizji %s, a nie snapa %q rewizji %d"
+
+#: internal/gomodproxy/sumdb.go:139
+#, c-format
+msgid "the checksum database answered %d for %s"
+msgstr "baza sum kontrolnych odpowiedziała %d dla %s"
+
+#: internal/gomodproxy/gomodproxy.go:498
+msgid "the checksum database does not list this module, caching it unchecked"
+msgstr "baza sum kontrolnych nie zawiera tego modułu, jest on zapisywany bez sprawdzenia"
+
+#: internal/gomodproxy/gomodproxy.go:464
+msgid "the checksum database reported a security error, not caching"
+msgstr "baza sum kontrolnych zgłosiła błąd bezpieczeństwa, nic nie trafia do pamięci podręcznej"
+
+#: internal/registryproxy/manifest.go:53
+msgid "the content does not match its digest"
+msgstr "zawartość nie zgadza się ze swoim skrótem"
+
+#: internal/snapproxy/encoding.go:25
+msgid "the decompressed answer is too large"
+msgstr "rozpakowana odpowiedź jest zbyt duża"
+
+#: internal/proxy/proxy.go:70
+msgid "the download does not match its expected hash"
+msgstr "pobrany plik nie zgadza się z oczekiwanym skrótem"
+
+#: internal/proxy/proxy.go:517
+#, c-format
+msgid "the mirror answered %d for %s"
+msgstr "serwer lustrzany odpowiedział %d dla %s"
+
+#: internal/proxy/proxy.go:69
+msgid "the mirror answered 404"
+msgstr "serwer lustrzany odpowiedział 404"
+
+#: internal/gomodproxy/gomodproxy.go:102
+msgid "the module does not match the checksum database"
+msgstr "moduł nie zgadza się z bazą sum kontrolnych"
+
+#: internal/cachekey/cachekey.go:106
+#, c-format
+msgid "the request for %q names no host, as a proxy request must"
+msgstr "żądanie %q nie podaje hosta, a żądanie do proxy musi go podawać"
+
+#: internal/gomod/gomod.go:123
+msgid "the request names a malformed version"
+msgstr "żądanie podaje nieprawidłową wersję"
+
+#: internal/gomod/gomod.go:121
+msgid "the request names no module"
+msgstr "żądanie nie podaje modułu"
+
+#: internal/gomod/gomod.go:122
+msgid "the request names no version"
+msgstr "żądanie nie podaje wersji"
+
+#: internal/offline/offline.go:630
+#, c-format
+msgid "the upstream answered %d"
+msgstr "serwer nadrzędny odpowiedział kodem %d"
+
+#: internal/registryproxy/upstream.go:47
+msgid "the upstream registry redirected too many times"
+msgstr "rejestr nadrzędny przekierował zbyt wiele razy"
+
+#: cmd/pkgproxy/cmd_setup_lxd.go:354
+#: cmd/pkgproxy/cmd_setup_lxd.go:362
+msgid "then remove the provisioning files:"
+msgstr "następnie usuń przygotowane pliki:"
+
+#: cmd/pkgproxy/cmd_setup_docker.go:241
+msgid "then restart the daemon:"
+msgstr "a następnie uruchom demona ponownie:"
+
+#: cmd/pkgproxy/cmd_setup_lxd.go:263
+#: cmd/pkgproxy/cmd_setup_snap.go:107
+#: cmd/pkgproxy/instructions.go:363
+msgid "then run:"
+msgstr "następnie uruchom:"
+
+#: cmd/pkgproxy/cmd_setup_lxd.go:279
+#, c-format
+msgid "then save the profile shown at the end as file.yaml, with the address in place of %s, and create or update the %q profile from it:"
+msgstr "następnie zapisz profil pokazany na końcu jako file.yaml, wpisując adres w miejsce %s, i utwórz lub zaktualizuj z niego profil %q:"
+
+#: cmd/pkgproxy/cmd_offline.go:246
+#, c-format
+msgid ""
+"this lasts until pkgproxy restarts, which goes back to the mode %q: the mode could not be kept as the snap option \"offline-mode\"\n"
+msgstr ""
+"obowiązuje to do ponownego uruchomienia pkgproxy, po którym wróci tryb %q: nie udało się zachować trybu w opcji snapa \"offline-mode\"\n"
+
+#: cmd/pkgproxy/cmd_offline.go:248
+#, c-format
+msgid ""
+"this lasts until pkgproxy restarts, which goes back to the mode %q; start pkgproxy with \"-offline-mode %s\" to keep it\n"
+msgstr ""
+"obowiązuje to do ponownego uruchomienia pkgproxy, po którym wróci tryb %q; aby zachować ten tryb, uruchamiaj pkgproxy z \"-offline-mode %s\"\n"
+
+#: internal/hostnet/hostnet.go:270
+msgid "this machine is offline: going offline automatically"
+msgstr "ta maszyna jest offline: automatyczne przejście w tryb offline"
+
+#: internal/hostnet/hostnet.go:273
+msgid "this machine is online again: leaving the automatic offline mode"
+msgstr "ta maszyna jest znów online: koniec automatycznego trybu offline"
+
+#: cmd/pkgproxy/cmd_cache.go:70
+msgid "throw away the cached copy of one apt file"
+msgstr "usuń z pamięci podręcznej kopię jednego pliku apt"
+
+#: internal/revalidate/doc.go:156
+msgid "unexpected upstream status"
+msgstr "nieoczekiwany status serwera nadrzędnego"
+
+#: cmd/pkgproxy/cmd_version.go:92
+msgid "unknown (from before 0.9.0)"
+msgstr "nieznana (sprzed wersji 0.9.0)"
+
+#: internal/hostnet/hostnet.go:83
+#, c-format
+msgid "unknown automatic offline trigger %q (want %q, %q or %q)"
+msgstr "nieznany wyzwalacz automatycznego trybu offline %q (dozwolone: %q, %q lub %q)"
+
+#: internal/offline/offline.go:96
+#, c-format
+msgid "unknown offline mode %q (want %q, %q or %q)"
+msgstr "nieznany tryb offline %q (dozwolone: %q, %q lub %q)"
+
+#: cmd/pkgproxy/setuppage_cache.go:411
+msgid "unknown repositories"
+msgstr "nieznane repozytoria"
+
+#: internal/snapproxy/encoding.go:24
+msgid "unsupported Content-Encoding"
+msgstr "nieobsługiwane kodowanie Content-Encoding"
+
+#: cmd/pkgproxy/cmd_offline.go:205
+#, c-format
+msgid ""
+"upstream %s: %s\n"
+msgstr ""
+"serwer nadrzędny %s: %s\n"
+
+#: cmd/pkgproxy/cmd_offline.go:203
+#, c-format
+msgid ""
+"upstream %s: %s, next probe in %d s\n"
+msgstr ""
+"serwer nadrzędny %s: %s, następna próba za %d s\n"
+
+#: internal/offline/offline.go:423
+msgid "upstream is answering again"
+msgstr "serwer nadrzędny znów odpowiada"
+
+#: internal/offline/offline.go:449
+msgid "upstream looks overloaded: not contacting it for a while"
+msgstr "serwer nadrzędny wygląda na przeciążony: przez jakiś czas nie będzie z nim kontaktu"
+
+#: cmd/pkgproxy/cmd_pkgproxy.go:190
+msgid "validate the flags and PKGPROXY_* environment variables, then exit without starting the daemon"
+msgstr "sprawdź poprawność flag i zmiennych środowiskowych PKGPROXY_*, a następnie zakończ bez uruchamiania demona"
+
+#: cmd/pkgproxy/cmd_pkgproxy.go:173
+msgid "when to contact upstreams: \"never\" goes online as needed (the default); \"store-overloaded\" leaves an upstream that shows trouble alone for a while and serves from the cache meanwhile; \"offline\" serves only from the cache and contacts no upstream; change it at run time with \"pkgproxyctl offline\""
+msgstr "kiedy łączyć się z serwerami nadrzędnymi: \"never\" łączy się w razie potrzeby (domyślnie); \"store-overloaded\" zostawia na jakiś czas w spokoju serwer nadrzędny, który sprawia kłopoty, i w tym czasie obsługuje żądania z pamięci podręcznej; \"offline\" obsługuje żądania tylko z pamięci podręcznej i nie łączy się z żadnym serwerem nadrzędnym; w trakcie działania zmienia się go poleceniem \"pkgproxyctl offline\""

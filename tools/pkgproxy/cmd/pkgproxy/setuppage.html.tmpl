@@ -1,0 +1,147 @@
+<!doctype html>
+{{- /*
+SPDX-FileCopyrightText: 2026 Zygmunt Krynicki
+
+SPDX-License-Identifier: Apache-2.0
+
+The landing page withSetupPage (setuppage.go) serves to browsers. It is
+self-contained: no fonts, scripts or styles from anywhere else, since the
+visitor may not have a working connection to anything but this proxy.
+The "style" template is what it shares with the cache page
+(cachepage.html.tmpl).
+*/}}
+{{- define "style" -}}
+:root {
+  --bg: #fafaf9; --fg: #1c1917; --muted: #57534e; --line: #e7e5e4;
+  --code-bg: #f5f5f4; --accent: #c2410c; --button-bg: #ffffff;
+  color-scheme: light dark;
+  /* Named Linux faces before the generic family: a browser whose
+     fontconfig cannot resolve "monospace" (as in some sandboxed browsers)
+     would otherwise fall back to its default, often a serif. */
+  --mono: ui-monospace, "SF Mono", Menlo, Consolas, "DejaVu Sans Mono", "Ubuntu Mono", "Liberation Mono", "Noto Sans Mono", monospace;
+}
+@media (prefers-color-scheme: dark) {
+  :root {
+    --bg: #1c1917; --fg: #f5f5f4; --muted: #a8a29e; --line: #44403c;
+    --code-bg: #292524; --accent: #fb923c; --button-bg: #1c1917;
+  }
+}
+* { box-sizing: border-box; }
+body {
+  margin: 0; background: var(--bg); color: var(--fg);
+  font: 16px/1.55 system-ui, -apple-system, "Segoe UI", sans-serif;
+}
+main { max-width: 46rem; margin: 0 auto; padding: 2.5rem 1rem 4rem; }
+h1 { display: flex; align-items: center; gap: 0.6rem; font-size: 1.75rem; margin: 0; letter-spacing: -0.01em; }
+h1 img { width: 2.75rem; height: 2.75rem; }
+h1 + p { margin-top: 0.25rem; color: var(--muted); font-family: var(--mono); font-size: 0.9rem; }
+nav { display: flex; flex-wrap: wrap; gap: 0.5rem; margin: 1.5rem 0 0; }
+nav a { color: var(--fg); text-decoration: none; border: 1px solid var(--line); border-radius: 999px; padding: 0.15rem 0.75rem; font-size: 0.9rem; }
+nav a:hover { border-color: var(--accent); }
+section { border-top: 1px solid var(--line); margin-top: 2rem; padding-top: 1.25rem; }
+h2 { font-size: 1.25rem; margin: 0 0 0.25rem; }
+.label { margin: 1rem 0 0.35rem; font-size: 0.9rem; color: var(--muted); }
+footer { border-top: 1px solid var(--line); margin-top: 2rem; padding-top: 1rem; color: var(--muted); font-size: 0.85rem; }
+{{- end}}
+<html lang="{{.Lang}}">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>pkgproxy</title>
+<link rel="icon" type="image/svg+xml" href="{{.Icon}}">
+<style>
+{{template "style"}}
+.notice { border: 1px solid var(--accent); border-radius: 6px; padding: 0.6rem 0.9rem; }
+.notice p { margin: 0.35rem 0; }
+.notice ul { margin: 0.35rem 0; padding-left: 1.25rem; font-family: var(--mono); font-size: 0.9rem; }
+.trust { color: var(--muted); font-size: 0.925rem; border-left: 3px solid var(--accent); padding-left: 0.75rem; }
+.cache { color: var(--muted); }
+.cache a { color: var(--fg); }
+.cmd { position: relative; }
+pre {
+  margin: 0; padding: 0.75rem 5.5rem 0.75rem 0.85rem; overflow-x: auto;
+  background: var(--code-bg); border: 1px solid var(--line); border-radius: 6px;
+  font: 0.85rem/1.5 var(--mono);
+}
+button {
+  position: absolute; top: 0.45rem; right: 0.45rem; cursor: pointer;
+  font: inherit; font-size: 0.8rem; color: var(--fg); background: var(--button-bg);
+  border: 1px solid var(--line); border-radius: 4px; padding: 0.15rem 0.6rem;
+}
+button:hover { border-color: var(--accent); }
+details { margin-top: 1rem; }
+summary { cursor: pointer; font-size: 0.9rem; color: var(--muted); }
+details .cmd { margin-top: 0.35rem; }
+</style>
+</head>
+<body>
+<main>
+<h1><img src="{{.Icon}}" alt="">pkgproxy</h1>
+<p>{{.Base}}</p>
+<p>{{.Intro}}</p>
+{{- with .Cache}}
+<p class="cache">{{.Text}}{{if .Link}} <a href="{{.Path}}">{{.Link}}</a>{{end}}</p>
+{{- end}}
+{{- with .Notice}}
+<div class="notice" role="status">
+<p>{{.Text}}</p>
+{{- if .Upstreams}}
+<ul>{{range .Upstreams}}<li>{{.}}</li>{{end}}</ul>
+{{- end}}
+<p>{{.Action}}</p>
+</div>
+{{- end}}
+<p class="trust">{{.Trust}}</p>
+<nav>{{range .Tools}}<a href="#{{.ID}}">{{.Title}}</a>{{end}}</nav>
+{{- range .Tools}}
+<section id="{{.ID}}">
+<h2>{{.Title}}</h2>
+<p>{{.About}}</p>
+<p class="label">{{.RunLabel}}</p>
+<div class="cmd"><pre>{{.Run}}</pre><button type="button">{{$.Copy}}</button></div>
+<details>
+<summary>{{.ManualLabel}}</summary>
+<div class="cmd"><pre>{{.Manual}}</pre><button type="button">{{$.Copy}}</button></div>
+</details>
+<p class="label">{{.UndoLabel}}</p>
+<div class="cmd"><pre>{{.Undo}}</pre><button type="button">{{$.Copy}}</button></div>
+<details>
+<summary>{{.ManualLabel}}</summary>
+<div class="cmd"><pre>{{.ManualUndo}}</pre><button type="button">{{$.Copy}}</button></div>
+</details>
+</section>
+{{- end}}
+{{- with .Version}}
+<footer>pkgproxy {{.}}</footer>
+{{- end}}
+</main>
+<script>
+// navigator.clipboard only exists in a secure context, which a plain
+// http:// LAN address is not, so fall back to selecting the text and
+// execCommand("copy").
+document.querySelectorAll(".cmd button").forEach(function (button) {
+  var label = button.textContent;
+  button.addEventListener("click", function () {
+    var pre = button.parentNode.querySelector("pre");
+    var done = function () {
+      button.textContent = {{.Copied}};
+      setTimeout(function () { button.textContent = label; }, 1500);
+    };
+    if (navigator.clipboard && window.isSecureContext) {
+      navigator.clipboard.writeText(pre.textContent).then(done);
+      return;
+    }
+    var range = document.createRange();
+    range.selectNodeContents(pre);
+    var selection = window.getSelection();
+    selection.removeAllRanges();
+    selection.addRange(range);
+    if (document.execCommand("copy")) {
+      done();
+    }
+    selection.removeAllRanges();
+  });
+});
+</script>
+</body>
+</html>

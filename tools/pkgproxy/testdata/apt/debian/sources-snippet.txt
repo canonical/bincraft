@@ -1,0 +1,424 @@
+Package: 0ad
+Binary: 0ad
+Version: 0.0.26-3
+Maintainer: Debian Games Team <pkg-games-devel@lists.alioth.debian.org>
+Uploaders: Vincent Cheng <vcheng@debian.org>, Ludovic Rousseau <rousseau@debian.org>
+Build-Depends: autoconf, automake, cargo, cmake, debhelper-compat (= 13), dh-exec (>= 0.1), dpkg-dev (>= 1.15.5), git, libboost-dev (>= 1.57.0.1), libboost-filesystem-dev (>= 1.57.0.1), libcurl4-gnutls-dev (>= 7.32.0) | libcurl4-dev (>= 7.32.0), libenet-dev (>= 1.3), libfmt-dev (>= 4.0.0), libfreetype-dev, libgloox-dev (>= 1.0.10), libicu-dev (>= 67.1-4~), libminiupnpc-dev (>= 1.6), libogg-dev, libopenal-dev, libpng-dev, libsdl2-dev (>= 2.0.5), libsodium-dev (>= 1.0.14), libvorbis-dev, libwxgtk3.2-dev, libxcursor-dev, libxml2-dev, llvm, pkg-config, python3, rustc (>= 1.41), tzdata, zlib1g-dev (>= 1:1.2.3)
+Architecture: amd64 arm64 armhf i386 kfreebsd-amd64 kfreebsd-i386
+Standards-Version: 4.6.2
+Format: 3.0 (quilt)
+Files:
+ 4d5f452a06bcdba6907f3350219a63db 2565 0ad_0.0.26-3.dsc
+ 11b79970197c19241708e2a6cadb416d 78065537 0ad_0.0.26.orig.tar.gz
+ ef7590961dc6e47d913d9bcec038f52e 5078552 0ad_0.0.26-3.debian.tar.xz
+Vcs-Browser: https://salsa.debian.org/games-team/0ad
+Vcs-Git: https://salsa.debian.org/games-team/0ad.git
+Checksums-Sha256:
+ c2d4b91d9d20a27b4989495d3b370635e79e2f7a4ed1f9031abc89e9c1d50952 2565 0ad_0.0.26-3.dsc
+ 4a9905004e220d774ff07fd31fe5caab3ada3807eeb7bf664b2904583711421c 78065537 0ad_0.0.26.orig.tar.gz
+ 2efd0a143ce83496c8984ed3b3e20f2ab84dbc391fcf3d02229d1f1053a1b75c 5078552 0ad_0.0.26-3.debian.tar.xz
+Homepage: https://play0ad.com/
+Package-List:
+ 0ad deb games optional arch=amd64,arm64,armhf,i386,kfreebsd-amd64,kfreebsd-i386
+Directory: pool/main/0/0ad
+Priority: source
+Section: games
+
+Package: 0ad-data
+Binary: 0ad-data, 0ad-data-common
+Version: 0.0.26-1
+Maintainer: Debian Games Team <pkg-games-devel@lists.alioth.debian.org>
+Uploaders: Vincent Cheng <vcheng@debian.org>, Ludovic Rousseau <rousseau@debian.org>
+Build-Depends: debhelper-compat (= 13), dpkg-dev (>= 1.15.5)
+Architecture: all
+Standards-Version: 4.6.1
+Format: 3.0 (quilt)
+Files:
+ 51d0e8536f5c332ad2a4cf797866632d 2062 0ad-data_0.0.26-1.dsc
+ b023f0f7045dc020f97be6c0df9f9a7e 1351511480 0ad-data_0.0.26.orig.tar.xz
+ 6a860101630e3867a139a6caa304b2ae 13188 0ad-data_0.0.26-1.debian.tar.xz
+Vcs-Browser: https://salsa.debian.org/games-team/0ad-data
+Vcs-Git: https://salsa.debian.org/games-team/0ad-data.git
+Checksums-Sha256:
+ 210fea0d46df8b03d0d2206f7d69b0df39fb125870d7c48e0db31e8a69bf7447 2062 0ad-data_0.0.26-1.dsc
+ b200e48558f882807910e3c686567b6a396248d9d418044ecfde090b05772d7d 1351511480 0ad-data_0.0.26.orig.tar.xz
+ 82f899fea8140160af1af8fd3cbc0c5c43eb71e4932fd9bf64e37c21a26c28ae 13188 0ad-data_0.0.26-1.debian.tar.xz
+Homepage: https://play0ad.com/
+Package-List:
+ 0ad-data deb games optional arch=all
+ 0ad-data-common deb games optional arch=all
+Directory: pool/main/0/0ad-data
+Priority: source
+Section: games
+
+Package: 0xffff
+Binary: 0xffff
+Version: 0.9-1
+Maintainer: Sebastian Reichel <sre@debian.org>
+Build-Depends: debhelper-compat (= 13), libusb-dev
+Architecture: any
+Standards-Version: 4.5.1
+Format: 3.0 (quilt)
+Files:
+ 25dcf8e15bc9794a5f39b6293d3565bf 1812 0xffff_0.9-1.dsc
+ 731f5d3011b2f054b4378e4375a2e77d 64845 0xffff_0.9.orig.tar.gz
+ 391d2ccf91390d724c883dcda311b36c 5144 0xffff_0.9-1.debian.tar.xz
+Vcs-Browser: https://salsa.debian.org/debian/0xffff
+Vcs-Git: https://salsa.debian.org/debian/0xffff.git
+Checksums-Sha256:
+ b726d5f4d8c36e98669a3fa0205bd3e2c63c71889a4a06de9a2b5f8e1a458df1 1812 0xffff_0.9-1.dsc
+ 2494885f399b12659d3e148c681dc782a4056dc32799b0bbf721a90063547882 64845 0xffff_0.9.orig.tar.gz
+ 13e18f3eacbcd2a48c789226fd603fb023a96d340b9d24a52f67eb1eb36f1046 5144 0xffff_0.9-1.debian.tar.xz
+Homepage: https://github.com/pali/0xFFFF
+Package-List:
+ 0xffff deb misc optional arch=any
+Directory: pool/main/0/0xffff
+Priority: source
+Section: misc
+
+Package: 2048
+Binary: 2048
+Version: 0.20220905.1556-1
+Maintainer: Debian Games Team <pkg-games-devel@lists.alioth.debian.org>
+Uploaders: Ricardo Mones <mones@debian.org>
+Build-Depends: debhelper-compat (= 13)
+Architecture: any
+Standards-Version: 4.6.1
+Format: 3.0 (quilt)
+Files:
+ 9d7b76a121b59700772054eabb122ed2 1921 2048_0.20220905.1556-1.dsc
+ 1b4ad2654449694a3cb315d4ac023d09 7940 2048_0.20220905.1556.orig.tar.xz
+ 73beb113aca4c4bececbe18b8f5913fb 3664 2048_0.20220905.1556-1.debian.tar.xz
+Vcs-Browser: https://salsa.debian.org/games-team/2048
+Vcs-Git: https://salsa.debian.org/games-team/2048.git
+Checksums-Sha256:
+ e44e7240ffc6006876182402d7e8e3dc177ce622974c7d6122a235e5f089de0a 1921 2048_0.20220905.1556-1.dsc
+ df4fa4d9958e64c7084d3157def93673d66518d9e7ecd9ab170bb54892579190 7940 2048_0.20220905.1556.orig.tar.xz
+ 8526641e6bacddbda74dbf87b86a07fc96a29790532b84b051daeafc1050eb0f 3664 2048_0.20220905.1556-1.debian.tar.xz
+Homepage: https://github.com/mevdschee/2048.c
+Package-List:
+ 2048 deb games optional arch=any
+Directory: pool/main/2/2048
+Priority: extra
+Section: misc
+
+Package: 2048-qt
+Binary: 2048-qt
+Version: 0.1.6-2
+Maintainer: Alejandro Garrido Mota <alejandro@debian.org>
+Build-Depends: debhelper (>= 12~), qtbase5-dev, qtdeclarative5-dev
+Architecture: any
+Standards-Version: 4.3.0
+Format: 3.0 (quilt)
+Files:
+ ef38a72d50b447a8f0434ad6965b908f 1861 2048-qt_0.1.6-2.dsc
+ cca8ebf496c70a2c1a56fbe9e893062b 1863953 2048-qt_0.1.6.orig.tar.gz
+ 4ad5ba7027cc6efe137a6dea59a6555a 4824 2048-qt_0.1.6-2.debian.tar.xz
+Vcs-Browser: https://salsa.debian.org/alejandro/2048-qt
+Vcs-Git: https://salsa.debian.org/alejandro/2048-qt.git
+Checksums-Sha256:
+ f12e2f900aab1666926ce4b68b5d6c405f38c0d3582f680c9f9d1814721380fb 1861 2048-qt_0.1.6-2.dsc
+ 994b472d9798ebcae6b5e5a733f175f0278ab9f2f6cde1511a08335899e8f892 1863953 2048-qt_0.1.6.orig.tar.gz
+ f599bc77507808efd464e749055bd257ba379eeb2a5ab26a3b6c2f85f413ba05 4824 2048-qt_0.1.6-2.debian.tar.xz
+Homepage: https://github.com/xiaoyong/2048-Qt
+Package-List:
+ 2048-qt deb games optional arch=any
+Directory: pool/main/2/2048-qt
+Priority: optional
+Section: misc
+
+Package: 2ping
+Binary: 2ping
+Version: 4.5-1.1
+Maintainer: Ryan Finnie <ryan@finnie.org>
+Build-Depends: debhelper, debhelper-compat (= 13), dpkg-dev (>= 1.16.1~), python3-pytest, python3-setuptools, python3-all, dh-python, bash-completion
+Architecture: all
+Standards-Version: 4.5.0
+Format: 3.0 (quilt)
+Files:
+ 0ecf4c4ff3a476781977d006ab23a9b2 2305 2ping_4.5-1.1.dsc
+ 80889d373d3ef6a50221cc62ca09fa7d 77771 2ping_4.5.orig.tar.gz
+ 27a98b9e4e6a18cb3526f7dec5e69671 833 2ping_4.5.orig.tar.gz.asc
+ 3cf1adc81e590d3e18d8c7fc07cf3659 6628 2ping_4.5-1.1.debian.tar.xz
+Vcs-Browser: https://salsa.debian.org/rfinnie/2ping-pkg-debian
+Vcs-Git: https://salsa.debian.org/rfinnie/2ping-pkg-debian.git
+Checksums-Sha256:
+ 41449130730024dc6839be3494e05e25f17993486785293074c4560a4115c29a 2305 2ping_4.5-1.1.dsc
+ 867009928bf767d36279f90ff8f891855804c0004849f9554ac77fcd7f0fdb7b 77771 2ping_4.5.orig.tar.gz
+ 90c76b504b4ae472e8a69aa450349805d0fccc5735873070a79a87dc76eff79a 833 2ping_4.5.orig.tar.gz.asc
+ 68c259c689aff60b3f09f7571fe6d77a037bba7da86121e734fb2625dd029907 6628 2ping_4.5-1.1.debian.tar.xz
+Homepage: https://www.finnie.org/software/2ping/
+Package-List:
+ 2ping deb net optional arch=all
+Testsuite: autopkgtest
+Testsuite-Triggers: python3-distro, python3-dnspython, python3-netifaces, python3-pycryptodome, python3-systemd
+Directory: pool/main/2/2ping
+Priority: source
+Section: net
+
+Package: 2vcard
+Binary: 2vcard
+Version: 0.6-4
+Maintainer: Debian QA Group <packages@qa.debian.org>
+Build-Depends: debhelper-compat (= 13)
+Architecture: all
+Standards-Version: 4.5.0
+Format: 3.0 (quilt)
+Files:
+ 4fda81a32e57346b6012c3cb9576d522 1818 2vcard_0.6-4.dsc
+ 0b09d196fbb0bbcb8e3cf7ca5f0e3711 10471 2vcard_0.6.orig.tar.gz
+ 9e94267758f2dd936baa63805e3e1b0f 4872 2vcard_0.6-4.debian.tar.xz
+Vcs-Browser: https://salsa.debian.org/debian/2vcard
+Vcs-Git: https://salsa.debian.org/debian/2vcard.git
+Checksums-Sha256:
+ 38b0f9f30555f69866556fa6a41856221d626497546514890d105827aeef0a22 1818 2vcard_0.6-4.dsc
+ 36edf243e5a4e497a26508ef3398621600ce40d4120482da9ca1914b2378448c 10471 2vcard_0.6.orig.tar.gz
+ cbde9c06eecbd77191a403f4d647ccf2ee683654c7e45b70bceafebeb51ab105 4872 2vcard_0.6-4.debian.tar.xz
+Homepage: https://www.netmeister.org/apps/2vcard/
+Package-List:
+ 2vcard deb utils optional arch=all
+Testsuite: autopkgtest
+Directory: pool/main/2/2vcard
+Priority: source
+Section: utils
+
+Package: 3270font
+Binary: fonts-3270
+Version: 3.0.1-1
+Maintainer: Debian Fonts Task Force <debian-fonts@lists.debian.org>
+Uploaders: Adam Borowski <kilobyte@angband.pl>
+Build-Depends: debhelper-compat (= 13), fontforge-nox | fontforge
+Architecture: all
+Standards-Version: 4.6.1
+Format: 3.0 (quilt)
+Files:
+ 32d72b2980e7566bb986a9cf890d5039 1940 3270font_3.0.1-1.dsc
+ e1c81d3a2b97cc47f2be3e16929d81b8 1987534 3270font_3.0.1.orig.tar.gz
+ 6e12d426abd8835fa5ad49be055dec1f 4004 3270font_3.0.1-1.debian.tar.xz
+Vcs-Browser: https://github.com/kilobyte/3270font/tree/debian
+Vcs-Git: https://github.com/kilobyte/3270font.git -b debian
+Checksums-Sha256:
+ 49c35626fb2b82b87b95e8afd74f8463da7a52fd4571f70377fcb98bb5d4a2c8 1940 3270font_3.0.1-1.dsc
+ 744b6faf38dc51226d437687b5fc56df0ebc9d0b927c9fb0297e89eddf518da4 1987534 3270font_3.0.1.orig.tar.gz
+ b13744393a48c859128bfcfcaee5b5ba9965894390b799d83a21880b477c405a 4004 3270font_3.0.1-1.debian.tar.xz
+Homepage: https://github.com/rbanffy/3270font
+Package-List:
+ fonts-3270 deb fonts optional arch=all
+Directory: pool/main/3/3270font
+Priority: optional
+Section: misc
+
+Package: 389-ds-base
+Binary: 389-ds, 389-ds-base-libs, 389-ds-base-dev, 389-ds-base, python3-lib389, cockpit-389-ds
+Version: 2.3.1+dfsg1-1+deb12u1
+Maintainer: Debian FreeIPA Team <pkg-freeipa-devel@alioth-lists.debian.net>
+Uploaders: Timo Aaltonen <tjaalton@debian.org>,
+Build-Depends: libcmocka-dev, cargo, debhelper-compat (= 13), dh-cargo, dh-python, doxygen, libbz2-dev, libcrack2-dev, libdb-dev, libevent-dev, libicu-dev, libjson-c-dev, libkrb5-dev, libldap2-dev (>= 2.4.28), liblmdb-dev, libltdl-dev, libnspr4-dev, libnss3-dev, libpam0g-dev, libpci-dev, libpcre2-dev, libperl-dev, librust-base64-dev, librust-cbindgen-dev, librust-cc-dev, librust-crossbeam-dev, librust-fernet-dev, librust-jobserver-dev, librust-lru-dev, librust-openssl-dev, librust-parking-lot-dev, librust-paste-dev, librust-rand-dev, librust-smallvec-dev, librust-tokio-dev, libsasl2-dev, libsnmp-dev, libssl-dev, libsystemd-dev, pkg-config, python3-all-dev, python3-argcomplete, python3-argparse-manpage, python3-dateutil, python3-ldap, python3-packaging, python3-selinux, python3-sepolicy, python3-setuptools, rsync, rustc, zlib1g-dev
+Architecture: any all
+Standards-Version: 4.6.0
+Format: 3.0 (quilt)
+Files:
+ f2960b245d5c167a7dda68301e5b9c04 2540 389-ds-base_2.3.1+dfsg1-1+deb12u1.dsc
+ 1905da7a372597e91046525310c57ff0 4618804 389-ds-base_2.3.1+dfsg1.orig.tar.xz
+ 1f00892886123e83e00edc4da3559c38 809312 389-ds-base_2.3.1+dfsg1-1+deb12u1.debian.tar.xz
+Vcs-Browser: https://salsa.debian.org/freeipa-team/389-ds-base
+Vcs-Git: https://salsa.debian.org/freeipa-team/389-ds-base.git
+Checksums-Sha256:
+ f9eb6f7be99d37194c97583a4008da35f80752ef5c8d7ede20674cb65ea31b99 2540 389-ds-base_2.3.1+dfsg1-1+deb12u1.dsc
+ 928cee4c04a9247b9ee24eac390bdb0e359e920805919fa391f81ebc2b35aa7c 4618804 389-ds-base_2.3.1+dfsg1.orig.tar.xz
+ b332d6dc8972f8ebe040f27838347e34b62b7970df8292cc3010c9986f70f9ab 809312 389-ds-base_2.3.1+dfsg1-1+deb12u1.debian.tar.xz
+Homepage: https://directory.fedoraproject.org
+Package-List:
+ 389-ds deb net optional arch=all
+ 389-ds-base deb net optional arch=any
+ 389-ds-base-dev deb libdevel optional arch=any
+ 389-ds-base-libs deb libs optional arch=any
+ cockpit-389-ds deb net optional arch=all
+ python3-lib389 deb net optional arch=all
+Testsuite: autopkgtest
+Directory: pool/main/3/389-ds-base
+Priority: source
+Section: net
+
+Package: 3dchess
+Binary: 3dchess
+Version: 0.8.1-21
+Maintainer: Debian Games Team <pkg-games-devel@lists.alioth.debian.org>
+Uploaders: Barry deFreese <bdefreese@debian.org>,
+Build-Depends: debhelper-compat (= 13), libx11-dev, libxaw7-dev, libxpm-dev, libxt-dev, x11proto-core-dev, xaw3dg-dev
+Architecture: any
+Standards-Version: 4.6.0
+Format: 3.0 (quilt)
+Files:
+ 91649198812f8a99332004cacbcff3a8 1994 3dchess_0.8.1-21.dsc
+ 5390c60953446e541d9455d9c4e38ca1 46371 3dchess_0.8.1.orig.tar.gz
+ fbf456fb3ece7c2432d89307f017912f 11060 3dchess_0.8.1-21.debian.tar.xz
+Vcs-Browser: https://salsa.debian.org/games-team/3dchess
+Vcs-Git: https://salsa.debian.org/games-team/3dchess.git
+Checksums-Sha256:
+ 340a3b7cf363876f040477e4e4cc1b7ccd40580030237d42a737c2c0c190d7a0 1994 3dchess_0.8.1-21.dsc
+ 6fb21bb39aecb7f45e354648917a78db12d1046eee529d748b89d2240ee10148 46371 3dchess_0.8.1.orig.tar.gz
+ 3f27fe4201250afd433b1894cbdec5007e1a0f899178f6bfb7657ed34bb4db3d 11060 3dchess_0.8.1-21.debian.tar.xz
+Homepage: https://www.ibiblio.org/pub/Linux/games/strategy/
+Package-List:
+ 3dchess deb games optional arch=any
+Directory: pool/main/3/3dchess
+Priority: source
+Section: games
+
+Package: 3depict
+Binary: 3depict
+Version: 0.0.23-2
+Maintainer: Debian Science Maintainers <debian-science-maintainers@lists.alioth.debian.org>
+Uploaders: D Haley <mycae@gmx.com>
+Build-Depends: debhelper-compat (= 12), libgl1-mesa-dev | libgl-dev, libpng-dev, libqhull-dev, libwxgtk3.2-dev, libgsl-dev, libftgl-dev, libxml2-dev, libmgl-dev, libvigraimpex-dev, automake, pkg-config, rename
+Architecture: any
+Standards-Version: 4.5.0
+Format: 3.0 (quilt)
+Files:
+ dc1d98cce0c3b67062cb42a5e8a698bf 2125 3depict_0.0.23-2.dsc
+ 30501e0cfb22a785630878f0e9d6918a 10690200 3depict_0.0.23.orig.tar.gz
+ c41550ae71e29d5dc4e29144d1cd36ef 18956 3depict_0.0.23-2.debian.tar.xz
+Vcs-Browser: https://salsa.debian.org/science-team/3depict
+Vcs-Git: https://salsa.debian.org/science-team/3depict.git
+Checksums-Sha256:
+ df8a32ee7cf344ae4e9e0f71ab3bad536f0602f600e8723b350a5bbf1a6b6ecb 2125 3depict_0.0.23-2.dsc
+ 494067ce9b8f48c0a35f70a0bdba529065253a6f171b4da6c787551acdcd5f38 10690200 3depict_0.0.23.orig.tar.gz
+ eda0ef2f482a61e0ec2a70f800fddb1b70bc4d8fa1aae06592db60af44c38fe6 18956 3depict_0.0.23-2.debian.tar.xz
+Homepage: http://threedepict.sourceforge.net/index.html
+Package-List:
+ 3depict deb science optional arch=any
+Directory: pool/main/3/3depict
+Priority: source
+Section: science
+
+Package: 4g8
+Binary: 4g8
+Version: 1.0-3.3
+Maintainer: LaMont Jones <lamont@debian.org>
+Build-Depends: debhelper (>= 9), libnet1-dev (>= 1.1.2.1), libpcap-dev, autotools-dev
+Architecture: any
+Standards-Version: 3.9.8
+Format: 1.0
+Files:
+ 63cd5ff08a4458c69a8d4fc3541cda9c 1744 4g8_1.0-3.3.dsc
+ 337a52fb46dc3197d579b0db113e24e5 111458 4g8_1.0.orig.tar.gz
+ 453365881a7732c944c596c18988ad04 35003 4g8_1.0-3.3.diff.gz
+Vcs-Browser: http://git.debian.org/?p=users/lamont/4g8.git
+Vcs-Git: git://git.debian.org/~lamont/4g8.git
+Checksums-Sha256:
+ dafa45cfc7573695556d1d42e322b8490522c699bd8b55318b109d02ed260323 1744 4g8_1.0-3.3.dsc
+ 877cbe08e8eff44692995fefe45a48d09cee3a9d883b0c15a3c125376dc6ca98 111458 4g8_1.0.orig.tar.gz
+ 6daa81d50ae570f9c55e72db77620e2ef0a340146da95f875f042f2f9a60b08f 35003 4g8_1.0-3.3.diff.gz
+Package-List:
+ 4g8 deb net optional arch=any
+Directory: pool/main/4/4g8
+Priority: source
+Section: net
+
+Package: 4pane
+Binary: 4pane
+Version: 8.0-1
+Maintainer: David Hart <david@4Pane.co.uk>
+Build-Depends: debhelper (>= 13), debhelper-compat (= 13), wx-common, libwxgtk3.2-dev, libgtk-3-dev, liblzma-dev, libbz2-dev, gettext, pkg-config, dpkg-dev (>= 1.16.1~)
+Build-Conflicts: libwxbase2.8-dev, libwxgtk3.0-dev
+Architecture: any
+Standards-Version: 4.6.1
+Format: 3.0 (quilt)
+Files:
+ 052fdd245465006863ff93e3ab263ec0 2218 4pane_8.0-1.dsc
+ c3eb8f5f2a9857b824a79b8098ed1f25 2210904 4pane_8.0.orig.tar.gz
+ 25ae1d6d3dd608dcbf2f0e4a3b3e28c0 858 4pane_8.0.orig.tar.gz.asc
+ 143e9f0b7b1c078eabe0029ebb55b39b 19000 4pane_8.0-1.debian.tar.xz
+Vcs-Browser: https://github.com/dghart/4pane-debian-dir/tree/master/
+Vcs-Git: https://github.com/dghart/4pane-debian-dir
+Checksums-Sha256:
+ 307dc95cf0510d1d2164d3c1c5512b22bb68c011dd4caa46e02f6da80bf00636 2218 4pane_8.0-1.dsc
+ 0a5f9e08cd284a1edf0f93dc49a8a7faab86f9795c06116e167043b80ee0bafb 2210904 4pane_8.0.orig.tar.gz
+ 7110a0b6bf181315794b8b946ee69970f88a10adf41c9fcddae3bc25ce188b07 858 4pane_8.0.orig.tar.gz.asc
+ 0e05871c8f57c359646800c08592ba415b6cecce4f0538e374bba78da70eac86 19000 4pane_8.0-1.debian.tar.xz
+Homepage: https://www.4Pane.co.uk
+Package-List:
+ 4pane deb x11 optional arch=any
+Directory: pool/main/4/4pane
+Priority: optional
+Section: misc
+
+Package: 4ti2
+Binary: 4ti2, lib4ti2-0, lib4ti2-dev, 4ti2-doc
+Version: 1.6.9+ds-8
+Maintainer: Debian Math Team <team+math@tracker.debian.org>
+Uploaders: Jerome Benoit <calculus@rezozer.net>
+Build-Depends: debhelper-compat (= 13), autoconf-archive, libtool, libgmp-dev, libglpk-dev
+Build-Depends-Indep: texlive-latex-base, texlive-latex-recommended, texlive-latex-extra, texlive-pictures
+Architecture: any all
+Standards-Version: 4.6.2
+Format: 3.0 (quilt)
+Files:
+ 02b476d6a100093b29414628a8acbf14 2898 4ti2_1.6.9+ds-8.dsc
+ d194f8ab1704cc66e2570b482ad5640c 1989168 4ti2_1.6.9+ds.orig.tar.xz
+ 88e41d172493551e9a94828b723840e1 19276 4ti2_1.6.9+ds-8.debian.tar.xz
+Vcs-Browser: https://salsa.debian.org/math-team/4ti2
+Vcs-Git: https://salsa.debian.org/math-team/4ti2.git
+Checksums-Sha256:
+ 767f7cfabe0646e726d09c47a4e948d8b9a9c4f1e71cb7ba6f70e710eef9f5c4 2898 4ti2_1.6.9+ds-8.dsc
+ 0241217f9c90805d33e8e7edb288163993e33474cdd270145dfdfcd2109ab158 1989168 4ti2_1.6.9+ds.orig.tar.xz
+ 2511033f7a977cd8f09ff4945df93e65f427dabe60fc88baf1e44766133a2441 19276 4ti2_1.6.9+ds-8.debian.tar.xz
+Homepage: https://4ti2.github.io/
+Package-List:
+ 4ti2 deb math optional arch=any
+ 4ti2-doc deb doc optional arch=all
+ lib4ti2-0 deb libs optional arch=any
+ lib4ti2-dev deb libdevel optional arch=any
+Directory: pool/main/4/4ti2
+Priority: optional
+Section: misc
+
+Package: 64tass
+Binary: 64tass
+Version: 1.58.2974-1
+Maintainer: Laszlo Boszormenyi (GCS) <gcs@debian.org>
+Build-Depends: debhelper-compat (= 12)
+Architecture: any
+Standards-Version: 4.5.0
+Format: 3.0 (quilt)
+Files:
+ 9cb936bd5b6779893b5971e1d84f8f0e 1732 64tass_1.58.2974-1.dsc
+ 0c3057365834ee7de6a445ed3462869c 465356 64tass_1.58.2974.orig.tar.xz
+ cfea60148c220ca4adb8453bb6b836bb 3132 64tass_1.58.2974-1.debian.tar.xz
+Checksums-Sha256:
+ 72fe454540dddb1cd2c5e1038a07a94b54fcdd034c87d2e8eea17172e8bc803c 1732 64tass_1.58.2974-1.dsc
+ cbe544abb1ff42e8884e49590fcc953a4c6494e00025a8f19427e42da3efd69b 465356 64tass_1.58.2974.orig.tar.xz
+ ca7848881f1a7ec7d170c92c7ca6e2f08b300f143063f818d8c3e2a705a58ccd 3132 64tass_1.58.2974-1.debian.tar.xz
+Homepage: http://tass64.sourceforge.net/
+Package-List:
+ 64tass deb otherosfs optional arch=any
+Directory: pool/main/6/64tass
+Priority: extra
+Section: misc
+
+Package: 6tunnel
+Binary: 6tunnel
+Version: 1:0.13-2
+Maintainer: Debian QA Group <packages@qa.debian.org>
+Build-Depends: debhelper-compat (= 13)
+Architecture: any
+Standards-Version: 4.5.0
+Format: 3.0 (quilt)
+Files:
+ a3859e300f839975983ae4ad0a9d0826 1824 6tunnel_0.13-2.dsc
+ 8e2b0e58c928e9ed0d563558bf6bbf1d 20899 6tunnel_0.13.orig.tar.gz
+ 2583bd934b1574db85187f0e9c35bc7b 4416 6tunnel_0.13-2.debian.tar.xz
+Vcs-Browser: https://salsa.debian.org/debian/6tunnel
+Vcs-Git: https://salsa.debian.org/debian/6tunnel.git
+Checksums-Sha256:
+ 612b7e6039bf3922cbec4ef9036a097d75153c7ce0693cfb7975b0c9e0c16e88 1824 6tunnel_0.13-2.dsc
+ 9f15ae24116ab2e781dc5a73faf9bb699b694cf845c9122ea755ab1780751f01 20899 6tunnel_0.13.orig.tar.gz
+ a40c4e994a12f2599a3cb5603703b2b17854c48af8221ab6aea15b18879fe31f 4416 6tunnel_0.13-2.debian.tar.xz
+Homepage: https://toxygen.net/6tunnel
+Package-List:
+ 6tunnel deb net optional arch=any
+Testsuite: autopkgtest
+Directory: pool/main/6/6tunnel
+Priority: source
+Section: net
