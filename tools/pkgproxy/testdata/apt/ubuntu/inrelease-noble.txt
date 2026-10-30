@@ -1,0 +1,33 @@
+-----BEGIN PGP SIGNED MESSAGE-----
+Hash: SHA512
+
+Origin: Ubuntu
+Label: Ubuntu
+Suite: noble
+Version: 24.04
+Codename: noble
+Date: Thu, 25 Apr 2024 15:10:33 UTC
+Acquire-By-Hash: yes
+Architectures: amd64 arm64 armhf i386 ppc64el riscv64 s390x
+Components: main restricted universe multiverse
+Description: Ubuntu Noble 24.04
+MD5Sum:
+ 262e2d34f95ba40bbff222c1902a97de          7165069 main/binary-amd64/Packages
+ 61fdc2e5778117b129beb558acaf18f6          1808488 main/binary-amd64/Packages.gz
+ 0075c6a641ee11fcea9f256823900a7a          5753247 main/source/Sources
+ 8dade43516969d972a28256652810394          1713100 main/source/Sources.gz
+SHA256:
+ 8f6f71ae839c8cba390a7643fcbbdacddb0bc7d12c1583a2dd80a1f8443a30e5          7165069 main/binary-amd64/Packages
+ e0d7e4cbb09d2aa7f9e104a1488817417bc9d85f3e5d9a21156a52ec641ae531          1808488 main/binary-amd64/Packages.gz
+ 2a6a199e1031a5c279cb346646d594993f35b1c03dd4a82aaa0323980dd92451          1401160 main/binary-amd64/Packages.xz
+ 5a8ea5a4167d9ac5395246ee2a3784601c24b0646131195c65b94af1295c8293          5753247 main/source/Sources
+ 8c6f2e2477547f4f5b87f5d90483537080ad5971197783f71a3883f6da35b776          1713100 main/source/Sources.gz
+ 4f8e45d8f84dd2a6b7ce87695c70336114b9e96e6fd6db066c115f758e39308e          1383940 main/source/Sources.xz
+-----BEGIN PGP SIGNATURE-----
+
+JAgcVqApo4r4C+ZIcFhSmRXjwq0f7FK0k2MytqLTNFHBYJi2bpGMEdtl37JJwOzh
+oLeC5P66p4xwg314WvfOGd+k9ctM2hxuGdAiU4VjKxAJJBfln+BCem98ilQth0BB
+boxTNtkQN6T1s/RUWKMQ6L2Dyw1cdNlvy5Jp0zvwZ7Vu7KM26esW2FFPi5YP2IIN
+cjrPfQGtB7pA+Gyby7StViJNXXpaRCStg2FvElhbHcPu8vDRR9I=
+=Wb/6
+-----END PGP SIGNATURE-----

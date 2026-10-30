@@ -1,0 +1,46 @@
+#!/bin/sh
+# SPDX-FileCopyrightText: 2026 Zygmunt Krynicki
+#
+# SPDX-License-Identifier: Apache-2.0
+
+# Reject invalid `snap set pkgproxy ...` values up front (a failing hook
+# makes snapd refuse the change) rather than leaving the daemon in a
+# restart loop, then apply the new values to a running daemon.
+set -e
+
+# The Go runtime reads its cgroup's CPU limit at start to size GOMAXPROCS,
+# from a parent cgroup (system.slice) that the hook's AppArmor profile may
+# not read, so every run logged a denial; so does sort, below, to pick its
+# number of threads unless told. The short commands here gain nothing
+# from either: the Go ones run with these GODEBUG settings (a GODEBUG the
+# user sets still comes later and wins), and sort with --parallel=1. The
+# daemon keeps the default.
+export GODEBUG="containermaxprocs=0,updatemaxprocs=0${GODEBUG:+,$GODEBUG}"
+
+"$SNAP/bin/pkgproxy-env" "$SNAP/bin/pkgproxy" -check-config
+
+# Everything the daemon is started with, except PKGPROXY_OFFLINE_MODE: the
+# offline mode is switched in the running daemon, over its admin socket,
+# so that changing it does not restart the daemon. Any other change does.
+# The file holds the settings as of the last run of this hook, which are
+# what the daemon was last started with, or will be when it starts: the
+# daemon's own `snapctl set offline-mode=...` (when pkgproxyctl offline
+# switches it) does not run this hook, and the offline mode is not part
+# of the file, so the two cannot chase each other. -keep-automatic: re-applying
+# the setting must not end an automatic offline override (auto-offline), as
+# an explicit `pkgproxyctl offline` does.
+applied="$SNAP_DATA/configured.env"
+settings="$("$SNAP/bin/pkgproxy-env" env | grep '^PKGPROXY_' | grep -v '^PKGPROXY_OFFLINE_MODE=' | LC_ALL=C sort --parallel=1)"
+
+# On install the service hasn't started yet; don't start it early.
+if snapctl services pkgproxy.pkgproxy | grep -q ' active'; then
+    mode="$(snapctl get offline-mode)"
+    if [ -f "$applied" ] && [ "$(cat "$applied")" = "$settings" ] &&
+        "$SNAP/bin/pkgproxyctl" offline mode -keep-automatic "${mode:-never}" >/dev/null; then
+        : # Only the offline mode changed, if anything, and it is applied.
+    else
+        snapctl restart pkgproxy.pkgproxy
+    fi
+fi
+
+printf '%s\n' "$settings" >"$applied"

@@ -106,7 +106,40 @@ backends:
 
 prepare: |
   set -e
+  install -m 755 tests/spread/pkgproxy /usr/local/bin/pkgproxy
+  ln -sf pkgproxy /usr/local/bin/pkgproxyctl
+  cat > /etc/systemd/system/pkgproxy.service <<EOF
+  [Unit]
+  Description=pkgproxy caching proxy
+  After=network-online.target
+  Wants=network-online.target
+
+  [Service]
+  Type=simple
+  RuntimeDirectory=pkgproxy
+  CacheDirectory=pkgproxy
+  Environment="HTTP_PROXY=${HTTP_PROXY:-}"
+  Environment="HTTPS_PROXY=${HTTPS_PROXY:-}"
+  Environment="NO_PROXY=${NO_PROXY:-}"
+  ExecStart=/usr/local/bin/pkgproxy -cache-dir \${CACHE_DIRECTORY} -stats-socket-path \${RUNTIME_DIRECTORY}/stats.sock -admin-socket-path \${RUNTIME_DIRECTORY}/admin.sock
+  EOF
+  systemctl daemon-reload
+  systemctl start pkgproxy.service
+
+  for _ in $(seq 1 100); do
+    if [ -S /run/pkgproxy/stats.sock ] && [ -S /run/pkgproxy/admin.sock ]; then
+      break
+    fi
+    sleep 0.1
+  done
+  if [ ! -S /run/pkgproxy/stats.sock ] || [ ! -S /run/pkgproxy/admin.sock ]; then
+    systemctl status pkgproxy.service --no-pager || true
+    journalctl -u pkgproxy.service --no-pager -n 100 || true
+    exit 1
+  fi
+
   if grep -q debian /etc/os-release; then
+    pkgproxyctl setup apt | sh
     # Some tests need packages from universe, which isn't on openstack images
     add-apt-repository universe
     # Some tests install packages on the host, so let's update the package lists
@@ -122,15 +155,7 @@ prepare: |
   fi
 
   snap wait system seed.loaded
-
-  #shellcheck source=tests/spread/tools.sh
-  . tests/spread/tools.sh
-  if [ -n "${HTTP_PROXY:-}" ]; then
-    # The snapd daemon doesn't see the environment variables, so we must modify its config
-    # to use a proxy with it. Came from:
-    # https://github.com/canonical/snapd/blob/619cc925793591348db21bb45fa4af65288d2c42/tests/lib/prepare.sh#L90
-    tools_setup_snapd_proxy
-  fi
+  pkgproxyctl setup snap | sh
 
   snap install lxd --channel=5.21/candidate
 
@@ -143,12 +168,47 @@ prepare: |
   /snap/bin/lxd waitready --timeout=30
   /snap/bin/lxd init --auto
 
+  lxc project create bincraft || true
+  lxc profile device add default root disk path=/ pool=default --project bincraft || true
+  lxc profile device add default eth0 nic network=lxdbr0 name=eth0 --project bincraft || true
+  pkgproxyctl setup lxd -project bincraft | sh
+
+  HOOK_PATH=$(lxc profile get default raw.lxc --project bincraft | sed -n 's/^lxc.hook.pre-start = //p')
+  if [ -z "$HOOK_PATH" ] || [ ! -x "$HOOK_PATH" ]; then
+    echo "pkgproxy pre-start hook not provisioned/executable at '$HOOK_PATH'" >&2
+    exit 1
+  fi
+
+  lxd_bridge_address=$(lxc network get lxdbr0 ipv4.address | cut -d/ -f1)
+  container_proxy="http://$lxd_bridge_address:3142"
+  container_no_proxy="${NO_PROXY:+$NO_PROXY,}$lxd_bridge_address"
+  for proxy_var in HTTP_PROXY HTTPS_PROXY http_proxy https_proxy; do
+    lxc profile set default "environment.$proxy_var" "$container_proxy" --project bincraft
+  done
+  for no_proxy_var in NO_PROXY no_proxy; do
+    lxc profile set default "environment.$no_proxy_var" "$container_no_proxy" --project bincraft
+  done
+
+  mkdir -p /tmp/spread-venv/bin
+  cat > /tmp/spread-venv/bin/bincraft <<EOF
+  #!/bin/sh
+  export HTTP_PROXY="$container_proxy"
+  export HTTPS_PROXY="$container_proxy"
+  export http_proxy="$container_proxy"
+  export https_proxy="$container_proxy"
+  export NO_PROXY="$container_no_proxy"
+  export no_proxy="$container_no_proxy"
+  unset ALL_PROXY all_proxy
+  exec /snap/bin/bincraft "\$@"
+  EOF
+  chmod 755 /tmp/spread-venv/bin/bincraft
+
   if [ -n "${HTTP_PROXY:-}" ]; then
     # Lxd either can't access or doesn't fallback to the environment variables,
     # so we must set them. This is needed to download remote images.
     lxc config set core.proxy_http "$HTTP_PROXY"
     lxc config set core.proxy_https "$HTTPS_PROXY"
-    lxc config set core.proxy_ignore_hosts "$NO_PROXY"
+    lxc config set core.proxy_ignore_hosts "$NO_PROXY,$lxd_bridge_address"
   fi
 
   snap install --dangerous --classic tests/spread/bincraft*.snap
@@ -167,6 +227,19 @@ restore-each: |
       fi
     done
   fi
+
+restore: |
+  echo
+  echo "===== pkgproxy cache statistics for ${SPREAD_SYSTEM} ====="
+  if [ -S /run/pkgproxy/stats.sock ]; then
+    pkgproxyctl stats -limit 100 || echo "Unable to read pkgproxy statistics" >&2
+  else
+    echo "pkgproxy statistics socket is unavailable" >&2
+    systemctl status pkgproxy.service --no-pager || true
+  fi
+  echo "===== pkgproxy cache disk usage ====="
+  du -sh /var/cache/pkgproxy /var/cache/pkgproxy/* 2>/dev/null || true
+  echo "===== end pkgproxy statistics ====="
 
 suites:
   docs/tutorials/code/:

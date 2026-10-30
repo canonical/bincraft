@@ -1,0 +1,24 @@
+Origin: Debian
+Label: Debian
+Suite: oldstable
+Version: 12.15
+Codename: bookworm
+Changelogs: https://metadata.ftp-master.debian.org/changelogs/@CHANGEPATH@_changelog
+Date: Sat, 11 Jul 2026 10:16:37 UTC
+Acquire-By-Hash: yes
+No-Support-for-Architecture-all: Packages
+Architectures: all amd64 arm64 armel armhf i386 mips64el mipsel ppc64el s390x
+Components: main contrib non-free-firmware non-free
+Description: Debian 12.15 Released 11 July 2026
+MD5Sum:
+ f230d61720e789abf5df55d6026230c6 50060337 main/binary-amd64/Packages
+ a8ed68071e02b40b231febcafb3f55aa 12084798 main/binary-amd64/Packages.gz
+ 9de2ebf49f09705996b7fb88d05ce061 50724597 main/source/Sources
+ 9d0f7ec3612696c7209b3369a77a7162 12729667 main/source/Sources.gz
+SHA256:
+ 515e692f2c4121c6fcec444ef100cc18f79a991910615f3a88c8b7becfc94d2f 50060337 main/binary-amd64/Packages
+ 6777ea16514725f9427f48c240d92e0a6b8496138e37a1491d8597e66774e309 12084798 main/binary-amd64/Packages.gz
+ 9e0b5aabb2465b3d2e7a7fe27f9913846277833f7a2826e7767acccff5b588c5  8790396 main/binary-amd64/Packages.xz
+ 92d75d23e1757f7a0a21ccb8612cd8a63c64d4020241a31b234b2a2be9653844 50724597 main/source/Sources
+ c5a2379970764ac50e167f75909655c552602c1a4d7018c0907b3e30d8dc9de4 12729667 main/source/Sources.gz
+ 92d11a035571df011f06f28c61cb9825130ef1d92abb2f2e0525e8674dc44af8  9491888 main/source/Sources.xz

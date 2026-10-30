@@ -1,0 +1,95 @@
+<!doctype html>
+{{- /*
+SPDX-FileCopyrightText: 2026 Zygmunt Krynicki
+
+SPDX-License-Identifier: Apache-2.0
+
+The cache page withSetupPage (setuppage.go) serves to local browsers:
+what fills the cache, as a treemap and a table. Self-contained, like the
+setup page (setuppage.html.tmpl), whose "style" template it shares.
+*/}}
+<html lang="{{.Lang}}">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>pkgproxy: {{.Title}}</title>
+<link rel="icon" type="image/svg+xml" href="{{.Icon}}">
+<style>
+{{template "style"}}
+:root {
+  --k-apt: #d55e00; --k-snap: #e69f00; --k-gomod: #56b4e9;
+  --k-lxd: #009e73; --k-docker: #0072b2; --k-other: #999999;
+}
+#cache p { margin: 0.35rem 0; }
+.problem { color: var(--accent); }
+.map { display: block; width: 100%; height: auto; margin: 1rem 0 0.5rem; }
+.map rect { stroke: var(--bg); stroke-width: 1; }
+.map .kind { fill: var(--code-bg); stroke: none; }
+.map .k-apt { fill: var(--k-apt); } .map .k-snap { fill: var(--k-snap); }
+.map .k-gomod { fill: var(--k-gomod); } .map .k-lxd { fill: var(--k-lxd); }
+.map .k-docker { fill: var(--k-docker); } .map .k-other { fill: var(--k-other); }
+.map .s1 { fill-opacity: 0.8; }
+.map text { font: 12px system-ui, sans-serif; pointer-events: none; }
+.map .gl { fill: #000; stroke: rgba(255, 255, 255, 0.65); stroke-width: 3px; paint-order: stroke; }
+.map .kl { fill: var(--fg); font-weight: 600; }
+table { border-collapse: collapse; font-size: 0.9rem; }
+th, td { text-align: left; padding: 0.15rem 1.25rem 0.15rem 0; }
+td + td, th + th { text-align: right; }
+.swatch { display: inline-block; width: 0.8em; height: 0.8em; margin-right: 0.4em; border-radius: 2px; vertical-align: -0.05em; }
+.swatch.k-apt { background: var(--k-apt); } .swatch.k-snap { background: var(--k-snap); }
+.swatch.k-gomod { background: var(--k-gomod); } .swatch.k-lxd { background: var(--k-lxd); }
+.swatch.k-docker { background: var(--k-docker); } .swatch.k-other { background: var(--k-other); }
+</style>
+</head>
+<body>
+<main>
+<h1><img src="{{.Icon}}" alt="">pkgproxy</h1>
+<p>{{.Base}}</p>
+<nav><a href="/">{{.Back}}</a></nav>
+{{- with .Cache}}
+<section id="cache">
+<h2>{{.Heading}}</h2>
+{{- if .Usage}}
+<p>{{.Usage}}{{if .Space}} {{.Space}}{{end}}</p>
+{{- else if .Space}}
+<p>{{.Space}}</p>
+{{- end}}
+{{- if .Saved}}
+<p>{{.Saved}}</p>
+{{- end}}
+{{- if .Measured}}
+<p class="label">{{.Measured}}</p>
+{{- end}}
+{{- if .Problem}}
+<p class="problem">{{.Problem}}</p>
+{{- end}}
+{{- with .Map}}
+<svg class="map" viewBox="0 0 {{.Width}} {{.Height}}" role="img" aria-labelledby="cache-map-title cache-map-desc">
+<title id="cache-map-title">{{.Title}}</title>
+<desc id="cache-map-desc">{{.Desc}}</desc>
+{{- range .Rects}}
+<rect x="{{.X}}" y="{{.Y}}" width="{{.W}}" height="{{.H}}" class="{{.Class}}"><title>{{.Title}}</title></rect>
+{{- end}}
+{{- range .Labels}}
+<text x="{{.X}}" y="{{.Y}}" class="{{.Class}}" aria-hidden="true">{{.Text}}</text>
+{{- end}}
+</svg>
+{{- end}}
+{{- if .Rows}}
+<table>
+<thead><tr><th>{{.KindHeader}}</th><th>{{.SizeHeader}}</th><th>{{.SavedHeader}}</th></tr></thead>
+<tbody>
+{{- range .Rows}}
+<tr><td><span class="swatch {{.Class}}"></span>{{.Name}}</td><td>{{.Size}}</td><td>{{.Saved}}</td></tr>
+{{- end}}
+</tbody>
+</table>
+{{- end}}
+</section>
+{{- end}}
+{{- with .Version}}
+<footer>pkgproxy {{.}}</footer>
+{{- end}}
+</main>
+</body>
+</html>

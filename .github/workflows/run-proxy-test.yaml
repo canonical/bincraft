@@ -1,0 +1,69 @@
+name: Run zygaproxy test
+
+on:
+  - pull_request
+
+jobs:
+  run-test:
+    #runs-on: ubuntu-latest
+    runs-on: self-hosted-linux-amd64-resolute-large
+    steps:
+      - uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803 # v6
+        with:
+          persist-credentials: false
+      - name: Install dependencies
+        run: |
+          sudo snap install lxd
+          sudo snap install --classic snapcraft
+          sudo lxd init --auto
+          sudo iptables -P FORWARD ACCEPT
+      - name: Single warm-up pack
+        run: |
+          cd cached-packs
+          echo "SNAPCRAFT.YAML"
+          cat snap/snapcraft.yaml
+          sudo snapcraft pack
+          sudo snapcraft clean
+      - name: Pack 5 times WITHOUT proxy
+        env:
+          CRAFT_VERBOSITY_LEVEL: "brief"
+        run: |
+          cd cached-packs
+          for i in {1..5}; do
+            echo "Packing $i..."
+            sudo snapcraft pack
+            sudo snapcraft clean
+          done
+
+      - name: Set up pkgproxy caching proxy
+        id: pkgproxy
+        uses: zyga/setup-pkgproxy@v1
+        with:
+          configure-host: false
+      - name: Configure pkgproxy for snapcraft build containers
+        run: pkgproxyctl setup snapcraft -addr "${{ steps.pkgproxy.outputs.addr }}" | sudo sh
+      - name: Verify the LXC pre-start hook was provisioned
+        run: |
+          HOOK_PATH=$(sudo lxc profile get default raw.lxc --project snapcraft | sed -n 's/^lxc.hook.pre-start = //p')
+          if [ -z "$HOOK_PATH" ] || ! sudo test -x "$HOOK_PATH"; then
+            echo "::error::pkgproxy pre-start hook not provisioned/executable at '${HOOK_PATH}'" >&2
+            exit 1
+          fi
+
+      - name: Another warm-up pack?
+        run: |
+          cd cached-packs
+          echo "SNAPCRAFT.YAML"
+          cat snap/snapcraft.yaml
+          sudo snapcraft pack
+          sudo snapcraft clean
+      - name: Pack 5 times WITH proxy
+        env:
+          CRAFT_VERBOSITY_LEVEL: "brief"
+        run: |
+          cd cached-packs
+          for i in {1..5}; do
+            echo "Packing $i..."
+            sudo snapcraft pack
+            sudo snapcraft clean
+          done
