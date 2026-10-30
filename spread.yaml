@@ -190,10 +190,16 @@ prepare: |
   done
 
   mkdir -p /tmp/spread-venv/bin
-  cat > /tmp/spread-venv/bin/bincraft <<'EOF'
+  cat > /tmp/spread-venv/bin/bincraft <<EOF
   #!/bin/sh
-  unset HTTP_PROXY HTTPS_PROXY NO_PROXY http_proxy https_proxy no_proxy ALL_PROXY all_proxy
-  exec /snap/bin/bincraft "$@"
+  export HTTP_PROXY="$container_proxy"
+  export HTTPS_PROXY="$container_proxy"
+  export http_proxy="$container_proxy"
+  export https_proxy="$container_proxy"
+  export NO_PROXY="$container_no_proxy"
+  export no_proxy="$container_no_proxy"
+  unset ALL_PROXY all_proxy
+  exec /snap/bin/bincraft "\$@"
   EOF
   chmod 755 /tmp/spread-venv/bin/bincraft
 
