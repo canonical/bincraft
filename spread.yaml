@@ -228,6 +228,19 @@ restore-each: |
     done
   fi
 
+restore: |
+  echo
+  echo "===== pkgproxy cache statistics for ${SPREAD_SYSTEM} ====="
+  if [ -S /run/pkgproxy/stats.sock ]; then
+    pkgproxyctl stats -limit 100 || echo "Unable to read pkgproxy statistics" >&2
+  else
+    echo "pkgproxy statistics socket is unavailable" >&2
+    systemctl status pkgproxy.service --no-pager || true
+  fi
+  echo "===== pkgproxy cache disk usage ====="
+  du -sh /var/cache/pkgproxy /var/cache/pkgproxy/* 2>/dev/null || true
+  echo "===== end pkgproxy statistics ====="
+
 suites:
   docs/tutorials/code/:
     summary: tests tutorial from the docs
