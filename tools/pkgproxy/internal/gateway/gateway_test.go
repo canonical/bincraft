@@ -101,6 +101,22 @@ func TestDispatch_OriginFormGoesToSnap(t *testing.T) {
 	}
 }
 
+func TestDispatch_AbsoluteSnapAPIGoesToSnap(t *testing.T) {
+	apt, aptCalled := stubHandler("apt")
+	snap, snapCalled := stubHandler("snap")
+
+	srv := httptest.NewServer(&Handler{Apt: apt, Snap: snap})
+	defer srv.Close()
+
+	target := "http://" + srv.Listener.Addr().String() + "/v2/snaps/refresh"
+	resp := rawRequest(t, srv.Listener.Addr().String(), "POST "+target+" HTTP/1.1", srv.Listener.Addr().String())
+	_ = resp.Body.Close()
+
+	if *aptCalled || !*snapCalled {
+		t.Errorf("absolute Snap API request: aptCalled=%v snapCalled=%v, want snap only", *aptCalled, *snapCalled)
+	}
+}
+
 func TestDispatch_GoBasePathGoesToGo(t *testing.T) {
 	apt, aptCalled := stubHandler("apt")
 	snap, snapCalled := stubHandler("snap")
