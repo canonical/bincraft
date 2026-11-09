@@ -22,7 +22,7 @@ from .services import BasePackageService
 try:
     # This only gets created at wheel-creation time, so we're ignoring all of
     # it for type checking purposes.
-    from ._version import __version__  # ty: ignore[unresolved-import]
+    from ._version import __version__  # ty: ignore[import-not-found]
 except ImportError:  # pragma: no cover
     from importlib.metadata import version, PackageNotFoundError
 
