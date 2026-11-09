@@ -116,7 +116,7 @@ class BinPackageService(BasePackageService):
             slice_service = cast(
                 "bincraft.services.SliceService", self._services.get("slice")
             )
-            slice_service.generate_psd(path)
+            slice_service.generate_package_slices_file(path)
             return
 
         # Lint the primed contents before packing.

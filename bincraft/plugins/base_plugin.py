@@ -35,4 +35,4 @@ class BincraftPlugin(Plugin):
     def get_slices(
         cls, primed_files: set[pathlib.Path], part_name: str, *, is_multi_part: bool
     ) -> dict[str, models.Slice]:
-        """Generate slice definitions for a part."""
+        """Generate the slices for a part."""
