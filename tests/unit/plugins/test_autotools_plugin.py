@@ -23,7 +23,7 @@ def test_get_build_commands(tmp_path):
         project_info=ProjectInfo(application_name="test", cache_dir=tmp_path),
         part=Part("my-part", {}),
     )
-    part_info.arch_triplet_build_for = (  # ty: ignore[unresolved-attribute]
+    part_info.arch_triplet_build_for = (  # ty: ignore[missing-attribute]
         "my-arch-triplet"
     )
 
