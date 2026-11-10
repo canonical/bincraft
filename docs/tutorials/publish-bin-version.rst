@@ -39,15 +39,15 @@ Activate the Bincraft production environment, log back in if needed, and go to t
 Publish the version
 -------------------
 
-We want the store to take the ``8.14-26.04`` track we made, build it, and host it. In your curl fork, commit the version to the channel and plane we requested in the first tutorial:
+We want the store to take the ``8.14`` track we registered, build the ``8.14-26.04`` branch we made, and host the result. In your curl fork, commit the branch to the track's edge channel on the plane we requested in the first tutorial:
 
 .. literalinclude:: code/publish-bin-version/task.yaml
     :language: bash
-    :start-at: bincraft commit --channel 8.14-26.04/edge --plane ubuntu/sandbox
-    :end-at: bincraft commit --channel 8.14-26.04/edge --plane ubuntu/sandbox
+    :start-at: bincraft commit 8.14-26.04 --channel 8.14/edge --plane ubuntu/sandbox
+    :end-at: bincraft commit 8.14-26.04 --channel 8.14/edge --plane ubuntu/sandbox
     :dedent: 2
 
-Committing being assembling the artifacts in the store, one for each platform we defined in ``bincraft.yaml``. The bundle of artifacts is called a *buildset*. This version only has one platform, so the buildset will only contain an AMD64 artifact. When all the artifacts are built, the version is published.
+Committing makes the store assemble the artifacts, one for each platform we defined in ``bincraft.yaml``. The bundle of artifacts is called a *buildset*. This version only has one platform, so the buildset will only contain an AMD64 artifact. When all the artifacts are built, the version is published.
 
 When we committed, Bincraft returned the unique ID of the buildset. Copy it for the next step.
 
@@ -110,7 +110,7 @@ Query info about the bin:
 
       libcurl is the library curl is using to do its job. It is readily available to be used by your software. Read [the libcurl manpage](https://curl.se/libcurl/c/libcurl.html) to learn how.
     channels:
-      8.14-26.04/edge:  8.14.0  <build-date>  (1)  4MB
+      8.14/edge:  8.14.0  <build-date>  (1)  4MB
 
 When other developers query your bin's name, this is the manifest they'll be provided.
 
@@ -123,7 +123,7 @@ The channels we found earlier are the versions of your bin available for downloa
 .. literalinclude:: code/publish-bin-version/task.yaml
     :language: bash
     :start-at: pushd $(mktemp -d)
-    :end-at: bin download test-<store-account>-curl --channel 8.14-26.04/edge --plane ubuntu/sandbox
+    :end-at: bin download test-<store-account>-curl --channel 8.14/edge --plane ubuntu/sandbox
     :dedent: 2
 
 The result is an archive just like the one we built on your host earlier. Read the MD5 hashes of each file with:
