@@ -1,9 +1,12 @@
 summary: Lint an artifact
 
 execute: |
-  bincraft pack -v
+  bincraft pack --destructive-mode
   bincraft lint --artifact lint_0.1_amd64.tar.xz >results.txt 2>&1
   diff -Z results.txt expected.txt
 
 restore: |
-  rm -f lint_0.1_amd64.tar.xz results.txt
+  bincraft clean --destructive-mode || true
+  rm -rf prime parts stage
+  rm -f lint_0.1_amd64.tar.xz lint-generated.yaml results.txt
+

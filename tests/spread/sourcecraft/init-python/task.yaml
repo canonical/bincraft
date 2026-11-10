@@ -12,6 +12,10 @@ execute: |
   cd craft-cli
 
   bincraft init --profile=python
+
+  # Recent platformdirs versions require hatch-fancy-pypi-readme at build time
+  sed -i '/platformdirs:/,/source-tag:/s/source-tag:.*/source-tag: 4.3.7/' sourcecraft.yaml
+
   bincraft pack
 
   mkdir unpacked
