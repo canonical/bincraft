@@ -67,7 +67,7 @@ The resulting ``bincraft-test.yaml`` file contains only the essential settings f
 primitive test backend, and the new ``spread/`` directory is where the tests will go.
 
 In ``bincraft-test.yaml``, edit the ``systems`` key to be the target distribution of
-your bin. If your bin isn't intended for Ubuntu 24.04 LTS, remove that default key.
+your bin if your bin isn't intended for Ubuntu 26.04 LTS.
 
 It's best practice for each test to have a singular purpose and test one thing. Copy the
 default ``task.yaml`` for each test, and place each in its own directory in ``spread/``.
