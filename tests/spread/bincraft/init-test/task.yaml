@@ -1,7 +1,7 @@
 summary: Check if init sets correctly default version
 
 systems:
-  - ubuntu-24.04*
+  - ubuntu-26.04*
 
 environment:
   PROJECT_NAME: "test-proj"
