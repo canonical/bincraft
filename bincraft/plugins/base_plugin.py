@@ -36,3 +36,21 @@ class BincraftPlugin(Plugin):
         cls, primed_files: set[pathlib.Path], part_name: str, *, is_multi_part: bool
     ) -> dict[str, models.Slice]:
         """Generate slice definitions for a part."""
+
+    @classmethod
+    def get_slices_from_build(
+        cls,
+        primed_files: set[pathlib.Path],
+        part_name: str,
+        *,
+        is_multi_part: bool,
+        build_dir: pathlib.Path,
+    ) -> dict[str, models.Slice]:
+        """Generate slice definitions for a part, given its build directory.
+
+        Plugins that know more about what they installed than the primed files
+        tell, such as from the build system's own install plan, can override
+        this. It defaults to :meth:`get_slices`.
+        """
+        del build_dir
+        return cls.get_slices(primed_files, part_name, is_multi_part=is_multi_part)

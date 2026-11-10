@@ -18,6 +18,7 @@ Bincraft mode plugins
     bincraft_plugins/js_plugin
     /common/craft-parts/reference/plugins/make_plugin
     bincraft_plugins/maven_plugin
+    bincraft_plugins/meson_plugin
     /common/craft-parts/reference/plugins/nil_plugin
 
 

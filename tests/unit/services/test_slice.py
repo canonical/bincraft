@@ -113,3 +113,31 @@ def test_generate_psd(
 
     assert output_path.is_file()
     assert yaml.safe_load(output_path.read_text()) == expected_dict
+
+
+@pytest.mark.usefixtures("default_project")
+def test_generate_psd_gives_the_build_dir_to_the_plugins(
+    mocker: MockerFixture, default_factory, tmp_path: Path
+) -> None:
+    project_service = default_factory.get("project")
+    project_service.configure(platform=None, build_for=None)
+    project_service.get().parts = {"go-part": {"plugin": "go", "source": "."}}
+
+    mock_lifecycle = mocker.Mock()
+    mock_lifecycle.get_primed_files.return_value = {Path("usr/bin/tool")}
+    mock_lifecycle.get_part_build_dir.return_value = tmp_path / "build"
+    default_factory._services["lifecycle"] = mock_lifecycle
+    get_slices = mocker.patch(
+        "bincraft.plugins.go.go_plugin.GoPlugin.get_slices_from_build",
+        return_value={},
+    )
+
+    default_factory.get("slice").generate_psd(tmp_path / "out.yaml")
+
+    mock_lifecycle.get_part_build_dir.assert_called_once_with("go-part")
+    get_slices.assert_called_once_with(
+        {Path("usr/bin/tool")},
+        "go-part",
+        is_multi_part=False,
+        build_dir=tmp_path / "build",
+    )
