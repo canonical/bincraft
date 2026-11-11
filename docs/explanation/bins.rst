@@ -39,4 +39,4 @@ Bins are integral to the future of LTS commitments at Canonical, as they grant h
 
 While bins can be created for private stores, creating a bin for the main Ubuntu archives is a commitment that the software receives first-class security maintenance.
 
-The traceability of Superdistro's build infrastructure also allows software developers and maintainers to verify the bin by analyzing its origin and when it was built.
+The traceability of Canonical's build infrastructure also allows software developers and maintainers to verify the bin by analyzing its origin and when it was built.

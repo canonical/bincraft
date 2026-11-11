@@ -41,7 +41,7 @@ Copy the SHA for the next step.
 Submit your bin
 ---------------
 
-All new bins must be reviewed and approved by the Store team. Submit yours to the `Production Superdistro Onboarding <https://docs.google.com/spreadsheets/d/1CpP9Epo_15gzw5sUhlHPYFKBNm83gujBqacH66CYMQY>`__ sheet:
+All new bins must be reviewed and approved by the Store team. Submit yours to the `Onboarding <https://docs.google.com/spreadsheets/d/1CpP9Epo_15gzw5sUhlHPYFKBNm83gujBqacH66CYMQY>`__ sheet:
 
 .. list-table::
     :header-rows: 1
