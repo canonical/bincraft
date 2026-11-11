@@ -5,12 +5,15 @@
 # must be a file that _does exist_ in the source.
 
 # Tutorial
-"tutorials/register-a-source" "tutorials/register-bin"
-"tutorials/release-a-source" "tutorials/publish-bin-version"
-"tutorials/onboard-a-source" "tutorials/prepare-bin-version"
-"tutorials/register-a-project" "tutorials/register-bin"
-"tutorials/prepare-a-version" "tutorials/prepare-bin-version"
-"tutorials/publish-the-version" "tutorials/publish-bin-version"
+"tutorials/register-a-source" "tutorials/create-a-bin"
+"tutorials/release-a-source" "tutorials/create-a-bin"
+"tutorials/onboard-a-source" "tutorials/create-a-bin"
+"tutorials/register-a-project" "tutorials/create-a-bin"
+"tutorials/prepare-a-version" "tutorials/create-a-bin"
+"tutorials/publish-the-version" "tutorials/create-a-bin"
+"tutorials/register-bin" "tutorials/create-a-bin"
+"tutorials/prepare-bin-version" "tutorials/create-a-bin"
+"tutorials/publish-bin-version" "tutorials/create-a-bin"
 
 # How-to
 "howto" "how-to"

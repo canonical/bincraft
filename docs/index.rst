@@ -21,9 +21,7 @@ In this documentation
 
     .. slice:: Get started
 
-      :doc:`tutorials/register-bin`
-      :doc:`tutorials/prepare-bin-version`
-      :doc:`tutorials/publish-bin-version`
+      :doc:`tutorials/create-a-bin`
 
     .. slice:: Bin definition
 

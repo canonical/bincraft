@@ -6,7 +6,7 @@
 # as snippets in the docs.
 ###########################################
 
-summary: Test the "Prepare a version" tutorial
+summary: Test the "Create a bin" tutorial
 
 # The user-friendly commands, in order, for docs but not run by spread
 dont-execute: |
@@ -15,30 +15,19 @@ dont-execute: |
   sudo usermod -a -G lxd $USER
   groups
   lxd init --minimal
-  . <(bincraft.prod-env)
-  bincraft login
-  # [Start forking]
-  git clone git@github.com:curl/curl.git test-<store-account>-curl
-  cd test-<store-account>-curl
-  git remote rename origin upstream
-  git remote add origin git+ssh://<launchpad-account>@git.launchpad.net/~sd-packages/+git/test-<store-account>-curl
-  git push --all origin
+  git clone https://github.com/curl/curl.git
+  cd curl
   git switch -c 8.14-26.04 curl-8_14_0
-  # [End forking]
   bincraft init --profile simple
   bincraft pack
   # [Start testing]
   bincraft init --profile test
   bincraft test --shell
   mkdir temp
-  tar -xf test-<store-account>-curl_*.tar.xz -C temp
+  tar -xf curl_*.tar.xz -C temp
   ./temp/usr/bin/curl -v
   rm -r temp
   exit
   bincraft test
   # [End testing]
-  echo "*.tar.xz" >> .gitignore
-  git add bincraft.yaml .gitignore spread.yaml spread
-  git commit -m "feat: onboard with bincraft"
-  git push -u origin 8.14-26.04
-  deactivate
+  bincraft clean
