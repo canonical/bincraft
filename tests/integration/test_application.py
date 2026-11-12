@@ -29,7 +29,7 @@ from bincraft import application, models
 from bincraft.services import BinPackageService, LinterService, SliceService
 from craft_platforms import DebianArchitecture
 
-from tests.integration.conftest import noble_only, source_directories
+from tests.integration.conftest import resolute_only, source_directories
 
 
 @pytest.fixture(params=source_directories())
@@ -179,7 +179,7 @@ def test_bincraft_metadata_is_packed_only_once(
         assert not (project_dir / "stage").exists(), "Stage directory should be cleaned"
 
 
-@noble_only
+@resolute_only
 def test_bincraft_init_and_pack(
     empty_project_dir: Path,
     bincraft_app: application.Bincraft,

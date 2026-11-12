@@ -102,7 +102,7 @@ def test_bin_pack_runs_post_lint(
     packed = package_service_with_configured_project.pack_artifacts()
 
     assert packed == {None: True, "slice": True}
-    linter.post.assert_called_once_with([lifecycle.prime_dir])  # ty: ignore[unresolved-attribute]
+    linter.post.assert_called_once_with([lifecycle.prime_dir])  # ty: ignore[missing-attribute]
 
 
 def test_pack_skips_when_metadata_unchanged(
