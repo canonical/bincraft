@@ -197,7 +197,7 @@ class GoPlugin(BincraftPlugin):
     def get_slices(
         cls, primed_files: set[Path], part_name: str, *, is_multi_part: bool
     ) -> dict[str, models.Slice]:
-        """Generate slice definitions for a Go part.
+        """Generate the slices for a Go part.
 
         Go parts generate bin and source slices, such as:
 

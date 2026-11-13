@@ -88,7 +88,7 @@ from pytest_mock import MockerFixture
         ),
     ],
 )
-def test_generate_psd(
+def test_generate_package_slices_file(
     mocker: MockerFixture,
     default_factory,
     tmp_path: Path,
@@ -109,7 +109,7 @@ def test_generate_psd(
     slice_service: SliceService = default_factory.get("slice")
     output_path = tmp_path / "test-pkg-generated.yaml"
 
-    slice_service.generate_psd(output_path)
+    slice_service.generate_package_slices_file(output_path)
 
     assert output_path.is_file()
     assert yaml.safe_load(output_path.read_text()) == expected_dict

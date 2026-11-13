@@ -20,22 +20,22 @@ from pathlib import Path
 import pytest
 import yaml
 from bincraft.models.slice import (
-    PackageSliceDefinition,
+    PackageSlicesFile,
     Slice,
 )
 
 
 @pytest.mark.parametrize(
-    ("psd", "expected_yaml"),
+    ("package_slices_file", "expected_yaml"),
     [
         pytest.param(
-            PackageSliceDefinition(
+            PackageSlicesFile(
                 package="empty-pkg",
                 slices={},
             ),
             textwrap.dedent(
                 """\
-                # This is an automatically generated package slice definition file for use with Chisel.
+                # This is an automatically generated package slices file for use with Chisel.
                 # In order to finalize it, you need to verify the contents, add dependencies as 'essential' keys, and test the slices.
                 # See https://ubuntu.com/chisel/docs/latest/ for information on slicing a package.
                 package: empty-pkg
@@ -45,7 +45,7 @@ from bincraft.models.slice import (
             id="empty",
         ),
         pytest.param(
-            PackageSliceDefinition(
+            PackageSlicesFile(
                 package="my-pkg",
                 slices={
                     "bins": Slice(contents={"/usr/bin/my-bin": None}),
@@ -53,7 +53,7 @@ from bincraft.models.slice import (
             ),
             textwrap.dedent(
                 """\
-                # This is an automatically generated package slice definition file for use with Chisel.
+                # This is an automatically generated package slices file for use with Chisel.
                 # In order to finalize it, you need to verify the contents, add dependencies as 'essential' keys, and test the slices.
                 # See https://ubuntu.com/chisel/docs/latest/ for information on slicing a package.
                 package: my-pkg
@@ -67,16 +67,18 @@ from bincraft.models.slice import (
         ),
     ],
 )
-def test_to_yaml_string(psd: PackageSliceDefinition, expected_yaml: str) -> None:
-    yaml_str = psd.to_yaml_string()
+def test_to_yaml_string(
+    package_slices_file: PackageSlicesFile, expected_yaml: str
+) -> None:
+    yaml_str = package_slices_file.to_yaml_string()
 
     assert yaml_str == expected_yaml
     # Since we add comments, verify the YAML is still valid.
-    assert PackageSliceDefinition.unmarshal(yaml.safe_load(yaml_str)) == psd
+    assert PackageSlicesFile.unmarshal(yaml.safe_load(yaml_str)) == package_slices_file
 
 
 def test_to_yaml_file(tmp_path: Path) -> None:
-    psd = PackageSliceDefinition(
+    package_slices_file = PackageSlicesFile(
         package="test-pkg",
         slices={
             "bins": Slice(
@@ -86,7 +88,7 @@ def test_to_yaml_file(tmp_path: Path) -> None:
     )
     dest = tmp_path / "test-pkg-generated.yaml"
 
-    psd.to_yaml_file(dest)
+    package_slices_file.to_yaml_file(dest)
 
     assert dest.is_file()
-    assert dest.read_text() == psd.to_yaml_string()
+    assert dest.read_text() == package_slices_file.to_yaml_string()

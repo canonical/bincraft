@@ -85,10 +85,10 @@ def test_pack(
         tmp_path
         / f"{default_project.name}_{default_project.version}_{host_architecture}.tar.xz"
     )
-    generated_psd = tmp_path / f"{default_project.name}-generated.yaml"
+    generated_package_slices_file = tmp_path / f"{default_project.name}-generated.yaml"
     assert packed == {None: True, "slice": True}
     assert source_tarball.exists()
-    assert generated_psd.exists()
+    assert generated_package_slices_file.exists()
 
 
 def test_bin_pack_runs_post_lint(

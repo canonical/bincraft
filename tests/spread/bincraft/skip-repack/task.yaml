@@ -10,7 +10,7 @@ execute: |
   bincraft init
   bincraft pack 2>&1 | MATCH "Packing"
 
-  # Validate both the package artifact and slice definition are generated
+  # Validate both the package artifact and package slices file are generated
   test -f "${PROJECT_NAME}"*.tar.xz
   test -f "${PROJECT_NAME}-generated.yaml"
   MATCH "package: ${PROJECT_NAME}" "${PROJECT_NAME}-generated.yaml"
