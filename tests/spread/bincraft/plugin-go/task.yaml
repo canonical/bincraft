@@ -19,7 +19,7 @@ execute: |
   # buildtest compiled against the staged module and ran.
   MATCH "buildtest: atomicgo.dev/assert works" < pack.log
 
-  # Validate package slice definition file
+  # Validate package slices file
   test -f go-atomicgo-assert-generated.yaml
   diff -u go-atomicgo-assert-generated.yaml go-atomicgo-assert-generated-expected.yaml
 
