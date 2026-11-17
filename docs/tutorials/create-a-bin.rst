@@ -247,7 +247,7 @@ First, initialize the project again using the test init profile:
     :end-at: bincraft init --profile test
     :dedent: 2
 
-Bincraft added ``spread.yaml`` and a ``spread/`` directory to the project.
+Bincraft added ``bincraft-test.yaml`` and a ``spread/`` directory to the project.
 
 
 Manual test
@@ -289,10 +289,10 @@ We want the bin to build and run correctly, so it will need at least one test th
 
 Let's write a simple Spread test. By default, Bincraft runs any test it finds in the ``spread/`` directory, but for simplicity, we'll reuse the default test.
 
-In the main Spread settings in ``spread.yaml``, add Ubuntu 26.04 LTS as a backend:
+In the main Spread settings in ``bincraft-test.yaml``, add Ubuntu 26.04 LTS as a backend:
 
-.. literalinclude:: code/create-a-bin/curl-spread.yaml
-    :caption: spread.yaml
+.. literalinclude:: code/create-a-bin/curl-bincraft-test.yaml
+    :caption: bincraft-test.yaml
     :emphasize-lines: 5
 
 In the Spread ``.extension`` file, edit the ``allocate_lxdvm()`` function to test with a 26.04 container:
