@@ -85,10 +85,10 @@ def test_pack(
         tmp_path
         / f"{default_project.name}_{default_project.version}_{host_architecture}.tar.xz"
     )
-    generated_psd = tmp_path / f"{default_project.name}-generated.yaml"
+    generated_package_slices_file = tmp_path / f"{default_project.name}-generated.yaml"
     assert packed == {None: True, "slice": True}
     assert source_tarball.exists()
-    assert generated_psd.exists()
+    assert generated_package_slices_file.exists()
 
 
 def test_bin_pack_runs_post_lint(
@@ -102,7 +102,7 @@ def test_bin_pack_runs_post_lint(
     packed = package_service_with_configured_project.pack_artifacts()
 
     assert packed == {None: True, "slice": True}
-    linter.post.assert_called_once_with([lifecycle.prime_dir])  # ty: ignore[unresolved-attribute]
+    linter.post.assert_called_once_with([lifecycle.prime_dir])  # ty: ignore[missing-attribute]
 
 
 def test_pack_skips_when_metadata_unchanged(

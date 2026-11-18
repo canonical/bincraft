@@ -4,7 +4,7 @@ execute: |
   # This is a temporary test while the 'official' chisel-releases repo has no bins in it.
   # Once chisel + bins are better integrated into bincraft we can drop this test.
 
-  # Clone chisel-releases locally and add a package slice definition to it
+  # Clone chisel-releases locally and add a package slices file to it
   git clone --branch ubuntu-26.04 https://github.com/canonical/chisel-releases.git
   cp go-burntsushi-toml.yaml chisel-releases/bin-slices/
 

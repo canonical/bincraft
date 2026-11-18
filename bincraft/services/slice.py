@@ -14,7 +14,7 @@
 #  You should have received a copy of the GNU General Public License along
 #  with this program.  If not, see <http://www.gnu.org/licenses/>.
 
-"""Slice service for generating package slice definitions."""
+"""Slice service for generating package slices files."""
 
 from __future__ import annotations
 
@@ -31,7 +31,7 @@ if TYPE_CHECKING:
 
 
 class SliceService(craft_application.services.base.AppService):
-    """Service responsible for generating Chisel package slice definitions."""
+    """Service responsible for generating Chisel package slices files."""
 
     def _get_plugins(self) -> dict[str, type[Plugin]]:
         """Get the plugins registered for the current build."""
@@ -74,7 +74,7 @@ class SliceService(craft_application.services.base.AppService):
         self,
         bincraft_parts: dict[str, type[plugins.BincraftPlugin]],
     ) -> dict[str, models.Slice]:
-        """Collect slice definitions from all parts with Bincraft plugins.
+        """Collect slices from all parts with Bincraft plugins.
 
         :param bincraft_parts: A mapping of part names to their Bincraft plugin class.
 
@@ -93,10 +93,10 @@ class SliceService(craft_application.services.base.AppService):
 
         return slices
 
-    def generate_psd(self, output_path: pathlib.Path) -> None:
-        """Generate a package slice definition file for the project.
+    def generate_package_slices_file(self, output_path: pathlib.Path) -> None:
+        """Generate a package slices file for the project.
 
-        :param output_path: The filepath to write the package slice definition to.
+        :param output_path: The filepath to write the package slices file to.
         """
         project = cast(models.SourceProject, self._services.get("project").get())
         plugin_group = self._get_plugins()
@@ -104,8 +104,8 @@ class SliceService(craft_application.services.base.AppService):
         bincraft_parts = self._get_bincraft_parts(project.parts, plugin_group)
         slices = self._collect_slices(bincraft_parts)
 
-        psd = models.PackageSliceDefinition(
+        package_slices_file = models.PackageSlicesFile(
             package=project.name,
             slices=slices,
         )
-        psd.to_yaml_file(output_path)
+        package_slices_file.to_yaml_file(output_path)
