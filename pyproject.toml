@@ -146,7 +146,7 @@ bincraft = "bincraft.cli:main"
 [build-system]
 requires = [
     # setuptools >= 80.9 has a noisy warning about pkg_resources
-    "setuptools~=84.0.0",
+    "setuptools~=84.2.1",
     "setuptools-scm",
 ]
 build-backend = "setuptools.build_meta"
