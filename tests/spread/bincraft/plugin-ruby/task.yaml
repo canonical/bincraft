@@ -15,10 +15,12 @@ execute: |
 
   # gems land in the distribution's layout: sources under gems/<name>-<version>,
   # a generated gemspec under specifications/
-  test -f "$GEMS/gems/greeter_dep-1.0.0/lib/greeter_dep.rb"
-  test -f "$GEMS/specifications/greeter_dep-1.0.0.gemspec"
   test -f "$GEMS/gems/greeter-1.0.0/exe/greet"
   test -f "$GEMS/specifications/greeter-1.0.0.gemspec"
+
+  # greeter-dep is staged for greeter's build only and primes nothing, and
+  # greeter's build must not bundle it either
+  test -z "$(find . -name 'greeter_dep*')"
 
   # no gem archive copies or other RubyGems bookkeeping
   test ! -e "$GEMS/cache"
@@ -30,22 +32,25 @@ execute: |
   test -z "$(find ./usr/share -type f -perm /111)"
 
   # gemspec executables become RubyGems stubs in /usr/bin with a stable
-  # interpreter path; a library without executables gets none
+  # interpreter path
   test -x ./usr/bin/greet
   head -n 1 ./usr/bin/greet | MATCH '^#!/usr/bin/ruby$'
-  test ! -e ./usr/bin/greeter_dep
-
-  # the stub works against an installed bin, and the consumer resolves the
-  # producer's gem from the distribution's gem directory at runtime
   cd ..
-  tar -xf fhp-ruby*.tar.xz -C / --exclude=metadata.yaml
-  greet | MATCH "hello from greeter via greeter_dep"
+
+  # the stub works against an installed bin, in a throwaway overlay of the
+  # host so / stays clean. greeter_dep is installed into the distribution's
+  # gem directory the way a separately installed bin would provide it
+  mkdir -p ovl/upper ovl/work ovl/root
+  mount -t overlay overlay -o lowerdir=/,upperdir="$PWD/ovl/upper",workdir="$PWD/ovl/work" ovl/root
+  mount --bind /dev ovl/root/dev
+  mount -t proc proc ovl/root/proc
+  tar -xf fhp-ruby*.tar.xz -C ovl/root --exclude=metadata.yaml
+  (cd greeter-dep && gem build greeter_dep.gemspec --output ../ovl/root/greeter_dep.gem)
+  chroot ovl/root gem install --local --no-document \
+    --install-dir /usr/share/rubygems-integration/all /greeter_dep.gem
+  chroot ovl/root /usr/bin/greet | MATCH "hello from greeter via greeter_dep"
 
 restore: |
-  rm -rf ./unpacked
-  rm -f /usr/bin/greet
-  rm -rf /usr/share/rubygems-integration/all/gems/greeter-1.0.0
-  rm -rf /usr/share/rubygems-integration/all/gems/greeter_dep-1.0.0
-  rm -f /usr/share/rubygems-integration/all/specifications/greeter-1.0.0.gemspec
-  rm -f /usr/share/rubygems-integration/all/specifications/greeter_dep-1.0.0.gemspec
+  umount -R ./ovl/root || true
+  rm -rf ./unpacked ./ovl
   bincraft clean
