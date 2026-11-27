@@ -53,8 +53,6 @@ def test_properties_reject_unknown_keys():
 def test_build_environment(plugin):
     env = plugin.get_build_environment()
 
-    # gems install into the part, dependencies resolve from the stage area
-    # and the distribution's own gem directories
     assert env["GEM_HOME"] == "${CRAFT_PART_INSTALL}" + GEM_PREFIX
     assert env["GEM_PATH"].startswith("${CRAFT_STAGE}" + GEM_PREFIX + ":")
     assert "Gem.default_path" in env["GEM_PATH"]
@@ -64,23 +62,18 @@ def test_build_commands(plugin):
     commands = plugin.get_build_commands()
     script = "\n".join(commands)
 
-    # exactly one gemspec is packaged
     assert "set -- *.gemspec" in commands[0]
     assert 'gem build "${GEMSPEC}" --output "${GEM_FILE}"' in commands
-    # offline install; --install-dir is never used as it would make RubyGems
-    # ignore GEM_PATH when resolving dependencies
     assert "gem install --local --no-document" in script
+    # Not using --install-dir because it makes RubyGems ignore GEM_PATH
     assert "--install-dir" not in script
     assert "--ignore-dependencies" not in script
-    # bin stubs land in /usr/bin and get a stable interpreter path
     assert '--bindir "${CRAFT_PART_INSTALL}/usr/bin"' in script
     assert "sed -i '1s|.*|#!/usr/bin/ruby|'" in script
-    # nothing under /usr/share may be executable (UNI201)
     assert (
         f'find "${{CRAFT_PART_INSTALL}}{GEM_PREFIX}" -type f -exec chmod a-x {{}} +'
         in commands
     )
-    # the gem archive copy never ships
     assert f'rm -rf "${{CRAFT_PART_INSTALL}}{GEM_PREFIX}/cache"' in commands
     assert "native extensions are not supported" in script
 

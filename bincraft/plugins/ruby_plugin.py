@@ -32,8 +32,7 @@ if TYPE_CHECKING:
     from bincraft import models
 
 # Where Debian-derived distributions install architecture-independent gems,
-# and the only gem directory that the stock `ruby` package searches besides
-# the interpreter's own.
+# and the only extra gem directory searched by the stock `ruby` package.
 GEM_PREFIX = "/usr/share/rubygems-integration/all"
 
 
@@ -75,12 +74,12 @@ class RubyPlugin(BincraftPlugin):
 
     Dependencies are never bundled: `gem install --local` resolves them from
     gems already present in the build environment (the distribution's gem
-    directories and the parts staged before this one) and fails the build if
-    one is missing. At runtime, dependencies are expected at the same
-    location, provided by the bins of the gems themselves.
+    directories and parts staged before this one) and fails the build if one
+    is missing. At runtime, dependencies are expected at the same location,
+    provided by their own bins.
 
-    The ruby/gem toolchain is not installed by the plugin; declare it in the
-    project file (for example via build-packages).
+    The plugin does not install the Ruby toolchain. Declare it in the project
+    file (for example, via `build-packages`).
     """
 
     properties_class = RubyPluginProperties
@@ -100,8 +99,8 @@ class RubyPlugin(BincraftPlugin):
     def get_build_environment(self) -> dict[str, str]:
         """Return a dictionary with the environment to use in the build step."""
         return {
-            # Where `gem install` writes; `--install-dir` would do the same
-            # but makes RubyGems ignore GEM_PATH when resolving dependencies.
+            # Where `gem install` writes. `--install-dir` would do the same,
+            # but it makes RubyGems ignore GEM_PATH when resolving dependencies.
             "GEM_HOME": f"${{CRAFT_PART_INSTALL}}{GEM_PREFIX}",
             # Setting GEM_PATH replaces the distribution's defaults rather
             # than extending them, so they are spelled out again.
@@ -130,8 +129,8 @@ class RubyPlugin(BincraftPlugin):
             # into the payload.
             'GEM_FILE="${CRAFT_PART_BUILD}/$(basename "${GEMSPEC}" .gemspec).gem"',
             'gem build "${GEMSPEC}" --output "${GEM_FILE}"',
-            # --local keeps the build offline; a dependency that is not
-            # already installed fails the build instead of being fetched.
+            # --local keeps the build offline, so missing dependencies fail the
+            # build instead of being fetched.
             f'gem install --local --no-document --bindir "{bin_dir}" "${{GEM_FILE}}"',
             'rm -f "${GEM_FILE}"',
             textwrap.dedent(f"""\
@@ -143,11 +142,11 @@ class RubyPlugin(BincraftPlugin):
             # bookkeeping directories, neither of which belongs in a bin.
             f'rm -rf "{gem_home}/cache"',
             f'find "{gem_home}" -mindepth 1 -type d -empty -delete',
-            # Gem payloads keep the exec bit on their scripts; executables
-            # are not allowed under /usr/share (UNI201).
+            # Strip the executable bit from gem files, since executables are not
+            # allowed under /usr/share (UNI201).
             f'find "{gem_home}" -type f -exec chmod a-x {{}} +',
-            # The stubs are written with the build host's interpreter path
-            # (for example /usr/bin/ruby3.3), not the stable name.
+            # Rewrite stub shebangs from the host's versioned interpreter
+            # (e.g. /usr/bin/ruby3.3) to /usr/bin/ruby.
             textwrap.dedent(f"""\
                 if [ -d "{bin_dir}" ]; then
                     for f in "{bin_dir}"/*; do

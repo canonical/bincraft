@@ -10,17 +10,14 @@ platforms:
   amd64:
 
 parts:
-  # producer: a library gem another part depends on
   greeter-dep:
     plugin: ruby
     source: greeter-dep
-    # the plugin never provisions the toolchain, the project declares it
     build-packages:
       - ruby
-    # staged for greeter's build only, so the bin must not ship it
+    # Staged for greeter's build only, not shipped in the bin
     prime:
       - -*
-  # consumer: a CLI gem that requires greeter_dep at build and run time
   greeter:
     plugin: ruby
     source: greeter
