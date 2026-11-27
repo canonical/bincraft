@@ -11,29 +11,17 @@ execute: |
   cd unpacked/
   tar -xf ../fhp-ruby*.tar.xz
 
-  GEMS=./usr/share/rubygems-integration/all
-
-  # gems land in the distribution's layout: sources under gems/<name>-<version>,
-  # a generated gemspec under specifications/
-  test -f "$GEMS/gems/greeter-1.0.0/exe/greet"
-  test -f "$GEMS/specifications/greeter-1.0.0.gemspec"
-
   # greeter-dep is staged for greeter's build only and primes nothing, and
   # greeter's build must not bundle it either
   test -z "$(find . -name 'greeter_dep*')"
 
-  # no gem archive copies or other RubyGems bookkeeping
-  test ! -e "$GEMS/cache"
-  test ! -e "$GEMS/doc"
-  test ! -e "$GEMS/build_info"
-  test ! -e "$GEMS/extensions"
+  # only the gem payload and its spec, no RubyGems bookkeeping
+  ls ./usr/share/rubygems-integration/all | tr '\n' ' ' | MATCH '^gems specifications $'
 
   # no executables outside /usr/bin
   test -z "$(find ./usr/share -type f -perm /111)"
 
-  # gemspec executables become RubyGems stubs in /usr/bin with a stable
-  # interpreter path
-  test -x ./usr/bin/greet
+  # stubs get a stable interpreter path, not the build host's versioned one
   head -n 1 ./usr/bin/greet | MATCH '^#!/usr/bin/ruby$'
   cd ..
 
@@ -49,6 +37,9 @@ execute: |
   chroot ovl/root gem install --local --no-document \
     --install-dir /usr/share/rubygems-integration/all /greeter_dep.gem
   chroot ovl/root /usr/bin/greet | MATCH "hello from greeter via greeter_dep"
+  # greeter resolves from the distribution's gem directory, where debs put gems
+  chroot ovl/root ruby -e 'puts Gem::Specification.find_by_name("greeter").base_dir' \
+    | MATCH '^/usr/share/rubygems-integration/all$'
 
 restore: |
   umount -R ./ovl/root || true
