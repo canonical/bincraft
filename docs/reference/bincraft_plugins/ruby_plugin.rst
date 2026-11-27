@@ -16,9 +16,9 @@ Executables declared in the gemspec are installed as RubyGems stubs in
 ``/usr/bin/``.
 
 Dependencies are never bundled. During the build, ``gem install --local``
-resolves runtime dependencies from gems already in the build environment—either
-in the distribution's gem directories or staged by parts listed in ``after``.
-Missing dependencies fail the build rather than being fetched. At runtime,
+resolves runtime dependencies from gems already in the build environment:
+either in the distribution's gem directories or staged by parts listed in
+``after``. Missing dependencies fail the build rather than being fetched. At runtime,
 dependencies are expected in ``/usr/share/rubygems-integration/all``, provided
 by their own bins.
 
