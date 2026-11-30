@@ -29,13 +29,13 @@ clean:  ## Clean up the development environment
 	rm -rf dist build docs/_build docs/_linkcheck docs/reference/gen *.snap .coverage* .venv
 
 .PHONY: format
-format: format-ruff format-codespell format-prettier format-pre-commit  ## Run all automatic formatters
+format: format-ruff format-codespell format-prettier format-tombi format-pre-commit  ## Run all automatic formatters
 
 .PHONY: lint
 lint: lint-code lint-docs lint-twine  ## Run all linters
 
 .PHONY: lint-code
-lint-code: lint-ruff lint-ty lint-codespell lint-prettier lint-shellcheck  ## Run code-specific linters
+lint-code: lint-ruff lint-ty lint-codespell lint-prettier lint-shellcheck lint-tombi  ## Run code-specific linters
 
 .PHONY: pack
 pack: pack-pip  ## Build all packages
