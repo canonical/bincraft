@@ -132,10 +132,21 @@ prepare: |
     tools_setup_snapd_proxy
   fi
 
-  snap install lxd --channel=5.21/candidate
+  retry_cmd() {
+    local attempt
+    for attempt in 1 2 3; do
+      if "$@"; then
+        return 0
+      fi
+      sleep $((attempt * 10))
+    done
+    return 1
+  }
+
+  retry_cmd snap install lxd --channel=5.21/candidate
 
   # Currently we're using the fetch-service from the 'candidate' channel
-  snap install --candidate fetch-service
+  retry_cmd snap install --candidate fetch-service
 
   # The /snap directory does not exist in some environments
   [ ! -d /snap ] && ln -s /var/lib/snapd/snap /snap
