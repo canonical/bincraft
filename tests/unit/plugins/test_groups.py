@@ -19,11 +19,13 @@ import pytest
 from bincraft import const
 from bincraft.plugins.groups import get_app_plugins
 from bincraft.plugins.python_plugin import PythonPlugin
+from bincraft.plugins.ruby_plugin import RubyPlugin
 from craft_parts.plugins import Plugin
 from craft_parts.plugins.python_plugin import PythonPlugin as BasePythonPluginV1
 from craft_parts.plugins.python_v2.python_plugin import (
     PythonPlugin as BasePythonPluginV2,
 )
+from craft_parts.plugins.ruby_plugin import RubyPlugin as BaseRubyPlugin
 
 
 @pytest.mark.parametrize(
@@ -51,6 +53,20 @@ from craft_parts.plugins.python_v2.python_plugin import (
             [PythonPlugin],
             [BasePythonPluginV1, BasePythonPluginV2],
             id="bincraft-python-plugin",
+        ),
+        pytest.param(
+            "ubuntu@24.04",
+            const.ProjectType.SOURCECRAFT,
+            [],
+            [RubyPlugin],
+            id="srccraft-ruby-plugin",
+        ),
+        pytest.param(
+            None,
+            const.ProjectType.BINCRAFT,
+            [RubyPlugin],
+            [BaseRubyPlugin],
+            id="bincraft-ruby-plugin",
         ),
     ],
 )
