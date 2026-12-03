@@ -1,0 +1,14 @@
+{
+  "name": "greeter-shell",
+  "version": "1.0.0",
+  "description": "Commands that the js plugin wraps in a shell script",
+  "license": "Apache-2.0",
+  "bin": {
+    "greet-quiet": "cli.js",
+    "greet-sh": "greet.sh"
+  },
+  "files": [
+    "cli.js",
+    "greet.sh"
+  ]
+}

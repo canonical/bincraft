@@ -38,6 +38,7 @@ def get_app_plugins(base: str | None, mode: const.ProjectType) -> dict[str, Plug
     from bincraft.plugins.dart_plugin import DartPlugin
     from bincraft.plugins.flutter_plugin import FlutterPlugin
     from bincraft.plugins.go.go_plugin import GoPlugin
+    from bincraft.plugins.js_npm_deps_plugin import JsNpmDepsPlugin
     from bincraft.plugins.js_plugin import JsPlugin
     from bincraft.plugins.maven_plugin import MavenPlugin as BincraftMavenPlugin
     from bincraft.plugins.python_plugin import PythonPlugin
@@ -65,6 +66,7 @@ def get_app_plugins(base: str | None, mode: const.ProjectType) -> dict[str, Plug
             "cargo": CargoPlugin,
             "go": GoPlugin,
             "js": JsPlugin,
+            "js-npm-deps": JsNpmDepsPlugin,
             "maven": BincraftMavenPlugin,
             "python": PythonPlugin,
             "dart": DartPlugin,

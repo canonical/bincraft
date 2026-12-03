@@ -14,13 +14,16 @@
 #  You should have received a copy of the GNU General Public License along
 #  with this program.  If not, see <http://www.gnu.org/licenses/>.
 
+import json
 from pathlib import Path
 from typing import Any, ClassVar
 
+import craft_parts.plugins
 import pytest
 import yaml
-from bincraft import models
+from bincraft import const, models
 from bincraft.plugins import BincraftPlugin, SliceContext
+from bincraft.plugins.groups import get_app_plugins
 from bincraft.services.slice import SliceService
 from craft_cli import errors
 from pytest_mock import MockerFixture
@@ -358,3 +361,150 @@ def test_generate_package_slices_file_with_slices_shared_by_parts(
         },
     }
     assert list(generated["slices"]) == ["libs-part-a", "libs-part-b", "copyright"]
+
+
+@pytest.fixture
+def js_plugins():
+    """Register the JS plugins, as the application does for a bin."""
+    app_plugins = get_app_plugins(None, const.ProjectType.BINCRAFT)
+    js_plugins = {name: app_plugins[name] for name in ("js", "js-npm-deps")}
+    craft_parts.plugins.register(js_plugins)
+    yield
+    craft_parts.plugins.unregister(*js_plugins)
+
+
+def _prime_js_package(
+    prime_dir: Path, name: str, manifest: dict[str, Any], *files: str
+) -> set[Path]:
+    """Prime an npm package, and return its files relative to the prime directory."""
+    package_dir = Path("usr/share/nodejs") / name
+    primed = {package_dir / "package.json", *(Path(file) for file in files)}
+    for file in primed:
+        (prime_dir / file).parent.mkdir(parents=True, exist_ok=True)
+        (prime_dir / file).write_text("")
+    (prime_dir / package_dir / "package.json").write_text(
+        json.dumps({"name": name, **manifest})
+    )
+    return primed
+
+
+@pytest.mark.usefixtures("default_project", "js_plugins")
+def test_generate_package_slices_file_js(
+    mocker: MockerFixture, default_factory, tmp_path: Path
+) -> None:
+    prime_dir = tmp_path / "prime"
+    project_service = default_factory.get("project")
+    project_service.configure(platform=None, build_for=None)
+    project_service.get().parts = {
+        # A part that primes nothing does not make the bin a multi-part one.
+        "npm-deps": {"plugin": "js-npm-deps", "source": "."},
+        "greeter": {"plugin": "js", "source": "."},
+    }
+    primed_files = {
+        "greeter": _prime_js_package(
+            prime_dir,
+            "greeter",
+            {"bin": "cli.js", "dependencies": {"dep": "*"}},
+            "usr/share/nodejs/greeter/cli.js",
+            "usr/bin/greeter",
+            "usr/share/doc/fake-project/LICENSE",
+        )
+    }
+    # The command, as the plugin writes it.
+    (prime_dir / "usr/bin/greeter").write_text(
+        "#!/usr/bin/node\n"
+        'process.argv[1] = "/usr/share/nodejs/greeter/cli.js";\n'
+        'require("node:module").runMain();\n'
+    )
+    mock_lifecycle = mocker.Mock(prime_dir=prime_dir)
+    mock_lifecycle.get_primed_files.side_effect = lambda part: primed_files.get(
+        part, set()
+    )
+    default_factory._services["lifecycle"] = mock_lifecycle
+    output_path = tmp_path / "fake-project-generated.yaml"
+
+    default_factory.get("slice").generate_package_slices_file(output_path)
+
+    generated = yaml.safe_load(output_path.read_text())
+    assert generated == {
+        "package": "fake-project",
+        # Every slice needs the legal files.
+        "essential": {"bin-fake-project_copyright": None},
+        "slices": {
+            "libs": {
+                "essential": {"bin-js-dep_libs": None},
+                "contents": {
+                    "/usr/share/nodejs/greeter/cli.js": None,
+                    "/usr/share/nodejs/greeter/node_modules/dep": {
+                        "symlink": "../../dep"
+                    },
+                    "/usr/share/nodejs/greeter/package.json": None,
+                },
+            },
+            "scripts": {
+                "essential": {
+                    "bin-fake-project_libs": None,
+                    "nodejs_bins": {
+                        "arch": [
+                            "amd64",
+                            "arm64",
+                            "armhf",
+                            "ppc64el",
+                            "riscv64",
+                            "s390x",
+                        ]
+                    },
+                },
+                "contents": {"/usr/bin/greeter": None},
+            },
+            "copyright": {"contents": {"/usr/share/doc/fake-project/LICENSE": None}},
+        },
+    }
+    assert list(generated["slices"]) == ["libs", "scripts", "copyright"]
+    # Bincraft knows neither the store nor the track of the bin.
+    assert "store" not in generated
+    assert "default-track" not in generated
+
+
+@pytest.mark.usefixtures("default_project", "js_plugins")
+def test_generate_package_slices_file_merges_the_copyright_of_parts(
+    mocker: MockerFixture, default_factory, tmp_path: Path
+) -> None:
+    prime_dir = tmp_path / "prime"
+    project_service = default_factory.get("project")
+    project_service.configure(platform=None, build_for=None)
+    project_service.get().parts = {
+        "core": {"plugin": "js", "source": "."},
+        "greeter": {"plugin": "js", "source": "."},
+    }
+    primed_files = {
+        "core": _prime_js_package(
+            prime_dir, "core", {}, "usr/share/doc/fake-project/LICENSE"
+        ),
+        "greeter": _prime_js_package(
+            prime_dir,
+            "greeter",
+            {"dependencies": {"core": "*"}},
+            "usr/share/doc/fake-project/NOTICE",
+        ),
+    }
+    mock_lifecycle = mocker.Mock(prime_dir=prime_dir)
+    mock_lifecycle.get_primed_files.side_effect = primed_files.__getitem__
+    default_factory._services["lifecycle"] = mock_lifecycle
+    output_path = tmp_path / "fake-project-generated.yaml"
+
+    default_factory.get("slice").generate_package_slices_file(output_path)
+
+    generated = yaml.safe_load(output_path.read_text())
+    assert generated["essential"] == {"bin-fake-project_copyright": None}
+    assert list(generated["slices"]) == ["core-libs", "greeter-libs", "copyright"]
+    # A package of another part of the bin is found, not guessed.
+    assert generated["slices"]["greeter-libs"]["essential"] == {
+        "bin-fake-project_core-libs": None
+    }
+    assert generated["slices"]["copyright"] == {
+        "contents": {
+            "/usr/share/doc/fake-project/LICENSE": None,
+            "/usr/share/doc/fake-project/NOTICE": None,
+        }
+    }
