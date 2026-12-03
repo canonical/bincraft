@@ -2,6 +2,7 @@ project: bincraft
 
 path: /bincraft
 environment:
+  LXD_CHANNEL: $(HOST:printf %s "${LXD_CHANNEL:-6/stable}")
   PATH: /tmp/spread-venv/bin:/snap/bin:$PATH
   CRAFT_DEBUG: 1
 
@@ -132,7 +133,11 @@ prepare: |
     tools_setup_snapd_proxy
   fi
 
-  snap install lxd --channel=5.21/candidate
+  if snap list lxd >/dev/null; then
+    snap refresh --channel="$LXD_CHANNEL" lxd
+  else
+    snap install --channel="$LXD_CHANNEL" lxd
+  fi
 
   # Currently we're using the fetch-service from the 'candidate' channel
   snap install --candidate fetch-service
