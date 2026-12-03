@@ -25,7 +25,7 @@ from craft_parts import infos
 from craft_parts.plugins import PluginProperties, autotools_plugin
 from typing_extensions import override
 
-from bincraft.plugins.base_plugin import BincraftPlugin
+from bincraft.plugins.base_plugin import BincraftPlugin, SliceContext
 
 if TYPE_CHECKING:
     from bincraft import models
@@ -54,6 +54,11 @@ class AutotoolsPlugin(BincraftPlugin, autotools_plugin.AutotoolsPlugin):
     @override
     @classmethod
     def get_slices(
-        cls, primed_files: set[pathlib.Path], part_name: str, *, is_multi_part: bool
+        cls,
+        primed_files: set[pathlib.Path],
+        part_name: str,
+        *,
+        is_multi_part: bool,
+        context: SliceContext,
     ) -> dict[str, models.Slice]:
         return {}

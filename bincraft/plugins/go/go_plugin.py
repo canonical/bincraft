@@ -27,7 +27,7 @@ from craft_parts.plugins.properties import PluginProperties
 from typing_extensions import override
 
 from bincraft import models
-from bincraft.plugins.base_plugin import BincraftPlugin
+from bincraft.plugins.base_plugin import BincraftPlugin, SliceContext
 
 # Filesystem hierarchy locations owned by this plugin.
 GOCODE_SRC = "usr/share/gocode/src"
@@ -195,7 +195,12 @@ class GoPlugin(BincraftPlugin):
     @override
     @classmethod
     def get_slices(
-        cls, primed_files: set[Path], part_name: str, *, is_multi_part: bool
+        cls,
+        primed_files: set[Path],
+        part_name: str,
+        *,
+        is_multi_part: bool,
+        context: SliceContext,
     ) -> dict[str, models.Slice]:
         """Generate the slices for a Go part.
 

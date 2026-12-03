@@ -116,6 +116,10 @@ class BinPackageService(BasePackageService):
             slice_service = cast(
                 "bincraft.services.SliceService", self._services.get("slice")
             )
+            # The file of an earlier pack must not outlive a failure to generate
+            # this one: it would describe other contents than the new archive,
+            # and the next pack would find the bin already packed.
+            path.unlink(missing_ok=True)
             slice_service.generate_package_slices_file(path)
             return
 

@@ -54,6 +54,10 @@ class BaseLifecycleService(services.LifecycleService):
         self._manager_kwargs.update(
             usrmerged_by_default=usrmerged_by_default,
             build_environment=list(_get_dpkg_buildflags()),
+            # Exported to the parts as CRAFT_PROJECT_NAME. Plugins that install
+            # into a directory named after the bin, such as /usr/share/doc/<bin>,
+            # read it from there.
+            project_name=project.name,
         )
 
         super().setup()

@@ -20,6 +20,7 @@ import sys
 from pathlib import Path
 
 import pytest
+from bincraft.plugins import SliceContext
 from bincraft.plugins.go.go_plugin import (
     _LDFLAGS,
     _SCRATCH,
@@ -541,7 +542,12 @@ def test_go_plugin_get_slices(
     is_multi_part: bool,
     expected_slices: dict[str, dict[str, None]],
 ) -> None:
-    slices = GoPlugin.get_slices(primed_files, "my-part", is_multi_part=is_multi_part)
+    slices = GoPlugin.get_slices(
+        primed_files,
+        "my-part",
+        is_multi_part=is_multi_part,
+        context=SliceContext(project_name="my-bin", prime_dir=Path("prime")),
+    )
 
     assert set(slices.keys()) == set(expected_slices.keys())
     for name, expected_contents in expected_slices.items():
