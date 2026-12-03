@@ -1,0 +1,40 @@
+name: js-jridgewell-sourcemap-codec
+version: "1.6.0"
+base: ubuntu@26.04
+summary: Encode/decode sourcemap mappings
+description: Encode/decode sourcemap mappings.
+license: MIT
+platforms:
+  amd64:
+
+parts:
+  # Temporary: the build tools come from the npm registry. Nothing of
+  # this part is in the bin.
+  npm-deps:
+    plugin: js-npm-deps
+    source: https://github.com/jridgewell/sourcemaps.git
+    # The commit that upstream published 1.6.0 from (gitHead in the registry).
+    source-commit: 94c82a925ca79d5eb193ce45d7f0824a4d91e77d
+    build-snaps: [node/22/stable]
+    prime: ["-*"]
+
+  sourcemap-codec:
+    after: [npm-deps]
+    plugin: js
+    source: https://github.com/jridgewell/sourcemaps.git
+    source-commit: 94c82a925ca79d5eb193ce45d7f0824a4d91e77d
+    # A member of a workspace: one bin per member.
+    source-subdir: packages/sourcemap-codec
+    build-slices:
+      - base-files_bin
+      - bash_bins
+      - coreutils_bins
+      - nodejs_bins
+    # The build script is "run-s -n build:code build:types", and run-s needs
+    # npm. These commands do what the scripts it calls do, once the tools of
+    # the helper part are in place. There is no runtime dependency.
+    js-build-commands:
+      - ln -s "${CRAFT_STAGE}/js-npm-deps/node_modules" "${CRAFT_PART_BUILD}/node_modules"
+      - node ../../esbuild.mjs sourcemap-codec.ts
+      - node "${CRAFT_PART_BUILD}/node_modules/typescript/bin/tsc" --project tsconfig.build.json
+      - node ../../mts-types.mjs

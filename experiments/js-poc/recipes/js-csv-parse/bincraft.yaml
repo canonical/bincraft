@@ -1,0 +1,52 @@
+name: js-csv-parse
+version: "5.6.0"
+base: ubuntu@26.04
+summary: CSV parsing implementing the Node.js stream.Transform API
+description: CSV parsing implementing the Node.js stream.Transform API.
+license: MIT
+platforms:
+  amd64:
+
+parts:
+  # Temporary: the build tools come from the npm registry. Nothing of
+  # this part is in the bin.
+  npm-deps:
+    plugin: js-npm-deps
+    source: https://github.com/adaltas/node-csv.git
+    source-tag: csv-parse@5.6.0
+    source-depth: 1
+    build-snaps: [node/22/stable]
+    prime: ["-*"]
+
+  csv-parse:
+    after: [npm-deps]
+    plugin: js
+    source: https://github.com/adaltas/node-csv.git
+    source-tag: csv-parse@5.6.0
+    source-depth: 1
+    # A member of a workspace: one bin per member.
+    source-subdir: packages/csv-parse
+    build-slices:
+      - base-files_bin
+      - bash_bins
+      - coreutils_bins
+      - nodejs_bins
+      - sed_bins
+    # The build script is "npm run build:rollup && npm run build:ts", which
+    # needs npm. These commands do what the scripts it calls do, once the
+    # tools of the helper part are in place. There is no runtime dependency.
+    js-build-commands:
+      - ln -s "${CRAFT_STAGE}/js-npm-deps/node_modules" "${CRAFT_PART_BUILD}/node_modules"
+      - rm -rf dist
+      - node "${CRAFT_PART_BUILD}/node_modules/rollup/dist/bin/rollup" -c
+      - cp lib/index.d.ts dist/cjs/index.d.cts
+      - cp lib/sync.d.ts dist/cjs/sync.d.cts
+      - cp lib/*.ts dist/esm
+      # This is what the "postbuild:ts" script does once the shells are done
+      # with its nested quotes, rather than the "s/\.js'/\.cjs'/g" it spells.
+      - sed -i "s/.js/.cjs/g" dist/cjs/*.d.cts
+    # "exports" names these two files for require("csv-parse/stream"). The
+    # build does not make them, and upstream's 5.6.0 tarball lacks them too.
+    js-ignore-entry-points:
+      - ./dist/cjs/stream.d.cts
+      - ./dist/cjs/stream.cjs

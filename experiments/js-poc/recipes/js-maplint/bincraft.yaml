@@ -1,0 +1,52 @@
+name: js-maplint
+version: "0.8.2"
+base: ubuntu@26.04
+summary: A tiny linter for validating source maps
+description: A tiny linter for validating source maps.
+license: MIT
+platforms:
+  amd64:
+
+parts:
+  # Temporary: the devDependencies, such as tsdown, come from the npm
+  # registry. Nothing of this part is in the bin.
+  npm-deps:
+    plugin: js-npm-deps
+    source: https://github.com/43081j/maplint.git
+    source-tag: 0.8.2
+    source-depth: 1
+    build-snaps: [node/22/stable]
+    prime: ["-*"]
+
+  maplint:
+    after: [npm-deps]
+    plugin: js
+    source: https://github.com/43081j/maplint.git
+    source-tag: 0.8.2
+    source-depth: 1
+    # The runtime dependencies are the bins themselves, so the build sees the
+    # versions that ship.
+    build-slices:
+      - base-files_bin
+      - bash_bins
+      - bin-js-jridgewell-sourcemap-codec_libs
+      - bin-js-modern-tar_libs
+      - coreutils_bins
+      - nodejs_bins
+    js-build-commands:
+      # js-build-commands replaces the linking of the default build, so the
+      # recipe does it: the runtime dependencies from the build root, and the
+      # build tools from the helper part.
+      - mkdir -p node_modules/@jridgewell
+      - ln -s /usr/share/nodejs/@jridgewell/sourcemap-codec node_modules/@jridgewell/sourcemap-codec
+      - ln -s /usr/share/nodejs/modern-tar node_modules/modern-tar
+      - ln -s "${CRAFT_STAGE}"/js-npm-deps/node_modules/{@types,tsdown,typescript,valibot} node_modules/
+      # The build script is "tsdown", which reads tsdown.config.ts. Ubuntu's
+      # Node 22 cannot load a TypeScript file (process.features.typescript is
+      # false), and tsdown then asks for a loader that is not a dependency.
+      # The configuration has no TypeScript syntax, so Node can load a copy
+      # named .mjs.
+      - cp tsdown.config.ts tsdown.config.mjs
+      # publint and attw are checks that pack the result with npm, and the
+      # build root has no npm.
+      - node node_modules/tsdown/dist/run.mjs --config tsdown.config.mjs --config-loader native --no-publint --no-attw

@@ -1,0 +1,18 @@
+# This is an automatically generated package slices file for use with Chisel.
+# In order to finalize it, you need to verify the contents, add dependencies as 'essential' keys, and test the slices.
+# See https://ubuntu.com/chisel/docs/latest/ for information on slicing a package.
+package: js-commander
+essential:
+  bin-js-commander_copyright:
+slices:
+  libs:
+    contents:
+      /usr/share/nodejs/commander/esm.mjs:
+      /usr/share/nodejs/commander/index.js:
+      /usr/share/nodejs/commander/lib/**:
+      /usr/share/nodejs/commander/package-support.json:
+      /usr/share/nodejs/commander/package.json:
+      /usr/share/nodejs/commander/typings/**:
+  copyright:
+    contents:
+      /usr/share/doc/js-commander/LICENSE:
