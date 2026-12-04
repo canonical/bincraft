@@ -2,6 +2,7 @@ project: bincraft
 
 path: /bincraft
 environment:
+  LXD_CHANNEL: $(HOST:printf %s "${LXD_CHANNEL:-6/stable}")
   PATH: /tmp/spread-venv/bin:/snap/bin:$PATH
   CRAFT_DEBUG: 1
 
@@ -132,10 +133,25 @@ prepare: |
     tools_setup_snapd_proxy
   fi
 
-  snap install lxd --channel=5.21/candidate
+  retry_cmd() {
+    local attempt
+    for attempt in 1 2 3; do
+      if "$@"; then
+        return 0
+      fi
+      sleep $((attempt * 10))
+    done
+    return 1
+  }
+
+  if snap list lxd >/dev/null; then
+    retry_cmd snap refresh --channel="$LXD_CHANNEL" lxd
+  else
+    retry_cmd snap install --channel="$LXD_CHANNEL" lxd
+  fi
 
   # Currently we're using the fetch-service from the 'candidate' channel
-  snap install --candidate fetch-service
+  retry_cmd snap install --candidate fetch-service
 
   # The /snap directory does not exist in some environments
   [ ! -d /snap ] && ln -s /var/lib/snapd/snap /snap
