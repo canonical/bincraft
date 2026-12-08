@@ -1,52 +1,123 @@
-summary: test js plugin FHS layout
+summary: test the js plugin, from a sliced build to a cut root
+
+environment:
+  CHISEL: /snap/bincraft/current/libexec/bincraft/chisel
+  MOCK: ../../chisel-mock/chisel-mock.py
 
 prepare: |
-  apt install --yes nodejs npm dpkg-dev
   bincraft clean
 
 execute: |
   bincraft pack
 
   mkdir unpacked
+  tar -xf js-greeter_1.0_amd64.tar.xz -C unpacked
   cd unpacked/
-  tar -xf ../fhp-js*.tar.xz
 
   # the published file set lands under the raw npm name, not the bin name
   test -f ./usr/share/nodejs/greeter/package.json
   test -f ./usr/share/nodejs/greeter/index.js
   test -f ./usr/share/nodejs/greeter/cli.js
 
-  # the producer part installs its library the same way
+  # the build script ran, with greeter-dep linked from the other part
+  MATCH "built with greeter-dep" < ./usr/share/nodejs/greeter/built.js
+  # what package.json does not publish stays out
+  test ! -e ./usr/share/nodejs/greeter/build.js
+
+  # the other part installs its library the same way
   test -f ./usr/share/nodejs/greeter-dep/package.json
   test -f ./usr/share/nodejs/greeter-dep/index.js
 
-  # no vendored dependencies: greeter declares greeter-dep, but the build
-  # must not fetch or bundle it
-  test -z "$(find ./usr/share/nodejs -name node_modules)"
+  # no vendored dependencies: greeter declares greeter-dep, but the bin holds
+  # no node_modules, not even the link that the build used
+  test -z "$(find . -name node_modules)"
 
   # no executables outside /usr/bin
-  test -z "$(find ./usr/share/nodejs -type f -perm /111)"
+  test -z "$(find ./usr/share -type f -perm /111)"
 
-  # package.json bin entries become wrapper scripts; a library without a
-  # bin field gets none
+  # the legal files are kept apart from the package
+  test -f ./usr/share/doc/js-greeter/LICENSE
+  test ! -e ./usr/share/nodejs/greeter/LICENSE
+
+  # package.json bin entries become commands; a library without a bin field
+  # gets none
   test -x ./usr/bin/greet
+  test -x ./usr/bin/greet-esm
   test ! -e ./usr/bin/greeter-dep
-  MATCH "usr/share/nodejs/greeter/cli.js" < ./usr/bin/greet
 
-  # the wrapper honors the target's shebang and sets NODE_PATH so FHS
-  # dependencies resolve under stock upstream node
-  MATCH "exec /usr/bin/env node" < ./usr/bin/greet
-  MATCH "NODE_PATH" < ./usr/bin/greet
+  # the command runs its target as the main module of Node, and needs neither
+  # a shell nor NODE_PATH
+  test "$(head -n 1 ./usr/bin/greet)" = "#!/usr/bin/node"
+  MATCH 'process.argv\[1\] = "/usr/share/nodejs/greeter/cli.js";' < ./usr/bin/greet
+  MATCH 'runMain\(\)' < ./usr/bin/greet
+  ! grep -q NODE_PATH ./usr/bin/greet
 
-  # the wrapper works against an installed bin, and the consumer resolves
-  # the producer's library from /usr/share/nodejs at runtime
+  # a target that passes options to Node, or that is a shell script, gets a
+  # shell script that hands over to its interpreter
+  test "$(head -n 1 ./usr/bin/greet-quiet)" = "#!/bin/sh"
+  MATCH '^exec /usr/bin/node --no-warnings "/usr/share/nodejs/greeter-shell/cli.js" "\$@"$' < ./usr/bin/greet-quiet
+  test "$(head -n 1 ./usr/bin/greet-sh)" = "#!/bin/sh"
+  MATCH '^exec /bin/sh "/usr/share/nodejs/greeter-shell/greet.sh" "\$@"$' < ./usr/bin/greet-sh
   cd ..
-  tar -xf fhp-js*.tar.xz -C / --exclude=metadata.yaml
-  greet | MATCH "hello from greeter via greeter-dep"
+
+  # the slices: one set per package, the dependency as a symlink and an
+  # essential, and the legal files required by every slice
+  SLICES=js-greeter-generated.yaml
+  MATCH "^  bin-js-greeter_copyright:$" < "$SLICES"
+  MATCH "^  greeter-dep-libs:$" < "$SLICES"
+  MATCH "^  greeter-libs:$" < "$SLICES"
+  MATCH "^  greeter-scripts:$" < "$SLICES"
+  MATCH "^      bin-js-greeter_greeter-dep-libs:$" < "$SLICES"
+  MATCH "^      /usr/share/nodejs/greeter/node_modules/greeter-dep: \{symlink: ../../greeter-dep\}$" < "$SLICES"
+  MATCH "^      /usr/bin/greet:$" < "$SLICES"
+  MATCH "^      /usr/bin/greet-esm:$" < "$SLICES"
+  # only the commands that need a shell require one
+  MATCH "^  greeter-shell-scripts:$" < "$SLICES"
+  test "$(grep -c -E "^      (base-files_bin|dash_bins):$" "$SLICES")" = 2
+  # the store and the track are not for Bincraft to decide
+  ! grep -q -E "^(store|default-track):" "$SLICES"
+
+  # Publish the bin to a mock of the release and of the store, which adds
+  # these two keys, and cut its command from there.
+  python3 "$MOCK" start mock --branch ubuntu-26.04
+  python3 "$MOCK" publish mock js-greeter_1.0_amd64.tar.xz "$SLICES"
+  mkdir root
+  (
+    . mock/env.sh
+    "$CHISEL" cut --release ubuntu-26.04 --arch amd64 --root root \
+      bin-js-greeter_greeter-scripts
+  )
+
+  # Chisel created the link to the dependency
+  test "$(readlink root/usr/share/nodejs/greeter/node_modules/greeter-dep)" = "../../greeter-dep"
+  # the root has Node, and no shell
+  test -x root/usr/bin/node
+  test ! -e root/usr/bin/sh
+
+  # the commands work in the cut root: each target is the main module, the
+  # arguments reach it, and the import of greeter-dep resolves through the link
+  chroot root /usr/bin/greet | MATCH "^hello from greeter via greeter-dep, built with greeter-dep$"
+  chroot root /usr/bin/greet-esm one "two words" | MATCH '^hello from greeter via greeter-dep, built with greeter-dep \["one","two words"\]$'
+
+  # The commands that need a shell, in a root of their own: the essentials
+  # of their slice are all it takes to run them.
+  mkdir root-shell
+  (
+    . mock/env.sh
+    "$CHISEL" cut --release ubuntu-26.04 --arch amd64 --root root-shell \
+      bin-js-greeter_greeter-shell-scripts
+  )
+  # the option reaches Node, the target is still the main module, and the
+  # arguments reach it
+  chroot root-shell /usr/bin/greet-quiet one "two words" | MATCH '^hello from greeter-shell --no-warnings \["one","two words"\]$'
+  # the shell script runs, and its exit status is that of the command
+  status=0
+  chroot root-shell /usr/bin/greet-sh one "two words" > greet-sh.out || status=$?
+  MATCH '^hello from a shell script: one two words$' < greet-sh.out
+  test "$status" = 3
 
 restore: |
-  rm -rf ./unpacked
-  rm -f /usr/bin/greet
-  rm -rf /usr/share/nodejs/greeter
-  rm -rf /usr/share/nodejs/greeter-dep
+  python3 "$MOCK" stop mock || true
+  rm -rf ./unpacked ./root ./root-shell ./mock
+  rm -f ./*.tar.xz ./*-generated.yaml ./greet-sh.out
   bincraft clean

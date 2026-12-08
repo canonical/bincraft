@@ -78,6 +78,23 @@ def test_build_environment(mocker, default_factory):
 
 
 @pytest.mark.usefixtures("default_project", "extra_project_params")
+def test_project_name_is_passed_to_the_parts(mocker, default_factory):
+    mock_lifecycle = mocker.patch.object(
+        LifecycleManager, "__init__", return_value=None
+    )
+    mocker.patch(
+        "bincraft.services.lifecycle.subprocess.run",
+        return_value=mocker.Mock(stdout=""),
+    )
+
+    default_factory.get("project").configure(platform=None, build_for=None)
+    default_factory.get("lifecycle")
+
+    # Craft Parts exports it to the parts as CRAFT_PROJECT_NAME.
+    assert mock_lifecycle.mock_calls[0].kwargs["project_name"] == "fake-project"
+
+
+@pytest.mark.usefixtures("default_project", "extra_project_params")
 @pytest.mark.parametrize(
     ("files", "expected"),
     [

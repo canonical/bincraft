@@ -30,6 +30,14 @@ CURRENT_DEVEL_BASE = None
 PYTHON_V1_BASES = ("ubuntu@22.04", "ubuntu@24.04")
 """Bases where we use version 1 of the Python plugin."""
 
+BIN_SLICE_PREFIX = "bin-"
+"""The prefix that a release puts in front of a bin's name in slice references.
+
+The release owns this value (``default-prefix`` of the ``bin`` store in
+``chisel.yaml``). Bincraft cannot read it, so it assumes the value used by
+chisel-releases.
+"""
+
 
 class ProjectType(Enum):
     """The type of project for a given run.

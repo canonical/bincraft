@@ -1,27 +1,39 @@
-name: fhp-js
+name: js-greeter
 version: "1.0"
-base: ubuntu@24.04
+base: ubuntu@26.04
 title: JS plugin test package
-summary: A JS package built with the js plugin
-description: A JS package built with the js plugin.
+summary: Three npm packages built with the js plugin
+description: Three npm packages built with the js plugin.
 license: Apache-2.0
 
 platforms:
   amd64:
 
 parts:
-  # producer: a library another part depends on at runtime
+  # a library that the other part depends on
   greeter-dep:
     plugin: js
     source: greeter-dep
-    # the plugin never provisions the toolchain, the project declares it
-    build-packages:
-      - nodejs
-      - npm
-  # consumer: a CLI that requires greeter-dep when it runs
+    # the plugin never provisions Node, the project declares it. Bash, to run
+    # the build, and Node are all that a sliced build root needs.
+    build-slices:
+      - base-files_bin
+      - bash_bins
+      - nodejs_bins
+  # a command that needs greeter-dep to build and to run
   greeter:
+    after: [greeter-dep]
     plugin: js
     source: greeter
-    build-packages:
-      - nodejs
-      - npm
+    build-slices:
+      - base-files_bin
+      - bash_bins
+      - nodejs_bins
+  # commands that cannot do without a shell
+  greeter-shell:
+    plugin: js
+    source: greeter-shell
+    build-slices:
+      - base-files_bin
+      - bash_bins
+      - nodejs_bins
