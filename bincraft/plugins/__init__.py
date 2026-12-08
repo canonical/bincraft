@@ -17,8 +17,8 @@
 
 from __future__ import annotations
 
-from .base_plugin import BincraftPlugin
+from .base_plugin import BincraftPlugin, SliceContext
 from .groups import get_plugin_group
 
 
-__all__ = ["BincraftPlugin", "get_plugin_group"]
+__all__ = ["BincraftPlugin", "SliceContext", "get_plugin_group"]

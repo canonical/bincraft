@@ -1,0 +1,6 @@
+# Files whose content differs from upstream's tarball.
+#
+# package.json: "version" is 0.8.6 in the repository at the tag v0.8.7, and
+# 0.8.7 in the tarball. Upstream sets the version when it publishes. Nothing
+# else differs.
+package.json

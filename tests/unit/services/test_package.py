@@ -21,6 +21,7 @@ from typing import cast
 import pytest
 from bincraft import BasePackageService, models
 from bincraft.services import BinPackageService
+from craft_application import errors
 from craft_application.services import base
 from pytest_mock import MockerFixture
 
@@ -115,6 +116,39 @@ def test_pack_skips_when_metadata_unchanged(
 
     assert first_pack == {None: True, "slice": True}
     assert second_pack == {None: False, "slice": False}
+
+
+def test_pack_does_not_keep_the_slices_of_an_earlier_pack(
+    package_service_with_configured_project: BinPackageService,
+    tmp_path: Path,
+    default_project: models.SourceProject,
+    mocker: MockerFixture,
+):
+    package_service = package_service_with_configured_project
+    package_service.set_output_dir(tmp_path)
+    lifecycle = cast(FakeLifecycleService, package_service._services.get("lifecycle"))
+    slice_service = package_service._services.get("slice")
+    generated_package_slices_file = tmp_path / f"{default_project.name}-generated.yaml"
+    package_service.pack_artifacts()
+    assert generated_package_slices_file.exists()
+
+    # The parts change, and the slices of the new contents cannot be generated.
+    lifecycle.requires_repack = True
+    mocker.patch.object(
+        slice_service,
+        "generate_package_slices_file",
+        side_effect=errors.CraftError("Cannot generate the slices."),
+    )
+    with pytest.raises(errors.CraftError, match="Cannot generate the slices"):
+        package_service.pack_artifacts()
+
+    # The file of the first pack describes other contents than the new archive.
+    assert not generated_package_slices_file.exists()
+
+    # Packing again fails again, instead of finding the bin already packed.
+    lifecycle.requires_repack = False
+    with pytest.raises(errors.CraftError, match="Cannot generate the slices"):
+        package_service.pack_artifacts()
 
 
 def test_metadata_file_in_package_file(

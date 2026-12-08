@@ -1,0 +1,6 @@
+# Files whose content differs from upstream's tarball.
+#
+# Both have CRLF line endings in the tarball and LF in the repository at
+# v1.4.0. Nothing else differs.
+LICENSE
+README.md

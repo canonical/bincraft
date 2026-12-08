@@ -1,3 +1,7 @@
-// greeter-dep is not vendored; it must resolve from /usr/share/nodejs at
-// runtime through the NODE_PATH the wrapper sets.
-module.exports = () => "hello from greeter via " + require("greeter-dep")();
+// greeter-dep is not vendored. It is imported rather than required: Ubuntu's
+// node also looks for a required package in /usr/share/nodejs, while an import
+// only resolves through node_modules, where the slice declares a symlink.
+module.exports = async () => {
+  const { default: dep } = await import("greeter-dep");
+  return `hello from greeter via ${dep()}, ${require("./built.js")}`;
+};

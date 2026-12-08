@@ -1,0 +1,25 @@
+# This is an automatically generated package slices file for use with Chisel.
+# In order to finalize it, you need to verify the contents, add dependencies as 'essential' keys, and test the slices.
+# See https://ubuntu.com/chisel/docs/latest/ for information on slicing a package.
+package: js-maplint
+essential:
+  bin-js-maplint_copyright:
+slices:
+  libs:
+    essential:
+      bin-js-jridgewell-sourcemap-codec_libs:
+      bin-js-modern-tar_libs:
+    contents:
+      /usr/share/nodejs/maplint/lib/**:
+      /usr/share/nodejs/maplint/node_modules/@jridgewell/sourcemap-codec: {symlink: ../../../@jridgewell/sourcemap-codec}
+      /usr/share/nodejs/maplint/node_modules/modern-tar: {symlink: ../../modern-tar}
+      /usr/share/nodejs/maplint/package.json:
+  scripts:
+    essential:
+      bin-js-maplint_libs:
+      nodejs_bins: {arch: [amd64, arm64, armhf, ppc64el, riscv64, s390x]}
+    contents:
+      /usr/bin/maplint:
+  copyright:
+    contents:
+      /usr/share/doc/js-maplint/LICENSE:

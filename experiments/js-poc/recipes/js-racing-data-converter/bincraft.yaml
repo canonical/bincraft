@@ -1,0 +1,35 @@
+name: js-racing-data-converter
+version: "1.4.0"
+base: ubuntu@26.04
+summary: Converts motorsport data into formats from popular data analysis software
+description: Converts motorsport data into formats from popular data analysis software.
+license: GPL-2.0-only
+platforms:
+  amd64:
+
+parts:
+  # Temporary: the devDependencies, such as typescript, come from the
+  # npm registry. Nothing of this part is in the bin.
+  npm-deps:
+    plugin: js-npm-deps
+    source: https://github.com/BenergyRacing/racing-data-converter.git
+    source-tag: v1.4.0
+    source-depth: 1
+    build-snaps: [node/22/stable]
+    prime: ["-*"]
+
+  racing-data-converter:
+    after: [npm-deps]
+    plugin: js
+    source: https://github.com/BenergyRacing/racing-data-converter.git
+    source-tag: v1.4.0
+    source-depth: 1
+    # The runtime dependencies are the bins themselves, so the build sees the
+    # versions that ship.
+    build-slices:
+      - base-files_bin
+      - bash_bins
+      - bin-js-commander_libs
+      - bin-js-csv-parse_libs
+      - bin-js-csv-stringify_libs
+      - nodejs_bins

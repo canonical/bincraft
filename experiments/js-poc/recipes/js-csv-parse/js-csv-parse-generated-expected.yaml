@@ -1,0 +1,15 @@
+# This is an automatically generated package slices file for use with Chisel.
+# In order to finalize it, you need to verify the contents, add dependencies as 'essential' keys, and test the slices.
+# See https://ubuntu.com/chisel/docs/latest/ for information on slicing a package.
+package: js-csv-parse
+essential:
+  bin-js-csv-parse_copyright:
+slices:
+  libs:
+    contents:
+      /usr/share/nodejs/csv-parse/dist/**:
+      /usr/share/nodejs/csv-parse/lib/**:
+      /usr/share/nodejs/csv-parse/package.json:
+  copyright:
+    contents:
+      /usr/share/doc/js-csv-parse/LICENSE:

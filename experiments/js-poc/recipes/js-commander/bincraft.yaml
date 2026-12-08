@@ -1,0 +1,20 @@
+name: js-commander
+version: "10.0.1"
+base: ubuntu@26.04
+summary: The complete solution for node.js command-line programs
+description: The complete solution for node.js command-line programs.
+license: MIT
+platforms:
+  amd64:
+
+parts:
+  commander:
+    plugin: js
+    source: https://github.com/tj/commander.js.git
+    source-tag: v10.0.1
+    source-depth: 1
+    # No dependencies and no build script: Bash and Node are all it takes.
+    build-slices:
+      - base-files_bin
+      - bash_bins
+      - nodejs_bins

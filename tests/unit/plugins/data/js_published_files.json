@@ -1,0 +1,733 @@
+{
+  "comment": ["The files that npm publishes for a set of packages, as `npm pack --dry-run --json` reports them.", "Generated with generate_js_published_files.cjs, next to this file. Do not edit by hand."],
+  "npm": "11.21.3",
+  "tree": {
+    "files": {
+      "index.js": "x\n",
+      "cli.js": "x\n",
+      "README.md": "x\n",
+      "readme.txt": "x\n",
+      "LICENSE": "x\n",
+      "LICENSE-MIT.txt": "x\n",
+      "license.md~": "x\n",
+      "COPYING": "x\n",
+      "CHANGELOG.md": "x\n",
+      "NOTICE": "x\n",
+      "lib/a.js": "x\n",
+      "lib/b.js": "x\n",
+      "lib/a.test.js": "x\n",
+      "lib/sub/c.js": "x\n",
+      "lib/sub/c.d.ts": "x\n",
+      "lib/sub/deep/d.js": "x\n",
+      "lib/.hidden": "x\n",
+      "lib/x.orig": "x\n",
+      "src/a.ts": "x\n",
+      "src/sub/b.ts": "x\n",
+      "dist/index.js": "x\n",
+      "dist/index.d.ts": "x\n",
+      "dist/cjs/index.cjs": "x\n",
+      "dist/esm/index.mjs": "x\n",
+      "dist/a.map": "x\n",
+      "test/t.js": "x\n",
+      "test/fixtures/f.json": "x\n",
+      "docs/guide.md": "x\n",
+      "docs/api/ref.md": "x\n",
+      "bin/tool": "x\n",
+      "bin/other.js": "x\n",
+      ".eslintrc": "x\n",
+      ".npmrc": "x\n",
+      "sub/.npmrc": "x\n",
+      ".DS_Store": "x\n",
+      "._foo": "x\n",
+      "npm-debug.log": "x\n",
+      "sub/npm-debug.log": "x\n",
+      ".x.swp": "x\n",
+      "package-lock.json": "x\n",
+      "yarn.lock": "x\n",
+      "pnpm-lock.yaml": "x\n",
+      "node_modules/dep/index.js": "x\n",
+      "node_modules/dep/package.json": "{\"name\":\"inner\",\"version\":\"1.0.0\"}",
+      "sub/node_modules/x/index.js": "x\n",
+      "build/config.gypi": "x\n",
+      "build/out.js": "x\n",
+      "archived-packages/a.tgz": "x\n",
+      "types/index.d.ts": "x\n",
+      "man/tool.1": "x\n",
+      "examples/e1.js": "x\n",
+      "examples/nested/e2.js": "x\n",
+      "a b/c d.js": "x\n",
+      "Makefile": "x\n",
+      "sub/package.json": "{\"name\":\"inner\",\"version\":\"1.0.0\"}",
+      "sub/index.js": "x\n",
+      "sub/README.md": "x\n",
+      "sub/lib/z.js": "x\n",
+      "browser.js": "x\n",
+      "CVS/x": "x\n",
+      "sub/.git/y": "x\n",
+      ".github/workflows/ci.yml": "x\n",
+      "tsconfig.json": "x\n",
+      "data/a.json": "x\n",
+      "data/b.JSON": "x\n",
+      "data/c.txt": "x\n",
+      "Lib2/Up.js": "x\n",
+      "[brackets]/q.js": "x\n",
+      "weird{a,b}.js": "x\n",
+      "dot/.keep": "x\n",
+      "empty/.gitkeep": "x\n"
+    },
+    "symlinks": {
+      "link.js": "index.js",
+      "liblink": "lib"
+    }
+  },
+  "cases": {
+    "nofiles": {
+      "package": {
+        "name": "case-nofiles",
+        "version": "1.0.0"
+      },
+      "dir": ".",
+      "root": {},
+      "tree": true,
+      "files": {},
+      "expected": [".eslintrc", ".github/workflows/ci.yml", "CHANGELOG.md", "COPYING", "LICENSE", "LICENSE-MIT.txt", "Lib2/Up.js", "Makefile", "NOTICE", "README.md", "[brackets]/q.js", "a b/c d.js", "bin/other.js", "bin/tool", "browser.js", "build/out.js", "cli.js", "data/a.json", "data/b.JSON", "data/c.txt", "dist/a.map", "dist/cjs/index.cjs", "dist/esm/index.mjs", "dist/index.d.ts", "dist/index.js", "docs/api/ref.md", "docs/guide.md", "dot/.keep", "empty/.gitkeep", "examples/e1.js", "examples/nested/e2.js", "index.js", "lib/.hidden", "lib/a.js", "lib/a.test.js", "lib/b.js", "lib/sub/c.d.ts", "lib/sub/c.js", "lib/sub/deep/d.js", "license.md~", "man/tool.1", "package.json", "readme.txt", "src/a.ts", "src/sub/b.ts", "sub/README.md", "sub/index.js", "sub/lib/z.js", "sub/node_modules/x/index.js", "sub/package.json", "test/fixtures/f.json", "test/t.js", "tsconfig.json", "types/index.d.ts", "weird{a,b}.js"]
+    },
+    "main_bin": {
+      "package": {
+        "name": "case-main-bin",
+        "version": "1.0.0",
+        "main": "lib/a.js",
+        "bin": {
+          "tool": "bin/tool",
+          "other": "./bin/other.js"
+        },
+        "browser": "browser.js"
+      },
+      "dir": ".",
+      "root": {},
+      "tree": true,
+      "files": {},
+      "expected": [".eslintrc", ".github/workflows/ci.yml", "CHANGELOG.md", "COPYING", "LICENSE", "LICENSE-MIT.txt", "Lib2/Up.js", "Makefile", "NOTICE", "README.md", "[brackets]/q.js", "a b/c d.js", "bin/other.js", "bin/tool", "browser.js", "build/out.js", "cli.js", "data/a.json", "data/b.JSON", "data/c.txt", "dist/a.map", "dist/cjs/index.cjs", "dist/esm/index.mjs", "dist/index.d.ts", "dist/index.js", "docs/api/ref.md", "docs/guide.md", "dot/.keep", "empty/.gitkeep", "examples/e1.js", "examples/nested/e2.js", "index.js", "lib/.hidden", "lib/a.js", "lib/a.test.js", "lib/b.js", "lib/sub/c.d.ts", "lib/sub/c.js", "lib/sub/deep/d.js", "license.md~", "man/tool.1", "package.json", "readme.txt", "src/a.ts", "src/sub/b.ts", "sub/README.md", "sub/index.js", "sub/lib/z.js", "sub/node_modules/x/index.js", "sub/package.json", "test/fixtures/f.json", "test/t.js", "tsconfig.json", "types/index.d.ts", "weird{a,b}.js"]
+    },
+    "files_dir": {
+      "package": {
+        "name": "case-files-dir",
+        "version": "1.0.0",
+        "files": ["lib", "dist/"]
+      },
+      "dir": ".",
+      "root": {},
+      "tree": true,
+      "files": {},
+      "expected": ["COPYING", "LICENSE", "README.md", "dist/a.map", "dist/cjs/index.cjs", "dist/esm/index.mjs", "dist/index.d.ts", "dist/index.js", "lib/.hidden", "lib/a.js", "lib/a.test.js", "lib/b.js", "lib/sub/c.d.ts", "lib/sub/c.js", "lib/sub/deep/d.js", "package.json", "readme.txt"]
+    },
+    "files_glob": {
+      "package": {
+        "name": "case-files-glob",
+        "version": "1.0.0",
+        "files": ["lib/**/*.js", "dist/*", "types/*.d.ts"]
+      },
+      "dir": ".",
+      "root": {},
+      "tree": true,
+      "files": {},
+      "expected": ["COPYING", "LICENSE", "README.md", "dist/a.map", "dist/cjs/index.cjs", "dist/esm/index.mjs", "dist/index.d.ts", "dist/index.js", "lib/a.js", "lib/a.test.js", "lib/b.js", "lib/sub/c.js", "lib/sub/deep/d.js", "package.json", "readme.txt", "types/index.d.ts"]
+    },
+    "files_neg": {
+      "package": {
+        "name": "case-files-neg",
+        "version": "1.0.0",
+        "files": ["lib", "!lib/**/*.test.js", "!lib/sub/deep"]
+      },
+      "dir": ".",
+      "root": {},
+      "tree": true,
+      "files": {},
+      "expected": ["COPYING", "LICENSE", "README.md", "lib/.hidden", "lib/a.js", "lib/b.js", "lib/sub/c.d.ts", "lib/sub/c.js", "package.json", "readme.txt"]
+    },
+    "files_neg2": {
+      "package": {
+        "name": "case-files-neg2",
+        "version": "1.0.0",
+        "files": ["lib", "!lib/sub"]
+      },
+      "dir": ".",
+      "root": {},
+      "tree": true,
+      "files": {},
+      "expected": ["COPYING", "LICENSE", "README.md", "lib/.hidden", "lib/a.js", "lib/a.test.js", "lib/b.js", "package.json", "readme.txt"]
+    },
+    "files_dotslash": {
+      "package": {
+        "name": "case-files-dotslash",
+        "version": "1.0.0",
+        "files": ["./lib", "./index.js", "/dist/index.js", "docs/*"]
+      },
+      "dir": ".",
+      "root": {},
+      "tree": true,
+      "files": {},
+      "expected": ["COPYING", "LICENSE", "README.md", "dist/index.js", "docs/api/ref.md", "docs/guide.md", "index.js", "lib/.hidden", "lib/a.js", "lib/a.test.js", "lib/b.js", "lib/sub/c.d.ts", "lib/sub/c.js", "lib/sub/deep/d.js", "package.json", "readme.txt"]
+    },
+    "files_file": {
+      "package": {
+        "name": "case-files-file",
+        "version": "1.0.0",
+        "files": ["index.js", "cli.js", "lib/sub/c.js", "bin/tool"]
+      },
+      "dir": ".",
+      "root": {},
+      "tree": true,
+      "files": {},
+      "expected": ["COPYING", "LICENSE", "README.md", "bin/tool", "cli.js", "index.js", "lib/sub/c.js", "package.json", "readme.txt"]
+    },
+    "files_star": {
+      "package": {
+        "name": "case-files-star",
+        "version": "1.0.0",
+        "files": ["*.js", "*.md"]
+      },
+      "dir": ".",
+      "root": {},
+      "tree": true,
+      "files": {},
+      "expected": ["CHANGELOG.md", "COPYING", "LICENSE", "README.md", "browser.js", "cli.js", "index.js", "package.json", "readme.txt", "weird{a,b}.js"]
+    },
+    "files_brace": {
+      "package": {
+        "name": "case-files-brace",
+        "version": "1.0.0",
+        "files": ["{lib,dist}/**/*.{js,cjs}", "data/*.json"]
+      },
+      "dir": ".",
+      "root": {},
+      "tree": true,
+      "files": {},
+      "expected": ["COPYING", "LICENSE", "README.md", "data/a.json", "data/b.JSON", "dist/cjs/index.cjs", "dist/index.js", "lib/a.js", "lib/a.test.js", "lib/b.js", "lib/sub/c.js", "lib/sub/deep/d.js", "package.json", "readme.txt"]
+    },
+    "files_missing": {
+      "package": {
+        "name": "case-files-missing",
+        "version": "1.0.0",
+        "files": ["nope", "lib/nope/**", "index.js"]
+      },
+      "dir": ".",
+      "root": {},
+      "tree": true,
+      "files": {},
+      "expected": ["COPYING", "LICENSE", "README.md", "index.js", "package.json", "readme.txt"]
+    },
+    "files_all": {
+      "package": {
+        "name": "case-files-all",
+        "version": "1.0.0",
+        "files": ["*"]
+      },
+      "dir": ".",
+      "root": {},
+      "tree": true,
+      "files": {},
+      "expected": [".DS_Store", "._foo", ".eslintrc", ".github/workflows/ci.yml", ".x.swp", "CHANGELOG.md", "COPYING", "CVS/x", "LICENSE", "LICENSE-MIT.txt", "Lib2/Up.js", "Makefile", "NOTICE", "README.md", "[brackets]/q.js", "a b/c d.js", "archived-packages/a.tgz", "bin/other.js", "bin/tool", "browser.js", "build/config.gypi", "build/out.js", "cli.js", "data/a.json", "data/b.JSON", "data/c.txt", "dist/a.map", "dist/cjs/index.cjs", "dist/esm/index.mjs", "dist/index.d.ts", "dist/index.js", "docs/api/ref.md", "docs/guide.md", "dot/.keep", "empty/.gitkeep", "examples/e1.js", "examples/nested/e2.js", "index.js", "lib/.hidden", "lib/a.js", "lib/a.test.js", "lib/b.js", "lib/sub/c.d.ts", "lib/sub/c.js", "lib/sub/deep/d.js", "license.md~", "man/tool.1", "npm-debug.log", "package.json", "readme.txt", "src/a.ts", "src/sub/b.ts", "sub/README.md", "sub/index.js", "sub/lib/z.js", "sub/node_modules/x/index.js", "sub/package.json", "test/fixtures/f.json", "test/t.js", "tsconfig.json", "types/index.d.ts", "weird{a,b}.js"]
+    },
+    "files_deep": {
+      "package": {
+        "name": "case-files-deep",
+        "version": "1.0.0",
+        "files": ["**/*.d.ts", "dist/**"]
+      },
+      "dir": ".",
+      "root": {},
+      "tree": true,
+      "files": {},
+      "expected": ["COPYING", "LICENSE", "README.md", "dist/a.map", "dist/cjs/index.cjs", "dist/esm/index.mjs", "dist/index.d.ts", "dist/index.js", "lib/sub/c.d.ts", "package.json", "readme.txt", "types/index.d.ts"]
+    },
+    "files_lock": {
+      "package": {
+        "name": "case-files-lock",
+        "version": "1.0.0",
+        "files": ["package-lock.json", "node_modules", ".npmrc", "lib"]
+      },
+      "dir": ".",
+      "root": {},
+      "tree": true,
+      "files": {},
+      "expected": ["COPYING", "LICENSE", "README.md", "lib/.hidden", "lib/a.js", "lib/a.test.js", "lib/b.js", "lib/sub/c.d.ts", "lib/sub/c.js", "lib/sub/deep/d.js", "package.json", "readme.txt"]
+    },
+    "files_empty": {
+      "package": {
+        "name": "case-files-empty",
+        "version": "1.0.0",
+        "files": []
+      },
+      "dir": ".",
+      "root": {},
+      "tree": true,
+      "files": {},
+      "expected": ["COPYING", "LICENSE", "README.md", "package.json", "readme.txt"]
+    },
+    "files_case": {
+      "package": {
+        "name": "case-files-case",
+        "version": "1.0.0",
+        "files": ["LIB", "Data/*.json", "lib2"]
+      },
+      "dir": ".",
+      "root": {},
+      "tree": true,
+      "files": {},
+      "expected": ["COPYING", "LICENSE", "README.md", "data/a.json", "data/b.JSON", "package.json", "readme.txt"]
+    },
+    "files_dirstar": {
+      "package": {
+        "name": "case-files-dirstar",
+        "version": "1.0.0",
+        "files": ["lib/*", "docs/**/*", "examples/"]
+      },
+      "dir": ".",
+      "root": {},
+      "tree": true,
+      "files": {},
+      "expected": ["COPYING", "LICENSE", "README.md", "docs/api/ref.md", "docs/guide.md", "examples/e1.js", "examples/nested/e2.js", "lib/.hidden", "lib/a.js", "lib/a.test.js", "lib/b.js", "lib/sub/c.d.ts", "lib/sub/c.js", "lib/sub/deep/d.js", "package.json", "readme.txt"]
+    },
+    "files_q": {
+      "package": {
+        "name": "case-files-q",
+        "version": "1.0.0",
+        "files": ["lib/?.js", "data/[ab].json", "dist/**/index.*"]
+      },
+      "dir": ".",
+      "root": {},
+      "tree": true,
+      "files": {},
+      "expected": ["COPYING", "LICENSE", "README.md", "data/a.json", "data/b.JSON", "dist/cjs/index.cjs", "dist/esm/index.mjs", "dist/index.d.ts", "dist/index.js", "lib/a.js", "lib/b.js", "package.json", "readme.txt"]
+    },
+    "files_ext": {
+      "package": {
+        "name": "case-files-ext",
+        "version": "1.0.0",
+        "files": ["lib/@(a|b).js", "dist/!(cjs)/**", "data/+(a|c).*"]
+      },
+      "dir": ".",
+      "root": {},
+      "tree": true,
+      "files": {},
+      "expected": ["COPYING", "LICENSE", "README.md", "data/a.json", "data/c.txt", "dist/esm/index.mjs", "lib/a.js", "lib/b.js", "package.json", "readme.txt"]
+    },
+    "files_pkgjson_sub": {
+      "package": {
+        "name": "case-files-pkgjson-sub",
+        "version": "1.0.0",
+        "files": ["sub"]
+      },
+      "dir": ".",
+      "root": {},
+      "tree": true,
+      "files": {},
+      "expected": ["COPYING", "LICENSE", "README.md", "package.json", "readme.txt", "sub/README.md", "sub/index.js", "sub/lib/z.js", "sub/node_modules/x/index.js", "sub/package.json"]
+    },
+    "files_hidden": {
+      "package": {
+        "name": "case-files-hidden",
+        "version": "1.0.0",
+        "files": ["lib/.hidden", ".eslintrc", "dot", ".github"]
+      },
+      "dir": ".",
+      "root": {},
+      "tree": true,
+      "files": {},
+      "expected": [".eslintrc", ".github/workflows/ci.yml", "COPYING", "LICENSE", "README.md", "dot/.keep", "lib/.hidden", "package.json", "readme.txt"]
+    },
+    "files_brack": {
+      "package": {
+        "name": "case-files-brack",
+        "version": "1.0.0",
+        "files": ["[brackets]", "a b", "weird{a,b}.js"]
+      },
+      "dir": ".",
+      "root": {},
+      "tree": true,
+      "files": {},
+      "expected": ["COPYING", "LICENSE", "README.md", "a b/c d.js", "package.json", "readme.txt"]
+    },
+    "files_negall": {
+      "package": {
+        "name": "case-files-negall",
+        "version": "1.0.0",
+        "files": ["lib", "!*.js"]
+      },
+      "dir": ".",
+      "root": {},
+      "tree": true,
+      "files": {},
+      "expected": ["COPYING", "LICENSE", "README.md", "lib/.hidden", "lib/sub/c.d.ts", "package.json", "readme.txt"]
+    },
+    "files_negdir": {
+      "package": {
+        "name": "case-files-negdir",
+        "version": "1.0.0",
+        "files": ["dist", "!dist/cjs/", "!**/*.map"]
+      },
+      "dir": ".",
+      "root": {},
+      "tree": true,
+      "files": {},
+      "expected": ["COPYING", "LICENSE", "README.md", "dist/esm/index.mjs", "dist/index.d.ts", "dist/index.js", "package.json", "readme.txt"]
+    },
+    "files_main": {
+      "package": {
+        "name": "case-files-main",
+        "version": "1.0.0",
+        "files": ["lib"],
+        "main": "./dist/index.js",
+        "bin": "cli.js",
+        "types": "types/index.d.ts"
+      },
+      "dir": ".",
+      "root": {},
+      "tree": true,
+      "files": {},
+      "expected": ["COPYING", "LICENSE", "README.md", "cli.js", "lib/.hidden", "lib/a.js", "lib/a.test.js", "lib/b.js", "lib/sub/c.d.ts", "lib/sub/c.js", "lib/sub/deep/d.js", "package.json", "readme.txt"]
+    },
+    "npmignore": {
+      "package": {
+        "name": "case-npmignore",
+        "version": "1.0.0"
+      },
+      "dir": ".",
+      "root": {},
+      "tree": true,
+      "files": {
+        ".npmignore": "test\ndocs/\n*.map\n/src\nexamples/**\n!examples/e1.js\n# c\n\nlib/sub/deep\n*.ts\n!*.d.ts\n"
+      },
+      "expected": [".eslintrc", ".github/workflows/ci.yml", "CHANGELOG.md", "COPYING", "LICENSE", "LICENSE-MIT.txt", "Lib2/Up.js", "Makefile", "NOTICE", "README.md", "[brackets]/q.js", "a b/c d.js", "bin/other.js", "bin/tool", "browser.js", "build/out.js", "cli.js", "data/a.json", "data/b.JSON", "data/c.txt", "dist/cjs/index.cjs", "dist/esm/index.mjs", "dist/index.d.ts", "dist/index.js", "dot/.keep", "empty/.gitkeep", "examples/e1.js", "index.js", "lib/.hidden", "lib/a.js", "lib/a.test.js", "lib/b.js", "lib/sub/c.d.ts", "lib/sub/c.js", "license.md~", "man/tool.1", "package.json", "readme.txt", "sub/README.md", "sub/index.js", "sub/lib/z.js", "sub/node_modules/x/index.js", "sub/package.json", "tsconfig.json", "types/index.d.ts", "weird{a,b}.js"]
+    },
+    "npmignore_neg": {
+      "package": {
+        "name": "case-npmignore-neg",
+        "version": "1.0.0"
+      },
+      "dir": ".",
+      "root": {},
+      "tree": true,
+      "files": {
+        ".npmignore": "*\n!lib/**\n!index.js\n"
+      },
+      "expected": ["COPYING", "LICENSE", "README.md", "index.js", "lib/.hidden", "lib/a.js", "lib/a.test.js", "lib/b.js", "lib/sub/c.d.ts", "lib/sub/c.js", "lib/sub/deep/d.js", "package.json", "readme.txt"]
+    },
+    "npmignore_neg2": {
+      "package": {
+        "name": "case-npmignore-neg2",
+        "version": "1.0.0"
+      },
+      "dir": ".",
+      "root": {},
+      "tree": true,
+      "files": {
+        ".npmignore": "/*\n!/lib\n!/dist\n/dist/cjs\n"
+      },
+      "expected": ["COPYING", "LICENSE", "README.md", "dist/a.map", "dist/esm/index.mjs", "dist/index.d.ts", "dist/index.js", "lib/.hidden", "lib/a.js", "lib/a.test.js", "lib/b.js", "lib/sub/c.d.ts", "lib/sub/c.js", "lib/sub/deep/d.js", "package.json", "readme.txt"]
+    },
+    "npmignore_readme": {
+      "package": {
+        "name": "case-npmignore-readme",
+        "version": "1.0.0",
+        "main": "index.js"
+      },
+      "dir": ".",
+      "root": {},
+      "tree": true,
+      "files": {
+        ".npmignore": "README.md\nLICENSE\npackage.json\nindex.js\nCHANGELOG.md\n"
+      },
+      "expected": [".eslintrc", ".github/workflows/ci.yml", "COPYING", "LICENSE", "LICENSE-MIT.txt", "Lib2/Up.js", "Makefile", "NOTICE", "README.md", "[brackets]/q.js", "a b/c d.js", "bin/other.js", "bin/tool", "browser.js", "build/out.js", "cli.js", "data/a.json", "data/b.JSON", "data/c.txt", "dist/a.map", "dist/cjs/index.cjs", "dist/esm/index.mjs", "dist/index.d.ts", "docs/api/ref.md", "docs/guide.md", "dot/.keep", "empty/.gitkeep", "examples/e1.js", "examples/nested/e2.js", "index.js", "lib/.hidden", "lib/a.js", "lib/a.test.js", "lib/b.js", "lib/sub/c.d.ts", "lib/sub/c.js", "lib/sub/deep/d.js", "license.md~", "man/tool.1", "package.json", "readme.txt", "src/a.ts", "src/sub/b.ts", "sub/lib/z.js", "test/fixtures/f.json", "test/t.js", "tsconfig.json", "types/index.d.ts", "weird{a,b}.js"]
+    },
+    "gitignore": {
+      "package": {
+        "name": "case-gitignore",
+        "version": "1.0.0"
+      },
+      "dir": ".",
+      "root": {},
+      "tree": true,
+      "files": {
+        ".gitignore": "dist\nnode_modules\n*.log\n/build\n"
+      },
+      "expected": [".eslintrc", ".github/workflows/ci.yml", "CHANGELOG.md", "COPYING", "LICENSE", "LICENSE-MIT.txt", "Lib2/Up.js", "Makefile", "NOTICE", "README.md", "[brackets]/q.js", "a b/c d.js", "bin/other.js", "bin/tool", "browser.js", "cli.js", "data/a.json", "data/b.JSON", "data/c.txt", "docs/api/ref.md", "docs/guide.md", "dot/.keep", "empty/.gitkeep", "examples/e1.js", "examples/nested/e2.js", "index.js", "lib/.hidden", "lib/a.js", "lib/a.test.js", "lib/b.js", "lib/sub/c.d.ts", "lib/sub/c.js", "lib/sub/deep/d.js", "license.md~", "man/tool.1", "package.json", "readme.txt", "src/a.ts", "src/sub/b.ts", "sub/README.md", "sub/index.js", "sub/lib/z.js", "sub/package.json", "test/fixtures/f.json", "test/t.js", "tsconfig.json", "types/index.d.ts", "weird{a,b}.js"]
+    },
+    "both": {
+      "package": {
+        "name": "case-both",
+        "version": "1.0.0"
+      },
+      "dir": ".",
+      "root": {},
+      "tree": true,
+      "files": {
+        ".gitignore": "dist\nlib\n",
+        ".npmignore": "src\ntest\n"
+      },
+      "expected": [".eslintrc", ".github/workflows/ci.yml", "CHANGELOG.md", "COPYING", "LICENSE", "LICENSE-MIT.txt", "Lib2/Up.js", "Makefile", "NOTICE", "README.md", "[brackets]/q.js", "a b/c d.js", "bin/other.js", "bin/tool", "browser.js", "build/out.js", "cli.js", "data/a.json", "data/b.JSON", "data/c.txt", "dist/a.map", "dist/cjs/index.cjs", "dist/esm/index.mjs", "dist/index.d.ts", "dist/index.js", "docs/api/ref.md", "docs/guide.md", "dot/.keep", "empty/.gitkeep", "examples/e1.js", "examples/nested/e2.js", "index.js", "lib/.hidden", "lib/a.js", "lib/a.test.js", "lib/b.js", "lib/sub/c.d.ts", "lib/sub/c.js", "lib/sub/deep/d.js", "license.md~", "man/tool.1", "package.json", "readme.txt", "sub/README.md", "sub/index.js", "sub/lib/z.js", "sub/node_modules/x/index.js", "sub/package.json", "tsconfig.json", "types/index.d.ts", "weird{a,b}.js"]
+    },
+    "both_files": {
+      "package": {
+        "name": "case-both-files",
+        "version": "1.0.0",
+        "files": ["lib", "dist", "src"]
+      },
+      "dir": ".",
+      "root": {},
+      "tree": true,
+      "files": {
+        ".gitignore": "dist\nlib\n",
+        ".npmignore": "src\n"
+      },
+      "expected": ["COPYING", "LICENSE", "README.md", "dist/a.map", "dist/cjs/index.cjs", "dist/esm/index.mjs", "dist/index.d.ts", "dist/index.js", "lib/.hidden", "lib/a.js", "lib/a.test.js", "lib/b.js", "lib/sub/c.d.ts", "lib/sub/c.js", "lib/sub/deep/d.js", "package.json", "readme.txt", "src/a.ts", "src/sub/b.ts"]
+    },
+    "nested_ignore": {
+      "package": {
+        "name": "case-nested-ignore",
+        "version": "1.0.0"
+      },
+      "dir": ".",
+      "root": {},
+      "tree": true,
+      "files": {
+        ".npmignore": "test\n",
+        "lib/.npmignore": "sub\n*.test.js\n",
+        "dist/.gitignore": "cjs\n",
+        "docs/.gitignore": "*\n!api\n!api/**\n"
+      },
+      "expected": [".eslintrc", ".github/workflows/ci.yml", "CHANGELOG.md", "COPYING", "LICENSE", "LICENSE-MIT.txt", "Lib2/Up.js", "Makefile", "NOTICE", "README.md", "[brackets]/q.js", "a b/c d.js", "bin/other.js", "bin/tool", "browser.js", "build/out.js", "cli.js", "data/a.json", "data/b.JSON", "data/c.txt", "dist/a.map", "dist/esm/index.mjs", "dist/index.d.ts", "dist/index.js", "docs/api/ref.md", "dot/.keep", "empty/.gitkeep", "examples/e1.js", "examples/nested/e2.js", "index.js", "lib/.hidden", "lib/a.js", "lib/b.js", "license.md~", "man/tool.1", "package.json", "readme.txt", "src/a.ts", "src/sub/b.ts", "sub/README.md", "sub/index.js", "sub/lib/z.js", "sub/node_modules/x/index.js", "sub/package.json", "tsconfig.json", "types/index.d.ts", "weird{a,b}.js"]
+    },
+    "nested_ignore_files": {
+      "package": {
+        "name": "case-nested-ignore-files",
+        "version": "1.0.0",
+        "files": ["lib", "dist", "docs"]
+      },
+      "dir": ".",
+      "root": {},
+      "tree": true,
+      "files": {
+        "lib/.npmignore": "sub\n*.test.js\n",
+        "dist/.gitignore": "cjs\n",
+        "lib/sub/.gitignore": "deep\n"
+      },
+      "expected": ["COPYING", "LICENSE", "README.md", "dist/a.map", "dist/esm/index.mjs", "dist/index.d.ts", "dist/index.js", "docs/api/ref.md", "docs/guide.md", "lib/.hidden", "lib/a.js", "lib/b.js", "package.json", "readme.txt"]
+    },
+    "nested_git_npm": {
+      "package": {
+        "name": "case-nested-git-npm",
+        "version": "1.0.0"
+      },
+      "dir": ".",
+      "root": {},
+      "tree": true,
+      "files": {
+        "lib/.npmignore": "b.js\n",
+        "lib/.gitignore": "a.js\n",
+        "lib/sub/.gitignore": "*.ts\n"
+      },
+      "expected": [".eslintrc", ".github/workflows/ci.yml", "CHANGELOG.md", "COPYING", "LICENSE", "LICENSE-MIT.txt", "Lib2/Up.js", "Makefile", "NOTICE", "README.md", "[brackets]/q.js", "a b/c d.js", "bin/other.js", "bin/tool", "browser.js", "build/out.js", "cli.js", "data/a.json", "data/b.JSON", "data/c.txt", "dist/a.map", "dist/cjs/index.cjs", "dist/esm/index.mjs", "dist/index.d.ts", "dist/index.js", "docs/api/ref.md", "docs/guide.md", "dot/.keep", "empty/.gitkeep", "examples/e1.js", "examples/nested/e2.js", "index.js", "lib/.hidden", "lib/a.js", "lib/a.test.js", "lib/sub/c.js", "lib/sub/deep/d.js", "license.md~", "man/tool.1", "package.json", "readme.txt", "src/a.ts", "src/sub/b.ts", "sub/README.md", "sub/index.js", "sub/lib/z.js", "sub/node_modules/x/index.js", "sub/package.json", "test/fixtures/f.json", "test/t.js", "tsconfig.json", "types/index.d.ts", "weird{a,b}.js"]
+    },
+    "ignore_slashes": {
+      "package": {
+        "name": "case-ignore-slashes",
+        "version": "1.0.0"
+      },
+      "dir": ".",
+      "root": {},
+      "tree": true,
+      "files": {
+        ".npmignore": "lib/sub/\n/docs/api\ndata/*.json\n**/fixtures\ntest/**/*.js\n"
+      },
+      "expected": [".eslintrc", ".github/workflows/ci.yml", "CHANGELOG.md", "COPYING", "LICENSE", "LICENSE-MIT.txt", "Lib2/Up.js", "Makefile", "NOTICE", "README.md", "[brackets]/q.js", "a b/c d.js", "bin/other.js", "bin/tool", "browser.js", "build/out.js", "cli.js", "data/c.txt", "dist/a.map", "dist/cjs/index.cjs", "dist/esm/index.mjs", "dist/index.d.ts", "dist/index.js", "docs/guide.md", "dot/.keep", "empty/.gitkeep", "examples/e1.js", "examples/nested/e2.js", "index.js", "lib/.hidden", "lib/a.js", "lib/a.test.js", "lib/b.js", "license.md~", "man/tool.1", "package.json", "readme.txt", "src/a.ts", "src/sub/b.ts", "sub/README.md", "sub/index.js", "sub/lib/z.js", "sub/node_modules/x/index.js", "sub/package.json", "tsconfig.json", "types/index.d.ts", "weird{a,b}.js"]
+    },
+    "ignore_dblstar": {
+      "package": {
+        "name": "case-ignore-dblstar",
+        "version": "1.0.0"
+      },
+      "dir": ".",
+      "root": {},
+      "tree": true,
+      "files": {
+        ".npmignore": "**/sub/**\n**/*.md\n"
+      },
+      "expected": [".eslintrc", ".github/workflows/ci.yml", "COPYING", "LICENSE", "LICENSE-MIT.txt", "Lib2/Up.js", "Makefile", "NOTICE", "README.md", "[brackets]/q.js", "a b/c d.js", "bin/other.js", "bin/tool", "browser.js", "build/out.js", "cli.js", "data/a.json", "data/b.JSON", "data/c.txt", "dist/a.map", "dist/cjs/index.cjs", "dist/esm/index.mjs", "dist/index.d.ts", "dist/index.js", "dot/.keep", "empty/.gitkeep", "examples/e1.js", "examples/nested/e2.js", "index.js", "lib/.hidden", "lib/a.js", "lib/a.test.js", "lib/b.js", "license.md~", "man/tool.1", "package.json", "readme.txt", "src/a.ts", "test/fixtures/f.json", "test/t.js", "tsconfig.json", "types/index.d.ts", "weird{a,b}.js"]
+    },
+    "ignore_trailing": {
+      "package": {
+        "name": "case-ignore-trailing",
+        "version": "1.0.0"
+      },
+      "dir": ".",
+      "root": {},
+      "tree": true,
+      "files": {
+        ".npmignore": "lib/**\n!lib/sub/**\n"
+      },
+      "expected": [".eslintrc", ".github/workflows/ci.yml", "CHANGELOG.md", "COPYING", "LICENSE", "LICENSE-MIT.txt", "Lib2/Up.js", "Makefile", "NOTICE", "README.md", "[brackets]/q.js", "a b/c d.js", "bin/other.js", "bin/tool", "browser.js", "build/out.js", "cli.js", "data/a.json", "data/b.JSON", "data/c.txt", "dist/a.map", "dist/cjs/index.cjs", "dist/esm/index.mjs", "dist/index.d.ts", "dist/index.js", "docs/api/ref.md", "docs/guide.md", "dot/.keep", "empty/.gitkeep", "examples/e1.js", "examples/nested/e2.js", "index.js", "lib/sub/c.d.ts", "lib/sub/c.js", "lib/sub/deep/d.js", "license.md~", "man/tool.1", "package.json", "readme.txt", "src/a.ts", "src/sub/b.ts", "sub/README.md", "sub/index.js", "sub/lib/z.js", "sub/node_modules/x/index.js", "sub/package.json", "test/fixtures/f.json", "test/t.js", "tsconfig.json", "types/index.d.ts", "weird{a,b}.js"]
+    },
+    "ignore_spaces": {
+      "package": {
+        "name": "case-ignore-spaces",
+        "version": "1.0.0"
+      },
+      "dir": ".",
+      "root": {},
+      "tree": true,
+      "files": {
+        ".npmignore": "  test  \n\t docs\n a b\r\n*.map\r\n"
+      },
+      "expected": [".eslintrc", ".github/workflows/ci.yml", "CHANGELOG.md", "COPYING", "LICENSE", "LICENSE-MIT.txt", "Lib2/Up.js", "Makefile", "NOTICE", "README.md", "[brackets]/q.js", "bin/other.js", "bin/tool", "browser.js", "build/out.js", "cli.js", "data/a.json", "data/b.JSON", "data/c.txt", "dist/cjs/index.cjs", "dist/esm/index.mjs", "dist/index.d.ts", "dist/index.js", "dot/.keep", "empty/.gitkeep", "examples/e1.js", "examples/nested/e2.js", "index.js", "lib/.hidden", "lib/a.js", "lib/a.test.js", "lib/b.js", "lib/sub/c.d.ts", "lib/sub/c.js", "lib/sub/deep/d.js", "license.md~", "man/tool.1", "package.json", "readme.txt", "src/a.ts", "src/sub/b.ts", "sub/README.md", "sub/index.js", "sub/lib/z.js", "sub/node_modules/x/index.js", "sub/package.json", "tsconfig.json", "types/index.d.ts", "weird{a,b}.js"]
+    },
+    "ignore_case": {
+      "package": {
+        "name": "case-ignore-case",
+        "version": "1.0.0"
+      },
+      "dir": ".",
+      "root": {},
+      "tree": true,
+      "files": {
+        ".npmignore": "LIB/A.JS\nreadme.TXT\nDATA\n"
+      },
+      "expected": [".eslintrc", ".github/workflows/ci.yml", "CHANGELOG.md", "COPYING", "LICENSE", "LICENSE-MIT.txt", "Lib2/Up.js", "Makefile", "NOTICE", "README.md", "[brackets]/q.js", "a b/c d.js", "bin/other.js", "bin/tool", "browser.js", "build/out.js", "cli.js", "dist/a.map", "dist/cjs/index.cjs", "dist/esm/index.mjs", "dist/index.d.ts", "dist/index.js", "docs/api/ref.md", "docs/guide.md", "dot/.keep", "empty/.gitkeep", "examples/e1.js", "examples/nested/e2.js", "index.js", "lib/.hidden", "lib/a.test.js", "lib/b.js", "lib/sub/c.d.ts", "lib/sub/c.js", "lib/sub/deep/d.js", "license.md~", "man/tool.1", "package.json", "readme.txt", "src/a.ts", "src/sub/b.ts", "sub/README.md", "sub/index.js", "sub/lib/z.js", "sub/node_modules/x/index.js", "sub/package.json", "test/fixtures/f.json", "test/t.js", "tsconfig.json", "types/index.d.ts", "weird{a,b}.js"]
+    },
+    "ignore_negdir": {
+      "package": {
+        "name": "case-ignore-negdir",
+        "version": "1.0.0"
+      },
+      "dir": ".",
+      "root": {},
+      "tree": true,
+      "files": {
+        ".npmignore": "lib\n!lib/sub/c.js\n"
+      },
+      "expected": [".eslintrc", ".github/workflows/ci.yml", "CHANGELOG.md", "COPYING", "LICENSE", "LICENSE-MIT.txt", "Lib2/Up.js", "Makefile", "NOTICE", "README.md", "[brackets]/q.js", "a b/c d.js", "bin/other.js", "bin/tool", "browser.js", "build/out.js", "cli.js", "data/a.json", "data/b.JSON", "data/c.txt", "dist/a.map", "dist/cjs/index.cjs", "dist/esm/index.mjs", "dist/index.d.ts", "dist/index.js", "docs/api/ref.md", "docs/guide.md", "dot/.keep", "empty/.gitkeep", "examples/e1.js", "examples/nested/e2.js", "index.js", "lib/.hidden", "lib/a.js", "lib/a.test.js", "lib/b.js", "lib/sub/c.d.ts", "lib/sub/c.js", "lib/sub/deep/d.js", "license.md~", "man/tool.1", "package.json", "readme.txt", "src/a.ts", "src/sub/b.ts", "sub/README.md", "sub/index.js", "sub/node_modules/x/index.js", "sub/package.json", "test/fixtures/f.json", "test/t.js", "tsconfig.json", "types/index.d.ts", "weird{a,b}.js"]
+    },
+    "ignore_bang": {
+      "package": {
+        "name": "case-ignore-bang",
+        "version": "1.0.0"
+      },
+      "dir": ".",
+      "root": {},
+      "tree": true,
+      "files": {
+        ".npmignore": "!!test\n!!!docs\ndocs\n"
+      },
+      "expected": [".eslintrc", ".github/workflows/ci.yml", "CHANGELOG.md", "COPYING", "LICENSE", "LICENSE-MIT.txt", "Lib2/Up.js", "Makefile", "NOTICE", "README.md", "[brackets]/q.js", "a b/c d.js", "bin/other.js", "bin/tool", "browser.js", "build/out.js", "cli.js", "data/a.json", "data/b.JSON", "data/c.txt", "dist/a.map", "dist/cjs/index.cjs", "dist/esm/index.mjs", "dist/index.d.ts", "dist/index.js", "dot/.keep", "empty/.gitkeep", "examples/e1.js", "examples/nested/e2.js", "index.js", "lib/.hidden", "lib/a.js", "lib/a.test.js", "lib/b.js", "lib/sub/c.d.ts", "lib/sub/c.js", "lib/sub/deep/d.js", "license.md~", "man/tool.1", "package.json", "readme.txt", "src/a.ts", "src/sub/b.ts", "sub/README.md", "sub/index.js", "sub/lib/z.js", "sub/node_modules/x/index.js", "sub/package.json", "tsconfig.json", "types/index.d.ts", "weird{a,b}.js"]
+    },
+    "files_and_nested_neg": {
+      "package": {
+        "name": "case-files-and-nested-neg",
+        "version": "1.0.0",
+        "files": ["lib", "!lib/sub/*.ts", "dist/**/*.js"]
+      },
+      "dir": ".",
+      "root": {},
+      "tree": true,
+      "files": {
+        "dist/.npmignore": "!a.map\nesm\n"
+      },
+      "expected": ["COPYING", "LICENSE", "README.md", "dist/index.js", "lib/.hidden", "lib/a.js", "lib/a.test.js", "lib/b.js", "lib/sub/c.js", "lib/sub/deep/d.js", "package.json", "readme.txt"]
+    },
+    "workspace_member": {
+      "package": {
+        "name": "case-workspace-member",
+        "version": "1.0.0"
+      },
+      "dir": "packages/member",
+      "root": {
+        "package.json": "{\"name\":\"root\",\"version\":\"1.0.0\",\"private\":true,\"workspaces\":[\"packages/*\"]}",
+        ".gitignore": "dist\n*.log\n",
+        "LICENSE": "x\n"
+      },
+      "tree": false,
+      "files": {
+        "index.js": "x\n",
+        "dist/out.js": "x\n",
+        "debug.log": "x\n",
+        "lib/a.js": "x\n",
+        "README.md": "x\n"
+      },
+      "expected": ["README.md", "index.js", "lib/a.js", "package.json"]
+    },
+    "workspace_member_files": {
+      "package": {
+        "name": "case-workspace-member-files",
+        "version": "1.0.0",
+        "files": ["dist"]
+      },
+      "dir": "packages/member",
+      "root": {
+        "package.json": "{\"name\":\"root\",\"version\":\"1.0.0\",\"private\":true,\"workspaces\":[\"packages/*\"]}",
+        ".gitignore": "dist\n"
+      },
+      "tree": false,
+      "files": {
+        "index.js": "x\n",
+        "dist/out.js": "x\n",
+        "lib/a.js": "x\n"
+      },
+      "expected": ["dist/out.js", "package.json"]
+    },
+    "workspace_other_case": {
+      "package": {
+        "name": "case-workspace-other-case",
+        "version": "1.0.0"
+      },
+      "dir": "packages/member",
+      "root": {
+        "package.json": "{\"name\":\"root\",\"version\":\"1.0.0\",\"private\":true,\"workspaces\":[\"Packages/*\"]}",
+        ".gitignore": "dist\n"
+      },
+      "tree": false,
+      "files": {
+        "index.js": "x\n",
+        "dist/out.js": "x\n"
+      },
+      "expected": ["dist/out.js", "index.js", "package.json"]
+    },
+    "workspace_hidden_directory": {
+      "package": {
+        "name": "case-workspace-hidden-directory",
+        "version": "1.0.0"
+      },
+      "dir": "packages/.member",
+      "root": {
+        "package.json": "{\"name\":\"root\",\"version\":\"1.0.0\",\"private\":true,\"workspaces\":[\"packages/*\"]}",
+        ".gitignore": "dist\n"
+      },
+      "tree": false,
+      "files": {
+        "index.js": "x\n",
+        "dist/out.js": "x\n"
+      },
+      "expected": ["dist/out.js", "index.js", "package.json"]
+    },
+    "workspace_root": {
+      "package": {
+        "name": "case-workspace-root",
+        "version": "1.0.0",
+        "workspaces": ["packages/*", "tools/one"]
+      },
+      "dir": ".",
+      "root": {},
+      "tree": false,
+      "files": {
+        "index.js": "x\n",
+        "packages/a/package.json": "{\"name\":\"a\",\"version\":\"1.0.0\"}",
+        "packages/a/index.js": "x\n",
+        "packages/notes.txt": "x\n",
+        "tools/one/package.json": "{\"name\":\"one\",\"version\":\"1.0.0\"}",
+        "tools/one/index.js": "x\n",
+        "tools/two/index.js": "x\n"
+      },
+      "expected": ["index.js", "package.json", "packages/a/index.js", "packages/a/package.json", "packages/notes.txt", "tools/one/index.js", "tools/one/package.json", "tools/two/index.js"]
+    }
+  }
+}

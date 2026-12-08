@@ -1,0 +1,14 @@
+# This is an automatically generated package slices file for use with Chisel.
+# In order to finalize it, you need to verify the contents, add dependencies as 'essential' keys, and test the slices.
+# See https://ubuntu.com/chisel/docs/latest/ for information on slicing a package.
+package: js-modern-tar
+essential:
+  bin-js-modern-tar_copyright:
+slices:
+  libs:
+    contents:
+      /usr/share/nodejs/modern-tar/dist/**:
+      /usr/share/nodejs/modern-tar/package.json:
+  copyright:
+    contents:
+      /usr/share/doc/js-modern-tar/LICENSE:

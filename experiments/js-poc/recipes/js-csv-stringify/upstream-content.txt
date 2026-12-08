@@ -1,0 +1,5 @@
+# Files whose content differs from upstream's tarball.
+#
+# package.json: npm adds the "gitHead" field when it publishes from a Git
+# repository. Nothing else differs.
+package.json

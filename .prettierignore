@@ -3,3 +3,6 @@ tests/spread
 
 # Files from the Starter Pack
 docs/_dev
+
+# The POC records these files as Bincraft generates them
+experiments/js-poc/recipes/*/*-generated-expected.yaml

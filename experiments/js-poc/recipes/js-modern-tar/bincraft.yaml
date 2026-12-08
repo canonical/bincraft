@@ -1,0 +1,44 @@
+name: js-modern-tar
+version: "0.8.7"
+base: ubuntu@26.04
+summary: Zero dependency streaming tar parser and writer for JavaScript
+description: Zero dependency streaming tar parser and writer for JavaScript.
+license: MIT
+platforms:
+  amd64:
+
+parts:
+  # Temporary: the devDependencies, such as tsdown, come from the npm
+  # registry. Nothing of this part is in the bin.
+  npm-deps:
+    plugin: js-npm-deps
+    source: https://github.com/ayuhito/modern-tar.git
+    source-tag: v0.8.7
+    source-depth: 1
+    build-snaps: [node/22/stable]
+    # Upstream uses pnpm. Without this, npm 10.9.9 crashes while it resolves
+    # the peer dependencies of the test tools ("reading 'edgesOut'").
+    build-environment:
+      - npm_config_legacy_peer_deps: "true"
+    prime: ["-*"]
+
+  modern-tar:
+    after: [npm-deps]
+    plugin: js
+    source: https://github.com/ayuhito/modern-tar.git
+    source-tag: v0.8.7
+    source-depth: 1
+    build-slices:
+      - base-files_bin
+      - bash_bins
+      - coreutils_bins
+      - nodejs_bins
+    # The build script is "tsdown", which reads tsdown.config.ts. Ubuntu's
+    # Node 22 cannot load a TypeScript file (process.features.typescript is
+    # false), and tsdown then asks for a loader that is not a dependency. The
+    # configuration has no TypeScript syntax, so Node can load a copy named
+    # .mjs. There is no runtime dependency to link.
+    js-build-commands:
+      - ln -s "${CRAFT_STAGE}/js-npm-deps/node_modules" node_modules
+      - cp tsdown.config.ts tsdown.config.mjs
+      - node node_modules/tsdown/dist/run.mjs --config tsdown.config.mjs --config-loader native

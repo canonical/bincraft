@@ -1,0 +1,21 @@
+# The difference between the files of the bin (<) and the files of upstream's
+# racing-data-converter-1.4.0.tgz (>). Both parts are on upstream's side:
+#
+# - lib/converters/mega-squirt/ is output of an earlier build that was still
+#   in upstream's tree when 1.4.0 was packed. The source of v1.4.0 has no
+#   src/converters/mega-squirt (it is src/converters/msl), and nothing in
+#   lib/index.js loads it. A build from the tag cannot produce it.
+# - man/racing-data-converter.1 comes from the `build:man` script, which runs
+#   help2man and is not part of `build`. A bin does not ship manual pages.
+56a57,65
+> lib/converters/mega-squirt/index.d.ts
+> lib/converters/mega-squirt/index.d.ts.map
+> lib/converters/mega-squirt/index.js
+> lib/converters/mega-squirt/mega-squirt-writer.options.d.ts
+> lib/converters/mega-squirt/mega-squirt-writer.options.d.ts.map
+> lib/converters/mega-squirt/mega-squirt-writer.options.js
+> lib/converters/mega-squirt/mega-squirt.writer.d.ts
+> lib/converters/mega-squirt/mega-squirt.writer.d.ts.map
+> lib/converters/mega-squirt/mega-squirt.writer.js
+230a240
+> man/racing-data-converter.1

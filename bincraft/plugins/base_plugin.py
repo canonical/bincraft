@@ -18,13 +18,30 @@
 from __future__ import annotations
 
 import abc
+import dataclasses
 import pathlib
 from typing import TYPE_CHECKING
 
 from craft_parts.plugins.base import Plugin
 
+from bincraft import const
+
 if TYPE_CHECKING:
     from bincraft import models
+
+
+@dataclasses.dataclass(frozen=True)
+class SliceContext:
+    """What a plugin may need to know about the bin when generating its slices."""
+
+    project_name: str
+    """The name of the bin, which is the ``package`` of the package slices file."""
+
+    prime_dir: pathlib.Path
+    """The directory that holds the primed files of every part."""
+
+    prefix: str = const.BIN_SLICE_PREFIX
+    """The prefix of a reference to a bin slice, such as ``bin-`` in ``bin-foo_libs``."""
 
 
 class BincraftPlugin(Plugin):
@@ -33,6 +50,17 @@ class BincraftPlugin(Plugin):
     @classmethod
     @abc.abstractmethod
     def get_slices(
-        cls, primed_files: set[pathlib.Path], part_name: str, *, is_multi_part: bool
+        cls,
+        primed_files: set[pathlib.Path],
+        part_name: str,
+        *,
+        is_multi_part: bool,
+        context: SliceContext,
     ) -> dict[str, models.Slice]:
-        """Generate the slices for a part."""
+        """Generate the slices for a part.
+
+        :param primed_files: The files primed by the part, relative to the prime directory.
+        :param part_name: The name of the part.
+        :param is_multi_part: Whether more than one part of the project has slices.
+        :param context: Information about the bin the part belongs to.
+        """

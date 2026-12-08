@@ -1,0 +1,27 @@
+# This is an automatically generated package slices file for use with Chisel.
+# In order to finalize it, you need to verify the contents, add dependencies as 'essential' keys, and test the slices.
+# See https://ubuntu.com/chisel/docs/latest/ for information on slicing a package.
+package: js-racing-data-converter
+essential:
+  bin-js-racing-data-converter_copyright:
+slices:
+  libs:
+    essential:
+      bin-js-commander_libs:
+      bin-js-csv-parse_libs:
+      bin-js-csv-stringify_libs:
+    contents:
+      /usr/share/nodejs/racing-data-converter/lib/**:
+      /usr/share/nodejs/racing-data-converter/node_modules/commander: {symlink: ../../commander}
+      /usr/share/nodejs/racing-data-converter/node_modules/csv-parse: {symlink: ../../csv-parse}
+      /usr/share/nodejs/racing-data-converter/node_modules/csv-stringify: {symlink: ../../csv-stringify}
+      /usr/share/nodejs/racing-data-converter/package.json:
+  scripts:
+    essential:
+      bin-js-racing-data-converter_libs:
+      nodejs_bins: {arch: [amd64, arm64, armhf, ppc64el, riscv64, s390x]}
+    contents:
+      /usr/bin/racing-data-converter:
+  copyright:
+    contents:
+      /usr/share/doc/js-racing-data-converter/LICENSE:
