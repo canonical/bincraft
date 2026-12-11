@@ -10,7 +10,7 @@ equivalent = "1.0.2"
 hashbrown = "0.15.4"
 
 [profile.release]
-codegen-units = 1
-lto = "fat"
 strip = true
+lto = "fat"
 panic = "abort"
+codegen-units = 1

@@ -29,13 +29,13 @@ clean:  ## Clean up the development environment
 	rm -rf dist build docs/_build docs/_linkcheck docs/reference/gen *.snap .coverage* .venv
 
 .PHONY: format
-format: format-ruff format-codespell format-prettier format-pre-commit  ## Run all automatic formatters
+format: format-ruff format-codespell format-prettier format-tombi format-pre-commit  ## Run all automatic formatters
 
 .PHONY: lint
 lint: lint-code lint-docs lint-twine  ## Run all linters
 
 .PHONY: lint-code
-lint-code: lint-ruff lint-ty lint-codespell lint-prettier lint-shellcheck  ## Run code-specific linters
+lint-code: lint-ruff lint-ty lint-codespell lint-prettier lint-shellcheck lint-tombi  ## Run code-specific linters
 
 .PHONY: pack
 pack: pack-pip  ## Build all packages
@@ -54,11 +54,11 @@ publish: publish-pypi  ## Publish packages
 publish-pypi: clean package-pip lint-twine  ##- Publish Python packages to pypi
 	uv tool run twine upload dist/*
 
+# Rust toolchain installed when cargo is missing, matching the cargo version in Ubuntu 26.04.
+RUST_TOOLCHAIN := 1.93
+
 # Find dependencies that need installing
 APT_PACKAGES :=
-ifeq ($(shell which cargo),)
-APT_PACKAGES += cargo
-endif
 ifeq ($(wildcard /usr/include/libxml2/libxml/xpath.h),)
 APT_PACKAGES += libxml2-dev
 endif
@@ -125,6 +125,13 @@ ifeq ($(shell snap list | grep craft-sd),)
 endif
 ifeq ($(shell which gradle),)
 	sudo snap install gradle --classic
+endif
+ifeq ($(shell which cargo),)
+ifeq ($(shell which rustup),)
+	sudo snap install rustup --classic
+endif
+	rustup toolchain install $(RUST_TOOLCHAIN) --profile minimal
+	rustup default $(RUST_TOOLCHAIN)
 endif
 
 # If additional build dependencies need installing in order to build the linting env.
