@@ -9,13 +9,13 @@ python-add = "python_add.__main__:main"
 requires = ["setuptools"]
 build-backend = "setuptools.build_meta"
 
+[tool.pytest]
+testpaths = [
+  "tests",
+]
+
 [tool.setuptools]
 exclude-package-data = { "*" = ["*.c"] }
 
 [tool.setuptools.packages.find]
 include = ["python_add*"]
-
-[tool.pytest]
-testpaths = [
-  "tests",
-]

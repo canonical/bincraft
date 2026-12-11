@@ -9,16 +9,14 @@ add = "add.__main__:main"
 requires = ["setuptools"]
 build-backend = "setuptools.build_meta"
 
-[tool.setuptools]
-ext-modules = [
-  {name = "add._add", sources = ["src/add/_add.c"]}
-]
-exclude-package-data = { "*" = ["*.c"] }
-
-[tool.setuptools.packages.find]
-where = ["src"]
-
 [tool.pytest]
 testpaths = [
   "tests",
 ]
+
+[tool.setuptools]
+ext-modules = [{ name = "add._add", sources = ["src/add/_add.c"] }]
+exclude-package-data = { "*" = ["*.c"] }
+
+[tool.setuptools.packages.find]
+where = ["src"]
