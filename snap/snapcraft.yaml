@@ -129,7 +129,7 @@ parts:
     build-snaps:
       - astral-uv
     build-environment:
-      - UV_NO_BINARY: "true"
+      #- UV_NO_BINARY: "true"
       - UV_FROZEN: "true"
       - MAKEOPTS: -j$(nproc --all) # Parallel make jobs for source builds (e.g. cryptography, pygit2)
       - UV_COMPILE_BYTECODE: "true"
