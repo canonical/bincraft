@@ -129,7 +129,7 @@ parts:
     build-snaps:
       - astral-uv
     build-environment:
-      - UV_NO_BINARY: "true"
+      #- UV_NO_BINARY: "true"
       - UV_FROZEN: "true"
       - MAKEOPTS: -j$(nproc --all) # Parallel make jobs for source builds (e.g. cryptography, pygit2)
       - UV_COMPILE_BYTECODE: "true"
@@ -192,8 +192,8 @@ parts:
 
   spread:
     plugin: go
-    source: https://github.com/canonical/spread.git
-    source-tag: "2026.07.12"
+    source: https://github.com/cmatsuoka/spread.git
+    source-branch: experimental/goose-application-credentials
     build-snaps:
       - go
     build-attributes:
