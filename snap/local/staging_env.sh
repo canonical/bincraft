@@ -13,7 +13,6 @@
 # You should have received a copy of the GNU General Public License along
 # with this program.  If not, see <http://www.gnu.org/licenses/>.
 
-
 # This script is created to be part of the snap package  and allows to change
 # environment from default (production) to staging.
 #
@@ -31,17 +30,17 @@
 # $ deactivate
 
 deactivate() {
-    unset CRAFT_SD_ENV
-    export PS1="${ORIGINAL_PS1}"
-    unset -f deactivate
-    unset ORIGINAL_PS1
+  unset CRAFT_SD_ENV
+  export PS1="${ORIGINAL_PS1}"
+  unset -f deactivate
+  unset ORIGINAL_PS1
 }
 
 export CRAFT_SD_ENV="STAGING"
 
 export ORIGINAL_PS1="${ORIGINAL_PS1:-}"
 if [ -z "${ORIGINAL_PS1}" ]; then
-    export ORIGINAL_PS1="${PS1:-}"
-    PS1="(staging Source Store) ${PS1:-}"
-    export PS1
+  export ORIGINAL_PS1="${PS1:-}"
+  PS1="(staging Source Store) ${PS1:-}"
+  export PS1
 fi
