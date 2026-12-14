@@ -16,14 +16,29 @@ repos:
     rev: "v0.17.6"
     hooks:
       # Run the linter
-      - id: ruff
+      - id: ruff-check
         args: [--fix, --exit-non-zero-on-fix]
       # Run the formatter
       - id: ruff-format
+  - repo: local
+    hooks:
+      - id: ty
+        name: ty
+        entry: ty check --python .venv
+        language: python
+        additional_dependencies:
+          - ty==0.0.115 # renovate: datasource=pypi
+        types_or: [python, pyi]
+        pass_filenames: false
   - repo: https://github.com/pre-commit/mirrors-prettier
     rev: "" # Intentionally blank, despite the warning.
     hooks:
       - id: prettier
         files: ^(.\/?)*\.(yaml|yml|json|json5|css|md)$
         additional_dependencies:
-          - prettier@3.4.2
+          - prettier@3.6.0 # renovate: datasource=npm
+  - repo: https://github.com/scop/pre-commit-shfmt
+    rev: "v3.13.1-1"
+    hooks:
+      - id: shfmt
+        exclude: '\.sh\.j2$'

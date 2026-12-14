@@ -9,3 +9,4 @@ Explanation
     bins
     artifact-modes
     bin-lifecycle-commands
+    Documentation <documentation>
