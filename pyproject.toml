@@ -63,7 +63,7 @@ dev-questing = [
 dev-resolute = ["python-apt~=3.0.0;sys_platform=='linux'"]
 docs = [
   "pydantic-kitbash~=1.0",
-  "sphinx-lint==1.0.2",
+  "sphinx-lint==1.1.0",
   "sphinx-pydantic==0.1.1",
   "sphinx-structured-toc>=0.2.0",
   { include-group = "docs-sphinx-stack" },
