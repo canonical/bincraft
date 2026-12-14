@@ -154,6 +154,8 @@ linkcheck_ignore = [
     r"^https://matrix.to/#",
     r"^https://gitlab.gnome.org",
     r"^https://library.canonical.com",
+    # Requires authentication
+    r"^https://canonical-bld.readthedocs-hosted.com",
 ]
 
 # Anchor strings to ignore
