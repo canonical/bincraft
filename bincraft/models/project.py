@@ -20,16 +20,20 @@ This module defines a bincraft.yaml file, exportable to a JSON schema.
 
 from __future__ import annotations
 
-from collections.abc import Iterable
+from typing import TYPE_CHECKING
 
 import craft_application.models
 import pydantic
 from craft_application.models import constraints
-from craft_application.models.project import DevelBaseInfo
 from craft_providers import bases
 from typing_extensions import override
 
 from bincraft import const
+
+if TYPE_CHECKING:
+    from collections.abc import Iterable
+
+    from craft_application.models.project import DevelBaseInfo
 
 
 class SourceProject(craft_application.models.Project):

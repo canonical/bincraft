@@ -255,6 +255,18 @@ ignore = [
   "PLC0415",  # Non top-level imports.
 ]
 
+[tool.ruff.lint.flake8-type-checking]
+# Pydantic resolves annotations at runtime, so their imports must stay outside
+# TYPE_CHECKING blocks.
+runtime-evaluated-base-classes = [
+  "pydantic.BaseModel",
+  "craft_application.models.BaseMetadata",
+  "craft_application.models.CraftBaseModel",
+  "craft_application.models.Project",
+  "craft_parts.plugins.PluginProperties",
+  "craft_parts.plugins.properties.PluginProperties",
+]
+
 [tool.ruff.lint.flake8-annotations]
 allow-star-arg-any = true
 

@@ -21,15 +21,18 @@ from __future__ import annotations
 import argparse
 import json
 import sys
-from collections.abc import Sequence
 from dataclasses import dataclass
 from pathlib import Path
+from typing import TYPE_CHECKING
 
 from bincraft.plugins.go.gomodproxy.discovery import find_modules
 from bincraft.plugins.go.gomodproxy.modfile import read_mod_file
 from bincraft.plugins.go.gomodproxy.modpath import escape
 from bincraft.plugins.go.gomodproxy.zipselect import list_module_files
 from bincraft.plugins.go.gomodproxy.zipwriter import write_module_zip
+
+if TYPE_CHECKING:
+    from collections.abc import Sequence
 
 # See zipwriter.py for the rationale behind a fixed zero time.
 _INFO_TIME = "1970-01-01T00:00:00Z"

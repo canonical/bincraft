@@ -19,8 +19,8 @@
 from __future__ import annotations
 
 import enum
-from collections.abc import Iterable
 from pathlib import Path
+from typing import TYPE_CHECKING
 
 import craft_cli.utils
 from craft_application.lint import (
@@ -34,6 +34,9 @@ from craft_cli import emit
 from typing_extensions import override
 
 from bincraft.utils import StrEnum
+
+if TYPE_CHECKING:
+    from collections.abc import Iterable
 
 _SYMLINK_BASE_DIRS = {"bin", "lib", "lib*", "sbin"}
 _PERMITTED_BIN_DIRS = {"usr/bin", "usr/sbin", "usr/libexec"}

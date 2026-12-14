@@ -20,10 +20,13 @@ from __future__ import annotations
 
 import shutil
 import zipfile
-from collections.abc import Sequence
 from pathlib import Path
+from typing import TYPE_CHECKING
 
-from bincraft.plugins.go.gomodproxy.zipselect import ModuleFile
+if TYPE_CHECKING:
+    from collections.abc import Sequence
+
+    from bincraft.plugins.go.gomodproxy.zipselect import ModuleFile
 
 # The h1: checksum a downstream `go` command computes from this zip is a hash
 # of entry names and decompressed contents only (golang.org/x/mod/sumdb

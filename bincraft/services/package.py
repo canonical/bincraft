@@ -17,7 +17,6 @@
 
 from __future__ import annotations
 
-import pathlib
 import subprocess
 from typing import TYPE_CHECKING, cast
 
@@ -28,6 +27,8 @@ from typing_extensions import override
 from bincraft import models
 
 if TYPE_CHECKING:
+    import pathlib
+
     import bincraft.services
 
 

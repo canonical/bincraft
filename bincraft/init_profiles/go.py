@@ -20,15 +20,17 @@ from __future__ import annotations
 import dataclasses
 import itertools
 import json
-import pathlib
 import re
 import subprocess
-from typing import Any
+from typing import TYPE_CHECKING, Any
 from urllib import parse
 
 import craft_cli
 import yaml
 from craft_application.util import dump_yaml
+
+if TYPE_CHECKING:
+    import pathlib
 
 # regex for Go package versions, such as:
 # v0.0.0-20190502131153-809d4375e1fb

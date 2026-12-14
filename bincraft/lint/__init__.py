@@ -18,11 +18,14 @@
 
 from __future__ import annotations
 
-from craft_application.services import LinterService
-from craft_application.lint import AbstractLinter
 
 from .python import PythonPostLinter, PythonPreLinter
 from .universal import UniversalPolicyLinter
+from typing import TYPE_CHECKING
+
+if TYPE_CHECKING:
+    from craft_application.lint import AbstractLinter
+    from craft_application.services import LinterService
 
 _ALL_LINTERS: set[type[AbstractLinter]] = {
     UniversalPolicyLinter,
