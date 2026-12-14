@@ -13,7 +13,6 @@
 # You should have received a copy of the GNU General Public License along
 # with this program.  If not, see <http://www.gnu.org/licenses/>.
 
-
 # This script is created to be part of the snap package and installs
 # an additional snap required for the application runtime
 snap install craft-sd --channel latest/beta
