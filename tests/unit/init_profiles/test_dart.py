@@ -21,10 +21,9 @@ import datetime as dt
 import pathlib
 
 import bincraft
-import craft_cli
-import pytest
 from bincraft.init_profiles import dart
 from craft_application.util import yaml
+from craft_cli.pytest_plugin import raises_craft_error
 
 
 def test_find_pubspec_dirs(tmp_path, emitter):
@@ -54,9 +53,7 @@ def test_find_pubspec_dirs_skip_nested_pubspec(tmp_path, emitter):
 
 
 def test_find_pubspec_dirs_missing_pubspec(tmp_path):
-    with pytest.raises(
-        craft_cli.errors.CraftError, match="Could not find a 'pubspec.yaml' file"
-    ):
+    with raises_craft_error(match="Could not find a 'pubspec.yaml' file"):
         dart._find_pubspec_dirs(tmp_path)
 
 
@@ -69,9 +66,7 @@ def test_get_pubspec_name(tmp_path):
 def test_get_pubspec_name_missing_name(tmp_path):
     (tmp_path / "pubspec.yaml").write_text("environment:\n  sdk: ^3.0.0")
 
-    with pytest.raises(
-        craft_cli.errors.CraftError, match="Could not determine the package name"
-    ):
+    with raises_craft_error(match="Could not determine the package name"):
         dart._get_pubspec_name(tmp_path)
 
 

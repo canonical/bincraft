@@ -16,12 +16,12 @@
 """Tests for the 'go' init profile."""
 
 import pathlib
+import re
 import subprocess
 import textwrap
 from typing import Any
 
 import bincraft
-import craft_cli
 import pytest
 import pytest_mock
 import yaml
@@ -34,6 +34,7 @@ from bincraft.init_profiles.go import (
     rewrite_namespace,
     rewrite_subdir,
 )
+from craft_cli.pytest_plugin import raises_craft_error
 
 DATA_DIR = pathlib.Path(__file__).parent / "go_data"
 
@@ -239,14 +240,14 @@ def test_get_packages_missing_go(tmp_path, mocker, error):
         side_effect=error,
     )
 
-    with pytest.raises(craft_cli.errors.CraftError) as err:
+    with raises_craft_error(
+        match=(
+            r"^Couldn't initialize Go project because 'go' executable "
+            r"couldn't be found or executed\.$"
+        ),
+        resolution=r"^Install 'go' and try again\.$",
+    ):
         _get_packages(tmp_path)
-
-    assert (
-        str(err.value)
-        == "Couldn't initialize Go project because 'go' executable couldn't be found or executed."
-    )
-    assert err.value.resolution == "Install 'go' and try again."
 
 
 def test_get_packages_missing_go_mod(tmp_path, mocker):
@@ -256,17 +257,16 @@ def test_get_packages_missing_go_mod(tmp_path, mocker):
         side_effect="go version go1.22.2 linux/amd64",
     )
 
-    with pytest.raises(craft_cli.errors.CraftError) as err:
+    expected_message = (
+        f"Could not find a 'go.mod' file in the project directory {str(tmp_path)!r}"
+    )
+    with raises_craft_error(
+        match=f"^{re.escape(expected_message)}$",
+        resolution=(
+            r"^Change to the directory containing the Go project or use '--project-dir'$"
+        ),
+    ):
         _get_packages(tmp_path)
-
-    assert (
-        str(err.value)
-        == f"Could not find a 'go.mod' file in the project directory {str(tmp_path)!r}"
-    )
-    assert (
-        err.value.resolution
-        == "Change to the directory containing the Go project or use '--project-dir'"
-    )
 
 
 def test_get_packages_go_mod_edit_error(tmp_path, mocker):
@@ -280,12 +280,12 @@ def test_get_packages_go_mod_edit_error(tmp_path, mocker):
     )
     (tmp_path / "go.mod").touch()
 
-    with pytest.raises(craft_cli.errors.CraftError) as err:
+    with raises_craft_error(
+        match=r"^Failed to get package data for the project\.$",
+        details=r"^'test cmd' failed with error:\nerror output$",
+        resolution=r"^Ensure the Go project is valid\.$",
+    ):
         _get_packages(tmp_path)
-
-    assert str(err.value) == "Failed to get package data for the project."
-    assert err.value.details == ("'test cmd' failed with error:\nerror output")
-    assert err.value.resolution == "Ensure the Go project is valid."
 
 
 def test_create_parts(fake_packages, fake_parts):
@@ -372,7 +372,7 @@ def test_create_parts_error_out_for_incorrect_gopkg_in_packages(
     }
     fake_packages.append(incomplete_package)
 
-    with pytest.raises(craft_cli.CraftError, match="Incorrect gopkg.in definition for"):
+    with raises_craft_error(match="Incorrect gopkg.in definition for"):
         _ = _create_parts(fake_packages, "test-name")
 
 
@@ -509,7 +509,7 @@ def test_create_parts_wraps_yaml_decode_error_correctly(
     mocker.patch("bincraft.init_profiles.go.dump_yaml", side_effect=yaml.YAMLError)
     mocker.patch("bincraft.init_profiles.go._get_packages")
     mocker.patch("bincraft.init_profiles.go._create_parts", return_value=fake_parts)
-    with pytest.raises(craft_cli.CraftError, match="Failed to parse 'go.mod' file."):
+    with raises_craft_error(match=r"Failed to parse 'go\.mod' file\."):
         _ = get_go_project_parts("test-name", tmp_path)
 
 

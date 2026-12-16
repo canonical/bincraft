@@ -15,13 +15,14 @@
 #  with this program.  If not, see <http://www.gnu.org/licenses/>.
 """Integration tests for the 'gradle' init profile."""
 
+import re
 import shutil
 from pathlib import Path
 
-import craft_cli
 import pytest
 from bincraft.init_profiles import gradle
 from craft_application.util import yaml
+from craft_cli.pytest_plugin import raises_craft_error
 
 pytestmark = pytest.mark.slow
 
@@ -33,12 +34,10 @@ def test_gradle_error_caught(tmp_path):
     settings_gradle = tmp_path / "settings.gradle"
     settings_gradle.write_text("rootProject.name = 'test'")
 
-    with pytest.raises(craft_cli.CraftError) as err:
+    with raises_craft_error(
+        details=re.escape("Unexpected input: 'gradle syntax {{{'"),
+    ):
         gradle.get_gradle_project_parts("my-project", tmp_path)
-
-    details = err.value.details
-    assert details is not None
-    assert "Unexpected input: 'gradle syntax {{{'" in details
 
 
 EXPECTED_PARTS = {

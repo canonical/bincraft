@@ -21,7 +21,7 @@ import textwrap
 
 import pytest
 from bincraft.init_profiles import rust
-from craft_cli import CraftError
+from craft_cli.pytest_plugin import raises_craft_error
 
 _RUST_METADATA = {
     "packages": [
@@ -103,9 +103,8 @@ def test_get_rust_project_parts_no_packages(tmp_path, mocker):
 
 def test_get_rust_project_parts_missing_cargo(tmp_path, mocker):
     mocker.patch("bincraft.init_profiles.rust._run", side_effect=OSError)
-    with pytest.raises(CraftError) as error:
+    with raises_craft_error(match=r"^cargo is not installed$"):
         rust.get_rust_project_parts("rust-project", tmp_path)
-    assert str(error.value) == "cargo is not installed"
 
 
 def test_get_rust_project_parts_missing_cargo_toml(tmp_path, mocker):
@@ -113,9 +112,8 @@ def test_get_rust_project_parts_missing_cargo_toml(tmp_path, mocker):
         "bincraft.init_profiles.rust._run",
         side_effect=subprocess.CalledProcessError(101, "command"),
     )
-    with pytest.raises(CraftError) as error:
+    with raises_craft_error(match=r"^Cannot collect metadata for the project$"):
         rust.get_rust_project_parts("rust-project", tmp_path)
-    assert str(error.value) == "Cannot collect metadata for the project"
 
 
 def test_get_rust_project_parts_bad_metadata(tmp_path, mocker):
