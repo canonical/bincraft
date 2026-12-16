@@ -48,10 +48,9 @@ from __future__ import annotations
 
 import shlex
 import subprocess
-from collections.abc import Iterable
 from functools import cached_property
 from pathlib import Path
-from typing import Literal
+from typing import TYPE_CHECKING, Literal
 
 import cargo_metadata
 import tomlkit
@@ -64,6 +63,9 @@ from craft_parts.plugins.properties import PluginProperties
 from craft_parts.plugins.validator import PluginEnvironmentValidator
 from pydantic import model_validator
 from typing_extensions import Self, override
+
+if TYPE_CHECKING:
+    from collections.abc import Iterable
 
 # The system location where library crate sources are published so that
 # other crates can resolve them as vendored dependencies. On the build

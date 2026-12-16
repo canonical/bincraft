@@ -17,16 +17,12 @@
 
 from __future__ import annotations
 
-import pathlib
 import subprocess
-from collections.abc import Generator
-from typing import cast
+from typing import TYPE_CHECKING, cast
 
-import craft_platforms
 from craft_application import services
 from craft_cli import errors
 from craft_parts.parts import part_by_name
-from craft_parts.plugins import Plugin
 from craft_parts.state_manager import states
 from craft_parts.state_manager.prime_state import PrimeState
 from craft_parts.steps import Step
@@ -34,6 +30,13 @@ from typing_extensions import override
 
 from bincraft import plugins
 from bincraft.const import ProjectType
+
+if TYPE_CHECKING:
+    import pathlib
+    from collections.abc import Generator
+
+    import craft_platforms
+    from craft_parts.plugins import Plugin
 
 
 class BaseLifecycleService(services.LifecycleService):

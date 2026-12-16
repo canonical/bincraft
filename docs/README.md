@@ -14,9 +14,12 @@ possible, so when changes come we don't have to recreate them. The process isn't
 
 ### Gather the changes
 
-You first need the recent history of the standard documentation implementation in Starbase. We'll provide one way you could gather it.
+You first need the recent history of the standard documentation implementation in the
+[shared scaffold repository](https://github.com/canonical/starbase). We'll provide one
+way you could gather it.
 
-Inside Starbase, find the commit that most recently updated the version of the Sphinx Stack:
+Inside the scaffold repository, find the commit that most recently updated the version
+of the Sphinx Stack:
 
 ```bash
 git log --grep "sphinx stack" -i

@@ -20,11 +20,14 @@ from __future__ import annotations
 
 import shutil
 import sys
-from collections.abc import Sequence
 from pathlib import Path
+from typing import TYPE_CHECKING
 
 from bincraft.plugins.go.gomodproxy.modfile import read_mod_file
 from bincraft.plugins.go.gomodproxy.zipselect import list_module_files
+
+if TYPE_CHECKING:
+    from collections.abc import Sequence
 
 
 def export_module(

@@ -96,9 +96,9 @@ Bincraft is a member of the Canonical family. It's an open source project that w
 Get involved
 ~~~~~~~~~~~~
 
-.. - `Contribute to Bincraft <https://github.com/canonical/bincraft/blob/main/CONTRIBUTING.md>`__
-
-- :ref:`contribute-to-this-documentation`
+- :ref:`contribute`
+- :ref:`contribute-development`
+- :ref:`contribute-documentation`
 
 
 .. Releases and support
@@ -110,7 +110,7 @@ Get involved
 Governance and policies
 ~~~~~~~~~~~~~~~~~~~~~~~
 
-- `Ubuntu Code of Conduct <https://ubuntu.com/community/code-of-conduct>`__
+- `Ubuntu Code of Conduct <https://ubuntu.com/community/docs/ethos/code-of-conduct>`__
 - `Canonical contributor licence agreement <https://ubuntu.com/legal/contributors>`__
 
 
@@ -125,4 +125,4 @@ Governance and policies
 .. toctree::
     :hidden:
 
-    contribute-to-this-documentation
+    contribute/index

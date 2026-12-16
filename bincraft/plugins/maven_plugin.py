@@ -18,7 +18,6 @@
 from __future__ import annotations
 
 import re
-from collections.abc import Iterator
 from pathlib import Path
 from textwrap import dedent
 from typing import TYPE_CHECKING, Literal, cast
@@ -32,6 +31,8 @@ from typing_extensions import override
 from bincraft.plugins.base_plugin import BincraftPlugin
 
 if TYPE_CHECKING:
+    from collections.abc import Iterator
+
     from bincraft import models
 
 SETTINGS_TEMPLATE = dedent("""\

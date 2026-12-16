@@ -17,14 +17,16 @@
 
 from __future__ import annotations
 
-import pathlib
-from typing import Any
+from typing import TYPE_CHECKING, Any
 
 import craft_cli
 from craft_application import services
 from typing_extensions import override
 
 from bincraft.init_profiles import fill_init_context
+
+if TYPE_CHECKING:
+    import pathlib
 
 
 class SourceInitService(services.InitService):

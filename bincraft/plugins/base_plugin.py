@@ -18,12 +18,13 @@
 from __future__ import annotations
 
 import abc
-import pathlib
 from typing import TYPE_CHECKING
 
 from craft_parts.plugins.base import Plugin
 
 if TYPE_CHECKING:
+    import pathlib
+
     from bincraft import models
 
 

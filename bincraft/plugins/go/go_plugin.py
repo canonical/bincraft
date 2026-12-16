@@ -19,8 +19,7 @@
 from __future__ import annotations
 
 import sys
-from pathlib import Path
-from typing import Any, Literal
+from typing import TYPE_CHECKING, Any, Literal
 
 from craft_parts.plugins.go_plugin import GoPluginEnvironmentValidator
 from craft_parts.plugins.properties import PluginProperties
@@ -28,6 +27,9 @@ from typing_extensions import override
 
 from bincraft import models
 from bincraft.plugins.base_plugin import BincraftPlugin
+
+if TYPE_CHECKING:
+    from pathlib import Path
 
 # Filesystem hierarchy locations owned by this plugin.
 GOCODE_SRC = "usr/share/gocode/src"

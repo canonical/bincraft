@@ -18,15 +18,17 @@
 
 from __future__ import annotations
 
-import pathlib
 from typing import TYPE_CHECKING, Any, cast
 
 import craft_application.services.base
-from craft_parts.plugins import Plugin
 
 from bincraft import const, models, plugins
 
 if TYPE_CHECKING:
+    import pathlib
+
+    from craft_parts.plugins import Plugin
+
     from bincraft.services.lifecycle import BinLifecycleService
 
 
