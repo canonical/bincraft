@@ -17,14 +17,16 @@
 
 from __future__ import annotations
 
-import pathlib
 import textwrap
-from typing import Any
+from typing import TYPE_CHECKING, Any
 
 import pydantic
 import yaml
 from craft_application.models import CraftBaseModel
 from typing_extensions import override
+
+if TYPE_CHECKING:
+    import pathlib
 
 _PACKAGE_SLICES_FILE_HEADER = textwrap.dedent(
     """\

@@ -26,9 +26,12 @@ from __future__ import annotations
 import os
 import re
 import stat
-from collections.abc import Sequence
 from dataclasses import dataclass
 from pathlib import Path
+from typing import TYPE_CHECKING
+
+if TYPE_CHECKING:
+    from collections.abc import Sequence
 
 VCS_DIRS = frozenset({".git", ".hg", ".svn", ".bzr"})
 

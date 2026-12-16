@@ -117,8 +117,6 @@ Sourcecraft
 Sphinx
 Spread
 spread_test_example
-Starbase
-Starcraft
 subaddress
 subkeys?
 subproject

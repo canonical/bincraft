@@ -18,16 +18,18 @@
 
 from __future__ import annotations
 
-import pathlib
 from typing import TYPE_CHECKING
 
-from craft_parts import infos
 from craft_parts.plugins import PluginProperties, autotools_plugin
 from typing_extensions import override
 
 from bincraft.plugins.base_plugin import BincraftPlugin
 
 if TYPE_CHECKING:
+    import pathlib
+
+    from craft_parts import infos
+
     from bincraft import models
 
 

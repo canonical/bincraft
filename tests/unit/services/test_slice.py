@@ -15,12 +15,14 @@
 #  with this program.  If not, see <http://www.gnu.org/licenses/>.
 
 from pathlib import Path
-from typing import Any
+from typing import TYPE_CHECKING, Any
 
 import pytest
 import yaml
-from bincraft.services.slice import SliceService
 from pytest_mock import MockerFixture
+
+if TYPE_CHECKING:
+    from bincraft.services.slice import SliceService
 
 
 @pytest.mark.usefixtures("default_project")

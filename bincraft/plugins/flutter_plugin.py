@@ -17,7 +17,6 @@
 
 from __future__ import annotations
 
-import pathlib
 from typing import TYPE_CHECKING, Literal
 
 from craft_parts.plugins.properties import PluginProperties
@@ -26,6 +25,8 @@ from typing_extensions import override
 from bincraft.plugins.base_plugin import BincraftPlugin
 
 if TYPE_CHECKING:
+    import pathlib
+
     from bincraft import models
 
 
