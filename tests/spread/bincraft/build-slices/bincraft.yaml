@@ -7,6 +7,10 @@ license: Apache-2.0
 platforms:
   amd64:
 
+build-slices:
+  - bash_bins
+  - base-files_base
+
 parts:
   # This part doesn't build on the build-slices environment
   dependency-regular-build:
@@ -19,7 +23,6 @@ parts:
     after: [dependency-regular-build]
     plugin: nil
     build-slices:
-      - bash_bins
       - base-files_base
     override-build: |
       # Make sure we can access $CRAFT_STAGE
