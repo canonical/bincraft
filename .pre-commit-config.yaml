@@ -27,7 +27,7 @@ repos:
         entry: ty check --python .venv
         language: python
         additional_dependencies:
-          - ty==0.0.115 # renovate: datasource=pypi
+          - ty==1.5.0 # renovate: datasource=pypi
         types_or: [python, pyi]
         pass_filenames: false
   - repo: https://github.com/pre-commit/mirrors-prettier
