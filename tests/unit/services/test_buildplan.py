@@ -24,6 +24,7 @@ import pytest_mock
 from bincraft import models
 from craft_application import errors, services
 from craft_application.services import buildplan
+from craft_cli.pytest_plugin import raises_craft_error
 
 
 @pytest.mark.parametrize(
@@ -167,7 +168,7 @@ def test_build_on_all_invalid(
     project_dict = default_project.model_dump()
     project_dict.update({"platforms": platforms})
     mocker.patch.object(project_service, "_load_raw_project", return_value=project_dict)
-    with pytest.raises(
+    with raises_craft_error(
         errors.CraftValidationError,
         match=re.escape(f"Bad bincraft.yaml content:\n{error}"),
     ):

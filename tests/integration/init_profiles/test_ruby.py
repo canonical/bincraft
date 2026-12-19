@@ -22,7 +22,7 @@ from typing import NamedTuple
 import pytest
 import yaml
 from bincraft.init_profiles import ruby
-from craft_cli.errors import CraftError
+from craft_cli.pytest_plugin import raises_craft_error
 
 
 # For testing transparent handling of projects with either a Gemfile or Gemfile.lock
@@ -44,18 +44,16 @@ def dependency_manifest(request):
 
 def test_get_gem_info_missing(tmp_path):
     """Need either Gemfile or Gemfile.lock."""
-    with pytest.raises(CraftError) as exc:
+    with raises_craft_error(match=r"^Could not find a Gemfile or lockfile"):
         ruby.get_gem_info(tmp_path)
-    assert exc.value.args[0].startswith("Could not find a Gemfile or lockfile")
 
 
 def test_get_gem_info_malformed(tmp_path):
     gemfile = tmp_path / "Gemfile"
     gemfile.write_text("invalid")
 
-    with pytest.raises(CraftError) as exc:
+    with raises_craft_error(match=r"^Failed to resolve dependencies"):
         ruby.get_gem_info(tmp_path)
-    assert exc.value.args[0].startswith("Failed to resolve dependencies")
 
 
 def test_get_gem_info_error(tmp_path):
@@ -70,17 +68,11 @@ def test_get_gem_info_error(tmp_path):
     """)
     )
 
-    with pytest.raises(CraftError) as exc:
+    with raises_craft_error(
+        # Bundler 2.4 / Bundler 2.3
+        details=r"version solving has failed|could not find compatible version",
+    ):
         ruby.get_gem_info(tmp_path)
-    assert any(
-        err_msg in str(exc.value.details)
-        for err_msg in (
-            # Bundler 2.4
-            "version solving has failed",
-            # Bundler 2.3
-            "could not find compatible version",
-        )
-    )
 
 
 def test_get_gem_info_gemfile(tmp_path, dependency_manifest):

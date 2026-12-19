@@ -19,10 +19,10 @@ import shutil
 from pathlib import Path
 from textwrap import dedent
 
-import craft_cli
 import pytest
 from bincraft.init_profiles import maven
 from craft_application.util import yaml
+from craft_cli.pytest_plugin import raises_craft_error
 
 pytestmark = pytest.mark.slow
 
@@ -46,12 +46,8 @@ def test_maven_error_caught(tmp_path):
     """)
     )
 
-    with pytest.raises(craft_cli.CraftError) as err:
+    with raises_craft_error(details="Unrecognised tag: 'bad-element'"):
         maven.get_maven_project_parts("my-project", tmp_path)
-
-    details = err.value.details
-    assert details is not None
-    assert "Unrecognised tag: 'bad-element'" in details
 
 
 def test_maven_parts(tmp_path):
